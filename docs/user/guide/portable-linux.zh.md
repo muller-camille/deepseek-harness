@@ -53,6 +53,8 @@ dsh --profile headless "Summarize this repository"
 
 发行版还提供 `dsh-<version>-linux-x64-local.tar.gz`，它从不连接 DeepSeek 运营的服务；在上面的步骤中用它代替标准归档即可。它的启动器会为所启动的 profile 加上 `libexec/local-only/` 中的覆盖层，从而禁用 DeepSeek 模型路由及其模型列表、DeepSeek 账号登录、DeepSeek 网页搜索与抓取、只有官方 DeepSeek 请求才携带的请求扩展，以及向 DeepSeek OpenTelemetry 收集器上传反馈。此后模型只来自你添加的提供方，`web_search` 会报告没有可用的搜索提供方。
 
+以外部服务为用途的可选插件仍列在**插件**中，默认关闭；在不得访问外部的主机上请保持关闭：**语音朗读**和**语音输入**（DeepSeek 语音 API）、**思考过程机器翻译**（Bing 或 Google）、**LiveShare 会话分享**、**自定义插件索引**、**变更请求与工作树**（GitHub 或 GitLab）、**Claude Code** 和 **Codex** 子 Agent、**连接器**，以及飞书、企业微信、钉钉、腾讯会议、腾讯文档、Notion 和 Linear 插件。
+
 在**设置 → 模型 → 添加模型提供方 → 自定义模型 API** 中添加你的服务器，或者写入 `~/.dsh/profiles/web/cordis.patch.yml`。`apiKeyEnv` 填写保存密钥的环境变量名，而不是密钥本身：
 
 ```yaml

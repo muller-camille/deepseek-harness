@@ -8,7 +8,6 @@
 import type { Context } from '@deepseek-ai/cordis'
 import Schema from '@deepseek-ai/schemastery'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-tools'
 import { KibanaClient, type KibanaAuth } from './client.ts'
 import { registerKibanaTools } from './tools.ts'
@@ -19,7 +18,7 @@ export { KibanaError, type KibanaErrorCode } from './error.ts'
 export const name = 'kibana'
 
 /** Services required before activation. */
-export const inject = ['tools', 'systemPrompt']
+export const inject = ['tools']
 
 /** Where Kibana is, how to authenticate, and the request and output limits. */
 export interface Config {

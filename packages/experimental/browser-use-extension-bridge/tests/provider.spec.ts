@@ -88,7 +88,7 @@ async function connectRelay(allowedSites: string[] = ['a.test']) {
   })
   await once(client, 'open')
   client.send(JSON.stringify({ type: 'hello', protocol: 1, extensionVersion: '0.2.3', allowedSites }))
-  for (let attempt = 0; attempt < 200 && !ctx.tools.schemas().length; attempt++) await new Promise(resolve => setTimeout(resolve, 5))
+  for (let attempt = 0; attempt < 200 && !ctx.tools.getAll().length; attempt++) await new Promise(resolve => setTimeout(resolve, 5))
   // Let the server read the hello before the first command.
   await new Promise(resolve => setTimeout(resolve, 20))
   return { client, requests, onRequest: (handler: typeof reply) => { reply = handler } }
@@ -105,7 +105,7 @@ describe('browser-use-extension-bridge provider', () => {
     const provider = ctx.plugin(Provider, {})
     await provider
     expect(FakeWebServer.current?.routes.get('/browser-bridge')?.auth).toBe('required')
-    expect(ctx.tools.schemas().map(tool => tool.name).sort()).toEqual(['browser_click', 'browser_open', 'browser_read', 'browser_type'])
+    expect(ctx.tools.getAll().map(tool => tool.name).sort()).toEqual(['browser_click', 'browser_open', 'browser_read', 'browser_type'])
     expect(ctx.browserUse.providerName).toBe('extension-bridge')
     expect(renderPrompt(await ctx.systemPrompt.assemble())).toContain('tab group named "DSH agent"')
     const key = {}
@@ -119,7 +119,7 @@ describe('browser-use-extension-bridge provider', () => {
     await provider.dispose()
     await once(relay.client, 'close')
     expect(FakeWebServer.current?.routes.size).toBe(0)
-    expect(ctx.tools.schemas()).toEqual([])
+    expect(ctx.tools.getAll()).toEqual([])
     expect(ctx.browserUse.providerName).toBeUndefined()
   })
 

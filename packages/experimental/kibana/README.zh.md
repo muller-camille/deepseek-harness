@@ -103,7 +103,7 @@ refs:
 <details>
 <summary>实现细节——点击展开</summary>
 
-`apply` 校验配置，用 origin、去掉末尾斜杠的基础路径和空间前缀构造基础 URL，并在插件上下文中注册五个工具和一个系统提示词段落；释放插件会移除它们。每次工具调用打开一个 `KibanaCall`，其信号把调用的取消与 `timeoutMs` 截止时间合并，并由该调用的所有请求共享。被取消的调用原样传播其中止；截止时间到期则以 `KIBANA_TIMEOUT` 失败。每个工具自身的预算是 `timeoutMs` 加五秒，因此插件自己的失败会先到达。
+`apply` 校验配置，用 origin、去掉末尾斜杠的基础路径和空间前缀构造基础 URL，并在插件上下文中注册五个工具，它们通过各自的 guidance 共享一个系统提示词段落；释放插件会移除它们。每次工具调用打开一个 `KibanaCall`，其信号把调用的取消与 `timeoutMs` 截止时间合并，并由该调用的所有请求共享。被取消的调用原样传播其中止；截止时间到期则以 `KIBANA_TIMEOUT` 失败。每个工具自身的预算是 `timeoutMs` 加五秒，因此插件自己的失败会先到达。
 
 每个响应都作为不可信 JSON 解析，并在使用前校验；不匹配时以 `KIBANA_BAD_RESPONSE` 失败并给出 JSON 路径，例如 `$.saved_objects[0].id`。失败的应答映射为错误码：来自 Kibana 或 Elasticsearch 的 `401` 和 `403` 映射为 `KIBANA_AUTH_FAILED`，控制台背后的 Elasticsearch 错误体映射为带根因和第一个 `caused_by` 的 `KIBANA_QUERY_FAILED`，不存在的已保存对象映射为 `KIBANA_NOT_FOUND`，重定向、网络失败或其他任何状态映射为 `KIBANA_UNREACHABLE`。没有可用密钥的引用会在任何请求之前以 `KIBANA_CREDENTIAL_MISSING` 失败。
 

@@ -21,7 +21,7 @@ describe('configuration', () => {
   ])('refuses %j at load', async (config) => {
     const ctx = await registries()
     await expect(ctx.plugin(Kibana, config as Kibana.Config)).rejects.toThrow()
-    expect(ctx.tools.schemas()).toEqual([])
+    expect(ctx.tools.getAll()).toEqual([])
   })
 
   it('names the conflict between Basic and API key authentication', async () => {

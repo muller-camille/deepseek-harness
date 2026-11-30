@@ -7,7 +7,7 @@ import { createLaunchEnvironmentSnapshot, DSH_LAUNCH_ENVIRONMENT_KEY } from '@de
 import type { ToolCallId } from '@deepseek-ai/dsh-llm'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import type { OracleResult } from '../src/driver.ts'
@@ -36,7 +36,7 @@ async function mount(config: Partial<Plugin.Config> = {}, environment: Record<st
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolExecutor)
+  await ctx.plugin(NativeToolRegistry)
   const plugin = ctx.plugin(Plugin, { connectString: 'dbhost:1521/ORCLPDB1', user: 'reporter', ...config })
   await plugin
   return { ctx, plugin }
@@ -78,18 +78,16 @@ describe('oracle-db plugin', () => {
 
   it('registers both tools and their guidance, then removes them and closes the pool when disposed', async () => {
     const { ctx, plugin } = await mount()
-    expect(ctx.tools.schemas().map(tool => tool.name).sort()).toEqual(['oracle_query', 'oracle_schema'])
+    expect(ctx.tools.getAll().map(tool => tool.name).sort()).toEqual(['oracle_query', 'oracle_schema'])
     expect(ctx.tools.get('oracle_query')?.isConcurrencySafe?.({ sql: 'SELECT 1 FROM dual' })).toBe(true)
     expect(ctx.tools.get('oracle_schema')?.isConcurrencySafe?.({})).toBe(true)
     expect(renderPrompt(await ctx.systemPrompt.assemble())).toContain(GUIDANCE)
-    const hidden = await ctx.systemPrompt.assemble({ toolSet: { dispose: () => {}, view: () => new Map() } })
-    expect(renderPrompt(hidden)).not.toContain('oracle_schema and oracle_query')
 
     oracle.respond = () => table(['N'], [['1']])
     await text(ctx, 'oracle_query', { sql: 'SELECT 1 n FROM dual' })
     expect(oracle.pools[0]?.closedWith).toBeUndefined()
     await plugin.dispose()
-    expect(ctx.tools.schemas()).toEqual([])
+    expect(ctx.tools.getAll()).toEqual([])
     expect(renderPrompt(await ctx.systemPrompt.assemble())).not.toContain('oracle_schema and oracle_query')
     expect(oracle.pools[0]?.closedWith).toBe(0)
   })
@@ -106,7 +104,7 @@ describe('oracle-db plugin', () => {
     await stored.plugin(SessionProjectionRegistry)
     await stored.plugin(SystemPrompt)
     await stored.plugin(ToolRuntime)
-    await stored.plugin(NativeToolExecutor)
+    await stored.plugin(NativeToolRegistry)
     await stored.plugin(Plugin, { connectString: 'db', user: 'u', passwordEnv: 'DB_PW' })
     await text(stored, 'oracle_query', { sql: 'SELECT 1 FROM dual' })
     expect(oracle.pools[1]?.attributes.password).toBe('from-store')
