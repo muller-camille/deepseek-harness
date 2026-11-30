@@ -12,7 +12,6 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import type { BrowserUseProviderName } from '@deepseek-ai/dsh-browser-use/types'
 import type {} from '@deepseek-ai/dsh-browser-use'
 import type {} from '@deepseek-ai/dsh-host-webserver'
-import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-tools'
 import { WebSocketServer } from 'ws'
 import { ExtensionBridge } from './bridge.ts'
@@ -25,7 +24,7 @@ export { BrowserBridgeError, type BrowserBridgeErrorCode } from './error.ts'
 export const name = 'browser-use-extension-bridge'
 
 /** Services required before activation. */
-export const inject = ['browserUse', 'tools', 'systemPrompt', 'webServer']
+export const inject = ['browserUse', 'tools', 'webServer']
 
 /** Time and size limits for browser commands. */
 export interface Config {
@@ -81,17 +80,10 @@ export function apply(ctx: Context, input: Config): void {
         server.handleUpgrade(request, socket, head, (websocket) => { bridge.attach(websocket, peer.signal) })
       },
     })
-    const tools = ctx.plugin({
-      name: 'browser-use-extension-bridge-tools',
-      inject: ['tools', 'systemPrompt'],
-      apply(inner) {
-        registerBrowserTools(inner, bridge, {
-          toolTimeoutMs: config.commandTimeoutMs + TOOL_GRACE_MS,
-          maxContentChars: config.maxContentChars,
-          maxHtmlChars: config.maxHtmlChars,
-        })
-      },
+    yield* registerBrowserTools(ctx, bridge, {
+      toolTimeoutMs: config.commandTimeoutMs + TOOL_GRACE_MS,
+      maxContentChars: config.maxContentChars,
+      maxHtmlChars: config.maxHtmlChars,
     })
-    yield tools.dispose
   }, 'browser-use-extension-bridge.runtime')
 }

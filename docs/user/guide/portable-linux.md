@@ -53,6 +53,8 @@ The [CLI reference](../../../apps/cli/README.md) lists the modes.
 
 The release also offers `dsh-<version>-linux-x64-local.tar.gz`, which never contacts DeepSeek-operated services; use it in place of the standard archive in the steps above. Its launcher adds the overlay in `libexec/local-only/` for the profile it starts, which disables the DeepSeek model routes and their model listing, DeepSeek account sign-in, DeepSeek web search and fetch, the request extensions that only official DeepSeek requests carry, and the feedback upload to DeepSeek's OpenTelemetry collector. Models then come only from providers you add, and `web_search` reports that no search provider is available.
 
+Optional plugins whose purpose is an outside service stay listed in **Plugins** and are off by default; keep them off on a host that must not reach the outside: **Read aloud** and **Voice input** (DeepSeek speech APIs), **Machine translation of reasoning** (Bing or Google), **LiveShare Session Sharing**, **Custom plugin indexes**, **Change requests & worktrees** (GitHub or GitLab), the **Claude Code** and **Codex** subagents, **Connectors**, and the Feishu, WeCom, DingTalk, Tencent Meeting, Tencent Docs, Notion, and Linear plugins.
+
 Add your server in **Settings → Models → Add model provider → Custom model API**, or in `~/.dsh/profiles/web/cordis.patch.yml`. `apiKeyEnv` names the environment variable that holds the key, never the key itself:
 
 ```yaml

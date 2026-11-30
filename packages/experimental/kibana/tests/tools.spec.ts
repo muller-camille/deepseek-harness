@@ -25,11 +25,10 @@ function sent(request: RecordedRequest | undefined) {
 describe('registration', () => {
   it('registers five tools and prompt guidance, and releases both on dispose', async () => {
     const { ctx, fiber } = await mount()
-    expect(ctx.tools.schemas().map(tool => tool.name)).toEqual([...KIBANA_TOOL_NAMES])
+    expect(ctx.tools.getAll().map(tool => tool.name)).toEqual([...KIBANA_TOOL_NAMES])
     expect(renderPrompt(await ctx.systemPrompt.assemble())).toContain(GUIDANCE)
-    expect(renderPrompt(await ctx.systemPrompt.assemble({ toolSet: { dispose: () => undefined, view: () => new Map() } }))).not.toContain('kibana_search')
     await fiber.dispose()
-    expect(ctx.tools.schemas()).toEqual([])
+    expect(ctx.tools.getAll()).toEqual([])
     expect(renderPrompt(await ctx.systemPrompt.assemble())).not.toContain('kibana_search')
   })
 

@@ -6,7 +6,6 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import Schema from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-tools'
 import { MediaWikiClient, parseApiUrl } from './client.ts'
 import { registerWikiTools } from './tools.ts'
@@ -17,7 +16,7 @@ export { MediaWikiError, type MediaWikiErrorCode } from './error.ts'
 export const name = 'mediawiki'
 
 /** Services required before activation. */
-export const inject = ['tools', 'systemPrompt']
+export const inject = ['tools']
 
 /** The wiki address and the tools' time and size limits. */
 export interface Config {

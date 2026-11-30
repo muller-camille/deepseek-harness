@@ -9,7 +9,6 @@
 import type { Context } from '@deepseek-ai/cordis'
 import Schema from '@deepseek-ai/schemastery'
 import { credentialRef, resolveCredentialRef } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-tools'
 import oracledb from 'oracledb'
 import { OracleClient } from './client.ts'
@@ -21,7 +20,7 @@ export { OracleDbError, type OracleDbErrorCode } from './error.ts'
 export const name = 'oracle-db'
 
 /** Services required before activation; the credentials service is optional. */
-export const inject = ['tools', 'systemPrompt']
+export const inject = ['tools']
 
 /** The database to connect to and the limits for each tool call. */
 export interface Config {
