@@ -279,6 +279,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
       'client-ui-reference IconPlusOutlineRegular key \'reference.addToChat\'',
       'client-ui-sidebar-right IconCloseOutlineRegular key \'sidebar.close\'',
       'client-ui-workspace Icon',
+      'share-links IconShareOutlineRegular',
       'session-log-export Icon',
     ],
     replaceRisk: 'shadows-shipped-ui',
@@ -4293,6 +4294,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'main\' (client-ui-plugin-manager), so it exists while that entry is mounted',
     occupants: [
+      'authentication-ldap LdapSettings',
       'experimental-client-ui-forge WorktreeSettings',
       'experimental-client-ui-forge HostSettings',
     ],
@@ -5762,6 +5764,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
       'client-ui-office-frame-forwarding RetainedViews id \'office.retained-views\'',
       'client-ui-sidechat SidechatToast id \'sidechat.notice\'',
       'cua PermissionToast id \'cua-permission-outcome\'',
+      'share-links ShareDialog id \'share-links.dialog\'',
       'session-log-export SessionMarkdownCopyToast id \'session-log-download.copy-toast\'',
       'session-log-export SessionLogDownloadDialog id \'session-log-download\'',
     ],
@@ -6034,6 +6037,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'sidebar\' (client-ui-sidebar), so it exists while that entry is mounted',
     occupants: [
+      'authentication-ldap SignOut id \'authentication-ldap.sign-out\'',
       'client-ui-cordis CordisPanel id \'cordis-panel\'',
     ],
     replaceRisk: 'none',

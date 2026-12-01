@@ -91,8 +91,14 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
-/** A route permits anonymous access, requires a live Peer, or refuses all access. */
-export type WebAuthPolicy = 'anonymous' | 'required' | 'deny'
+/**
+ * A route permits anonymous access, permits public reads, requires a live Peer,
+ * or refuses all access. A `public` route admits requests without a Peer like
+ * `anonymous`, and its GET and HEAD requests are also admitted when a browser
+ * marks them cross-site or sends them from an opaque origin, such as a
+ * sandboxed document; the request-source policy still checks the Host.
+ */
+export type WebAuthPolicy = 'anonymous' | 'public' | 'required' | 'deny'
 
 /** Authentication inputs shared by socket-backed and synthetic requests. */
 export interface WebAuthRequest {
@@ -785,7 +791,7 @@ export class WebServer extends Service {
     const policy = this.authPolicy(auth, request)
     if (policy === 'deny') return { kind: 'deny', status: 403 }
     const admission: WebAdmission = this.ctx.bail(this, 'webserver/authorize', request, policy)
-      ?? (policy === 'anonymous' ? { kind: 'allow' } : { kind: 'deny', status: 503 })
+      ?? (policy === 'required' ? { kind: 'deny', status: 503 } : { kind: 'allow' })
     if (admission.kind === 'allow') {
       if (policy === 'required' && admission.peer === undefined) return { kind: 'deny', status: 503 }
       if (admission.peer?.signal.aborted) return { kind: 'deny', status: 401 }

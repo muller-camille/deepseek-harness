@@ -79,6 +79,8 @@ export const OPTIONAL_BUNDLES: readonly string[] = [
   '@deepseek-ai/dsh-kibana',
   '@deepseek-ai/dsh-mediawiki',
   '@deepseek-ai/dsh-oracle-db',
+  '@deepseek-ai/dsh-share-links',
+  '@deepseek-ai/dsh-authentication-ldap',
   '@deepseek-ai/dsh-client-ui-connectors',
 ]
 

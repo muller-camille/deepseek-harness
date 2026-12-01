@@ -12,7 +12,7 @@ function authorize(ctx: Context, req: IncomingMessage, auth: WebAuthenticationRu
   const policy = typeof auth === 'function' ? auth(request) : auth ?? 'required'
   if (policy === 'deny') return { kind: 'deny', status: 403 }
   const admission: WebAdmission = ctx.bail('webserver/authorize', request, policy)
-    ?? (policy === 'anonymous' ? { kind: 'allow' } : { kind: 'deny', status: 503 })
+    ?? (policy === 'required' ? { kind: 'deny', status: 503 } : { kind: 'allow' })
   if (admission.kind === 'allow') {
     if (policy === 'required' && admission.peer === undefined) return { kind: 'deny', status: 503 }
     if (admission.peer?.signal.aborted) return { kind: 'deny', status: 401 }

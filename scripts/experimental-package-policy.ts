@@ -36,6 +36,8 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/kibana': '@deepseek-ai/dsh-kibana',
   'packages/experimental/mediawiki': '@deepseek-ai/dsh-mediawiki',
   'packages/experimental/oracle-db': '@deepseek-ai/dsh-oracle-db',
+  'packages/experimental/share-links': '@deepseek-ai/dsh-share-links',
+  'packages/experimental/authentication-ldap': '@deepseek-ai/dsh-authentication-ldap',
   'packages/experimental/im': '@deepseek-ai/dsh-im',
   'packages/experimental/im-bundle': '@deepseek-ai/dsh-im-bundle',
   'packages/experimental/im-session-commands': '@deepseek-ai/dsh-im-session-commands',

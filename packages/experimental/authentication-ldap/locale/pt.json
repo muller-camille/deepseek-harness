@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Login LDAP",
+    "description": "Entre na interface web com contas do diretório em vez do link com token."
+  }
+}

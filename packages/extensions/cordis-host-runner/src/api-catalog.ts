@@ -12706,7 +12706,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'WebAuthPolicy',
-    declaration: 'export type WebAuthPolicy = \'anonymous\' | \'required\' | \'deny\';',
+    declaration: 'export type WebAuthPolicy = \'anonymous\' | \'public\' | \'required\' | \'deny\';',
   },
   {
     name: 'WebAuthRequest',

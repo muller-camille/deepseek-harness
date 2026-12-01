@@ -1,0 +1,12 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="8" width="24" height="20" rx="3.5" fill="url(#share-links-panel)" fill-opacity="0.85" />
+  <path d="M16.2 20.8L19.8 17.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+  <path d="M17.6 15.4L18.9 14.1C20.2 12.8 22.2 12.8 23.4 14.1C24.7 15.3 24.7 17.3 23.4 18.6L22.1 19.9" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+  <path d="M18.4 22.6L17.1 23.9C15.8 25.2 13.8 25.2 12.6 23.9C11.3 22.7 11.3 20.7 12.6 19.4L13.9 18.1" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+  <defs>
+    <linearGradient id="share-links-panel" x1="18" y1="8" x2="18" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8FD3FF" />
+      <stop offset="1" stop-color="#2F7BE0" />
+    </linearGradient>
+  </defs>
+</svg>

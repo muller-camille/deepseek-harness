@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/authentication-ldap/README.md
+/:
+  en: 0dc5db354d3adb86
+  zh: 4ea82370f47aa86e
+/deepseek-ai-dsh-authentication-ldap:
+  en: 7524a4ca8d547466
+  zh: 219817283b332344
+/deepseek-ai-dsh-authentication-ldap/summary:
+  en: 95d1e72119eeef2b
+  zh: 2099921d9005f54b
+/deepseek-ai-dsh-authentication-ldap/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: ea2227f28624a0e6
+/deepseek-ai-dsh-authentication-ldap/use-this-package:
+  en: 42eccd2070f801a6
+  zh: 21cade04c0093f5c
+/deepseek-ai-dsh-authentication-ldap/use-this-package/1-configure-the-directory:
+  en: bb00aa581db4f3b9
+  zh: 6051a665fcfcc962
+/deepseek-ai-dsh-authentication-ldap/use-this-package/2-switch-it-on-and-test:
+  en: bbfd91b2bf8a58cc
+  zh: b03f4b601551936b
+/deepseek-ai-dsh-authentication-ldap/use-this-package/3-remove-the-token-link:
+  en: c248735f6b8db504
+  zh: b8ea387ba84ce4fd
+/deepseek-ai-dsh-authentication-ldap/use-this-package/allowed-users-and-online-editing:
+  en: 511125fe20e332da
+  zh: 8722b619a5a749d1
+/deepseek-ai-dsh-authentication-ldap/use-this-package/security-notes:
+  en: 9485f3794a9affd0
+  zh: 6a5a0cfcc48450cd
+/deepseek-ai-dsh-authentication-ldap/use-this-package/configuration:
+  en: f834b69c50154c4f
+  zh: 9296135d2e39f508
+/deepseek-ai-dsh-authentication-ldap/understand-the-implementation:
+  en: 2c178c2706c9ef6a
+  zh: b133f23869369e46
+/deepseek-ai-dsh-authentication-ldap/further-exploration:
+  en: dcdc40f651bc7e4c
+  zh: 30c6e6ded691a696
+/deepseek-ai-dsh-authentication-ldap/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-authentication-ldap/model-experience/ldap-sign-in:
+  en: a42a77b488e8902f
+  zh: 4a7dd52478588cc2
+/deepseek-ai-dsh-authentication-ldap/model-experience/ldap-sign-in/what-the-model-sees:
+  en: 513283f2946a850e
+  zh: 7b301d50c416bce4
+/deepseek-ai-dsh-authentication-ldap/model-experience/ldap-sign-in/token-effect:
+  en: 843979cce98fe115
+  zh: 262bceb2ae49f3dd
+/deepseek-ai-dsh-authentication-ldap/model-experience/ldap-sign-in/kv-cache-effect:
+  en: 52ec19fc52ba3d44
+  zh: e5200a43cfa87eee
+/deepseek-ai-dsh-authentication-ldap/known-limitations-and-deferred-work:
+  en: e96a68a6c3a9d3ab
+  zh: 35e86d074ec3b048
+/deepseek-ai-dsh-authentication-ldap/known-limitations-and-deferred-work/dev-note:
+  en: 15be6dbc3b954b2a
+  zh: 11c08c6328a45cf3

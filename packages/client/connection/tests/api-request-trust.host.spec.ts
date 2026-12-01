@@ -104,6 +104,18 @@ describe('isTrustedApiRequest', () => {
     expect(isTrustedApiRequest(request({ host: '127.0.0.1:3080', origin: 'null' }), [])).toBe(false)
   })
 
+  it('ignores browser markers only on request while keeping the Host fence', () => {
+    for (const headers of [
+      { host: '127.0.0.1:3080', origin: 'http://evil.example' },
+      { host: '127.0.0.1:3080', 'sec-fetch-site': 'cross-site' },
+      { host: '127.0.0.1:3080', origin: 'null' },
+    ]) {
+      expect(isTrustedApiRequest(request(headers), [], undefined, 'http:', 'check')).toBe(false)
+      expect(isTrustedApiRequest(request(headers), [], undefined, 'http:', 'ignore')).toBe(true)
+    }
+    expect(isTrustedApiRequest(request({ host: 'evil.example', origin: 'null' }), [], undefined, 'http:', 'ignore')).toBe(false)
+  })
+
   it('accepts a same-origin browser request, with or without an Origin header', () => {
     expect(isTrustedApiRequest(request({
       host: 'localhost:3080',

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "LDAP-Anmeldung",
+    "description": "Melden Sie sich mit Verzeichniskonten statt mit dem Token-Link an der Weboberfläche an."
+  }
+}

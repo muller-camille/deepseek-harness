@@ -1,0 +1,32 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.host.tsbuildinfo"
+  },
+  "files": [
+    "src/conversation.ts",
+    "src/errors.ts",
+    "src/files.ts",
+    "src/index.ts",
+    "src/page-text.ts",
+    "src/page.ts",
+    "src/routes.ts",
+    "src/store.ts",
+    "src/types.ts"
+  ],
+  "references": [
+    { "path": "../../../vendor/cordis" },
+    { "path": "../../../vendor/schemastery" },
+    { "path": "../../api/workspace-files/tsconfig.host.json" },
+    { "path": "../../client/connection/tsconfig.host.json" },
+    { "path": "../../core/session" },
+    { "path": "../../host/webserver" },
+    { "path": "../../session-query/session-log-export/tsconfig.host.json" },
+    { "path": "../../session-query/session-query" },
+    { "path": "../../session/session-title" },
+    { "path": "../../storage/storage-domain" },
+    { "path": "../../util/brand" }
+  ]
+}
