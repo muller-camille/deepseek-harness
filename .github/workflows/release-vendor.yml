@@ -2,10 +2,8 @@
 # vendor/, each on its own version line. This sequence releases independently of
 # dsh and of the native packages.
 #
-# Pack runs without credentials on every pull request and master push.
-# Publication is a manual workflow_dispatch of release-vendor-publish.yml from a
-# vendor-* tag; a vendor release can carry several versions, so each package has
-# its own tag.
+# Pack runs without credentials on every pull request and master push. This
+# fork publishes no npm packages.
 name: Release (vendor)
 
 on:
@@ -29,18 +27,7 @@ env:
 jobs:
   pack:
     name: Pack npm tarballs
-    # Persistent runners accept only trusted, credential-free rehearsals.
-    runs-on: >-
-      ${{ vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
-        && github.repository == 'deepseek-harness/deepseek-harness'
-        && github.actor != 'dependabot[bot]'
-        && ((github.event_name == 'push' && github.ref == 'refs/heads/master')
-          || (github.event_name == 'pull_request'
-            && github.event.pull_request.head.repo.full_name == github.repository
-            && github.event.pull_request.head.repo.fork == false
-            && github.event.pull_request.user.login != 'dependabot[bot]'))
-        && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-        || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     steps:
       # Complete history: the release scripts read tags.
       - uses: actions/checkout@v7.0.1
@@ -73,7 +60,6 @@ jobs:
           echo "path=$store_path" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache/restore@v6.1.0
-        if: runner.environment == 'github-hosted'
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
@@ -91,8 +77,6 @@ jobs:
       - name: Build
         run: ${{ github.event_name == 'pull_request' && 'pnpm exec tsx scripts/compile-referenced-projects.ts host-libraries' || 'pnpm run build:lib:host' }}
 
-      # Concurrency here is rehearsal-only: the credentialed publish workflows
-      # invoke release:pack without the flag and keep the strictly serial path.
       - name: Pack release tarballs
         run: pnpm run release:pack --family vendor --out dist/npm-vendor --concurrency 8
 

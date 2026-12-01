@@ -1,15 +1,12 @@
-# CI for the node-addon-system packages under native/system. A separate
-# workflow from ci.yml keeps the native OS/architecture matrix independent of
-# the harness Node matrix. Each platform job builds once and tests those bytes
-# under every supported Node release. Release assembly and publication use the
-# companion Node Addon System Release workflow.
+# CI for the node-addon-system packages under native/system on linux-x64, the
+# platform the portable Linux archive ships. The job builds once and tests those
+# bytes under every supported Node release, including the musl addon on Alpine.
 name: Node Addon System
 
 on:
   pull_request:
     paths:
       - '.github/workflows/node-addon-system.yml'
-      - '.github/workflows/node-addon-system-release.yml'
       - 'native/system/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -18,7 +15,6 @@ on:
     branches: [master]
     paths:
       - '.github/workflows/node-addon-system.yml'
-      - '.github/workflows/node-addon-system-release.yml'
       - 'native/system/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -42,29 +38,14 @@ defaults:
     working-directory: native/system
 
 jobs:
-  matrix:
-    name: Matrix
-    runs-on: ubuntu-24.04
-    outputs:
-      ci: ${{ steps.matrix.outputs.ci }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - id: matrix
-        run: echo "ci=$(node ./scripts/github-matrix.mjs ci)" >> "$GITHUB_OUTPUT"
-
   native:
-    name: ${{ matrix.platform }}
-    needs: matrix
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJson(needs.matrix.outputs.ci) }}
+    name: linux-x64
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-      # pnpm v11 ships no darwin-x64 standalone binary, and the pnpm/action-setup
-      # v6 self-update path needs one; this job stays on the v5 npm-install line.
       - uses: pnpm/action-setup@v5.0.0
         with:
           package_json_file: package.json
@@ -79,7 +60,6 @@ jobs:
         run: pnpm install --filter @deepseek-ai/node-addon-system-workspace... --frozen-lockfile
 
       - name: Install musl toolchain
-        if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq musl-tools
@@ -100,7 +80,6 @@ jobs:
       # prove enforcement would be a false green, so an unenforcing kernel
       # fails the leg instead of skipping.
       - name: Launcher tests (real kernel enforcement)
-        if: runner.os == 'Linux'
         run: node ./test/launcher.test.js
         env:
           NALR_REQUIRE_LANDLOCK: 1
@@ -110,7 +89,7 @@ jobs:
           node ./scripts/pack-release.mjs .release/npm --current-platform-only
           node ./scripts/verify-packed-install.mjs .release/npm --current-platform-only
         env:
-          NALR_REQUIRE_LANDLOCK: ${{ runner.os == 'Linux' && '1' || '0' }}
+          NALR_REQUIRE_LANDLOCK: 1
 
       - name: Verify platform payload rules (Node 24)
         run: pnpm test:packaging
@@ -121,7 +100,6 @@ jobs:
           pnpm test:flock
 
       - name: Test the same musl addon on Node 24 without a compiler
-        if: runner.os == 'Linux'
         run: >-
           docker run --rm -v "$PWD:$PWD" -w "$PWD"
           node:24-alpine
@@ -135,7 +113,6 @@ jobs:
         run: node --test ./test/flock.test.js ./test/package-matrix.test.js
 
       - name: Test the same musl addon on Node 20 without a compiler
-        if: runner.os == 'Linux'
         run: >-
           docker run --rm -v "$PWD:$PWD" -w "$PWD"
           node:20-alpine
@@ -149,7 +126,6 @@ jobs:
         run: node --test ./test/flock.test.js ./test/package-matrix.test.js
 
       - name: Test the same musl addon on Node 22 without a compiler
-        if: runner.os == 'Linux'
         run: >-
           docker run --rm -v "$PWD:$PWD" -w "$PWD"
           node:22-alpine
@@ -163,7 +139,6 @@ jobs:
         run: node --test ./test/flock.test.js ./test/package-matrix.test.js
 
       - name: Test the same musl addon on Node 26 without a compiler
-        if: runner.os == 'Linux'
         run: >-
           docker run --rm -v "$PWD:$PWD" -w "$PWD"
           node:26-alpine

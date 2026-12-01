@@ -2,10 +2,11 @@ name: Release (portable Linux)
 
 # Builds the portable Linux archives described in docs/user/guide/portable-linux.md, the standard one
 # and the local-only one that contacts no DeepSeek-operated service, smoke-tests both on RHEL 8.10
-# (UBI 8) without Node.js, and attaches them to a GitHub release. Pushing the
-# portable-linux-v<version> tag publishes; a manual dispatch validates any ref and publishes only from
-# that tag.
+# (UBI 8) without Node.js, and attaches them to a GitHub release. Pull requests build and smoke-test
+# without publishing. Pushing the portable-linux-v<version> tag publishes; a manual dispatch validates
+# any ref and publishes only from that tag.
 on:
+  pull_request:
   push:
     tags: ['portable-linux-v*']
   workflow_dispatch:
@@ -19,9 +20,10 @@ on:
 permissions:
   contents: read
 
+# A new push cancels a superseded pull-request run; publication runs are never cancelled.
 concurrency:
   group: portable-linux-release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   DSH_TELEMETRY_DISABLED: '1'
@@ -112,6 +114,8 @@ jobs:
             dist-portable/dsh-${{ steps.version.outputs.version }}-linux-x64-local.tar.gz.sha256
           if-no-files-found: error
           compression-level: 0
+          # The publish job reads the archives within the same run.
+          retention-days: 14
 
   publish:
     if: github.event_name == 'push' || inputs.publish

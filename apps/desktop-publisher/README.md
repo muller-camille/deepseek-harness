@@ -18,7 +18,7 @@ Publish retained Desktop packages, change an existing release's rollout percenta
 
 ## Use this package
 
-Use [Publish Desktop](../../.github/workflows/desktop-publish.yml) for initial publication and [Rollout & Website](../../.github/workflows/desktop-rollout.yml) for an already published version. The workflows own operator inputs, runner routing, credentials, and approval steps. Rollout installs only this workspace's production dependencies with lifecycle scripts disabled; invoke its entrypoints with Node from this package directory to avoid pnpm's automatic dependency repair.
+Use Publish Desktop (upstream `desktop-publish.yml`, not in this fork) for initial publication and Rollout & Website (upstream `desktop-rollout.yml`, not in this fork) for an already published version. The workflows own operator inputs, runner routing, credentials, and approval steps. Rollout installs only this workspace's production dependencies with lifecycle scripts disabled; invoke its entrypoints with Node from this package directory to avoid pnpm's automatic dependency repair.
 
 The dependency-free preflights run before installation. Their executable regression check is:
 
