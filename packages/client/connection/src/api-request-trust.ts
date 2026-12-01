@@ -111,18 +111,27 @@ function isBindAddressAuthority(hostUrl: URL, bindHost: string | undefined): boo
 }
 
 /**
+ * Whether the request-source policy checks the browser's Origin and Fetch-Metadata markers. `ignore` serves public
+ * reads that a page on another site or a sandboxed document makes; the Host fence still applies.
+ */
+export type BrowserMarkerPolicy = 'check' | 'ignore'
+
+/**
  * Decide whether one request satisfies the deployment's source policy.
  * @param request - Node HTTP or Fetch request facts (headers).
  * @param trustedHosts - non-loopback authorities this deployment serves: exact `host:port`, or port-less `host` matching any port.
  * @param bindHost - the listener's own bind IP literal, accepted on any port independently of `trustedHosts`.
  * @param protocol - listener protocol for default Host ports; HTTP when no Web carrier is mounted.
- * @returns true when the Host is ours (loopback, the bind address, or trusted) and any attached browser markers are same-origin.
+ * @param markers - whether attached browser markers must be same-origin.
+ * @returns true when the Host is ours (loopback, the bind address, or trusted) and, unless `markers` is `ignore`, any
+ *   attached browser markers are same-origin.
  */
 export function isTrustedApiRequest(
   request: ConnectionTrustRequest,
   trustedHosts: readonly string[],
   bindHost?: string,
   protocol: 'http:' | 'https:' = 'http:',
+  markers: BrowserMarkerPolicy = 'check',
 ): boolean {
   // Host fence (DNS-rebinding defense), applied to every request: the browser
   // fills Host from the URL it believes it is talking to, so a rebound page
@@ -138,6 +147,7 @@ export function isTrustedApiRequest(
   if (!isLoopbackHostname(hostUrl.hostname)
     && !isTrustedAuthority(hostUrl, trustedHosts, protocol)
     && !isBindAddressAuthority(hostUrl, bindHost)) return false
+  if (markers === 'ignore') return true
   // Cross-site fence: modern browsers label the initiator relationship on
   // every fetch; an explicit cross-site marker is refused regardless of Origin.
   if (header(request.headers, 'sec-fetch-site') === 'cross-site') return false

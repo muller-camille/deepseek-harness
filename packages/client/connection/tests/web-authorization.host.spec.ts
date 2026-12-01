@@ -42,6 +42,36 @@ it('checks anonymous route sources without authenticating their credentials', as
   expect(handler.mock.calls[0]?.[2]).toBeUndefined()
 })
 
+function statusOf(url: string, headers: Record<string, string>, method = 'GET'): Promise<number | undefined> {
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(url, { headers, method }, (response) => {
+      response.resume()
+      response.once('end', () => { resolve(response.statusCode) })
+    })
+    request.once('error', reject)
+    request.end()
+  })
+}
+
+it('admits cross-site and opaque-origin public reads while still checking the Host', async () => {
+  const { ctx, origin } = await mounted()
+  const authenticate = vi.fn(() => ctx.connection.browserPeer)
+  ctx.connection.authentication.register({ authenticate })
+  const handler = vi.fn<WebRoute['handler']>((_request, response) => { response.end('shared') })
+  ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/shared', auth: 'public', handler }))
+  for (const method of ['GET', 'HEAD']) {
+    for (const headers of [{ origin: 'null' }, { origin: 'http://elsewhere.example' }, { 'sec-fetch-site': 'cross-site' }]) {
+      expect(await statusOf(`${origin}/shared`, headers, method)).toBe(200)
+    }
+  }
+  expect(await statusOf(`${origin}/shared`, { host: 'untrusted.example' })).toBe(403)
+  expect(await statusOf(`${origin}/shared`, { origin: 'null' }, 'POST')).toBe(403)
+  expect(await statusOf(`${origin}/shared`, { 'sec-fetch-site': 'cross-site' }, 'POST')).toBe(403)
+  expect(await statusOf(`${origin}/shared`, {}, 'POST')).toBe(200)
+  expect(authenticate).not.toHaveBeenCalled()
+  expect(handler.mock.calls.every(call => call[2] === undefined)).toBe(true)
+})
+
 it('authenticates once and passes the selected Peer to shared and custom RPC routes', async () => {
   const { ctx, origin } = await mounted()
   const peer = ctx.connection.createPeer({ principal: { kind: 'owner' } })

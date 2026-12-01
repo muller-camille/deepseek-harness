@@ -1,0 +1,12 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="8" width="24" height="20" rx="3.5" fill="url(#authentication-ldap-panel)" fill-opacity="0.85" />
+  <circle cx="15" cy="16.5" r="3" stroke="#FFFFFF" stroke-width="2" />
+  <path d="M10 24.5C10.6 21.9 12.6 20.5 15 20.5C17.4 20.5 19.4 21.9 20 24.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+  <path d="M22.5 15.5H26M22.5 19H26M22.5 22.5H25" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+  <defs>
+    <linearGradient id="authentication-ldap-panel" x1="18" y1="8" x2="18" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9AE6B4" />
+      <stop offset="1" stop-color="#2F9E6B" />
+    </linearGradient>
+  </defs>
+</svg>

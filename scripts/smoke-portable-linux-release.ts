@@ -121,7 +121,8 @@ async function sessionLogs(home: string): Promise<string> {
 }
 
 function expectIncludes(label: string, text: string, expected: string): void {
-  if (!text.includes(expected)) throw new Error(`smoke-portable-linux-release: ${label} lacks ${JSON.stringify(expected)}:\n${text.slice(0, 2000)}`)
+  // The end of a Session log holds the tool results and the final answer.
+  if (!text.includes(expected)) throw new Error(`smoke-portable-linux-release: ${label} lacks ${JSON.stringify(expected)}:\n${text.slice(-4000)}`)
   console.log(`smoke-portable-linux-release: ${label} contains ${JSON.stringify(expected)}`)
 }
 
@@ -168,9 +169,9 @@ export async function smokePortableLinuxRelease(argv: string[]): Promise<void> {
     const uid = process.getuid?.() ?? 0
     await run('docker', [
       'run', '--rm', '--network', 'host',
-      // Docker's default seccomp profile and /proc masking block the user namespace and procfs mount
-      // that bubblewrap creates on a RHEL host.
-      '--security-opt', 'seccomp=unconfined', '--security-opt', 'systempaths=unconfined',
+      // Docker's default seccomp and AppArmor profiles and its /proc masking block the user namespace,
+      // mounts, and procfs mount that bubblewrap creates on a RHEL host.
+      '--security-opt', 'seccomp=unconfined', '--security-opt', 'apparmor=unconfined', '--security-opt', 'systempaths=unconfined',
       '-v', `${dirname(archive)}:/release:ro`, '-v', `${home}:/dsh-home`, '-v', `${out}:/out`,
       '-e', `SMOKE_UID=${uid === 0 ? 1000 : uid}`, '-e', `ARCHIVE=${basename(archive)}`, '-e', `NAME=${name}`,
       '-e', `WEB_PORT=${await freePort()}`, '-e', 'DSH_HOME=/dsh-home', '-e', 'DSH_TELEMETRY_DISABLED=1',

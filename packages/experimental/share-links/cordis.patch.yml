@@ -1,0 +1,4 @@
+# Opt-in read-only share links. Shipped profiles do not include this layer.
+- insert:
+    - id: share-links
+      name: '@deepseek-ai/dsh-share-links'

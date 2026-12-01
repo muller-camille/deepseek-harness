@@ -31,3 +31,4 @@ Reachability is the webserver binding's policy (`host`; [Bind one concrete Web a
 - A non-loopback listener accepts its own bind IP directly ([Bind one concrete Web address](2026-09-19-concrete-web-bind-address.md)); other remote authorities require configured trust. Every accepted authority still requires browser authentication. `--trusted-host` extends only the Host/Origin fence and grants no identity.
 - Clients must label POST bodies `application/json` (ours always did; raw-fetch tests gained the header).
 - Host and Origin remain request-routing evidence only. The process token and signed cookie establish the browser identity used by every Host method.
+- `public` routes are the one exception to the Origin and Fetch-Metadata checks: their GET and HEAD requests pass the Host check only ([A `public` route policy for anonymous shared reads](2026-11-30-public-read-route-policy.md)).

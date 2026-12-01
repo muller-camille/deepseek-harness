@@ -459,6 +459,42 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-attachment-local -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-authentication-ldap -->
+<a id="deepseek-aidsh-authentication-ldap"></a>
+
+## `@deepseek-ai/dsh-authentication-ldap`
+
+- `inject`: `connection` · `connection.authentication` · `credentials` · `webServer`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/experimental/authentication-ldap/src/index.ts:31`](../packages/experimental/authentication-ldap/src/index.ts)
+
+```ts config-catalog
+/** LDAP sign-in policy; the volatile fields can be edited on the Plugins page. */
+export interface Config {
+  /** Directory server, `ldap://host[:port]` or `ldaps://host[:port]`. */
+  readonly url: Volatile<string>
+  /** Upgrade an `ldap://` connection with StartTLS before any password is sent. @default false */
+  readonly startTls: Volatile<boolean>
+  /** Distinguished name of the read-only service account that searches for users. */
+  readonly bindDn: Volatile<string>
+  /** Credential reference holding the service account's password. @default 'LDAP_BIND_PASSWORD' */
+  readonly bindPasswordEnv: Volatile<string>
+  /** Search base for user entries. */
+  readonly baseDn: Volatile<string>
+  /** Search filter with `{username}` placeholders. @default '(uid={username})' */
+  readonly userFilter: Volatile<string>
+  /** Usernames that may sign in, compared without regard to case. */
+  readonly allowedUsers: Volatile<string[]>
+  /** Budget for connecting to the directory and for each operation, in milliseconds. @default 10000 */
+  readonly timeoutMs: Volatile<number>
+  /** Delay before answering a failed sign-in, in milliseconds. @default 1000 */
+  readonly failureDelayMs: number
+  /** Absolute session lifetime in days. @default 30 */
+  readonly cookieMaxAgeDays: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-authentication-ldap -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-bash-local -->
 <a id="deepseek-aidsh-bash-local"></a>
 
@@ -2421,7 +2457,7 @@ export interface Config {
 
 ## `@deepseek-ai/dsh-host-webserver`
 
-- `source`: [`packages/host/webserver/src/index.ts:171`](../packages/host/webserver/src/index.ts)
+- `source`: [`packages/host/webserver/src/index.ts:177`](../packages/host/webserver/src/index.ts)
 
 ```ts config-catalog
 /** Web server listen, TLS, and response-compression config. */
@@ -4408,6 +4444,27 @@ export interface Config extends SessionTitleLlmConfig {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-session-title-first-prompt-llm -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-share-links -->
+<a id="deepseek-aidsh-share-links"></a>
+
+## `@deepseek-ai/dsh-share-links`
+
+- `inject`: `webServer` · `connection` · `storageDomain`
+- `source`: [`packages/experimental/share-links/src/index.ts:37`](../packages/experimental/share-links/src/index.ts)
+
+```ts config-catalog
+/** Share page policy. */
+export interface Config {
+  /** Delay between an open conversation page's checks for new messages, in milliseconds. @default 3000 */
+  readonly liveRefreshMs?: number
+  /** Most entries one folder listing shows. @default 1000 */
+  readonly maxListingEntries?: number
+  /** Largest Markdown file rendered as a page; a larger one is served as text. @default 4194304 */
+  readonly maxRenderedMarkdownBytes?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-share-links -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-shell-env -->
 <a id="deepseek-aidsh-shell-env"></a>

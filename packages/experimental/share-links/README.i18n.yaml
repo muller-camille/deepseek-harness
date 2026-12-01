@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/share-links/README.md
+/:
+  en: ff85449ac88ad316
+  zh: ce6fe21b63d3638b
+/deepseek-ai-dsh-share-links:
+  en: 36347d76b3f58a79
+  zh: 7435bf68de1ef1e8
+/deepseek-ai-dsh-share-links/summary:
+  en: f07f6d5993cb4868
+  zh: a3f8e9fbf53edbcb
+/deepseek-ai-dsh-share-links/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: ea2227f28624a0e6
+/deepseek-ai-dsh-share-links/use-this-package:
+  en: 98be9415c709f94f
+  zh: 062af45666533e39
+/deepseek-ai-dsh-share-links/use-this-package/share-a-conversation-file-or-folder:
+  en: 867a0de19f684085
+  zh: 705118b3db624f7a
+/deepseek-ai-dsh-share-links/use-this-package/what-a-viewer-sees:
+  en: 848f12f4b8fa3560
+  zh: 4ef27014c7c59f14
+/deepseek-ai-dsh-share-links/use-this-package/who-can-open-a-link:
+  en: 066f260aff26ac26
+  zh: 58c4b3245269e3df
+/deepseek-ai-dsh-share-links/use-this-package/what-a-shared-page-cannot-do:
+  en: d646b44c952cb1c0
+  zh: 6d1c28e228b30113
+/deepseek-ai-dsh-share-links/use-this-package/configuration:
+  en: 6f2bf04e04ab9d46
+  zh: a2929793bb314aed
+/deepseek-ai-dsh-share-links/understand-the-implementation:
+  en: 3cd756da3cbfd16d
+  zh: 396a4191f3cfee46
+/deepseek-ai-dsh-share-links/further-exploration:
+  en: 6fe484942c800142
+  zh: bb782cdd09fc9dc5
+/deepseek-ai-dsh-share-links/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-share-links/model-experience/share-links:
+  en: a5202c850c139198
+  zh: 689613f0d4871e13
+/deepseek-ai-dsh-share-links/model-experience/share-links/what-the-model-sees:
+  en: d8667fa8d9049cdd
+  zh: 0224f24c3f7bae1f
+/deepseek-ai-dsh-share-links/model-experience/share-links/token-effect:
+  en: 843979cce98fe115
+  zh: 262bceb2ae49f3dd
+/deepseek-ai-dsh-share-links/model-experience/share-links/kv-cache-effect:
+  en: 52ec19fc52ba3d44
+  zh: e5200a43cfa87eee
+/deepseek-ai-dsh-share-links/known-limitations-and-deferred-work:
+  en: 69e0a933e2ea27cc
+  zh: 6714f304b7ffe116
+/deepseek-ai-dsh-share-links/known-limitations-and-deferred-work/dev-note:
+  en: 9e21a93f900251df
+  zh: 4ab2db93e7b4f551

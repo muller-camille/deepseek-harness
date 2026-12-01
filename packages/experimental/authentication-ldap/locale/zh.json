@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "LDAP 登录",
+    "description": "使用目录账号登录 Web UI，代替令牌链接。"
+  }
+}

@@ -18,7 +18,7 @@ kind: "package-library"
 
 ## 使用此包
 
-首次发布使用 [Publish Desktop](../../.github/workflows/desktop-publish.yml)，已发布版本使用 [Rollout & Website](../../.github/workflows/desktop-rollout.yml)。工作流负责操作输入、运行器路由、凭据和审批步骤。放量仅安装此 workspace 的生产依赖，并禁用生命周期脚本；从此包目录使用 Node 调用入口，避免 pnpm 自动修复依赖。
+首次发布使用 Publish Desktop（上游 `desktop-publish.yml`，此 fork 未包含），已发布版本使用 Rollout & Website（上游 `desktop-rollout.yml`，此 fork 未包含）。工作流负责操作输入、运行器路由、凭据和审批步骤。放量仅安装此 workspace 的生产依赖，并禁用生命周期脚本；从此包目录使用 Node 调用入口，避免 pnpm 自动修复依赖。
 
 无依赖预检在安装之前运行，其可执行回归检查为：
 

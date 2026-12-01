@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/process/2026-09-06-python-runtime-windows-hosted.md
+2026-09-06-python-runtime-windows-hosted.md: a6a8d8374f3174f515ac45a26ece32357bad99fb
+2026-09-06-python-runtime-windows-hosted.zh.md: 07c927131367852d9e26354322e434d6cb30ec3f

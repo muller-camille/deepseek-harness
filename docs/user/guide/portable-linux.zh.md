@@ -100,6 +100,27 @@ dsh --profile headless "Summarize this repository"
 
 设置好密码变量后启动 `dsh`，例如 `ORACLE_PASSWORD=... KIBANA_PASSWORD=... dsh web --no-open`；主机使用 HTTP 代理时，把这三台主机加入 `no_proxy`。请使用只能读取的数据库和 Kibana 账号。[MediaWiki](../../../packages/experimental/mediawiki/README.zh.md)、[Oracle](../../../packages/experimental/oracle-db/README.zh.md) 和 [Kibana](../../../packages/experimental/kibana/README.zh.md) 参考文档介绍了全部设置和限制。
 
+## 分享只读链接
+
+默认关闭的**只读分享链接**插件可以为对话、文件或文件夹生成链接，能访问你的 `dsh web` 服务器的任何人无需登录即可打开。在**插件**中开启它，然后在对话的**更多操作**菜单中，或在**工作区文件**中文件或文件夹的上下文菜单中选择**分享只读链接**。对话页面会在新消息到达时显示它们；含有 `index.html` 的文件夹（例如生成的图表或网站）会以网站形式打开。在同一对话框中点击**停止分享**即可撤销链接。
+
+链接使用你打开 dsh 时的地址，因此通过 SSH 隧道从 `http://127.0.0.1:3080` 复制的链接只能在那台机器上使用。要与同事分享，请在他们能访问的地址上启动 Web UI，例如 `dsh web --no-open --host 192.0.2.10`，并从 `http://192.0.2.10:3080` 复制链接。页面只来自你的 dsh 服务器，不会上传到任何地方。[分享链接参考](../../../packages/experimental/share-links/README.zh.md)介绍了每种页面显示的内容及其限制。
+
+## 使用 LDAP 登录代替令牌链接
+
+默认关闭的 **LDAP 登录**插件会用登录页面代替输出的令牌链接，并在你的目录中校验用户名和密码。把它的设置写入 `~/.dsh/profiles/web/cordis.patch.yml`，以 `LDAP_BIND_PASSWORD` 保存服务账号的密码，然后在**插件**中开启它：
+
+```yaml
+- id: authentication-ldap
+  config:
+    url: ldap://ldap.corp.example:389
+    bindDn: cn=dsh-reader,ou=services,dc=corp,dc=example
+    baseDn: ou=people,dc=corp,dc=example
+    allowedUsers: [alice, bob]
+```
+
+不带令牌打开 Web UI 地址，用列出的账号登录，然后在同一文件中写入 `- id: authentication-token` 和 `disabled: true` 并重启 dsh，以关闭令牌链接。允许的用户和目录设置仍可在**插件 → LDAP 登录**中编辑；移除用户会让其立即退出登录。每个允许的用户都拥有完整的所有者权限；使用 `ldap://` 时，密码会以未加密的形式在网络上传输。[LDAP 登录参考](../../../packages/experimental/authentication-ldap/README.zh.md)介绍了 Active Directory 过滤器、StartTLS 和恢复方法。
+
 ## 使用你自己的 Chrome 浏览
 
 通过随附的浏览器扩展，Agent 可以在你计算机上的 Chrome 中使用你的已登录会话打开、读取和操作网页。扩展经由 Web UI 标签页连接，因此你的计算机上不会监听任何端口。

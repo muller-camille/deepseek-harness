@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Inicio de sesión LDAP",
+    "description": "Inicia sesión en la interfaz web con cuentas del directorio en lugar del enlace con token."
+  }
+}

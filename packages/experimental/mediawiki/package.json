@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-mediawiki",
   "description": "Experimental tools that search and read a MediaWiki site, such as a local Wikipedia mirror, through its api.php",
-  "version": "0.2.3-alpha.2",
+  "version": "0.2.3-alpha.3",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

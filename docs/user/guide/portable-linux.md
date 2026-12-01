@@ -100,6 +100,27 @@ Three experimental plugins give the agent read-only access to systems on your ne
 
 Start `dsh` with the password variables set, for example `ORACLE_PASSWORD=... KIBANA_PASSWORD=... dsh web --no-open`, and list the three hosts in `no_proxy` when the host uses an HTTP proxy. Use database and Kibana accounts that can only read. The [MediaWiki](../../../packages/experimental/mediawiki/README.md), [Oracle](../../../packages/experimental/oracle-db/README.md), and [Kibana](../../../packages/experimental/kibana/README.md) references describe every setting and limit.
 
+## Share read-only links
+
+The **Read-only share links** plugin, off by default, gives a conversation, a file, or a folder a link that anyone who can reach your `dsh web` server can open without signing in. Switch it on in **Plugins**, then choose **Share read-only link** from a conversation's **More actions** menu or from the context menu of a file or folder in **Workspace files**. A conversation page shows new messages as they arrive; a folder with an `index.html`, such as a generated chart or website, opens as a site. **Stop sharing** in the same dialog revokes the link.
+
+The link uses the address you opened dsh at, so a link copied over an SSH tunnel from `http://127.0.0.1:3080` works only on that machine. To share with colleagues, start the Web UI on an address they can reach, for example `dsh web --no-open --host 192.0.2.10`, and copy links from `http://192.0.2.10:3080`. The pages come from your dsh server only; nothing is uploaded anywhere. The [share links reference](../../../packages/experimental/share-links/README.md) describes what each page shows and its limits.
+
+## Sign in with LDAP instead of the token link
+
+The **LDAP sign-in** plugin, off by default, replaces the printed token link with a sign-in page that checks usernames and passwords against your directory. Add its settings to `~/.dsh/profiles/web/cordis.patch.yml`, store the service account's password as `LDAP_BIND_PASSWORD`, and switch it on in **Plugins**:
+
+```yaml
+- id: authentication-ldap
+  config:
+    url: ldap://ldap.corp.example:389
+    bindDn: cn=dsh-reader,ou=services,dc=corp,dc=example
+    baseDn: ou=people,dc=corp,dc=example
+    allowedUsers: [alice, bob]
+```
+
+Open the Web UI address without a token, sign in with a listed account, then turn the token link off with `- id: authentication-token` and `disabled: true` in the same file and restart dsh. The allowed users and directory settings stay editable under **Plugins → LDAP sign-in**; removing a user signs that user out at once. Every allowed user has full owner access, and with `ldap://` passwords cross the network unencrypted. The [LDAP sign-in reference](../../../packages/experimental/authentication-ldap/README.md) covers Active Directory filters, StartTLS, and recovery.
+
 ## Browse with your own Chrome
 
 The agent can open, read, and operate pages in the Chrome on your computer, with your signed-in sessions, through the bundled browser extension. The extension connects through the Web UI tab, so nothing listens on your computer.

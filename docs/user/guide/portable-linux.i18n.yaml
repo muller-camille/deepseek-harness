@@ -23,6 +23,12 @@
 /run-the-portable-linux-release/connect-to-your-wiki-oracle-and-kibana:
   en: 15d76bdf0b166145
   zh: 10ce1f6da0661fef
+/run-the-portable-linux-release/share-read-only-links:
+  en: c3722db036ed5ad9
+  zh: ac2859a4616b6616
+/run-the-portable-linux-release/sign-in-with-ldap-instead-of-the-token-link:
+  en: 60b1a158bd8bd348
+  zh: 1145d79ae02061fd
 /run-the-portable-linux-release/browse-with-your-own-chrome:
   en: 0d6c4963557b381c
   zh: 4f543e5ea63eff88

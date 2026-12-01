@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "LDAP sign-in",
+    "description": "Sign in to the Web UI with directory accounts instead of the token link."
+  }
+}
