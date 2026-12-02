@@ -164,7 +164,7 @@ pi-ai 检查会在内存中重新生成预期元数据。数据过期时，检�
 
 ### CI 门禁
 
-keyless [CI 工作流](../.github/workflows/ci.yml) 在标准 GitHub 托管的 `ubuntu-24.04` 运行器上将独立门禁分组到若干宽粒度 lane，并在受支持的 Node 版本上运行一组较小的兼容性检查。产物消费方在各自 lane 内等待一次 build。覆盖率分区复用文件耗时，在配置的 worker 上限内均衡工作量。Python 检查运行在独立的 [CI Python 工作流](../.github/workflows/ci-python.yml)中，可单独重新运行；[便携 Linux 工作流](../.github/workflows/portable-linux-release.yml)在每个拉取请求上构建两个便携归档，并在 RHEL 8.10 上对它们进行冒烟测试。必需 benchmark 在各自的 job 中运行；[benchmark 运行器说明](../benchmarks/AGENTS.md)拥有路由及 job 超时。没有工作流调用外部模型 API：真实 API e2e 只在本地使用密钥运行。当前门禁和 job 清单以 [scripts/run-gates.ts](../scripts/run-gates.ts) 和工作流文件为准。
+keyless [CI 工作流](../.github/workflows/ci.yml) 在标准 GitHub 托管的 `ubuntu-24.04` 运行器上将独立门禁分组到若干宽粒度 lane，并在受支持的 Node 版本上运行一组较小的兼容性检查。产物消费方在各自 lane 内等待一次 build。覆盖率分区复用文件耗时，在配置的 worker 上限内均衡工作量。Python 检查运行在独立的 [CI Python 工作流](../.github/workflows/ci-python.yml)中，可单独重新运行；[便携 Linux 工作流](../.github/workflows/portable-linux-release.yml)在每个拉取请求上构建两个便携归档，并在 RHEL 8.10 上对它们进行冒烟测试；每次推送到 `master` 时还会把它们发布为 GitHub 预发布版本。必需 benchmark 在各自的 job 中运行；[benchmark 运行器说明](../benchmarks/AGENTS.md)拥有路由及 job 超时。没有工作流调用外部模型 API：真实 API e2e 只在本地使用密钥运行。当前门禁和 job 清单以 [scripts/run-gates.ts](../scripts/run-gates.ts) 和工作流文件为准。
 
 不带凭据的 dsh 依赖布局检查与 dsh/vendor 打包演练在每个拉取请求和 master 推送上于 `ubuntu-24.04` 运行。此 fork 不发布 npm 包。
 

@@ -6,7 +6,7 @@
 
 ## 1. 下载并解压
 
-从发布页面下载 `dsh-<version>-linux-x64.tar.gz` 和 `dsh-<version>-linux-x64.tar.gz.sha256`，然后在你拥有的目录中校验并解压归档。整个过程不需要 root 权限。
+从发布页面下载 `dsh-<version>-linux-x64.tar.gz` 和 `dsh-<version>-linux-x64.tar.gz.sha256`，然后在你拥有的目录中校验并解压归档。整个过程不需要 root 权限。每个合并进 `master` 的变更都会发布一个标签为 `portable-linux-v<version>-<commit>` 的预发布版本；最新的一个包含最新的变更。
 
 ```sh
 sha256sum -c dsh-<version>-linux-x64.tar.gz.sha256

@@ -6,7 +6,7 @@ The portable Linux release runs DeepSeek Harness on x86_64 Linux hosts with glib
 
 ## 1. Download and extract
 
-Download `dsh-<version>-linux-x64.tar.gz` and `dsh-<version>-linux-x64.tar.gz.sha256` from the release page, then verify and extract the archive in a directory you own. No root access is required.
+Download `dsh-<version>-linux-x64.tar.gz` and `dsh-<version>-linux-x64.tar.gz.sha256` from the release page, then verify and extract the archive in a directory you own. No root access is required. Each change merged into `master` publishes a pre-release tagged `portable-linux-v<version>-<commit>`; the newest one carries the latest changes.
 
 ```sh
 sha256sum -c dsh-<version>-linux-x64.tar.gz.sha256

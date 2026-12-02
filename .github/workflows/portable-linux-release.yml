@@ -3,16 +3,19 @@ name: Release (portable Linux)
 # Builds the portable Linux archives described in docs/user/guide/portable-linux.md, the standard one
 # and the local-only one that contacts no DeepSeek-operated service, smoke-tests both on RHEL 8.10
 # (UBI 8) without Node.js, and attaches them to a GitHub release. Pull requests build and smoke-test
-# without publishing. Pushing the portable-linux-v<version> tag publishes; a manual dispatch validates
-# any ref and publishes only from that tag.
+# without publishing. Every push to master, such as a merged pull request, publishes a pre-release
+# tagged portable-linux-v<version>-<short commit>; the workflow creates that tag. Pushing the
+# portable-linux-v<version> tag publishes a release under that tag. A manual dispatch validates any
+# ref and publishes only from master or that tag.
 on:
   pull_request:
   push:
+    branches: [master]
     tags: ['portable-linux-v*']
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the verified archives to a GitHub release. Must run from the matching portable-linux-v<version> tag.
+        description: Publish the verified archives to a GitHub release. Must run from master or the matching portable-linux-v<version> tag.
         type: boolean
         required: true
         default: false
@@ -35,23 +38,31 @@ jobs:
     timeout-minutes: 60
     outputs:
       version: ${{ steps.version.outputs.version }}
+      release-tag: ${{ steps.version.outputs.release-tag }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - name: Resolve version and validate the publication tag
+      # master publishes under a tag named after the version and commit; a tag publishes under itself.
+      - name: Resolve version and the release tag
         id: version
         env:
           PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
         run: |
           set -euo pipefail
           version="$(jq -r .version package.json)"
-          if [ "$PUBLISH" = true ] && { [ "$GITHUB_REF_TYPE" != tag ] || [ "$GITHUB_REF_NAME" != "portable-linux-v$version" ]; }; then
-            echo "::error::Publication requires the portable-linux-v$version tag, got $GITHUB_REF_TYPE $GITHUB_REF_NAME."
+          case "$GITHUB_REF" in
+            refs/heads/master) release_tag="portable-linux-v$version-${GITHUB_SHA:0:7}" ;;
+            "refs/tags/portable-linux-v$version") release_tag="$GITHUB_REF_NAME" ;;
+            *) release_tag='' ;;
+          esac
+          if [ "$PUBLISH" = true ] && [ -z "$release_tag" ]; then
+            echo "::error::Publication requires master or the portable-linux-v$version tag, got $GITHUB_REF_TYPE $GITHUB_REF_NAME."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release-tag=$release_tag" >> "$GITHUB_OUTPUT"
 
       - uses: pnpm/action-setup@v5.0.0
         with:
@@ -134,15 +145,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ needs.build.outputs.release-tag }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           set -euo pipefail
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            flags=(--verify-tag --title "DeepSeek Harness $VERSION for Linux x64 (portable)")
+            title="DeepSeek Harness $VERSION for Linux x64 (portable)"
+            [ "$RELEASE_TAG" = "portable-linux-v$VERSION" ] || title="DeepSeek Harness $VERSION (${GITHUB_SHA:0:7}) for Linux x64 (portable)"
+            # An existing tag keeps its commit; a missing one is created at the built commit.
+            flags=(--target "$GITHUB_SHA" --title "$title")
             case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
             cat > notes.md <<EOF
-          Portable DeepSeek Harness $VERSION for x86_64 Linux with glibc 2.28 or newer, including Red Hat Enterprise Linux 8.10. It needs no Node.js or system packages.
+          Portable DeepSeek Harness $VERSION for x86_64 Linux with glibc 2.28 or newer, including Red Hat Enterprise Linux 8.10, built from commit $GITHUB_SHA. It needs no Node.js or system packages.
 
           \`\`\`sh
           sha256sum -c dsh-$VERSION-linux-x64.tar.gz.sha256
