@@ -1,5 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import * as yaml from 'js-yaml'
 import { describe, expect, it } from 'vitest'
 
@@ -86,7 +88,7 @@ describe('fork CI workflows', () => {
     expect(runs.indexOf('bash scripts/prepare-ci-bubblewrap.sh')).toBeLessThan(runs.indexOf('pnpm run check:node-compat'))
   })
 
-  it('builds and smoke-tests the portable Linux archives on pull requests without publishing them', () => {
+  it('builds and smoke-tests the portable Linux archives on pull requests and publishes them from master and release tags', () => {
     const workflow = loadWorkflow('.github/workflows/portable-linux-release.yml')
     if (!isRecord(workflow.on)) throw new TypeError('portable-linux-release.yml must define its events')
     const jobs = workflowJobs('portable-linux-release.yml')
@@ -95,14 +97,62 @@ describe('fork CI workflows', () => {
     const runs = steps.map(step => isRecord(step) && typeof step.run === 'string' ? step.run : '')
 
     expect(Object.keys(workflow.on).sort()).toEqual(['pull_request', 'push', 'workflow_dispatch'])
-    expect(workflow.on.push).toEqual({ tags: ['portable-linux-v*'] })
+    expect(workflow.on.push).toEqual({ branches: ['master'], tags: ['portable-linux-v*'] })
     expect(runs.filter(run => run.includes('scripts/smoke-portable-linux-release.ts'))).toHaveLength(1)
     expect(runs.find(run => run.includes('scripts/smoke-portable-linux-release.ts'))).toContain('-linux-x64-local.tar.gz')
     expect(jobs.build?.permissions).toBeUndefined()
     expect(jobs.publish?.if).toBe("github.event_name == 'push' || inputs.publish")
     expect(jobs.publish?.permissions).toEqual({ contents: 'write' })
   })
+
+  it.each([
+    ['a master push', { GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/master', GITHUB_REF_NAME: 'master', GITHUB_REF_TYPE: 'branch', PUBLISH: 'true' }, 'portable-linux-v1.2.3-alpha.4-0123456'],
+    ['the version tag', { GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/portable-linux-v1.2.3-alpha.4', GITHUB_REF_NAME: 'portable-linux-v1.2.3-alpha.4', GITHUB_REF_TYPE: 'tag', PUBLISH: 'true' }, 'portable-linux-v1.2.3-alpha.4'],
+    ['a pull request', { GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF: 'refs/pull/7/merge', GITHUB_REF_NAME: '7/merge', GITHUB_REF_TYPE: 'branch', PUBLISH: 'false' }, ''],
+    ['an unpublished dispatch from another branch', { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/topic', GITHUB_REF_NAME: 'topic', GITHUB_REF_TYPE: 'branch', PUBLISH: 'false' }, ''],
+  ])('resolves the release tag of %s', (_name, env, releaseTag) => {
+    const result = runVersionStep(env)
+
+    expect(result.status, result.log).toBe(0)
+    expect(result.outputs).toEqual({ version: '1.2.3-alpha.4', 'release-tag': releaseTag })
+  })
+
+  it.each([
+    ['a tag for another version', { GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/portable-linux-v1.2.2', GITHUB_REF_NAME: 'portable-linux-v1.2.2', GITHUB_REF_TYPE: 'tag', PUBLISH: 'true' }],
+    ['a published dispatch from another branch', { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/topic', GITHUB_REF_NAME: 'topic', GITHUB_REF_TYPE: 'branch', PUBLISH: 'true' }],
+  ])('refuses to publish from %s', (_name, env) => {
+    const result = runVersionStep(env)
+
+    expect(result.status).toBe(1)
+    expect(result.log).toContain('Publication requires master or the portable-linux-v1.2.3-alpha.4 tag')
+  })
 })
+
+/** Run the portable release workflow's version step in a scratch checkout of version 1.2.3-alpha.4. */
+function runVersionStep(env: Record<string, string>): { status: number | null; log: string; outputs: Record<string, string> } {
+  const steps = workflowJobs('portable-linux-release.yml').build?.steps
+  if (!Array.isArray(steps)) throw new TypeError('portable-linux-release.yml must define build steps')
+  const step: unknown = steps.find(candidate => isRecord(candidate) && candidate.id === 'version')
+  if (!isRecord(step) || typeof step.run !== 'string') throw new TypeError('portable-linux-release.yml must define the version step')
+  const checkout = mkdtempSync(join(tmpdir(), 'dsh-portable-version-'))
+  try {
+    writeFileSync(join(checkout, 'package.json'), JSON.stringify({ version: '1.2.3-alpha.4' }))
+    const output = join(checkout, 'github-output')
+    writeFileSync(output, '')
+    const result = spawnSync('bash', ['-e', '-c', step.run], {
+      cwd: checkout,
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH, GITHUB_OUTPUT: output, GITHUB_SHA: '0123456789abcdef0123456789abcdef01234567', ...env },
+    })
+    const outputs = Object.fromEntries(readFileSync(output, 'utf8').split('\n').filter(line => line !== '').map((line) => {
+      const separator = line.indexOf('=')
+      return [line.slice(0, separator), line.slice(separator + 1)]
+    }))
+    return { status: result.status, log: result.stdout + result.stderr, outputs }
+  } finally {
+    rmSync(checkout, { recursive: true, force: true })
+  }
+}
 
 describe('bubblewrap preparation script', () => {
   it('pins bubblewrap to a recorded Launchpad build and excludes Ubuntu pool downloads', () => {
