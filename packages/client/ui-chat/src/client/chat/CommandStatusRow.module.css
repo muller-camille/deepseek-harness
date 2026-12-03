@@ -30,6 +30,13 @@
   white-space: nowrap;
 }
 
+/* Each progress entry renders one inline element; the slot anchor between them uses display: contents. */
+.progress > * > *::before {
+  content: '·';
+  padding: 0 6px;
+  color: var(--dsw-alias-label-caption);
+}
+
 .summary[data-error],
 .body[data-error] {
   color: var(--dsw-alias-state-error-primary);

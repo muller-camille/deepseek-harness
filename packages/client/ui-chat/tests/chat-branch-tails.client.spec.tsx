@@ -20,6 +20,7 @@ import { AssistantMarkdown } from '../src/client/chat/AssistantMarkdown.tsx'
 import { useDetailedPresentation } from './presentation-fixture.client.ts'
 import { unusedImageLoader } from './reasoning-component-fixture.tsx'
 import { createUserContentFixture } from './user-content-component-fixture.tsx'
+import { compactionRunningFactory } from './compaction-running-component-fixture.tsx'
 import { useDisclosure } from '../src/client/chat/use-disclosure.ts'
 import { useSearchableHidden } from '../src/client/chat/searchable-hidden.ts'
 import { ActivityPill, UsagePill, type StatPillProps } from '../src/client/chat/StatsPills.tsx'
@@ -887,23 +888,44 @@ describe('MessageItem arms', () => {
   ] as const)('renders automatic compaction progress %j', (progress, state, summary) => {
     const node = { data: { kind: 'compaction-progress', ...progress } }
     const view = render(<CompactionNodeView {...{ node, t } as ChatNodeViewProps<'compaction'>}
-      useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
+      renderFactorySlot={compactionRunningFactory(t)} useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
     expect(view.container.querySelector(`[data-state="${state}"]`)).toBeTruthy()
     expect(view.getByText(summary)).toBeTruthy()
   })
 
   it('counts how long a running automatic compaction has taken, from zero when the Host clock is ahead', () => {
     vi.useFakeTimers({ now: 1_252_000 })
+    const renderFactorySlot = compactionRunningFactory(t)
     const view = render(<CompactionNodeView {...{ node: { data: { kind: 'compaction-progress', status: 'running', startedAt: 1_000_000 } }, t } as ChatNodeViewProps<'compaction'>}
-      useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
+      renderFactorySlot={renderFactorySlot} useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
     expect(view.container.querySelector('[data-state="running"]')).toBeTruthy()
     expect(view.getByText(t('message.compaction.runningFor', { duration: '4分12秒' }))).toBeTruthy()
     act(() => { vi.advanceTimersByTime(1_000) })
     expect(view.getByText(t('message.compaction.runningFor', { duration: '4分13秒' }))).toBeTruthy()
 
     view.rerender(<CompactionNodeView {...{ node: { data: { kind: 'compaction-progress', status: 'running', startedAt: 9_000_000 } }, t } as ChatNodeViewProps<'compaction'>}
-      useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
+      renderFactorySlot={renderFactorySlot} useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
     expect(view.getByText(t('message.compaction.runningFor', { duration: '0秒' }))).toBeTruthy()
+  })
+
+  it('shows progress entries after the elapsed time on the running compaction row', () => {
+    vi.useFakeTimers({ now: 1_010_000 })
+    const owners: unknown[] = []
+    const renderFactorySlot = compactionRunningFactory(t, (owner) => {
+      owners.push(owner)
+      return <span data-slot="conversation.chat.compaction.progress"><span>reading 61,000 / 118,000 tokens</span></span>
+    })
+    const view = render(<CompactionNodeView {...{ node: { data: { kind: 'compaction-progress', status: 'running', startedAt: 1_000_000 } }, t } as ChatNodeViewProps<'compaction'>}
+      renderFactorySlot={renderFactorySlot} useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
+    const [progress, decorative] = view.getAllByText('reading 61,000 / 118,000 tokens')
+    expect(progress?.closest('[aria-hidden]')).toBeNull()
+    expect(progress?.closest('[class*="summary"]')?.textContent).toBe(
+      `${t('message.compaction.runningFor', { duration: '10秒' })}reading 61,000 / 118,000 tokens`)
+    expect(decorative?.closest('[aria-hidden]')).toBeTruthy()
+    act(() => { vi.advanceTimersByTime(1_000) })
+    expect(owners.length).toBeGreaterThan(0)
+    expect(owners.every(owner => owner === owners[0])).toBe(true)
+    expect(owners[0]).toEqual({ startedAt: 1_000_000 })
   })
 
   it('a compaction marker opens its summary seq in the Sidebar and never shows the framed checkpoint', () => {
