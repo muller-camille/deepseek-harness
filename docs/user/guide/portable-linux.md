@@ -72,6 +72,31 @@ Add your server in **Settings → Models → Add model provider → Custom model
 
 Start the Web UI with that variable set, for example `MY_SERVER_API_KEY=... dsh web --no-open`, then choose the model in the composer's model picker. [Configure models](./providers.md) covers the protocol, reasoning, and request-compatibility settings that self-hosted servers often need.
 
+## Long conversations on a slow model server
+
+When a conversation nears the model's context window, dsh compacts it: it asks the same model to summarize the older history, then continues with the summary. On a model served from CPUs a summary can take many minutes, because the server reads the whole conversation before it sends anything. The chat shows a **Compacting context for 4m10s…** row while it runs, so a slow compaction does not look stuck.
+
+Three settings in the provider entry from the previous section keep compaction working on such a server:
+
+```yaml
+- id: llm-pi-ai
+  config:
+    providers:
+      my-server:
+        apiKeyEnv: MY_SERVER_API_KEY
+        api: openai-completions
+        baseURL: http://model-host:8080/v1
+        streamIdleTimeoutMs: 3600000
+        timeoutMs: 7200000
+        models:
+          - id: my-model
+            contextWindow: 131072
+```
+
+- `contextWindow` must equal the context size the server was started with, such as llama.cpp's `-c` or the `n_ctx` that `GET /props` reports. A model entry without it uses the provider's `defaultContextWindow`, 1,000,000 tokens unless set, so compaction starts too late and the summary request itself exceeds the server's context.
+- `streamIdleTimeoutMs` is how long a request may stay silent, five minutes by default; reading 100,000 tokens on CPUs can take longer.
+- `timeoutMs` bounds the whole request, including a long summary written at CPU speed.
+
 ## Connect to your wiki, Oracle, and Kibana
 
 Three experimental plugins give the agent read-only access to systems on your network. Each is off by default. Add its settings to `~/.dsh/profiles/web/cordis.patch.yml`, then switch it on in **Plugins**:

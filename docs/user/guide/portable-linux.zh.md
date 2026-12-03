@@ -72,6 +72,31 @@ dsh --profile headless "Summarize this repository"
 
 设置该变量后启动 Web UI，例如 `MY_SERVER_API_KEY=... dsh web --no-open`，然后在输入框的模型选择器中选择该模型。[配置模型](./providers.zh.md)介绍了自托管服务器常需要的协议、推理和请求兼容性设置。
 
+## 在较慢的模型服务器上进行长对话
+
+当对话接近模型的上下文窗口时，dsh 会压缩对话：让同一个模型总结较早的历史，然后基于摘要继续。对于在 CPU 上运行的模型，一次摘要可能需要很多分钟，因为服务器要先读取整个对话才会发送任何内容。压缩进行期间，对话中会显示 **正在压缩，已用时 4分10秒…** 行，因此较慢的压缩不会看起来像卡住了。
+
+在这类服务器上，上一节提供方条目中的以下三个设置可以让压缩正常工作：
+
+```yaml
+- id: llm-pi-ai
+  config:
+    providers:
+      my-server:
+        apiKeyEnv: MY_SERVER_API_KEY
+        api: openai-completions
+        baseURL: http://model-host:8080/v1
+        streamIdleTimeoutMs: 3600000
+        timeoutMs: 7200000
+        models:
+          - id: my-model
+            contextWindow: 131072
+```
+
+- `contextWindow` 必须等于服务器启动时的上下文大小，例如 llama.cpp 的 `-c`，或 `GET /props` 报告的 `n_ctx`。没有该字段的模型条目使用提供方的 `defaultContextWindow`（未设置时为 1,000,000 个 token），因此压缩开始得太晚，摘要请求本身也会超出服务器的上下文。
+- `streamIdleTimeoutMs` 是请求可以保持无响应的时长，默认五分钟；在 CPU 上读取 100,000 个 token 可能需要更久。
+- `timeoutMs` 限制整个请求的时长，包括以 CPU 速度写出的长摘要。
+
 ## 连接你的 Wiki、Oracle 和 Kibana
 
 三个实验性插件让 Agent 以只读方式访问你网络中的系统。它们默认关闭。先把设置写入 `~/.dsh/profiles/web/cordis.patch.yml`，再在**插件**中开启：
