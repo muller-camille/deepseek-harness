@@ -37,6 +37,7 @@ import { ChatView } from './chat/ChatView.tsx'
 import { ChatFlow } from './chat/ChatFlow.tsx'
 import { registerChatNodeRenderers } from './chat/register-node-renderers.ts'
 import { UserContent } from './chat/UserContent.tsx'
+import { CompactionRunningRow } from './chat/CompactionRunningRow.tsx'
 import { ActivityPill, UsagePill } from './chat/StatsPills.tsx'
 import { registerConversationNodes } from './conversation-nodes/register.ts'
 import { registerFenceLayers } from './fence/register.ts'
@@ -197,6 +198,10 @@ export function apply(ctx: Context): void {
     name: 'conversation.chat.user.content', scope: 'session', locale: NS,
     children: { 'conversation.chat.user.images': { kind: 'single', scope: 'session' } },
   }, UserContent)
+  ctx.slots.registerFactory({
+    name: 'conversation.chat.compaction.running', scope: 'session', locale: NS,
+    children: { 'conversation.chat.compaction.progress': { kind: 'list', scope: 'session', inline: true } },
+  }, CompactionRunningRow)
 
   ctx.slots.inject('settings.general.group.display.item', () => ctx.slots.register({
     name: 'settings.general.group.display.item',

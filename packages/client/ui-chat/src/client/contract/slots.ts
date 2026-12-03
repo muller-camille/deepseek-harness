@@ -99,6 +99,20 @@ export interface ReasoningContentInput {
   readonly labels?: MarkdownLabels
 }
 
+/** Running compaction row input: its title and when the compaction started. */
+export interface CompactionRunningInput {
+  /** Localized row title. */
+  readonly title: string
+  /** `compaction/start` event time, or the `/compact` command's time for a manual compaction. */
+  readonly startedAt: number
+}
+
+/** Owner currency of one running compaction's progress entries. */
+export interface CompactionProgressOwnerProps {
+  /** When the running compaction started, on the Host clock; a reading taken before it belongs to an earlier compaction. */
+  readonly startedAt: number
+}
+
 /** Owner currency of one quota notice offered to the frame-wide chain. */
 export interface QuotaNoticeOwnerProps {
   /** Stable failure code retained in the Session log. */
@@ -426,6 +440,13 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       locale: 'chat'
       children: { 'conversation.chat.user.images': { kind: 'single'; scope: 'session' } }
     }
+    /** Running compaction row: the time since the compaction started, refreshed every second, then its progress entries. */
+    'conversation.chat.compaction.running': {
+      scope: 'session'
+      props: CompactionRunningInput
+      locale: 'chat'
+      children: { 'conversation.chat.compaction.progress': { kind: 'list'; scope: 'session'; inline: true } }
+    }
     /** Session-independent reasoning Markdown with Chat labels and compact typography. */
     'conversation.chat.reasoning.content': {
       scope: 'root'
@@ -506,6 +527,14 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      * values replace it. Contributions must preserve access to untranslated display text.
      */
     'conversation.chat.reasoning.body': { kind: 'single'; scope: 'session'; owner: ReasoningBodyOwnerProps }
+    /**
+     * Ordered progress after a running compaction's elapsed time, on the same line.
+     * Each entry renders one inline element, or null while it has nothing to show;
+     * the row puts a separator before each element. The running shimmer also
+     * mounts an inert decorative copy of each entry, so entries render shared
+     * state and start no work per mount. Changes are not announced.
+     */
+    'conversation.chat.compaction.progress': { kind: 'list'; scope: 'session'; inline: true; owner: CompactionProgressOwnerProps }
     /**
      * Ordered feature contributions before a completed Turn's action row. Each
      * entry receives the Turn, closing sequence, and file opener. A fresh `id`

@@ -93,8 +93,9 @@ const PEER_REQUIRED_HOST_EXPORTS = {
   // The tool registry and every subclass rely on `instanceof` against one HarnessError class.
   '@deepseek-ai/dsh-error': ['HarnessError'],
   // The Remote plugin uses the injected credential service; its key helper follows that peer. LDAP sign-in resolves
-  // its service-account reference through the same injected service.
-  '@deepseek-ai/dsh-credentials': ['credentialKey', 'credentialRef', 'resolveCredentialRef'],
+  // its service-account reference through the same injected service. Compaction progress checks a model server's key
+  // with the installed rule, so it sends only keys the model provider would send.
+  '@deepseek-ai/dsh-credentials': ['credentialKey', 'credentialRef', 'normalizeApiKey', 'resolveCredentialRef'],
   // `instanceof` checks need the translator's own class instance.
   '@deepseek-ai/dsh-experimental-translator': ['TranslationError'],
   // Stateless; a safe classification would turn the forge panel's forge and worktree peers into dependencies.

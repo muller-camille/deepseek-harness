@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Progreso de la compactación",
+    "description": "Mientras una conversación se compacta en tu propio servidor de modelos, muestra en su fila cuánto ha leído el servidor de la conversación y cuánto ha escrito del resumen."
+  }
+}

@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import { DisclosureRow, IconApiOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import a11yCss from './accessibility.module.css'
@@ -13,14 +13,16 @@ interface CommandStatusRowProps {
   state: CommandRowState
   summary: string
   body: string | null
+  /** Inline content after the summary on the same truncated line, such as a running compaction's progress entries. */
+  progress?: ReactNode
   t: ChatViewSlotProps['t']
 }
 
 /** Render a running or settled status with optional multiline details.
- * @param props - localized labels, status, and expandable content.
+ * @param props - localized labels, status, inline progress, and expandable content.
  * @returns the status row.
  */
-export const CommandStatusRow = memo(function CommandStatusRow({ title, state, summary, body, t }: CommandStatusRowProps) {
+export const CommandStatusRow = memo(function CommandStatusRow({ title, state, summary, body, progress, t }: CommandStatusRowProps) {
   const [expanded, setExpanded] = useState(false)
   const running = state === 'running'
   const open = expanded && body !== null
@@ -30,9 +32,10 @@ export const CommandStatusRow = memo(function CommandStatusRow({ title, state, s
       <span className={css.separator} data-shimmer-decoration aria-hidden />
       <span className={css.summary} data-error={state === 'error' || undefined}>
         <TextShimmer>{summary}</TextShimmer>
+        {progress !== undefined && <span className={css.progress}>{progress}</span>}
       </span>
     </>
-  ), [state, summary])
+  ), [progress, state, summary])
   const content = useMemo(() => open
     ? <pre className={css.body} data-error={state === 'error' || undefined}>{body}</pre>
     : undefined, [body, open, state])

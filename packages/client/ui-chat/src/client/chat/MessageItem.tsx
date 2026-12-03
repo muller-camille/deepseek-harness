@@ -13,7 +13,6 @@ import type {
 import type { ModelRetryNode, TurnErrorNode, UserMessageNode } from '../contract/snapshot.ts'
 import { CommandStatusRow } from './CommandStatusRow.tsx'
 import { CompactionItem, type CompactionRowInjected } from './CompactionItem.tsx'
-import { CompactionRunningRow } from './CompactionRunningRow.tsx'
 import { ContextInjectionRow } from './ContextInjectionRow.tsx'
 import { MessageIconActions } from './MessageIconActions.tsx'
 import a11yCss from './accessibility.module.css'
@@ -407,13 +406,13 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
 
 /** Automatic compaction keyed Chat renderer. */
 export const CompactionNodeView = memo(function CompactionNodeView({
-  node, openCompaction, useCompactionPreview, t,
+  node, openCompaction, useCompactionPreview, renderFactorySlot, t,
 }: ChatNodeViewProps<'compaction'> & InjectFace<CompactionRowInjected>) {
   const available = useCompactionPreview(value => value)
   const data = node.data
   if (data.kind === 'compaction-progress') {
     const title = t('message.compaction.commandTitle')
-    if (data.status === 'running') return <CompactionRunningRow title={title} startedAt={data.startedAt} t={t} />
+    if (data.status === 'running') return renderFactorySlot('conversation.chat.compaction.running', { title, startedAt: data.startedAt })
     const error = data.status === 'interrupted' ? t('message.taskStopped') : data.error
     return <CommandStatusRow title={title} state={error === undefined ? 'ok' : 'error'} summary={error ?? t('command.done')}
       body={error?.includes('\n') ? error : null} t={t} />

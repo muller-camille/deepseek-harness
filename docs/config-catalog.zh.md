@@ -1053,6 +1053,37 @@ export interface ModelCompactPolicyConfig extends CompactionPolicyConfig {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-compaction-basic -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-compaction-progress -->
+<a id="deepseek-aidsh-compaction-progress"></a>
+
+## `@deepseek-ai/dsh-compaction-progress`
+
+- `inject`: `connection`
+- `source`: [`packages/experimental/compaction-progress/src/index.ts:46`](../packages/experimental/compaction-progress/src/index.ts)
+
+```ts config-catalog
+/** Which servers to read and how often. */
+export interface Config {
+  /** Servers to read, at most one per provider; at least one is required. */
+  servers: ProgressServerConfig[]
+  /** Time between readings of a server while a summary request runs, and before the first. */
+  pollIntervalMs?: number
+  /** Budget for one reading, the answer's body included. */
+  requestTimeoutMs?: number
+}
+
+/** One model server that answers `GET /progress`. */
+export interface ProgressServerConfig {
+  /** Provider id, as configured for the model provider plugin, whose compaction requests this server serves. */
+  provider: string
+  /** HTTP(S) URL of the server's `GET /progress`, such as `http://127.0.0.1:8080/progress`. */
+  progressUrl: string
+  /** Credential reference holding the server's API key, sent as `Authorization: Bearer <key>`; omit when the server has none. */
+  apiKeyEnv?: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-compaction-progress -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-compaction-tool-result-pruner -->
 <a id="deepseek-aidsh-compaction-tool-result-pruner"></a>
 

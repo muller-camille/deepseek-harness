@@ -33,6 +33,7 @@ import { ActivityPill, UsagePill } from '../src/client/chat/StatsPills.tsx'
 import { createFlowMotion, type InputFoldDriver } from '../src/client/chat/flow-motion.ts'
 import { CHAT_FLOW_INJECT, CHAT_NODE_INJECT } from '../src/client/apply.ts'
 import { UserContent } from '../src/client/chat/UserContent.tsx'
+import { CompactionRunningRow } from '../src/client/chat/CompactionRunningRow.tsx'
 
 declare module '@deepseek-ai/dsh-client-ui-conversation/client' {
   interface ConversationTurnDataMap {
@@ -174,6 +175,9 @@ describe('Chat apply wiring', () => {
     expect(assistant?.children?.['conversation.chat.message.images']).toMatchObject({ kind: 'single', scope: 'session' })
     expect(userContent.store).toBeUndefined()
     expect(userContent.inject).toBeUndefined()
+    const compactionRunning = b.runtime.factoryOf('conversation.chat.compaction.running')
+    expect(compactionRunning).toMatchObject({ scope: 'session', locale: 'chat', component: CompactionRunningRow })
+    expect(b.runtime.slots.spec('conversation.chat.compaction.progress')).toMatchObject({ kind: 'list', scope: 'session', inline: true })
     expect(view?.children?.['conversation.chat.flow']).toBeDefined()
     expect(view?.children?.['conversation.chat.node']).toBeUndefined()
     expect(view?.children?.['conversation.chat.message.images']).toBeUndefined()
@@ -197,6 +201,8 @@ describe('Chat apply wiring', () => {
     expect(b.runtime.slots.spec('conversation.chat.message.images')).toBeUndefined()
     expect(b.runtime.slots.spec('conversation.chat.user.images')).toBeUndefined()
     expect(() => b.runtime.factoryOf('conversation.chat.user.content')).toThrow('no definition')
+    expect(() => b.runtime.factoryOf('conversation.chat.compaction.running')).toThrow('no definition')
+    expect(b.runtime.slots.spec('conversation.chat.compaction.progress')).toBeUndefined()
   })
 
   it('lets another registrant replace one composer stats pill by id', async () => {
