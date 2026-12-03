@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Compaction progress",
+    "description": "While a conversation is compacted on your own model server, show on its row how far the server has read the conversation and how much of the summary it has written."
+  }
+}

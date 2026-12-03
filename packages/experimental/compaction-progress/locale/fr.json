@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Progression du compactage",
+    "description": "Pendant qu’une conversation est compactée sur votre propre serveur de modèle, affiche sur sa ligne la part de la conversation déjà lue par le serveur et la part du résumé déjà écrite."
+  }
+}

@@ -282,10 +282,13 @@ flowchart TD
     pkg_tool_document["tool-document"]
   end
   subgraph group_experimental["packages/experimental"]
+    pkg_authentication_ldap["authentication-ldap"]
+    pkg_browser_use_extension_bridge["browser-use-extension-bridge"]
     pkg_client_ui_connectors["client-ui-connectors"]
     pkg_client_ui_office_frame_forwarding["client-ui-office-frame-forwarding"]
     pkg_client_ui_read_aloud["client-ui-read-aloud"]
     pkg_client_ui_sidechat["client-ui-sidechat"]
+    pkg_compaction_progress["compaction-progress"]
     pkg_cua["cua"]
     pkg_cua_bundle["cua-bundle"]
     pkg_cua_macos["cua-macos"]
@@ -344,12 +347,16 @@ flowchart TD
     pkg_im["im"]
     pkg_im_bundle["im-bundle"]
     pkg_im_session_commands["im-session-commands"]
+    pkg_kibana["kibana"]
     pkg_llm_mock["llm-mock"]
+    pkg_mediawiki["mediawiki"]
     pkg_office_frame_forwarding_bundle["office-frame-forwarding-bundle"]
+    pkg_oracle_db["oracle-db"]
     pkg_read_aloud["read-aloud"]
     pkg_read_aloud_bundle["read-aloud-bundle"]
     pkg_sandbox_policy_git["sandbox-policy-git"]
     pkg_session_title_all_prompts_llm["session-title-all-prompts-llm"]
+    pkg_share_links["share-links"]
     pkg_skill_badge["skill-badge"]
     pkg_speech_to_text_deepseek["speech-to-text-deepseek"]
     pkg_terminal_panel["terminal-panel"]
@@ -581,6 +588,8 @@ flowchart TD
   pkg_credentials_local --> pkg_credentials
   pkg_credentials_local --> pkg_home_paths
   pkg_credentials_local --> pkg_launch_environment
+  pkg_authentication_ldap --> pkg_credentials
+  pkg_compaction_progress --> pkg_credentials
   pkg_cua_mcp --> pkg_app_boot
   pkg_cua_mcp --> pkg_attachment
   pkg_environment --> pkg_llm
@@ -1037,6 +1046,10 @@ flowchart TD
   pkg_workspace_changes --> pkg_subprocess
   pkg_workspace_changes --> pkg_tools
   pkg_workspace_changes --> pkg_working_directory
+  pkg_browser_use_extension_bridge --> pkg_error
+  pkg_browser_use_extension_bridge --> pkg_host_webserver
+  pkg_browser_use_extension_bridge --> pkg_system_prompt
+  pkg_browser_use_extension_bridge --> pkg_tools
   pkg_cua_macos --> pkg_agent
   pkg_cua_macos --> pkg_computer_use
   pkg_cua_macos --> pkg_llm
@@ -1079,6 +1092,19 @@ flowchart TD
   pkg_hooks_codex --> pkg_session
   pkg_hooks_codex --> pkg_tools
   pkg_hooks_codex --> pkg_working_directory
+  pkg_kibana --> pkg_credentials
+  pkg_kibana --> pkg_error
+  pkg_kibana --> pkg_launch_environment
+  pkg_kibana --> pkg_system_prompt
+  pkg_kibana --> pkg_tools
+  pkg_mediawiki --> pkg_error
+  pkg_mediawiki --> pkg_system_prompt
+  pkg_mediawiki --> pkg_tools
+  pkg_oracle_db --> pkg_credentials
+  pkg_oracle_db --> pkg_error
+  pkg_oracle_db --> pkg_launch_environment
+  pkg_oracle_db --> pkg_system_prompt
+  pkg_oracle_db --> pkg_tools
   pkg_session_title_all_prompts_llm --> pkg_llm
   pkg_session_title_all_prompts_llm --> pkg_session
   pkg_session_title_all_prompts_llm --> pkg_session_title
@@ -1864,6 +1890,7 @@ flowchart TD
 | [`im-bundle`](../packages/experimental/im-bundle) | `experimental` | — |
 | [`office-frame-forwarding-bundle`](../packages/experimental/office-frame-forwarding-bundle) | `experimental` | — |
 | [`read-aloud-bundle`](../packages/experimental/read-aloud-bundle) | `experimental` | — |
+| [`share-links`](../packages/experimental/share-links) | `experimental` | — |
 | [`client-ui-cordis`](../packages/extensions/ui-cordis) | `extensions` | — |
 | [`cordis-client-runner`](../packages/extensions/cordis-client-runner) | `extensions` | — |
 | [`host-directory-picker`](../packages/host/directory-picker) | `host` | — |
@@ -1912,6 +1939,8 @@ flowchart TD
 | [`client-remote-connection`](../packages/client/remote-connection) | `client` | [`credentials`](../packages/credentials/credentials), [`error`](../packages/util/error), [`host-webserver`](../packages/host/webserver) |
 | [`authorization`](../packages/credentials/authorization) | `credentials` | [`credentials`](../packages/credentials/credentials), [`error`](../packages/util/error) |
 | [`credentials-local`](../packages/credentials/credentials-local) | `credentials` | [`atomic-write`](../packages/util/atomic-write), [`credentials`](../packages/credentials/credentials), [`home-paths`](../packages/util/home-paths), [`launch-environment`](../packages/util/launch-environment) |
+| [`authentication-ldap`](../packages/experimental/authentication-ldap) | `experimental` | [`credentials`](../packages/credentials/credentials) |
+| [`compaction-progress`](../packages/experimental/compaction-progress) | `experimental` | [`credentials`](../packages/credentials/credentials) |
 | [`cua-mcp`](../packages/experimental/cua-mcp) | `experimental` | [`app-boot`](../packages/boot/app-boot), [`attachment`](../packages/attachment/attachment) |
 | [`environment`](../packages/experimental/environment) | `experimental` | [`llm`](../packages/llm/llm) |
 | [`experimental-webworker-runtime`](../packages/experimental/webworker-runtime) | `experimental` | [`client-connection`](../packages/client/connection), [`client-modules`](../packages/client/modules), [`host-webserver`](../packages/host/webserver) |
@@ -2037,6 +2066,7 @@ flowchart TD
 | [`agent-instructions`](../packages/context/agent-instructions) | `context` | [`agent`](../packages/core/agent), [`fs`](../packages/fs/fs), [`home-paths`](../packages/util/home-paths), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`tools`](../packages/core/tools), [`working-directory`](../packages/session/working-directory) |
 | [`tool-present`](../packages/deliverables/tool-present) | `deliverables` | [`agent`](../packages/core/agent), [`fs`](../packages/fs/fs), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`tools`](../packages/core/tools), [`working-directory`](../packages/session/working-directory) |
 | [`workspace-changes`](../packages/deliverables/workspace-changes) | `deliverables` | [`agent`](../packages/core/agent), [`fs`](../packages/fs/fs), [`session`](../packages/core/session), [`subprocess`](../packages/subprocess/subprocess), [`tools`](../packages/core/tools), [`working-directory`](../packages/session/working-directory) |
+| [`browser-use-extension-bridge`](../packages/experimental/browser-use-extension-bridge) | `experimental` | [`error`](../packages/util/error), [`host-webserver`](../packages/host/webserver), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools) |
 | [`cua-macos`](../packages/experimental/cua-macos) | `experimental` | [`agent`](../packages/core/agent), [`computer-use`](../packages/computer-use/computer-use), [`llm`](../packages/llm/llm), [`subprocess`](../packages/subprocess/subprocess), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools), [`user-questions`](../packages/interaction/user-questions) |
 | [`cua-windows`](../packages/experimental/cua-windows) | `experimental` | [`agent`](../packages/core/agent), [`computer-use`](../packages/computer-use/computer-use), [`subprocess`](../packages/subprocess/subprocess), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools), [`user-questions`](../packages/interaction/user-questions) |
 | [`experimental-browser-use-chrome-devtools-mcp`](../packages/experimental/browser-use-chrome-devtools-mcp) | `experimental` | [`agent`](../packages/core/agent), [`browser-use`](../packages/browser-use/browser-use), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools), [`working-directory`](../packages/session/working-directory) |
@@ -2045,6 +2075,9 @@ flowchart TD
 | [`experimental-computer-use-cua-driver-native`](../packages/experimental/computer-use-cua-driver-native) | `experimental` | [`computer-use`](../packages/computer-use/computer-use), [`error`](../packages/util/error), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools) |
 | [`experimental-liveshare`](../packages/experimental/liveshare) | `experimental` | [`error`](../packages/util/error), [`fs`](../packages/fs/fs), [`scope`](../packages/core/scope), [`tools`](../packages/core/tools) |
 | [`hooks-codex`](../packages/experimental/hooks-codex) | `experimental` | [`agent`](../packages/core/agent), [`hook-protocol`](../packages/experimental/hook-protocol), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`tools`](../packages/core/tools), [`working-directory`](../packages/session/working-directory) |
+| [`kibana`](../packages/experimental/kibana) | `experimental` | [`credentials`](../packages/credentials/credentials), [`error`](../packages/util/error), [`launch-environment`](../packages/util/launch-environment), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools) |
+| [`mediawiki`](../packages/experimental/mediawiki) | `experimental` | [`error`](../packages/util/error), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools) |
+| [`oracle-db`](../packages/experimental/oracle-db) | `experimental` | [`credentials`](../packages/credentials/credentials), [`error`](../packages/util/error), [`launch-environment`](../packages/util/launch-environment), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools) |
 | [`session-title-all-prompts-llm`](../packages/experimental/session-title-all-prompts-llm) | `experimental` | [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-title`](../packages/session/session-title), [`session-title-llm`](../packages/session/session-title-llm) |
 | [`terminal-panel`](../packages/experimental/terminal-panel) | `experimental` | [`api-terminal-controller`](../packages/api/terminal-controller), [`output-retention`](../packages/util/output-retention), [`terminal`](../packages/terminal/terminal), [`tools`](../packages/core/tools) |
 | [`timeline`](../packages/experimental/timeline) | `experimental` | [`error`](../packages/util/error), [`scope`](../packages/core/scope), [`session`](../packages/core/session), [`tools`](../packages/core/tools) |

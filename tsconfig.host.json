@@ -402,6 +402,7 @@
     { "path": "./packages/experimental/browser-use-extension-bridge" },
     { "path": "./packages/experimental/kibana" },
     { "path": "./packages/experimental/share-links/tsconfig.host.json" },
+    { "path": "./packages/experimental/compaction-progress/tsconfig.host.json" },
     { "path": "./packages/experimental/authentication-ldap/tsconfig.host.json" },
     { "path": "./packages/experimental/mediawiki" },
     { "path": "./packages/experimental/oracle-db" },

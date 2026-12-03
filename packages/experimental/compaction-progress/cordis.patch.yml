@@ -1,0 +1,5 @@
+# Opt-in Compaction progress bundle. Shipped profiles do not include this layer.
+# Configure the model servers in a profile patch: servers: [{ provider, progressUrl, apiKeyEnv }].
+- insert:
+    - id: compaction-progress
+      name: '@deepseek-ai/dsh-compaction-progress'

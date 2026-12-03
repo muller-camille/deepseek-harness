@@ -1,0 +1,114 @@
+/**
+ * Per-Session progress of running compaction summary requests. While a request streams, its model server is read
+ * every poll interval, one reading at a time; the latest reading is kept until the request ends.
+ */
+
+import type { CompactionProgress, ProgressFailure, ServerReading } from './types.ts'
+import { pause } from './pause.ts'
+
+/** What the watcher needs from its plugin. */
+export interface WatcherOptions<Server> {
+  /** Time between the end of one reading and the start of the next, and before the first. */
+  readonly pollIntervalMs: number
+  /** Host clock. */
+  readonly now: () => number
+  /**
+   * Take one reading; must not reject.
+   * @param server - the request's model server.
+   * @param sentAt - Host time the request was sent.
+   * @param signal - aborted when the request ends.
+   * @returns the reading.
+   */
+  readonly read: (server: Server, sentAt: number, signal: AbortSignal) => Promise<ServerReading>
+  /**
+   * Report a reading that failed for a different reason than the request's previous reading.
+   * @param server - the request's model server.
+   * @param failure - why the reading failed.
+   */
+  readonly onFailure: (server: Server, failure: ProgressFailure) => void
+}
+
+interface Watch<Server> {
+  readonly server: Server
+  readonly sentAt: number
+  readonly abort: AbortController
+  progress: CompactionProgress | null
+}
+
+/** Running summary requests by Session, each with its latest reading. */
+export class ProgressWatcher<Server> {
+  private readonly watches = new Map<string, Watch<Server>>()
+
+  /**
+   * @param options - poll interval, clock, reader, and failure report.
+   */
+  constructor(private readonly options: WatcherOptions<Server>) {}
+
+  /**
+   * Pass one summary request's chunks through unchanged while reading its server. A later request of the same
+   * Session replaces this one's readings.
+   * @param sessionId - Session the request summarizes.
+   * @param server - model server the request goes to.
+   * @param stream - the request's chunks.
+   * @returns the same chunks, in order.
+   */
+  watch<Chunk>(sessionId: string, server: Server, stream: () => AsyncIterable<Chunk>): AsyncIterable<Chunk> {
+    const watches = this.watches
+    const begin = (): Watch<Server> => this.begin(sessionId, server)
+    return (async function* (): AsyncIterable<Chunk> {
+      const watch = begin()
+      try {
+        yield* stream()
+      } finally {
+        watch.abort.abort()
+        if (watches.get(sessionId) === watch) watches.delete(sessionId)
+      }
+    })()
+  }
+
+  /**
+   * The latest reading of a Session's running summary request.
+   * @param sessionId - the Session.
+   * @returns the reading, or null while none runs or before its first reading.
+   */
+  progress(sessionId: string): CompactionProgress | null {
+    return this.watches.get(sessionId)?.progress ?? null
+  }
+
+  /** Stop reading every server; the streams themselves continue. */
+  dispose(): void {
+    for (const watch of this.watches.values()) watch.abort.abort()
+    this.watches.clear()
+  }
+
+  private begin(sessionId: string, server: Server): Watch<Server> {
+    const watch: Watch<Server> = { server, sentAt: this.options.now(), abort: new AbortController(), progress: null }
+    this.watches.get(sessionId)?.abort.abort()
+    this.watches.set(sessionId, watch)
+    void this.poll(watch)
+    return watch
+  }
+
+  private async poll(watch: Watch<Server>): Promise<void> {
+    const { signal } = watch.abort
+    let failure: ProgressFailure | null = null
+    for (;;) {
+      await pause(this.options.pollIntervalMs, signal)
+      if (signal.aborted) return
+      const reading = await this.options.read(watch.server, watch.sentAt, signal)
+      if (signal.aborted) return
+      watch.progress = { sentAt: watch.sentAt, readAt: this.options.now(), reading }
+      const next = reading.state === 'unavailable' ? reading.failure : null
+      if (next !== null && !sameFailure(failure, next)) this.options.onFailure(watch.server, next)
+      failure = next
+    }
+  }
+}
+
+function sameFailure(left: ProgressFailure | null, right: ProgressFailure): boolean {
+  if (left === null) return false
+  if (left.reason === 'http' || right.reason === 'http') {
+    return left.reason === 'http' && right.reason === 'http' && left.status === right.status
+  }
+  return left.reason === right.reason
+}

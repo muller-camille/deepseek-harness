@@ -1,0 +1,55 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/compaction-progress/README.md
+/:
+  en: 55a8ce54ed01b91b
+  zh: 61bfb8b5e073d9ba
+/deepseek-ai-dsh-compaction-progress:
+  en: 9a4507d4a5208c3e
+  zh: c1192e9c0fefb7b8
+/deepseek-ai-dsh-compaction-progress/summary:
+  en: 2a519e3865c7564f
+  zh: 6da0a1e897138c4b
+/deepseek-ai-dsh-compaction-progress/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 5242820072a7f7d3
+/deepseek-ai-dsh-compaction-progress/use-this-package:
+  en: 9a29b9ccd145306a
+  zh: e6ccd919a87827cb
+/deepseek-ai-dsh-compaction-progress/use-this-package/configure:
+  en: 07c0953fead6c1dd
+  zh: e58dd68ada95109f
+/deepseek-ai-dsh-compaction-progress/use-this-package/what-the-row-shows:
+  en: 9057bfd14f1778c5
+  zh: c18771a9a86de4d6
+/deepseek-ai-dsh-compaction-progress/use-this-package/read-the-route:
+  en: 335e43772d1aee01
+  zh: b6eaea1974fce8b4
+/deepseek-ai-dsh-compaction-progress/understand-the-implementation:
+  en: f5d33a63b963bde2
+  zh: eb0f3abae78f7332
+/deepseek-ai-dsh-compaction-progress/further-exploration:
+  en: 7b3257a9e4ff4705
+  zh: 6a6efe6ce0e0a2c1
+/deepseek-ai-dsh-compaction-progress/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-compaction-progress/model-experience/compaction-progress:
+  en: f25f10819bd690fb
+  zh: 0e38b2b76114511c
+/deepseek-ai-dsh-compaction-progress/model-experience/compaction-progress/what-the-model-sees:
+  en: 81a97036d951bb07
+  zh: 4d59ba9e1b08398b
+/deepseek-ai-dsh-compaction-progress/model-experience/compaction-progress/token-effect:
+  en: 843979cce98fe115
+  zh: 9e73296ed491d3eb
+/deepseek-ai-dsh-compaction-progress/model-experience/compaction-progress/kv-cache-effect:
+  en: 0826f824d4930854
+  zh: 858478a6edbb776d
+/deepseek-ai-dsh-compaction-progress/known-limitations-and-deferred-work:
+  en: 7551ee61ec99b2d7
+  zh: d681b18ac04cd8aa
+/deepseek-ai-dsh-compaction-progress/known-limitations-and-deferred-work/dev-note:
+  en: c5cd2db9e31d9646
+  zh: 98fe03a7cc7c9eb4
