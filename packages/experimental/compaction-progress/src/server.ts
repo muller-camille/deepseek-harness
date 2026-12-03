@@ -100,8 +100,12 @@ export function readingOf(body: ProgressBody, elapsedMs: number): ServerReading 
   }
 }
 
+/** Status the server answers every endpoint with while it loads its model. */
+const LOADING_STATUS = 503
+
 /**
- * Read where the summary request is. Every failure becomes an `unavailable` reading; nothing is thrown.
+ * Read where the summary request is. HTTP 503 becomes a `loading` reading, every failure an `unavailable` reading;
+ * nothing is thrown.
  * @param options - HTTP carrier and answer budget.
  * @param server - the server to read.
  * @param sentAt - Host time the summary request was sent.
@@ -128,7 +132,7 @@ export async function readProgress(
     const response = await options.fetch(server.progressUrl, { headers, signal: AbortSignal.any([signal, timeout]) })
     if (!response.ok) {
       await response.body?.cancel()
-      return unavailable({ reason: 'http', status: response.status })
+      return response.status === LOADING_STATUS ? { state: 'loading' } : unavailable({ reason: 'http', status: response.status })
     }
     body = await response.json()
   } catch (error: unknown) {

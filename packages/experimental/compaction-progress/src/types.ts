@@ -28,6 +28,8 @@ export type ServerReading =
   }
   /** The server is writing the summary: `tokens` written so far; the rate is null until measured. */
   | { readonly state: 'writing'; readonly tokens: number; readonly tokensPerSecond: number | null }
+  /** The server answered HTTP 503: it is loading its model and serves no request yet. */
+  | { readonly state: 'loading' }
   /** The latest reading failed. */
   | { readonly state: 'unavailable'; readonly failure: ProgressFailure }
 

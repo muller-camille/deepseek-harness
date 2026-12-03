@@ -181,7 +181,7 @@ describe('compaction-progress real Loader composition', () => {
       expect((await b.progress('s1')).progress?.reading).toEqual({ state: 'writing', tokens: 1_200, tokensPerSecond: 6.5 })
     }, settle)
     await vi.waitFor(async () => {
-      expect((await b.progress('s2')).progress?.reading).toEqual({ state: 'unavailable', failure: { reason: 'http', status: 503 } })
+      expect((await b.progress('s2')).progress?.reading).toEqual({ state: 'loading' })
       expect((await b.progress('s3')).progress?.reading).toEqual({ state: 'unavailable', failure: { reason: 'credential' } })
       expect((await b.progress('s4')).progress?.reading).toEqual({ state: 'unavailable', failure: { reason: 'credential' } })
     }, settle)

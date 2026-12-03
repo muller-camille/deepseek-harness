@@ -58,13 +58,14 @@ The server publishes its progress once per batch of the prompt, 2048 tokens on t
 | `reading 61,000 / 118,000 tokens, ~2m left` | The server is reading the conversation; tokens from its prompt cache count as read, and the time left is the server's estimate at its current rate |
 | `reading the conversation` | The server has not tokenized the conversation yet |
 | `writing 1,200 tokens` | The server is writing the summary |
-| `progress unavailable: …` | The latest reading failed: an HTTP status, no answer within `requestTimeoutMs`, an unreachable server, an unexpected answer, or no usable key behind `apiKeyEnv`; the Host log names the URL once per change of failure |
+| `the model server is loading the model` | The server answered HTTP 503: it is loading its model and serves no request yet |
+| `progress unavailable: …` | The latest reading failed: an HTTP status other than 503, no answer within `requestTimeoutMs`, an unreachable server, an unexpected answer, or no usable key behind `apiKeyEnv`; the Host log names the URL once per change of failure |
 
 A compaction on a provider that is not in `servers`, or one that another summarizer handles, shows only the elapsed time.
 
 ### Read the route
 
-The browser reads the owner-only `GET /api/compaction.progress?session=<Session id>`. Its answer holds `pollIntervalMs` and `progress`: `null` while no summary request of that conversation runs, otherwise `sentAt`, `readAt`, and `reading`, whose `state` is `waiting`, `reading`, `writing`, or `unavailable`. Times are milliseconds since the Unix epoch on the dsh host's clock. [`src/types.ts`](src/types.ts) lists every field.
+The browser reads the owner-only `GET /api/compaction.progress?session=<Session id>`. Its answer holds `pollIntervalMs` and `progress`: `null` while no summary request of that conversation runs, otherwise `sentAt`, `readAt`, and `reading`, whose `state` is `waiting`, `reading`, `writing`, `loading`, or `unavailable`. Times are milliseconds since the Unix epoch on the dsh host's clock. [`src/types.ts`](src/types.ts) lists every field.
 
 ```json
 {

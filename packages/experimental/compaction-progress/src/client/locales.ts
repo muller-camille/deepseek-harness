@@ -3,6 +3,7 @@ export const NS = 'compaction-progress'
 
 /** English compaction progress strings. */
 export const en = {
+  'progress.loading': 'the model server is loading the model',
   'progress.waiting': 'waiting for the model server',
   'progress.waitingQueued': 'waiting for the model server, {count} queued',
   'progress.readingStart': 'reading the conversation',
@@ -26,6 +27,7 @@ type Dictionary = Readonly<Record<CompactionProgressKey, string>>
 
 /** Simplified Chinese compaction progress strings. */
 export const zh: Dictionary = {
+  'progress.loading': '模型服务器正在加载模型',
   'progress.waiting': '正在等待模型服务器',
   'progress.waitingQueued': '正在等待模型服务器，队列中有 {count} 个请求',
   'progress.readingStart': '正在读取对话',
@@ -44,6 +46,7 @@ export const zh: Dictionary = {
 
 /** Japanese compaction progress strings. */
 export const ja: Dictionary = {
+  'progress.loading': 'モデルサーバーがモデルを読み込み中',
   'progress.waiting': 'モデルサーバーを待機中',
   'progress.waitingQueued': 'モデルサーバーを待機中（キュー {count} 件）',
   'progress.readingStart': '会話を読み込み中',
@@ -62,6 +65,7 @@ export const ja: Dictionary = {
 
 /** Spanish compaction progress strings. */
 export const es: Dictionary = {
+  'progress.loading': 'el servidor del modelo está cargando el modelo',
   'progress.waiting': 'esperando al servidor del modelo',
   'progress.waitingQueued': 'esperando al servidor del modelo, {count} en cola',
   'progress.readingStart': 'leyendo la conversación',
@@ -80,6 +84,7 @@ export const es: Dictionary = {
 
 /** French compaction progress strings. */
 export const fr: Dictionary = {
+  'progress.loading': 'le serveur du modèle charge le modèle',
   'progress.waiting': 'en attente du serveur du modèle',
   'progress.waitingQueued': 'en attente du serveur du modèle, {count} en file',
   'progress.readingStart': 'lecture de la conversation',
@@ -98,6 +103,7 @@ export const fr: Dictionary = {
 
 /** German compaction progress strings. */
 export const de: Dictionary = {
+  'progress.loading': 'der Modellserver lädt das Modell',
   'progress.waiting': 'wartet auf den Modellserver',
   'progress.waitingQueued': 'wartet auf den Modellserver, {count} in der Warteschlange',
   'progress.readingStart': 'liest die Unterhaltung',
@@ -116,6 +122,7 @@ export const de: Dictionary = {
 
 /** Russian compaction progress strings. */
 export const ru: Dictionary = {
+  'progress.loading': 'сервер модели загружает модель',
   'progress.waiting': 'ожидание сервера модели',
   'progress.waitingQueued': 'ожидание сервера модели, в очереди: {count}',
   'progress.readingStart': 'чтение беседы',
@@ -134,6 +141,7 @@ export const ru: Dictionary = {
 
 /** Portuguese compaction progress strings. */
 export const pt: Dictionary = {
+  'progress.loading': 'o servidor do modelo está carregando o modelo',
   'progress.waiting': 'aguardando o servidor do modelo',
   'progress.waitingQueued': 'aguardando o servidor do modelo, {count} na fila',
   'progress.readingStart': 'lendo a conversa',

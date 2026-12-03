@@ -21,6 +21,7 @@ describe('describeReading', () => {
     [{ state: 'reading', doneTokens: 61_000, totalTokens: 118_000, tokensPerSecond: 390, etaMs: null }, 'reading 61,000 / 118,000 tokens'],
     [{ state: 'reading', doneTokens: 61_000, totalTokens: 118_000, tokensPerSecond: 390, etaMs: 146_000 }, 'reading 61,000 / 118,000 tokens, ~2m left'],
     [{ state: 'writing', tokens: 1_200, tokensPerSecond: 6 }, 'writing 1,200 tokens'],
+    [{ state: 'loading' }, 'the model server is loading the model'],
     [{ state: 'unavailable', failure: { reason: 'http', status: 401 } }, 'progress unavailable: HTTP 401'],
     [{ state: 'unavailable', failure: { reason: 'timeout' } }, 'progress unavailable: no answer in time'],
     [{ state: 'unavailable', failure: { reason: 'network' } }, 'progress unavailable: server unreachable'],

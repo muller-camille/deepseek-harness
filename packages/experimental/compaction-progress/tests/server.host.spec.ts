@@ -77,9 +77,18 @@ describe('readProgress', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it('reports a server that answers 503 while it loads its model as loading', async () => {
+    let cancelled = false
+    const body = new ReadableStream({ cancel: () => { cancelled = true } })
+    const reading = await readProgress({ fetch: async () => new Response(body, { status: 503 }), timeoutMs: 1_000 }, keyed, sentAt, now,
+      new AbortController().signal)
+    expect(reading).toEqual({ state: 'loading' })
+    expect(cancelled).toBe(true)
+  })
+
   it.each([
     ['an HTTP error with a body', async () => new Response('denied', { status: 401 }), { reason: 'http', status: 401 }],
-    ['an HTTP error without a body', async () => new Response(null, { status: 503 }), { reason: 'http', status: 503 }],
+    ['an HTTP error without a body', async () => new Response(null, { status: 502 }), { reason: 'http', status: 502 }],
     ['an unreachable server', async () => { throw new TypeError('fetch failed') }, { reason: 'network' }],
     ['an answer that is not JSON', async () => new Response('<html>'), { reason: 'invalid' }],
     ['JSON that is not a progress answer', async () => Response.json({ now_ms: NOW, slots: 'none' }), { reason: 'invalid' }],

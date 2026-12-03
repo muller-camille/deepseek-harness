@@ -58,13 +58,14 @@ kind: "package-bundle"
 | `reading 61,000 / 118,000 tokens, ~2m left` | 服务器正在读取对话；来自提示词缓存的 token 计为已读，剩余时间是服务器按当前速率给出的估计 |
 | `reading the conversation` | 服务器尚未完成对话的分词 |
 | `writing 1,200 tokens` | 服务器正在写摘要 |
-| `progress unavailable: …` | 最近一次读取失败：HTTP 状态码、`requestTimeoutMs` 内无应答、无法连接服务器、应答格式不符，或 `apiKeyEnv` 中没有可用密钥；失败原因每次变化时，Host 日志会记录一次对应的 URL |
+| `the model server is loading the model` | 服务器应答 HTTP 503：它正在加载模型，尚未处理任何请求 |
+| `progress unavailable: …` | 最近一次读取失败：503 以外的 HTTP 状态码、`requestTimeoutMs` 内无应答、无法连接服务器、应答格式不符，或 `apiKeyEnv` 中没有可用密钥；失败原因每次变化时，Host 日志会记录一次对应的 URL |
 
 如果 provider 不在 `servers` 中，或者由其他摘要器处理压缩，压缩行只显示已用时间。
 
 ### 读取路由
 
-浏览器读取仅限所有者的 `GET /api/compaction.progress?session=<Session id>`。应答包含 `pollIntervalMs` 和 `progress`：该对话没有运行中的摘要请求时为 `null`，否则包含 `sentAt`、`readAt` 和 `reading`，其中 `state` 为 `waiting`、`reading`、`writing` 或 `unavailable`。时间是 dsh 主机时钟上自 Unix 纪元以来的毫秒数。[`src/types.ts`](src/types.ts) 列出了全部字段。
+浏览器读取仅限所有者的 `GET /api/compaction.progress?session=<Session id>`。应答包含 `pollIntervalMs` 和 `progress`：该对话没有运行中的摘要请求时为 `null`，否则包含 `sentAt`、`readAt` 和 `reading`，其中 `state` 为 `waiting`、`reading`、`writing`、`loading` 或 `unavailable`。时间是 dsh 主机时钟上自 Unix 纪元以来的毫秒数。[`src/types.ts`](src/types.ts) 列出了全部字段。
 
 ```json
 {

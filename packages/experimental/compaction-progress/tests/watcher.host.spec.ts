@@ -93,21 +93,22 @@ describe('ProgressWatcher', () => {
     expect(b.watcher.progress('s1')).toBeNull()
   })
 
-  it('reports each change of failure once', async () => {
+  it('reports each change of failure once, and a loading server as no failure', async () => {
     const network = { reason: 'network' } as const
     const http500 = { reason: 'http', status: 500 } as const
     const http502 = { reason: 'http', status: 502 } as const
     const timeout = { reason: 'timeout' } as const
     const b = bench([
       failed(network), failed(network), failed(http500), failed(http500), failed(http502), failed(timeout),
-      writing(1), failed(timeout),
+      writing(1), failed(timeout), { state: 'loading' }, { state: 'loading' }, failed(timeout),
     ])
     const { stream, end } = openStream()
     const iterator = b.watcher.watch('s1', 'server-a', stream)[Symbol.asyncIterator]()
     await iterator.next()
-    await vi.advanceTimersByTimeAsync(8_000)
+    await vi.advanceTimersByTimeAsync(11_000)
     expect(b.onFailure.mock.calls).toEqual([
       ['server-a', network], ['server-a', http500], ['server-a', http502], ['server-a', timeout], ['server-a', timeout],
+      ['server-a', timeout],
     ])
     end()
     await drain(iterator)

@@ -59,6 +59,8 @@ export function describeReading(reading: ServerReading, formatCount: (value: num
     }
     case 'writing':
       return t('progress.writing', { tokens: formatCount(reading.tokens) })
+    case 'loading':
+      return t('progress.loading')
     case 'unavailable': {
       const { failure } = reading
       switch (failure.reason) {
