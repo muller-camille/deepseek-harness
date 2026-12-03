@@ -7,7 +7,7 @@ kind: "package-bundle"
 
 [English](README.md) | 中文
 
-## 摘要
+## 概述
 
 在你自己的模型服务器上压缩对话时，运行中的压缩行会显示摘要请求在该服务器上的进度，例如 `Compacting context for 4m10s… · reading 61,000 / 118,000 tokens, ~2m left`，之后是 `writing 1,200 tokens`。插件读取服务器的 `GET /progress`（DeepSeek-V4.1 CPU 服务器提供该端点），不连接任何其他主机。内置 profile 默认不启用这个实验性 bundle。
 
@@ -18,7 +18,7 @@ kind: "package-bundle"
 - [延伸阅读](#further-exploration)
 - [模型体验](#model-experience)
 - [已知限制与后续工作](#known-limitations-and-deferred-work)
-- [开发说明](#dev-note)
+- [开发备注](#dev-note)
 
 -----
 
@@ -90,7 +90,7 @@ Host 插件注册一个 `llm/stream` 监听器和一个路由；浏览器插件�
 | 部分 | 行为 |
 |---|---|
 | `llm/stream` | 带有 `purpose: 'compaction'`、Session id 且 provider 列在 `servers` 中的请求原样通过，同时 watcher 每隔 `pollIntervalMs` 读取一次该服务器，每次只进行一次读取。在请求的流结束前，Session 保留最近一次读取；同一 Session 的后续请求会替换它。其他请求直接交给 `next()`。 |
-| 匹配请求 | 应答列出服务器的各个 slot。摘要请求在发送之后才进入 slot，而应答在到达之前生成，因此该 slot 在服务器时钟上的存在时间不超过请求在 Host 时钟上的存在时间，允许 2 ms 的取整误差。在符合条件的忙碌 slot 中，最早的那个最先接收了该请求；没有符合条件的 slot 时，请求处于 `waiting`。 |
+| 匹配请求 | 应答列出服务器的各个 slot。摘要请求在发送之后才进入 slot，而应答在到达之前生成，因此该 slot 在服务器时钟上的存在时间不超过请求在 Host 时钟上的存在时间，允许 2 ms 的取整误差。应答不标明请求，因此符合条件的最早的忙碌 slot 被视为该请求的 slot；没有符合条件的 slot 时，请求处于 `waiting`。 |
 | `GET /api/compaction.progress` | 仅限所有者的 Connection Fetch 路由；以 `cache-control: no-store` 返回 JSON，缺少 `session` 时返回 400。 |
 | `conversation.chat.compaction.progress` | [ui-chat](../../client/ui-chat/README.zh.md) 运行中压缩行里的浏览器条目。每个 Session 有一个数据源，在压缩行挂载期间按 Host 的 `pollIntervalMs` 读取路由；压缩行的闪烁效果会挂载条目的第二个惰性副本，两者共用该数据源。在该行的压缩开始之前发送的请求，其读取结果不会显示。 |
 
@@ -112,7 +112,7 @@ Host 插件注册一个 `llm/stream` 监听器和一个路由；浏览器插件�
 - [Chat](../../client/ui-chat/README.zh.md)——运行中的压缩行及其进度 slot。
 - [基础压缩](../../compaction/compaction-basic/README.zh.md)——自动压缩何时运行以及如何请求摘要。
 - [pi-ai 适配器](../../llm/llm-pi-ai/README.zh.md)——provider id 与各 provider 的时限。
-- [便携 Linux 指南](../../../docs/user/guide/portable-linux.zh.md#long-conversations-on-a-slow-model-server)——在慢速模型服务器上进行长对话的设置。
+- [便携 Linux 指南](../../../docs/user/guide/portable-linux.zh.md)——其中「在较慢的模型服务器上进行长对话」一节列出了慢速服务器的 provider 设置。
 
 -----
 
@@ -137,12 +137,12 @@ Host 插件注册一个 `llm/stream` 监听器和一个路由；浏览器插件�
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- 服务器有多个 slot 时，如果在摘要请求之后发送的请求先进入 slot，会被当作摘要请求显示；CPU 服务器按顺序接收请求。
+- 服务器的回答不标明请求，因此摘要请求匹配在其发送之后开始的最早的忙碌 slot。在这段时间内进入 slot 的其他请求，例如繁忙服务器上更早排队的另一个会话的轮次，会被当作摘要请求显示，直到该请求结束。
 - 读取结果只保存在内存中；重新打开的页面从下一次读取开始显示进度。
 - 只能读取提供 DeepSeek-V4.1 CPU 服务器 `GET /progress` 字段的服务器。
 
 <a id="dev-note"></a>
-### 开发说明
+### 开发备注
 
 <details>
 <summary>维护者工作背景——点击展开</summary>

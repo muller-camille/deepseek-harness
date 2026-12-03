@@ -90,7 +90,7 @@ The Host plugin registers one `llm/stream` listener and one route; the browser p
 | Part | Behavior |
 |---|---|
 | `llm/stream` | A request with `purpose: 'compaction'`, a Session id, and a provider listed in `servers` passes through unchanged while the watcher reads that server every `pollIntervalMs`, one reading at a time. The Session keeps the latest reading until the request's stream ends; a later request of the same Session replaces it. Every other request goes to `next()` untouched. |
-| Matching the request | The answer lists the server's slots. The summary request took its slot after it was sent, and the answer was made before it arrived, so its slot's age on the server clock is at most the request's age on the Host clock, give or take 2 ms of rounding. Of the busy slots that fit, the oldest took the request first; with none, the request is `waiting`. |
+| Matching the request | The answer lists the server's slots. The summary request took its slot after it was sent, and the answer was made before it arrived, so its slot's age on the server clock is at most the request's age on the Host clock, give or take 2 ms of rounding. The answer names no request, so the oldest busy slot that fits is taken as the request's; with none, the request is `waiting`. |
 | `GET /api/compaction.progress` | Owner-only Connection Fetch route; answers JSON with `cache-control: no-store`, or 400 without `session`. |
 | `conversation.chat.compaction.progress` | The browser entry in [ui-chat](../../client/ui-chat/README.md)'s running compaction row. Each Session has one source that reads the route while the row is mounted, at the Host's `pollIntervalMs`; the row's shimmer mounts a second, inert copy of the entry, and both share that source. A reading of a request sent before the row's compaction started is not shown. |
 
@@ -112,7 +112,7 @@ The Host plugin registers one `llm/stream` listener and one route; the browser p
 - [Chat](../../client/ui-chat/README.md) — the running compaction row and its progress slot.
 - [Basic compaction](../../compaction/compaction-basic/README.md) — when automatic compaction runs and how it asks for a summary.
 - [pi-ai adapter](../../llm/llm-pi-ai/README.md) — provider ids and per-provider time limits.
-- [Portable Linux guide](../../../docs/user/guide/portable-linux.md#long-conversations-on-a-slow-model-server) — settings for long conversations on a slow model server.
+- [Portable Linux guide](../../../docs/user/guide/portable-linux.md) — its section "Long conversations on a slow model server" lists the provider settings for a slow server.
 
 -----
 
@@ -137,7 +137,7 @@ None. The request prefix does not change, and `GET /progress` reads counts witho
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- With several server slots, a request sent after the summary request but given a slot before it would be shown in its place; the CPU server takes requests in order.
+- The server's answer names no request, so the summary request is matched to the oldest busy slot that started after it was sent. Another request that gets a slot in that time, such as another session's turn queued earlier on a busy server, is shown in its place until it ends.
 - Readings live in memory; a reopened page shows progress from the next reading on.
 - Only servers that answer the DeepSeek-V4.1 CPU server's `GET /progress` fields can be read.
 

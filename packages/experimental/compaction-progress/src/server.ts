@@ -64,8 +64,8 @@ const ROUNDING_MS = 2
 
 /**
  * Find the summary request in one answer. The request got its slot after it was sent and the answer was made
- * before it arrived, so its slot's age on the server clock is at most the request's age on the Host clock; of the
- * busy slots that fit, the oldest took the request first.
+ * before it arrived, so its slot's age on the server clock is at most the request's age on the Host clock. The answer
+ * names no request, so the oldest busy slot that fits is taken as the request's, even when another request took it.
  * @param body - validated answer.
  * @param elapsedMs - Host time from sending the summary request to receiving the answer.
  * @returns the request's slot state, `waiting` when no busy slot fits, or `invalid` when the slot lacks its counts.
