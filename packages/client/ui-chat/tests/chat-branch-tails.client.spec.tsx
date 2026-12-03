@@ -881,7 +881,6 @@ describe('MessageItem arms', () => {
   })
 
   it.each([
-    [{ status: 'running' }, 'running', t('message.compaction.running')],
     [{ status: 'interrupted' }, 'error', t('message.taskStopped')],
     [{ status: 'ended' }, 'ok', t('command.done')],
     [{ status: 'ended', error: 'Failure\nDetails' }, 'error', 'Failure Details'],
@@ -891,6 +890,20 @@ describe('MessageItem arms', () => {
       useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
     expect(view.container.querySelector(`[data-state="${state}"]`)).toBeTruthy()
     expect(view.getByText(summary)).toBeTruthy()
+  })
+
+  it('counts how long a running automatic compaction has taken, from zero when the Host clock is ahead', () => {
+    vi.useFakeTimers({ now: 1_252_000 })
+    const view = render(<CompactionNodeView {...{ node: { data: { kind: 'compaction-progress', status: 'running', startedAt: 1_000_000 } }, t } as ChatNodeViewProps<'compaction'>}
+      useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
+    expect(view.container.querySelector('[data-state="running"]')).toBeTruthy()
+    expect(view.getByText(t('message.compaction.runningFor', { duration: '4分12秒' }))).toBeTruthy()
+    act(() => { vi.advanceTimersByTime(1_000) })
+    expect(view.getByText(t('message.compaction.runningFor', { duration: '4分13秒' }))).toBeTruthy()
+
+    view.rerender(<CompactionNodeView {...{ node: { data: { kind: 'compaction-progress', status: 'running', startedAt: 9_000_000 } }, t } as ChatNodeViewProps<'compaction'>}
+      useCompactionPreview={select => select(false)} openCompaction={vi.fn()} />)
+    expect(view.getByText(t('message.compaction.runningFor', { duration: '0秒' }))).toBeTruthy()
   })
 
   it('a compaction marker opens its summary seq in the Sidebar and never shows the framed checkpoint', () => {

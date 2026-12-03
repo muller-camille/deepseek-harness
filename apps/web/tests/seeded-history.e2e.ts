@@ -837,10 +837,12 @@ describe('web e2e: seeded history renders through cold resume', () => {
     const compactionId = 'compact-seeded-automatic' as CheckpointSource['compactionId']
     session.append('turn/start', { turn })
     const started = session.append('compaction/start', { compactionId, turn })
+    // The running row counts from the start event; a fixed page clock pins the shown duration.
+    await page.clock.setFixedTime(started.time + 5_000)
     await scaffold.ctx.sessions.flush(session)
     const selector = `[data-chat-turn="${turn}"][data-chat-flow-kind="compaction"]`
     const row = page.locator(selector)
-    await row.getByText('Compacting context…', { exact: true }).waitFor()
+    await row.getByText('Compacting context for 5s…', { exact: true }).waitFor()
     expect(await row.locator('[data-shimmer="true"]').count()).toBe(1)
     expect(await row.getByRole('button').count()).toBe(0)
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'automatic-compaction-running.expected.md'),
@@ -872,7 +874,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
     const button = row.getByRole('button', { name: /Compacted/ })
     await button.waitFor()
     expect(await row.locator('[data-shimmer]').count()).toBe(0)
-    expect(await row.getByText('Compacting context…', { exact: true }).count()).toBe(0)
+    expect(await row.getByText(/^Compacting context/).count()).toBe(0)
     await button.click()
     await page.locator('[data-document-markdown]').getByRole('heading', { name: 'Cold resume compact summary' }).waitFor()
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'automatic-compaction-completed.expected.md'),

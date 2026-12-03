@@ -2863,7 +2863,7 @@ describe('built-in conversation node Definitions', () => {
       at(2, 'compaction/start', { compactionId: 'automatic-live', turn: 1 }),
     ])
     const running = node(snapshot(value), 'compaction')
-    expect(running?.data).toEqual({ kind: 'compaction-progress', status: 'running' })
+    expect(running?.data).toEqual({ kind: 'compaction-progress', status: 'running', startedAt: 1_700_000_000_002 })
     value.append(at(3, 'compaction/summary', {
       compactionId: 'automatic-live', summary: [{ type: 'text', text: 'retained context' }],
       shadowedSeqs: [0], shadowedTokenCount: 42,

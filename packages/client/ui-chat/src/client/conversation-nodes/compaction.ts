@@ -17,7 +17,8 @@ declare module '../contract/chat-nodes.ts' {
 export type CompactionProgress = {
   readonly kind: 'compaction-progress'
 } & (
-  | { readonly status: 'running' }
+  /** `startedAt` is the `compaction/start` event time, which the running row's clock counts from. */
+  | { readonly status: 'running'; readonly startedAt: number }
   | { readonly status: 'interrupted' }
   | { readonly status: 'ended'; readonly error?: string }
 )
@@ -72,7 +73,9 @@ export const compactionDefinition: ConversationNodeDefinition<CompactionState> =
       const ended = state.ended?.event
       const progress: CompactionProgress = ended?.type === 'compaction/end'
         ? { kind: 'compaction-progress', status: 'ended', ...ended.data.error === undefined ? {} : { error: ended.data.error } }
-        : { kind: 'compaction-progress', status: closed ? 'interrupted' : 'running' }
+        : closed
+          ? { kind: 'compaction-progress', status: 'interrupted' }
+          : { kind: 'compaction-progress', status: 'running', startedAt: anchor.event.time }
       return chatNode(context, 'compaction', anchor.event.seq, progress)
     }
     const marker = compactSummary(state.summary, state.checkpoint)

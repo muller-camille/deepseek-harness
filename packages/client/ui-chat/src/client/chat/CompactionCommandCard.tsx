@@ -3,6 +3,7 @@
 
 import type { ChatViewSlotProps, CommandRowOwnerProps } from '../contract/slots.ts'
 import { CompactionItem, type CompactionRowInjected } from './CompactionItem.tsx'
+import { CompactionRunningRow } from './CompactionRunningRow.tsx'
 import { GenericCommandCard } from './GenericCommandCard.tsx'
 
 interface CompactionCommandCardProps extends CommandRowOwnerProps {
@@ -24,5 +25,5 @@ export function CompactionCommandCard({ node, compaction, openCompaction, t }: C
     )
   }
   if (node.outcome !== null) return <GenericCommandCard node={node} t={t} />
-  return <GenericCommandCard node={node} t={t} runningSummary={t('message.compaction.running')} />
+  return <CompactionRunningRow title={node.name ?? t('command.title')} startedAt={node.time} t={t} />
 }

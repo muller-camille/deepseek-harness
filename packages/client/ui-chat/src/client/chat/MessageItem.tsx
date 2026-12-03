@@ -13,6 +13,7 @@ import type {
 import type { ModelRetryNode, TurnErrorNode, UserMessageNode } from '../contract/snapshot.ts'
 import { CommandStatusRow } from './CommandStatusRow.tsx'
 import { CompactionItem, type CompactionRowInjected } from './CompactionItem.tsx'
+import { CompactionRunningRow } from './CompactionRunningRow.tsx'
 import { ContextInjectionRow } from './ContextInjectionRow.tsx'
 import { MessageIconActions } from './MessageIconActions.tsx'
 import a11yCss from './accessibility.module.css'
@@ -412,7 +413,7 @@ export const CompactionNodeView = memo(function CompactionNodeView({
   const data = node.data
   if (data.kind === 'compaction-progress') {
     const title = t('message.compaction.commandTitle')
-    if (data.status === 'running') return <CommandStatusRow title={title} state="running" summary={t('message.compaction.running')} body={null} t={t} />
+    if (data.status === 'running') return <CompactionRunningRow title={title} startedAt={data.startedAt} t={t} />
     const error = data.status === 'interrupted' ? t('message.taskStopped') : data.error
     return <CommandStatusRow title={title} state={error === undefined ? 'ok' : 'error'} summary={error ?? t('command.done')}
       body={error?.includes('\n') ? error : null} t={t} />
