@@ -50,6 +50,8 @@ Name the provider whose requests the server serves, as configured for the [pi-ai
 
 The server publishes its progress once per batch of the prompt, 2048 tokens on the CPU server, so reading it more often than a batch takes shows the same counts.
 
+A summary request sent through the pi-ai adapter carries an `X-Request-Id` header. A server that reports that id per slot as `request_id` is matched by it; any other server is matched by time, as Known Limitations and Deferred Work describes.
+
 ### What the row shows
 
 | Text | Meaning |
@@ -86,18 +88,19 @@ The browser reads the owner-only `GET /api/compaction.progress?session=<Session 
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The Host plugin registers one `llm/stream` listener and one route; the browser plugin fills the running compaction row's progress slot.
+The Host plugin registers one `llm/stream` listener, one `llm-pi-ai/request-headers` listener, and one route; the browser plugin fills the running compaction row's progress slot.
 
 | Part | Behavior |
 |---|---|
 | `llm/stream` | A request with `purpose: 'compaction'`, a Session id, and a provider listed in `servers` passes through unchanged while the watcher reads that server every `pollIntervalMs`, one reading at a time. The Session keeps the latest reading until the request's stream ends; a later request of the same Session replaces it. Every other request goes to `next()` untouched. |
-| Matching the request | The answer lists the server's slots. The summary request took its slot after it was sent, and the answer was made before it arrived, so its slot's age on the server clock is at most the request's age on the Host clock, give or take 2 ms of rounding. The answer names no request, so the oldest busy slot that fits is taken as the request's; with none, the request is `waiting`. |
+| `llm-pi-ai/request-headers` | The same requests get a random UUID per summary request in `X-Request-Id`. Readings send the id only after the header carried it, so a request sent through another adapter is matched by time. |
+| Matching the request | The answer lists the server's slots. When the request carried its id and the server reports `request_id`, the busy slot with that id is the request's. Otherwise the slot is found by time: the summary request took its slot after it was sent, and the answer was made before it arrived, so its slot's age on the server clock is at most the request's age on the Host clock, give or take 2 ms of rounding; the oldest busy slot that fits is taken as the request's. With no slot found, the request is `waiting`. |
 | `GET /api/compaction.progress` | Owner-only Connection Fetch route; answers JSON with `cache-control: no-store`, or 400 without `session`. |
 | `conversation.chat.compaction.progress` | The browser entry in [ui-chat](../../client/ui-chat/README.md)'s running compaction row. Each Session has one source that reads the route while the row is mounted, at the Host's `pollIntervalMs`; the row's shimmer mounts a second, inert copy of the entry, and both share that source. A reading of a request sent before the row's compaction started is not shown. |
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | Host plugin entry: configuration, listener, and route |
+| [`src/index.ts`](src/index.ts) | Host plugin entry: configuration, listeners, and route |
 | [`src/server.ts`](src/server.ts) | One reading of `GET /progress`: validation and slot matching |
 | [`src/watcher.ts`](src/watcher.ts) | Per-Session readings of running summary requests |
 | [`src/client/index.ts`](src/client/index.ts) | Browser plugin entry and the per-Session sources |
@@ -124,21 +127,21 @@ The Host plugin registers one `llm/stream` listener and one route; the browser p
 
 #### What the model sees
 
-Nothing. The plugin registers no tool or system-prompt section and writes no Session event; its `llm/stream` listener passes the `purpose: 'compaction'` request's chunks through unchanged.
+Nothing. The plugin registers no tool or system-prompt section and writes no Session event; its `llm/stream` listener passes the `purpose: 'compaction'` request's chunks through unchanged, and its header listener adds only the HTTP header `X-Request-Id`, which is not part of the prompt.
 
 #### Token effect
 
-Zero. No model request changes.
+Zero. No message, tool, or setting of a model request changes.
 
 #### KV Cache effect
 
-None. The request prefix does not change, and `GET /progress` reads counts without touching the server's slots or prompt cache.
+None. The request prefix does not change, `X-Request-Id` travels outside the prompt, and `GET /progress` reads counts without touching the server's slots or prompt cache.
 
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- The server's answer names no request, so the summary request is matched to the oldest busy slot that started after it was sent. Another request that gets a slot in that time, such as another session's turn queued earlier on a busy server, is shown in its place until it ends.
+- A server that does not report `request_id`, or a summary request sent through an adapter other than pi-ai, is matched by time: the summary request is matched to the oldest busy slot that started after it was sent. Another request that gets a slot in that time, such as another session's turn queued earlier on a busy server, is shown in its place until it ends.
 - Readings live in memory; a reopened page shows progress from the next reading on.
 - Only servers that answer the DeepSeek-V4.1 CPU server's `GET /progress` fields can be read.
 

@@ -3,6 +3,7 @@
  * every poll interval, one reading at a time; the latest reading is kept until the request ends.
  */
 
+import type { RequestId, SummaryRequest } from './server.ts'
 import type { CompactionProgress, ProgressFailure, ServerReading } from './types.ts'
 import { pause } from './pause.ts'
 
@@ -12,14 +13,16 @@ export interface WatcherOptions<Server> {
   readonly pollIntervalMs: number
   /** Host clock. */
   readonly now: () => number
+  /** A new id for each summary request. */
+  readonly requestId: () => RequestId
   /**
    * Take one reading; must not reject.
    * @param server - the request's model server.
-   * @param sentAt - Host time the request was sent.
+   * @param request - when the request was sent, and its id once a header carried it.
    * @param signal - aborted when the request ends.
    * @returns the reading.
    */
-  readonly read: (server: Server, sentAt: number, signal: AbortSignal) => Promise<ServerReading>
+  readonly read: (server: Server, request: SummaryRequest, signal: AbortSignal) => Promise<ServerReading>
   /**
    * Report a reading that failed for a different reason than the request's previous reading.
    * @param server - the request's model server.
@@ -31,6 +34,9 @@ export interface WatcherOptions<Server> {
 interface Watch<Server> {
   readonly server: Server
   readonly sentAt: number
+  readonly requestId: RequestId
+  /** Whether a request header carried `requestId` to the server. */
+  idSent: boolean
   readonly abort: AbortController
   progress: CompactionProgress | null
 }
@@ -40,7 +46,7 @@ export class ProgressWatcher<Server> {
   private readonly watches = new Map<string, Watch<Server>>()
 
   /**
-   * @param options - poll interval, clock, reader, and failure report.
+   * @param options - poll interval, clock, id source, reader, and failure report.
    */
   constructor(private readonly options: WatcherOptions<Server>) {}
 
@@ -67,6 +73,19 @@ export class ProgressWatcher<Server> {
   }
 
   /**
+   * The id to send in a header with a Session's running summary request; readings then match the server's slot by
+   * this id. Call it while the request's headers are prepared, which happens after `watch` starts the stream.
+   * @param sessionId - Session the request summarizes.
+   * @returns the id, or undefined while no summary request of the Session runs.
+   */
+  sendRequestId(sessionId: string): RequestId | undefined {
+    const watch = this.watches.get(sessionId)
+    if (watch === undefined) return undefined
+    watch.idSent = true
+    return watch.requestId
+  }
+
+  /**
    * The latest reading of a Session's running summary request.
    * @param sessionId - the Session.
    * @returns the reading, or null while none runs or before its first reading.
@@ -82,7 +101,9 @@ export class ProgressWatcher<Server> {
   }
 
   private begin(sessionId: string, server: Server): Watch<Server> {
-    const watch: Watch<Server> = { server, sentAt: this.options.now(), abort: new AbortController(), progress: null }
+    const watch: Watch<Server> = {
+      server, sentAt: this.options.now(), requestId: this.options.requestId(), idSent: false, abort: new AbortController(), progress: null,
+    }
     this.watches.get(sessionId)?.abort.abort()
     this.watches.set(sessionId, watch)
     void this.poll(watch)
@@ -95,7 +116,8 @@ export class ProgressWatcher<Server> {
     for (;;) {
       await pause(this.options.pollIntervalMs, signal)
       if (signal.aborted) return
-      const reading = await this.options.read(watch.server, watch.sentAt, signal)
+      const request = { sentAt: watch.sentAt, requestId: watch.idSent ? watch.requestId : null }
+      const reading = await this.options.read(watch.server, request, signal)
       if (signal.aborted) return
       watch.progress = { sentAt: watch.sentAt, readAt: this.options.now(), reading }
       const next = reading.state === 'unavailable' ? reading.failure : null

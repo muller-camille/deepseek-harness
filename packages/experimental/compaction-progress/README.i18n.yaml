@@ -18,8 +18,8 @@
   en: 9a29b9ccd145306a
   zh: e6ccd919a87827cb
 /deepseek-ai-dsh-compaction-progress/use-this-package/configure:
-  en: 07c0953fead6c1dd
-  zh: e58dd68ada95109f
+  en: ca75620b3be7ba22
+  zh: 158537be02b91254
 /deepseek-ai-dsh-compaction-progress/use-this-package/what-the-row-shows:
   en: 10acca08bdb84168
   zh: 2f342d83d891ae8f
@@ -27,8 +27,8 @@
   en: 60f7e2d0847bf580
   zh: 86371d7dfd671101
 /deepseek-ai-dsh-compaction-progress/understand-the-implementation:
-  en: 5e72923054854d99
-  zh: 5227d190696300f1
+  en: 919fd43775d1631d
+  zh: 07c35517f344096a
 /deepseek-ai-dsh-compaction-progress/further-exploration:
   en: dd6da9cbd6640b38
   zh: 81b5d0aa585b4975
@@ -39,17 +39,17 @@
   en: f25f10819bd690fb
   zh: 0e38b2b76114511c
 /deepseek-ai-dsh-compaction-progress/model-experience/compaction-progress/what-the-model-sees:
-  en: 81a97036d951bb07
-  zh: 4d59ba9e1b08398b
+  en: 2b394595961e9d98
+  zh: 8ff9e108e4df2a3c
 /deepseek-ai-dsh-compaction-progress/model-experience/compaction-progress/token-effect:
-  en: 843979cce98fe115
-  zh: 9e73296ed491d3eb
+  en: 020e9ab44d5e29c2
+  zh: a64354c60f50222f
 /deepseek-ai-dsh-compaction-progress/model-experience/compaction-progress/kv-cache-effect:
-  en: 0826f824d4930854
-  zh: 858478a6edbb776d
+  en: 4837b611be1a0289
+  zh: 4ec3916e4e5169bc
 /deepseek-ai-dsh-compaction-progress/known-limitations-and-deferred-work:
-  en: c7e1c4b2c043716f
-  zh: dcde1e049a126adc
+  en: 80e3c533d4e43587
+  zh: cf2cb3eca540a15e
 /deepseek-ai-dsh-compaction-progress/known-limitations-and-deferred-work/dev-note:
   en: c5cd2db9e31d9646
   zh: d734dd3dacf40454

@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { brandString } from '@deepseek-ai/dsh-brand'
+import type { RequestId, SummaryRequest } from '../src/server.ts'
 import type { ProgressFailure, ServerReading } from '../src/types.ts'
 import { ProgressWatcher } from '../src/watcher.ts'
 
@@ -21,9 +23,11 @@ function openStream() {
 
 function bench(readings: ServerReading[] = []) {
   vi.useFakeTimers({ now: 10_000 })
-  const read = vi.fn(async (_server: string, _sentAt: number, _signal: AbortSignal) => readings.shift() ?? writing(0))
+  const read = vi.fn(async (_server: string, _request: SummaryRequest, _signal: AbortSignal) => readings.shift() ?? writing(0))
   const onFailure = vi.fn()
-  const watcher = new ProgressWatcher<string>({ pollIntervalMs: 1_000, now: Date.now, read, onFailure })
+  let ids = 0
+  const requestId = () => brandString<RequestId>(`id-${String(++ids)}`)
+  const watcher = new ProgressWatcher<string>({ pollIntervalMs: 1_000, now: Date.now, requestId, read, onFailure })
   return { watcher, read, onFailure }
 }
 
@@ -44,7 +48,7 @@ describe('ProgressWatcher', () => {
 
     await vi.advanceTimersByTimeAsync(1_000)
     expect(b.read).toHaveBeenCalledTimes(1)
-    expect(b.read.mock.calls[0]?.slice(0, 2)).toEqual(['server-a', 10_000])
+    expect(b.read.mock.calls[0]?.slice(0, 2)).toEqual(['server-a', { sentAt: 10_000, requestId: null }])
     expect(b.watcher.progress('s1')).toEqual({ sentAt: 10_000, readAt: 11_000, reading: writing(5) })
     await vi.advanceTimersByTimeAsync(1_000)
     expect(b.watcher.progress('s1')).toEqual({ sentAt: 10_000, readAt: 12_000, reading: writing(9) })
@@ -56,6 +60,29 @@ describe('ProgressWatcher', () => {
     expect(b.watcher.progress('s1')).toBeNull()
     await vi.advanceTimersByTimeAsync(5_000)
     expect(b.read).toHaveBeenCalledTimes(2)
+  })
+
+  it('gives each running request its own id and reads by it once a header carried it', async () => {
+    const b = bench()
+    expect(b.watcher.sendRequestId('s1')).toBeUndefined()
+    const first = openStream()
+    const firstIterator = b.watcher.watch('s1', 'server-a', first.stream)[Symbol.asyncIterator]()
+    await firstIterator.next()
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(b.read.mock.calls[0]?.[1]).toEqual({ sentAt: 10_000, requestId: null })
+    expect(b.watcher.sendRequestId('s1')).toBe('id-1')
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(b.read.mock.calls[1]?.[1]).toEqual({ sentAt: 10_000, requestId: 'id-1' })
+    first.end()
+    await drain(firstIterator)
+    expect(b.watcher.sendRequestId('s1')).toBeUndefined()
+
+    const second = openStream()
+    const secondIterator = b.watcher.watch('s1', 'server-a', second.stream)[Symbol.asyncIterator]()
+    await secondIterator.next()
+    expect(b.watcher.sendRequestId('s1')).toBe('id-2')
+    second.end()
+    await drain(secondIterator)
   })
 
   it('discards a reading that completes after its request ended', async () => {
@@ -84,7 +111,7 @@ describe('ProgressWatcher', () => {
     const secondIterator = b.watcher.watch('s1', 'server-b', second.stream)[Symbol.asyncIterator]()
     await secondIterator.next()
     await vi.advanceTimersByTimeAsync(1_000)
-    expect(b.read.mock.calls.map(call => call.slice(0, 2))).toEqual([['server-b', 10_500]])
+    expect(b.read.mock.calls.map(call => call.slice(0, 2))).toEqual([['server-b', { sentAt: 10_500, requestId: null }]])
     first.end()
     await drain(firstIterator)
     expect(b.watcher.progress('s1')).toMatchObject({ sentAt: 10_500, reading: writing(1) })

@@ -50,6 +50,8 @@ kind: "package-bundle"
 
 服务器每处理完提示词的一个批次（CPU 服务器上为 2048 个 token）才发布一次进度，因此读取频率高于一个批次的用时只会看到相同的计数。
 
+通过 pi-ai 适配器发送的摘要请求带有 `X-Request-Id` 头。在每个 slot 中以 `request_id` 报告该 id 的服务器按 id 匹配；其他服务器按时间匹配，详见「已知限制与后续工作」。
+
 ### 压缩行显示的内容
 
 | 文本 | 含义 |
@@ -86,18 +88,19 @@ kind: "package-bundle"
 <details>
 <summary>实现细节——点击展开</summary>
 
-Host 插件注册一个 `llm/stream` 监听器和一个路由；浏览器插件填充运行中压缩行的进度 slot。
+Host 插件注册一个 `llm/stream` 监听器、一个 `llm-pi-ai/request-headers` 监听器和一个路由；浏览器插件填充运行中压缩行的进度 slot。
 
 | 部分 | 行为 |
 |---|---|
 | `llm/stream` | 带有 `purpose: 'compaction'`、Session id 且 provider 列在 `servers` 中的请求原样通过，同时 watcher 每隔 `pollIntervalMs` 读取一次该服务器，每次只进行一次读取。在请求的流结束前，Session 保留最近一次读取；同一 Session 的后续请求会替换它。其他请求直接交给 `next()`。 |
-| 匹配请求 | 应答列出服务器的各个 slot。摘要请求在发送之后才进入 slot，而应答在到达之前生成，因此该 slot 在服务器时钟上的存在时间不超过请求在 Host 时钟上的存在时间，允许 2 ms 的取整误差。应答不标明请求，因此符合条件的最早的忙碌 slot 被视为该请求的 slot；没有符合条件的 slot 时，请求处于 `waiting`。 |
+| `llm-pi-ai/request-headers` | 上述请求在 `X-Request-Id` 中携带每个摘要请求各自的随机 UUID。只有在请求头携带了 id 之后，读取才使用该 id，因此通过其他适配器发送的请求按时间匹配。 |
+| 匹配请求 | 应答列出服务器的各个 slot。如果请求携带了 id 且服务器报告 `request_id`，具有该 id 的忙碌 slot 就是该请求的 slot。否则按时间查找：摘要请求在发送之后才进入 slot，而应答在到达之前生成，因此该 slot 在服务器时钟上的存在时间不超过请求在 Host 时钟上的存在时间，允许 2 ms 的取整误差；符合条件的最早的忙碌 slot 被视为该请求的 slot。找不到 slot 时，请求处于 `waiting`。 |
 | `GET /api/compaction.progress` | 仅限所有者的 Connection Fetch 路由；以 `cache-control: no-store` 返回 JSON，缺少 `session` 时返回 400。 |
 | `conversation.chat.compaction.progress` | [ui-chat](../../client/ui-chat/README.zh.md) 运行中压缩行里的浏览器条目。每个 Session 有一个数据源，在压缩行挂载期间按 Host 的 `pollIntervalMs` 读取路由；压缩行的闪烁效果会挂载条目的第二个惰性副本，两者共用该数据源。在该行的压缩开始之前发送的请求，其读取结果不会显示。 |
 
 | 文件 | 作用 |
 |---|---|
-| [`src/index.ts`](src/index.ts) | Host 插件入口：配置、监听器和路由 |
+| [`src/index.ts`](src/index.ts) | Host 插件入口：配置、各监听器和路由 |
 | [`src/server.ts`](src/server.ts) | 一次 `GET /progress` 读取：校验与 slot 匹配 |
 | [`src/watcher.ts`](src/watcher.ts) | 按 Session 读取运行中的摘要请求 |
 | [`src/client/index.ts`](src/client/index.ts) | 浏览器插件入口与每个 Session 的数据源 |
@@ -124,21 +127,21 @@ Host 插件注册一个 `llm/stream` 监听器和一个路由；浏览器插件�
 
 #### 模型看到的内容
 
-无。插件不注册工具或系统提示词段落，也不写 Session 事件；它的 `llm/stream` 监听器原样传递 `purpose: 'compaction'` 请求的数据块。
+无。插件不注册工具或系统提示词段落，也不写 Session 事件；它的 `llm/stream` 监听器原样传递 `purpose: 'compaction'` 请求的数据块，它的请求头监听器只添加 HTTP 头 `X-Request-Id`，该头不属于提示词。
 
 #### Token 影响
 
-零。模型请求没有任何变化。
+零。模型请求的消息、工具和设置都没有变化。
 
 #### KV Cache 影响
 
-无。请求前缀不变，`GET /progress` 只读取计数，不触及服务器的 slot 或提示词缓存。
+无。请求前缀不变，`X-Request-Id` 在提示词之外传递，`GET /progress` 只读取计数，不触及服务器的 slot 或提示词缓存。
 
 ## 已知限制与后续工作
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- 服务器的回答不标明请求，因此摘要请求匹配在其发送之后开始的最早的忙碌 slot。在这段时间内进入 slot 的其他请求，例如繁忙服务器上更早排队的另一个会话的轮次，会被当作摘要请求显示，直到该请求结束。
+- 不报告 `request_id` 的服务器，或通过 pi-ai 以外的适配器发送的摘要请求，按时间匹配：摘要请求匹配在其发送之后开始的最早的忙碌 slot。在这段时间内进入 slot 的其他请求，例如繁忙服务器上更早排队的另一个会话的轮次，会被当作摘要请求显示，直到该请求结束。
 - 读取结果只保存在内存中；重新打开的页面从下一次读取开始显示进度。
 - 只能读取提供 DeepSeek-V4.1 CPU 服务器 `GET /progress` 字段的服务器。
 

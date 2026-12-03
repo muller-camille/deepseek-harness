@@ -4,8 +4,23 @@
  */
 
 import { z } from 'zod'
+import type { Branded } from '@deepseek-ai/dsh-brand'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import type { ProgressFailure, ServerReading } from './types.ts'
+
+/** Header that carries a summary request's id to the model server, which reports it as `request_id` per slot. */
+export const REQUEST_ID_HEADER = 'x-request-id'
+
+/** Opaque id of one summary request: 36 characters from `[0-9a-f-]`, within the server's 1–64 `[A-Za-z0-9_-]`. */
+export type RequestId = Branded<'CompactionProgressRequestId'>
+
+/** One running summary request, as a reading needs it. */
+export interface SummaryRequest {
+  /** Host time the request was sent. */
+  readonly sentAt: number
+  /** The id the request carried in `X-Request-Id`, or null when no header carried it. */
+  readonly requestId: RequestId | null
+}
 
 /** A model server that answers `GET /progress`, and the provider whose requests it serves. */
 export interface ProgressServer {
@@ -34,6 +49,8 @@ const rate = z.number().nonnegative().nullable()
 const slotSchema = z.object({
   state: z.enum(['idle', 'reading', 'writing']),
   started_ms: z.number().int().nullable(),
+  /** Absent from servers that predate request ids; null for an idle slot or a request without the header. */
+  request_id: z.string().nullable().optional(),
   prompt: z.object({
     total_tokens: count.nullable(),
     cached_tokens: count.nullable(),
@@ -63,24 +80,21 @@ export type ProgressBody = z.infer<typeof progressSchema>
 const ROUNDING_MS = 2
 
 /**
- * Find the summary request in one answer. The request got its slot after it was sent and the answer was made
- * before it arrived, so its slot's age on the server clock is at most the request's age on the Host clock. The answer
- * names no request, so the oldest busy slot that fits is taken as the request's, even when another request took it.
+ * Find the summary request in one answer. When the request carried its id and the server reports `request_id`, only
+ * the busy slot with that id is the request's. Otherwise the slot is found by time: the request got its slot after it
+ * was sent and the answer was made before it arrived, so its slot's age on the server clock is at most the request's
+ * age on the Host clock; the oldest busy slot that fits is taken as the request's, even when another request took it.
  * @param body - validated answer.
  * @param elapsedMs - Host time from sending the summary request to receiving the answer.
- * @returns the request's slot state, `waiting` when no busy slot fits, or `invalid` when the slot lacks its counts.
+ * @param requestId - the id the request carried, or null when it carried none.
+ * @returns the request's slot state, `waiting` when no busy slot is the request's, or `invalid` when the slot lacks
+ * its counts.
  */
-export function readingOf(body: ProgressBody, elapsedMs: number): ServerReading {
-  let slot: ProgressBody['slots'][number] | undefined
-  let slotAge = -1
-  for (const candidate of body.slots) {
-    if (candidate.state === 'idle' || candidate.started_ms === null) continue
-    const age = body.now_ms - candidate.started_ms
-    if (age <= elapsedMs + ROUNDING_MS && age > slotAge) {
-      slot = candidate
-      slotAge = age
-    }
-  }
+export function readingOf(body: ProgressBody, elapsedMs: number, requestId: RequestId | null): ServerReading {
+  const byId = requestId !== null && body.slots.some(candidate => candidate.request_id !== undefined)
+  const slot = byId
+    ? body.slots.find(candidate => candidate.state !== 'idle' && candidate.request_id === requestId)
+    : slotByTime(body, elapsedMs)
   if (slot === undefined) return { state: 'waiting', queuedRequests: body.queued_requests }
   const { prompt, output } = slot
   if (slot.state === 'writing') {
@@ -100,6 +114,20 @@ export function readingOf(body: ProgressBody, elapsedMs: number): ServerReading 
   }
 }
 
+function slotByTime(body: ProgressBody, elapsedMs: number): ProgressBody['slots'][number] | undefined {
+  let slot: ProgressBody['slots'][number] | undefined
+  let slotAge = -1
+  for (const candidate of body.slots) {
+    if (candidate.state === 'idle' || candidate.started_ms === null) continue
+    const age = body.now_ms - candidate.started_ms
+    if (age <= elapsedMs + ROUNDING_MS && age > slotAge) {
+      slot = candidate
+      slotAge = age
+    }
+  }
+  return slot
+}
+
 /** Status the server answers every endpoint with while it loads its model. */
 const LOADING_STATUS = 503
 
@@ -108,7 +136,7 @@ const LOADING_STATUS = 503
  * nothing is thrown.
  * @param options - HTTP carrier and answer budget.
  * @param server - the server to read.
- * @param sentAt - Host time the summary request was sent.
+ * @param request - when the summary request was sent and the id it carried.
  * @param now - Host clock.
  * @param signal - aborts the reading when the summary request ends.
  * @returns the reading.
@@ -116,7 +144,7 @@ const LOADING_STATUS = 503
 export async function readProgress(
   options: ReadOptions,
   server: ProgressServer,
-  sentAt: number,
+  request: SummaryRequest,
   now: () => number,
   signal: AbortSignal,
 ): Promise<ServerReading> {
@@ -140,7 +168,7 @@ export async function readProgress(
     return unavailable({ reason: error instanceof SyntaxError ? 'invalid' : 'network' })
   }
   const parsed = progressSchema.safeParse(body)
-  return parsed.success ? readingOf(parsed.data, now() - sentAt) : unavailable({ reason: 'invalid' })
+  return parsed.success ? readingOf(parsed.data, now() - request.sentAt, request.requestId) : unavailable({ reason: 'invalid' })
 }
 
 function unavailable(failure: ProgressFailure): ServerReading {

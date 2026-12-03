@@ -15,6 +15,8 @@ export interface SlotFixture {
   readonly etaMs?: number | null
   readonly tokens?: number | null
   readonly outputRate?: number | null
+  /** The slot's `request_id`; omitted, the answer comes from a server that predates request ids. */
+  readonly requestId?: string | null
 }
 
 /**
@@ -37,6 +39,7 @@ export function progressBody(nowMs: number, slots: readonly SlotFixture[], queue
         state: slot.state,
         started_ms: age === null ? null : nowMs - age,
         updated_ms: nowMs - 100,
+        ...slot.requestId === undefined ? {} : { request_id: slot.requestId },
         prompt: {
           total_tokens: slot.total === undefined ? (busy ? 1_000 : null) : slot.total,
           cached_tokens: slot.cached === undefined ? (busy ? 200 : null) : slot.cached,

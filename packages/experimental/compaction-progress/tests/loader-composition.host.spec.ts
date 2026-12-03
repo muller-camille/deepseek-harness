@@ -13,7 +13,7 @@ import * as CompactionProgress from '@deepseek-ai/dsh-compaction-progress'
 import WebServer from '@deepseek-ai/dsh-host-webserver'
 import { createLaunchEnvironmentSnapshot, DSH_LAUNCH_ENVIRONMENT_KEY } from '@deepseek-ai/dsh-launch-environment'
 import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
+import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { CompactionProgressResponse } from '../src/types.ts'
 import { fakeProgressServer, progressBody, type FakeProgressServer } from './progress-fixture.ts'
@@ -102,11 +102,27 @@ async function boot(options: BootOptions) {
     authenticate: request => (request.headers instanceof Headers ? request.headers.get('x-owner') : request.headers['x-owner']) === 'yes' ? connection.browserPeer : undefined,
   })
   const origin = context.get('webServer')!.getOrigin()
-  // The test listener stands in for the provider adapter: each request streams the chunks the test hands it.
+  // The test listener stands in for the pi-ai provider adapter: each request prepares its headers through the
+  // adapter's waterfall when its stream starts, then streams the chunks the test hands it.
   let upstream: AsyncIterable<StreamChunk> = gated(Promise.resolve())
-  context.on('llm/stream', () => upstream)
+  const requestIds: (string | null)[] = []
+  async function* adapter(options: GenerateOptions, chunks: AsyncIterable<StreamChunk>): AsyncIterable<StreamChunk> {
+    const request = Object.freeze({
+      provider: options.provider,
+      model: options.model,
+      baseURL: 'http://127.0.0.1:1/v1',
+      ...options.sessionId === undefined ? {} : { sessionId: options.sessionId },
+      ...options.purpose === undefined ? {} : { purpose: options.purpose },
+    })
+    const headers = new Headers()
+    requestIds.push(context.waterfall('llm-pi-ai/request-headers', request, headers, () => headers).get('x-request-id'))
+    yield* chunks
+  }
+  context.on('llm/stream', options => adapter(options, upstream))
   return {
     context,
+    /** The `X-Request-Id` each model request carried, in order; null for none. */
+    requestIds,
     owner: (query: string) => get(origin, `/api/compaction.progress${query}`, { 'x-owner': 'yes' }),
     anonymous: () => get(origin, '/api/compaction.progress?session=s1'),
     progress: async (sessionId: string): Promise<CompactionProgressResponse> => {
@@ -198,6 +214,27 @@ describe('compaction-progress real Loader composition', () => {
       b.start({ provider: 'local', purpose: 'compaction' }),
     ]
     for (const request of passed) expect(await request.finish()).toEqual(CHUNKS)
+    expect(b.requestIds.slice(0, 4)).toEqual(Array.from({ length: 4 }, () => expect.stringMatching(/^[0-9a-f-]{36}$/u)))
+    expect(new Set(b.requestIds.slice(0, 4)).size).toBe(4)
+    expect(b.requestIds.slice(4)).toEqual([null, null, null])
+  })
+
+  it('finds the summary request by the id its model request carried', async () => {
+    const local = await fakeProgressServer()
+    const b = await boot({ servers: [{ provider: 'local', server: local }] })
+    const request = b.start({ provider: 'local', sessionId: 's1', purpose: 'compaction' })
+    await vi.waitFor(() => { expect(b.requestIds).toHaveLength(1) }, settle)
+    // By time the reading slot fits first; only its id tells the writing slot is the summary request's.
+    local.reply(200, progressBody(Date.now(), [
+      { state: 'reading', ageMs: 100, processed: 700, requestId: 'another-request' },
+      { state: 'writing', ageMs: 100, tokens: 12, requestId: b.requestIds[0]! },
+      { state: 'idle', requestId: null },
+    ]))
+    await vi.waitFor(async () => {
+      expect((await b.progress('s1')).progress?.reading).toEqual({ state: 'writing', tokens: 12, tokensPerSecond: null })
+    }, settle)
+    expect(local.requests[0]?.['x-request-id']).toBeUndefined()
+    expect(await request.finish()).toEqual(CHUNKS)
   })
 
   it('reports a credential store that cannot be read as a missing key', async () => {

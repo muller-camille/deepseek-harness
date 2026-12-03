@@ -1059,7 +1059,7 @@ export interface ModelCompactPolicyConfig extends CompactionPolicyConfig {
 ## `@deepseek-ai/dsh-compaction-progress`
 
 - `inject`: `connection`
-- `source`: [`packages/experimental/compaction-progress/src/index.ts:39`](../packages/experimental/compaction-progress/src/index.ts)
+- `source`: [`packages/experimental/compaction-progress/src/index.ts:46`](../packages/experimental/compaction-progress/src/index.ts)
 
 ```ts config-catalog
 /** Which servers to read and how often. */

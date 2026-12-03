@@ -20,6 +20,8 @@
     { "path": "../../compaction/compaction-basic" },
     { "path": "../../credentials/credentials" },
     { "path": "../../llm/llm" },
+    { "path": "../../llm/llm-pi-ai" },
+    { "path": "../../util/brand" },
     { "path": "../../util/values" }
   ]
 }
