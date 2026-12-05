@@ -91,8 +91,23 @@ export type { SettingsFieldProps } from './settings-form/fields.tsx'
 export { SettingsFormModel, settingsNumberField, settingsTextField } from './settings-form/form-model.ts'
 export type {
   SettingsFieldSpec, SettingsFieldState, SettingsFieldWrite, SettingsFormActions, SettingsFormPathOp, SettingsFormScope,
-  SettingsFormScopeSnapshot, SettingsFormShell, SettingsSecretSpec,
+  SettingsFormScopeSnapshot, SettingsFormShell, SettingsListActions, SettingsNumberRules, SettingsSecretSpec, SettingsTextRules,
 } from './settings-form/form-model.ts'
+export { SettingsListField } from './settings-form/list-field.tsx'
+export type { SettingsListColumnView, SettingsListFieldLabels, SettingsListFieldProps } from './settings-form/list-field.tsx'
+export type {
+  SettingsListCellState, SettingsListColumnSpec, SettingsListRowState, SettingsListSecretSpec, SettingsListSpec, SettingsListState,
+} from './settings-form/list-rows.ts'
+export { SettingsListPage, SettingsListRow } from './settings-form/list-page.tsx'
+export type {
+  SettingsListPageCopyKey, SettingsListPageFieldView, SettingsListPageProps, SettingsListRowProps,
+} from './settings-form/list-page.tsx'
+export { SettingsListPageForm } from './settings-form/list-page-form.ts'
+export type {
+  SettingsListPageActions, SettingsListPageInjected, SettingsListPageSpec, SettingsListPageState,
+} from './settings-form/list-page-form.ts'
+export { SettingsCredentials } from './settings-form/credentials.ts'
+export type { SettingsCredentialRemote } from './settings-form/credentials.ts'
 export { CODE_HIGHLIGHT_EXTENSIONS, languageForPath, useCodeHighlighter } from './code-highlighting.ts'
 export type { CodeHighlighter, HighlightSpan } from './code-highlighting.ts'
 export { relativeTime } from './relative-time.ts'

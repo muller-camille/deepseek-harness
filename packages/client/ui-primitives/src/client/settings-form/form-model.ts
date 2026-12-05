@@ -11,9 +11,17 @@
  * layer over the schema default — and whether the user layer carries it. That
  * presence, not a value comparison, is what marks a field overridden: an
  * override equal to the composition default is still an override.
+ *
+ * A record-list field stages its rows the same way: rows, cells, and added or
+ * removed records stay drafts until the save writes the whole array.
  */
 
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { SettingsCredentials } from './credentials.ts'
+import {
+  cellText, checkRows, editRow, sameJson, seedRows,
+  type SettingsListCellState, type SettingsListSpec, type SettingsListState, type StagedRow,
+} from './list-rows.ts'
 
 /** What the model reads of one Host entry's form. */
 export interface SettingsFormScopeSnapshot<T> {
@@ -127,12 +135,55 @@ export interface SettingsFormActions {
   discard: () => void
 }
 
+/** The row actions a page with a record-list field injects. */
+export interface SettingsListActions {
+  /** Stage draft text for one cell of one row. */
+  editCell: (field: string, row: string, column: string, text: string) => void
+  /** Stage a new row with blank cells at the end of the list. */
+  addRow: (field: string) => void
+  /** Stage the removal of one row. */
+  removeRow: (field: string, row: string) => void
+}
+
 /** One field's staged edit. */
-interface StagedEdit {
-  /** Draft text the control renders. */
-  text: string
-  /** True when this edit clears the field whatever text it shows. */
-  clear: boolean
+type StagedEdit =
+  | {
+    readonly kind: 'text'
+    /** Draft text the control renders. */
+    readonly text: string
+    /** True when this edit clears the field whatever text it shows. */
+    readonly clear: boolean
+  }
+  | {
+    readonly kind: 'list'
+    /** Drafted rows of a record-list field. */
+    readonly rows: StagedRow[]
+    /** True when this edit clears the field and the rows show the composition layer. */
+    readonly clear: boolean
+  }
+
+/** Range rules of {@link settingsNumberField}. */
+export interface SettingsNumberRules {
+  /** Smallest accepted value. */
+  min?: number
+  /** Largest accepted value. */
+  max?: number
+  /** Whether only whole numbers are accepted. */
+  integer?: boolean
+}
+
+/** Rules of {@link settingsTextField}. */
+export interface SettingsTextRules {
+  /** Pattern the trimmed text must match. */
+  pattern?: RegExp
+  /**
+   * Check the trimmed text further, as an address parser does.
+   * @param text - the trimmed, non-empty draft.
+   * @returns whether the field accepts it.
+   */
+  check?: (text: string) => boolean
+  /** Whether an empty draft is invalid instead of clearing the field. */
+  required?: boolean
 }
 
 /** One staged edit resolved into the write a save performs. */
@@ -148,12 +199,13 @@ interface PlannedWrite {
 }
 
 /**
- * A whole-number field. An empty draft clears the field; any other draft that
- * is not a finite number blocks the save.
+ * A number field. An empty draft clears the field; any other draft that is
+ * not a finite number within `rules` blocks the save.
  * @param field - field name inside the namespace section.
+ * @param rules - the accepted range and whether only whole numbers are accepted.
  * @returns the field's conversion spec.
  */
-export function settingsNumberField(field: string): SettingsFieldSpec {
+export function settingsNumberField(field: string, rules: SettingsNumberRules = {}): SettingsFieldSpec {
   return {
     field,
     // A section that carries no number for this field renders empty rather
@@ -163,24 +215,30 @@ export function settingsNumberField(field: string): SettingsFieldSpec {
       const trimmed = text.trim()
       if (trimmed === '') return { kind: 'clear' }
       const parsed = Number(trimmed)
-      return Number.isFinite(parsed) ? { kind: 'set', value: parsed } : undefined
+      const accepted = Number.isFinite(parsed) && (rules.integer !== true || Number.isInteger(parsed))
+        && parsed >= (rules.min ?? -Infinity) && parsed <= (rules.max ?? Infinity)
+      return accepted ? { kind: 'set', value: parsed } : undefined
     },
   }
 }
 
 /**
  * A free-text field. An empty draft clears the field, so emptying the control
- * and saving is the same gesture as resetting it.
+ * and saving is the same gesture as resetting it, unless `rules.required`
+ * makes an empty draft invalid.
  * @param field - field name inside the namespace section.
+ * @param rules - the pattern and the check the trimmed text must pass, and whether it is required.
  * @returns the field's conversion spec.
  */
-export function settingsTextField(field: string): SettingsFieldSpec {
+export function settingsTextField(field: string, rules: SettingsTextRules = {}): SettingsFieldSpec {
   return {
     field,
     format: value => typeof value === 'string' ? value : '',
     parse: (text) => {
       const trimmed = text.trim()
-      return trimmed === '' ? { kind: 'clear' } : { kind: 'set', value: trimmed }
+      if (trimmed === '') return rules.required === true ? undefined : { kind: 'clear' }
+      const accepted = (rules.pattern?.test(trimmed) ?? true) && (rules.check?.(trimmed) ?? true)
+      return accepted ? { kind: 'set', value: trimmed } : undefined
     },
   }
 }
@@ -194,27 +252,39 @@ export function settingsTextField(field: string): SettingsFieldSpec {
  */
 export class SettingsFormModel<T> {
   private readonly specs: Map<string, SettingsFieldSpec>
+  private readonly listSpecs: Map<string, SettingsListSpec>
   private readonly secretSpecs: Map<string, SettingsSecretSpec>
   private readonly staged = new Map<string, StagedEdit>()
   private readonly listeners = new Set<() => void>()
   private baseline: SettingsFormScopeSnapshot<T> | undefined
-  private readonly unsubscribe: () => void
+  private readonly unsubscribe: (() => void)[]
   private saving = false
   private failed = false
+  private addedRows = 0
 
   /**
    * @param scope - the shared configuration form for this card's namespace.
-   * @param specs - the section fields this card edits.
+   * @param specs - the section fields this card edits, scalar and record-list.
    * @param secrets - the card's write-only controls, written outside the section.
    */
   constructor(
     private readonly scope: SettingsFormScope<T>,
-    specs: SettingsFieldSpec[],
+    specs: (SettingsFieldSpec | SettingsListSpec)[],
     secrets: SettingsSecretSpec[] = [],
   ) {
-    this.specs = new Map(specs.map(spec => [spec.field, spec]))
+    this.specs = new Map(specs.flatMap(spec => 'columns' in spec ? [] : [[spec.field, spec] as const]))
+    this.listSpecs = new Map(specs.flatMap(spec => 'columns' in spec ? [[spec.field, spec] as const] : []))
     this.secretSpecs = new Map(secrets.map(spec => [spec.field, spec]))
-    this.unsubscribe = scope.subscribe(() => { this.publish() })
+    const credentials = new Set<SettingsCredentials>()
+    for (const list of this.listSpecs.values()) for (const secret of list.secrets ?? []) credentials.add(secret.credentials)
+    this.unsubscribe = [
+      scope.subscribe(() => {
+        this.observeCredentials()
+        this.publish()
+      }),
+      ...[...credentials].map(source => source.subscribe(() => { this.publish() })),
+    ]
+    this.observeCredentials()
   }
 
   /**
@@ -253,10 +323,10 @@ export class SettingsFormModel<T> {
   field(field: string): SettingsFieldState {
     const staged = this.staged.get(field)
     if (this.secretSpecs.has(field)) {
-      return { text: staged?.text ?? '', overridden: false, invalid: false }
+      return { text: staged?.kind === 'text' ? staged.text : '', overridden: false, invalid: false }
     }
     const spec = this.spec(field)
-    if (staged === undefined) {
+    if (staged?.kind !== 'text') {
       return { text: spec.format(this.sectionValue(field)), overridden: this.stored(field), invalid: false }
     }
     const write = staged.clear ? { kind: 'clear' as const } : spec.parse(staged.text)
@@ -268,14 +338,48 @@ export class SettingsFormModel<T> {
   }
 
   /**
+   * Read one record-list control's state: its rows, each cell's draft, and the credential state of write-only cells.
+   * @param field - field name of a record-list field.
+   * @returns the rows, whether a save would leave an override, and whether any cell is invalid.
+   */
+  list(field: string): SettingsListState {
+    const spec = this.listSpec(field)
+    const staged = this.staged.get(field)
+    const rows = staged?.kind === 'list' ? staged.rows : seedRows(spec, this.sectionValue(field))
+    const checked = checkRows(spec, rows)
+    const secrets = new Map((spec.secrets ?? []).map(secret => [secret.field, secret]))
+    const columns = [...spec.columns.map(column => column.field), ...secrets.keys()]
+    return {
+      rows: rows.map((row, index) => ({
+        key: row.key,
+        cells: Object.fromEntries(columns.map((column): [string, SettingsListCellState] => {
+          const text = cellText(row, column)
+          const invalid = checked.invalid[index]?.has(column) === true
+          const secret = secrets.get(column)
+          if (secret === undefined) {
+            return [column, checked.repeated[index]?.has(column) === true ? { text, invalid, repeated: true } : { text, invalid }]
+          }
+          const ref = checked.refs[index]?.get(column)
+          return [column, { text, invalid, configured: ref === undefined ? undefined : secret.credentials.configured(ref) }]
+        })),
+      })),
+      overridden: staged?.kind === 'list' ? !staged.clear && (this.stored(field) || this.listChanged(field, checked.records)) : this.stored(field),
+      invalid: checked.records === undefined,
+    }
+  }
+
+  /**
    * Build the edit, reset, save, and discard actions bound to this form.
    * @returns the actions a card's slot entry injects.
    */
   actions(): SettingsFormActions {
     return {
-      edit: (field, text) => { this.stage(field, { text, clear: false }) },
+      edit: (field, text) => { this.stage(field, { kind: 'text', text, clear: false }) },
       resetField: (field) => {
-        this.stage(field, { text: this.spec(field).format(this.baseValue(field)), clear: true })
+        const list = this.listSpecs.get(field)
+        this.stage(field, list === undefined
+          ? { kind: 'text', text: this.spec(field).format(this.baseValue(field)), clear: true }
+          : { kind: 'list', rows: seedRows(list, this.baseValue(field)), clear: true })
       },
       save: () => { void this.save() },
       discard: () => {
@@ -285,6 +389,24 @@ export class SettingsFormModel<T> {
         this.failed = false
         this.publish()
       },
+    }
+  }
+
+  /**
+   * Build the row actions of this form's record-list fields.
+   * @returns the actions a card with a record list injects beside {@link actions}.
+   */
+  listActions(): SettingsListActions {
+    return {
+      editCell: (field, row, column, text) => {
+        const spec = this.listSpec(field)
+        this.stageRows(field, rows => rows.map(candidate => candidate.key === row ? editRow(spec, candidate, column, text) : candidate))
+      },
+      addRow: (field) => {
+        const key = `added-${String(++this.addedRows)}`
+        this.stageRows(field, rows => [...rows, { key, base: {}, cells: {}, added: true }])
+      },
+      removeRow: (field, row) => { this.stageRows(field, rows => rows.filter(candidate => candidate.key !== row)) },
     }
   }
 
@@ -319,8 +441,11 @@ export class SettingsFormModel<T> {
     }
   }
 
-  /** Release the form's accepted-value subscription. */
-  dispose(): void { this.unsubscribe(); this.listeners.clear() }
+  /** Release the form's accepted-value and credential subscriptions. */
+  dispose(): void {
+    for (const off of this.unsubscribe) off()
+    this.listeners.clear()
+  }
 
   /**
    * Every staged edit a save would write. An entry whose draft is not a value
@@ -331,6 +456,10 @@ export class SettingsFormModel<T> {
   private plan(): PlannedWrite[] {
     const plan: PlannedWrite[] = []
     for (const [field, staged] of this.staged) {
+      if (staged.kind === 'list') {
+        plan.push(...this.planList(field, staged.rows, staged.clear))
+        continue
+      }
       const secret = this.secretSpecs.get(field)
       if (secret !== undefined) {
         const value = staged.text.trim()
@@ -351,6 +480,25 @@ export class SettingsFormModel<T> {
     return plan
   }
 
+  /**
+   * The writes of one staged record list: the whole array when it differs from
+   * the section, then one credential write per filled write-only cell.
+   */
+  private planList(field: string, rows: readonly StagedRow[], clear: boolean): PlannedWrite[] {
+    if (clear) return this.stored(field) ? [{ field, op: { op: 'unset', path: [field] } }] : []
+    const checked = checkRows(this.listSpec(field), rows)
+    if (checked.records === undefined) return [{ field }]
+    const records = checked.records
+    return [
+      ...this.listChanged(field, records) ? [{ field, op: { op: 'set' as const, path: [field], value: records } }] : [],
+      ...checked.secrets.map(({ secret, ref, value }) => ({ field, run: () => secret.credentials.write(ref, value) })),
+    ]
+  }
+
+  private listChanged(field: string, records: readonly Record<string, unknown>[] | undefined): boolean {
+    return records === undefined || !sameJson(records, this.sectionValue(field) ?? [])
+  }
+
   private stage(field: string, edit: StagedEdit): void {
     this.baseline ??= this.scope.getSnapshot()
     this.staged.set(field, edit)
@@ -358,11 +506,37 @@ export class SettingsFormModel<T> {
     this.publish()
   }
 
+  /** Stage a change of one list's rows, starting from its staged rows or, before any edit, its stored records. */
+  private stageRows(field: string, change: (rows: StagedRow[]) => StagedRow[]): void {
+    const staged = this.staged.get(field)
+    const rows = staged?.kind === 'list' ? staged.rows : seedRows(this.listSpec(field), this.sectionValue(field))
+    this.stage(field, { kind: 'list', rows: change(rows), clear: false })
+  }
+
+  /** Ask each list's credentials about the references its stored records name. */
+  private observeCredentials(): void {
+    for (const spec of this.listSpecs.values()) {
+      const records = seedRows(spec, this.sectionValue(spec.field)).map(row => row.base)
+      for (const secret of spec.secrets ?? []) {
+        secret.credentials.observe(records.flatMap((record) => {
+          const ref = record[secret.ref]
+          return typeof ref === 'string' ? [ref] : []
+        }))
+      }
+    }
+  }
+
   private spec(field: string): SettingsFieldSpec {
     const spec = this.specs.get(field)
     // Every call site names a field this card declared; a missing one is a
     // wiring mistake that must not degrade into a silently inert control.
     if (spec === undefined) throw new Error(`plugin card has no field ${field}`)
+    return spec
+  }
+
+  private listSpec(field: string): SettingsListSpec {
+    const spec = this.listSpecs.get(field)
+    if (spec === undefined) throw new Error(`plugin card has no list field ${field}`)
     return spec
   }
 

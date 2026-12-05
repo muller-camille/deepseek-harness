@@ -209,6 +209,14 @@ describe('SettingsFormModel', () => {
     expect(host.mutate.mock.calls.map(([ops]) => ops)).toEqual([[['baseURL', 'https://other.test']].map(([field, value]) => ({ op: 'set', path: [field], value }))])
   })
 
+  it('accepts a text field draft only when it matches the pattern and passes the check', () => {
+    const field = settingsTextField('apiUrl', { pattern: /^https?:/u, check: text => text.endsWith('/api.php') })
+    expect(field.parse(' http://wiki/api.php ')).toEqual({ kind: 'set', value: 'http://wiki/api.php' })
+    expect(field.parse('http://wiki/index.php')).toBeUndefined()
+    expect(field.parse('ftp://wiki/api.php')).toBeUndefined()
+    expect(settingsTextField('apiUrl', { check: text => text.endsWith('/api.php') }).parse('wiki/api.php')).toEqual({ kind: 'set', value: 'wiki/api.php' })
+  })
+
   it('keeps the drafts a save did not land, and reports the failure', async () => {
     const { host, subject } = form()
     host.mutate.mockResolvedValue(false)

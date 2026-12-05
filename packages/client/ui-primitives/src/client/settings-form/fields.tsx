@@ -125,27 +125,39 @@ export function SettingsValueField(props: Omit<SettingsFieldProps, 'hint'> & {
 export function SettingsSecretField(props: Pick<SettingsFieldProps, 'id' | 'label' | 'hint' | 'text' | 'disabled' | 'onEdit'> & {
   /** Whether the Host reports a configured credential for this reference. */
   configured: boolean
-  /** Copy describing the configured state. */
-  stateLabel: string
+  /** Copy describing the configured state; omitted while the state is unknown, which shows no tag. */
+  stateLabel?: string | undefined
+  /** Whether the draft cannot be stored, such as a value typed without a reference to store it under. */
+  invalid?: boolean
+  /** Copy shown in place of the hint while the draft is invalid. */
+  invalidLabel?: string
 }) {
+  const messageId = `${props.id}-message`
+  const invalid = props.invalid === true
   return (
     <div className={css.field}>
       <div className={css.head}>
         <label className={css.label} htmlFor={props.id}>{props.label}</label>
-        <span className={css.badges}>
-          <Tag tone={props.configured ? 'neutral' : 'quiet'}>{props.stateLabel}</Tag>
-        </span>
+        {props.stateLabel === undefined
+          ? null
+          : (
+            <span className={css.badges}>
+              <Tag tone={props.configured ? 'neutral' : 'quiet'}>{props.stateLabel}</Tag>
+            </span>
+          )}
       </div>
       <input
         id={props.id}
         className={css.input}
         type="password"
         autoComplete="new-password"
+        {...invalid ? { 'aria-invalid': true } : {}}
+        aria-describedby={messageId}
         value={props.text}
         disabled={props.disabled}
         onChange={(event) => { props.onEdit(event.target.value) }}
       />
-      <p className={css.hint}>{props.hint}</p>
+      <p id={messageId} className={invalid ? css.invalid : css.hint}>{invalid ? props.invalidLabel : props.hint}</p>
     </div>
   )
 }
