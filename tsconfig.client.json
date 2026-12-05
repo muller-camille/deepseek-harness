@@ -63,6 +63,8 @@
     { "path": "./packages/experimental/client-ui-connectors/tsconfig.client.json" },
     { "path": "./packages/experimental/share-links/tsconfig.client.json" },
     { "path": "./packages/experimental/compaction-progress/tsconfig.client.json" },
+    { "path": "./packages/experimental/mediawiki/tsconfig.client.json" },
+    { "path": "./packages/experimental/oracle-db/tsconfig.client.json" },
     { "path": "./packages/host/authentication-ldap/tsconfig.client.json" },
     { "path": "./packages/client/ui-plugin-recommendations" },
     { "path": "./packages/client/ui-file-drag" },
