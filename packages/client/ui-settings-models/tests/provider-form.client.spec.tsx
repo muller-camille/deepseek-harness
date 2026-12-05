@@ -1306,11 +1306,8 @@ describe('hand-declared providers', () => {
   })
 
   it('scopes each card to fields a provider can actually own', async () => {
-    // Reasoning effort is a per-MODEL capability and the
-    // models under one provider disagree about it, so a provider-scoped
-    // control could only be set to a value some of them reject — which would
-    // take the whole provider out of the picker. The composer's model picker
-    // owns the choice, and a switch there records provider+model+effort together.
+    // The create card asks only for what a new route needs; the editor adds
+    // the route's default reasoning level, which this schema declares.
     mountCard()
     fireEvent.change(screen.getByLabelText(en.customRoute), { target: { value: 'acme' } })
     // The two names of the route come first, then the protocol beside the
@@ -1322,7 +1319,7 @@ describe('hand-declared providers', () => {
     // offers no route-level protocol to override them with.
     await mountSection({ providers: { openai: { apiKeyEnv: 'OPENAI_API_KEY' } } })
     openEditor('openai')
-    expect(shownFields()).toEqual([en.keyInput, en.baseUrl])
+    expect(shownFields()).toEqual([en.keyInput, en.baseUrl, en.requestReasoning])
     cleanup()
 
     // A hand-declared route named its own protocol at creation, so editing it
@@ -1332,7 +1329,7 @@ describe('hand-declared providers', () => {
       declaredRoutes: ['acme-gateway'],
     })
     openEditor('acme-gateway')
-    expect(shownFields()).toEqual([en.keyInput, en.customDisplayName, en.baseUrl, en.customApi])
+    expect(shownFields()).toEqual([en.keyInput, en.customDisplayName, en.baseUrl, en.customApi, en.requestReasoning])
   })
 
   it('requires a key before a keyless declared route switches to the Gemini protocol', async () => {

@@ -137,14 +137,14 @@ describe('retry policy fields', () => {
   })
 
   it.each([
-    [en.retryMaxRetries, '-1', en.retryValueMin.replace('{min}', '0')],
-    [en.retryMaxRetries, '1.5', en.retryValueInteger],
-    [en.retryMaxRetries, 'many', en.retryValueNumber],
-    [en.retryInitialDelay, '0', en.retryValuePositive],
-    [en.retryInitialDelay, '0x10', en.retryValueNumber],
-    [en.retryMaxDelay, '3000000000', en.retryValueMax.replace('{max}', '2147483647')],
+    [en.retryMaxRetries, '-1', en.valueMin.replace('{min}', '0')],
+    [en.retryMaxRetries, '1.5', en.valueInteger],
+    [en.retryMaxRetries, 'many', en.valueNumber],
+    [en.retryInitialDelay, '0', en.valuePositive],
+    [en.retryInitialDelay, '0x10', en.valueNumber],
+    [en.retryMaxDelay, '3000000000', en.valueMax.replace('{max}', '2147483647')],
     [en.retryInitialDelay, '20000', en.retryDelayOrder],
-    [en.retryJitter, '2', en.retryValueMax.replace('{max}', '1')],
+    [en.retryJitter, '2', en.valueMax.replace('{max}', '1')],
   ])('refuses %s = %s', async (label, value, message) => {
     const { writeSettings } = setup(deepSeekNamespace())
     fireEvent.change(mode(), { target: { value: 'normal' } })
@@ -372,7 +372,7 @@ describe('retry policy fields', () => {
     expect(screen.queryByText('note')).toBeNull()
     expect(screen.queryByLabelText(en.retryInitialDelay)).toBeNull()
     fireEvent.change(input('attempts'), { target: { value: '0' } })
-    expect(screen.getByText(en.retryValueMin.replace('{min}', '1'))).toBeTruthy()
+    expect(screen.getByText(en.valueMin.replace('{min}', '1'))).toBeTruthy()
     fireEvent.change(input('attempts'), { target: { value: '2' } })
     expect(failure()).toBeNull()
     fireEvent.click(apply())

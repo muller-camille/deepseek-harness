@@ -10,17 +10,19 @@
  * Advanced settings section carries the per-family extras (`baseURL` and `retryPolicy`
  * for both families, and the display name and wire protocol of a pi-ai route
  * the adapter does not ship — the two fields the create card asked that route
- * for, editable here for the same reason). The actions stay at the scroll
+ * for, editable here for the same reason), plus each request field and the
+ * `compat` fold the profile schema declares: the default `reasoning` level,
+ * `timeoutMs`, `streamIdleTimeoutMs`, and the route's wire-compatibility
+ * switches. A model row on a route whose model schema declares `compat` gets
+ * its own compatibility fold. The actions stay at the scroll
  * edge of the settings page while the card is taller than the page. Apply
  * checks the card: a refused field is marked where it is, with its fold and
  * row unfolded and the keyboard moved to the first one, and nothing is
  * written; only a failure no field owns, such as a refused write, is reported
  * beside the actions.
- * Reasoning effort is deliberately absent: it is a per-MODEL capability, and
- * the models under one provider disagree about it, so a provider-scoped
- * control can only be set to a value some of them reject. The composer's
- * model picker offers each model its own levels; `cordis.patch.yml` keeps the
- * profile field for a deployment that knows its route. Everything else stays
+ * The route's default reasoning level applies only when a request chooses
+ * none, and every model on the route must offer it; the composer's model
+ * picker offers each model its own levels. Everything else stays
  * owned by `cordis.patch.yml`. Profile edits land as minimal `settings.mutate`
  * path ops against the stored section — the card names only the fields it can
  * see instead of rebuilding the whole subtree from a partial descriptor.
@@ -47,8 +49,12 @@ import { protocolLabel } from './protocol-label.ts'
 import { protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
 import type { ModelsOperations } from './operations.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
+import type { SchemaNode } from './schema-fields.ts'
 import type { en } from './locales.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
+import { CompatEditor, compatFailure } from './CompatEditor.tsx'
+import type { ModelListCompat } from './ModelListEditor.tsx'
+import { RequestFields, requestFieldNodes, requestFieldsFailure } from './RequestFields.tsx'
 import { RetryPolicyEditor, retryPolicyDefaults, retryPolicyFailure } from './RetryPolicyEditor.tsx'
 import styles from './ModelsSection.module.css'
 
@@ -251,15 +257,18 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     const value = schema.getPath(source, [key])
     return typeof value === 'string' && value.trim().length > 0 ? value : undefined
   }
+  /** Set one profile field of the draft; undefined removes it. */
+  const setValue = (key: string, value: unknown): void => {
+    setDraft(current => value === undefined
+      ? schema.deletePath(current, [key])
+      : schema.setPath(current, [key], value))
+  }
   const setField = (key: string, next: string | undefined): void => {
     // A value of nothing but whitespace is cleared, not stored: `stringAt`
     // already reports it as absent, so the field would otherwise render empty
     // while the draft still carried the spaces into `cordis.patch.yml`, where
     // both adapters would accept that non-empty string as a real value.
-    const value = next === undefined || next.trim().length === 0 ? undefined : next
-    setDraft(current => value === undefined
-      ? schema.deletePath(current, [key])
-      : schema.setPath(current, [key], value))
+    setValue(key, next === undefined || next.trim().length === 0 ? undefined : next)
   }
   const clearsDerivedRef = keyRemoval !== undefined && layout === 'pi-ai'
     && props.nativeAuth !== undefined && stringAt(draft, 'apiKeyEnv') === deriveKeyRef(props.provider)
@@ -405,6 +414,33 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     // host-side inconsistency; showing it beats a blank card.
     return <p className={styles['error']}>{props.provider}: {props.t('settingsPathUnresolvable')}</p>
   }
+
+  // Request fields and compatibility folds, each where the profile schema declares it.
+  const requestNodes = requestFieldNodes(schema, node)
+  const requestLevels = protocolReasoningLevels(probeApi, requestNodes.levels ?? []).levels
+  const requestFailure = props.credentialOnly === true ? undefined : requestFieldsFailure(requestNodes, draft, t)
+  const objectAt = (path: readonly string[]): SchemaNode | undefined => {
+    const found = schema.nodeAtPath(node, path)
+    return found?.type === 'object' ? found : undefined
+  }
+  const compatNode = objectAt(['compat'])
+  const providerCompat = schema.getPath(draft, ['compat'])
+  const inheritedCompat = (path: readonly string[]): unknown =>
+    schema.getPath(namespace.base, [...settingsPath, 'compat', ...path])
+  const compatError = compatNode === undefined || props.credentialOnly === true
+    ? undefined
+    : compatFailure(schema, compatNode, providerCompat, t)
+  const modelCompatNode = objectAt(['models', '0', 'compat'])
+  // A row's unset field takes the route's switch as drafted, then the composition layer's.
+  const modelCompat: ModelListCompat | undefined = modelCompatNode === undefined
+    ? undefined
+    : {
+      node: modelCompatNode,
+      inherited: path => schema.getPath(providerCompat, path) ?? inheritedCompat(path),
+      failure: value => compatFailure(schema, modelCompatNode, value, t),
+    }
+  const modelCompatFails = props.credentialOnly !== true && modelCompat !== undefined
+    && modelDrafts(schema.getPath(draft, ['models'])).some(model => modelCompat.failure(model['compat']) !== undefined)
 
   /**
    * The catalog beneath the user layer: what the composition entry pinned, or
@@ -555,6 +591,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     reasoningLevels={reasoning.levels}
                     reasoningLevelsOnly={reasoning.levelsOnly}
                     defaultInput={Array.isArray(defaultInput) ? defaultInput : undefined}
+                    compat={modelCompat}
                     probe={probe}
                     probeBlocked={keyRemoval !== undefined ? 'keyRemovePending' : shownKeyFailure}
                     operations={operations}
@@ -633,6 +670,17 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     </div>
                   )
                   : null}
+                <RequestFields
+                  nodes={requestNodes}
+                  levels={requestLevels}
+                  draft={draft}
+                  inherited={key => schema.getPath(namespace.base, [...settingsPath, key])}
+                  failure={requestFailure}
+                  idPrefix={props.provider}
+                  t={t}
+                  disabled={disabled}
+                  onChange={setValue}
+                />
                 {retryDefaults === undefined
                   ? null
                   : (
@@ -643,11 +691,23 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                       failureId={`${props.provider}-retry-failure`}
                       t={t}
                       disabled={disabled}
-                      onChange={(next) => {
-                        setDraft(current => next === undefined
-                          ? schema.deletePath(current, ['retryPolicy'])
-                          : schema.setPath(current, ['retryPolicy'], next))
-                      }}
+                      onChange={(next) => { setValue('retryPolicy', next) }}
+                    />
+                  )}
+                {compatNode === undefined
+                  ? null
+                  : (
+                    <CompatEditor
+                      node={compatNode}
+                      value={providerCompat}
+                      inherited={inheritedCompat}
+                      placement="provider"
+                      failure={compatError}
+                      failureId={`${props.provider}-compat-failure`}
+                      attempt={refused.attempt}
+                      t={t}
+                      disabled={disabled}
+                      onChange={(next) => { setValue('compat', next) }}
                     />
                   )}
               </FoldSection>
@@ -683,10 +743,11 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
         cancelLabelKey={keyRemoval?.removed === true ? 'close' : props.cancelLabelKey ?? 'cancel'}
         onCancel={() => { props.onClose(false) }}
         onSubmit={() => {
-          if ((props.credentialOnly !== true && modelFailure !== undefined)
-            || retryFailure !== undefined || shownKeyFailure !== undefined) {
-            // The retry fields sit in a fold that may be closed; the model list unfolds its own rows.
-            if (retryFailure !== undefined) setCustomizedOpen(true)
+          const foldFailure = retryFailure ?? requestFailure ?? compatError
+          if ((props.credentialOnly !== true && modelFailure !== undefined) || modelCompatFails
+            || foldFailure !== undefined || shownKeyFailure !== undefined) {
+            // The retry, request, and compatibility fields sit in a fold that may be closed; the model list unfolds its own rows.
+            if (foldFailure !== undefined) setCustomizedOpen(true)
             setRefused({ attempt: refused.attempt + 1, keyMissing: protocolKeyMissing })
             return
           }
