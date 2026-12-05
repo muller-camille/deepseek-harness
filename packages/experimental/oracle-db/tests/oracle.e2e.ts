@@ -32,18 +32,18 @@ beforeAll(async () => {
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(NativeToolRegistry)
   // No credentials service is mounted, so the password comes from this process's environment.
-  await ctx.plugin(Plugin, { connectString, user, passwordEnv: 'DSH_ORACLE_E2E_PASSWORD' })
+  await ctx.plugin(Plugin, { databases: [{ id: 'e2e', connectString, user, passwordEnv: 'DSH_ORACLE_E2E_PASSWORD' }] })
 })
 
 afterAll(async () => {
   if (enabled) await ctx.fiber.dispose()
 })
 
-function call(name: string, args: unknown) {
-  return executeToolFixture(ctx, { name, arguments: args, callId: brandString<ToolCallId>(`e2e-${name}`), signal: new AbortController().signal })
+function call(name: string, args: Record<string, unknown>) {
+  return executeToolFixture(ctx, { name, arguments: { database: 'e2e', ...args }, callId: brandString<ToolCallId>(`e2e-${name}`), signal: new AbortController().signal })
 }
 
-async function text(name: string, args: unknown): Promise<string> {
+async function text(name: string, args: Record<string, unknown>): Promise<string> {
   const result = await call(name, args)
   expect(result.error).toBeUndefined()
   return result.content.map(block => ('text' in block ? block.text : '')).join('')

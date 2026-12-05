@@ -1,0 +1,31 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.host.tsbuildinfo"
+  },
+  "files": [
+    "src/client.ts",
+    "src/config.ts",
+    "src/driver.ts",
+    "src/error.ts",
+    "src/format.ts",
+    "src/index.ts",
+    "src/oracledb.d.ts",
+    "src/read-only.ts",
+    "src/schema.ts",
+    "src/settings-rules.ts",
+    "src/tools.ts"
+  ],
+  "references": [
+    { "path": "../../../vendor/cordis" },
+    { "path": "../../../vendor/loader" },
+    { "path": "../../../vendor/schemastery" },
+    { "path": "../../core/tools" },
+    { "path": "../../core/system-prompt" },
+    { "path": "../../credentials/credentials" },
+    { "path": "../../util/error" },
+    { "path": "../../util/launch-environment" }
+  ]
+}
