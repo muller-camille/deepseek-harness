@@ -130,7 +130,7 @@ describe('readProgress', () => {
 
   it('gives up on an answer that does not arrive within the budget', async () => {
     const fetch = (_url: string, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
-      init.signal?.addEventListener('abort', () => { reject(init.signal?.reason) })
+      init.signal?.addEventListener('abort', () => { reject(new Error('aborted', { cause: init.signal?.reason })) })
     })
     expect(await readProgress({ fetch, timeoutMs: 20 }, keyed, request, now, new AbortController().signal))
       .toEqual({ state: 'unavailable', failure: { reason: 'timeout' } })

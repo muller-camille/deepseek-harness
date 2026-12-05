@@ -6,20 +6,27 @@
     "tsBuildInfoFile": "lib/tsconfig.client.tsbuildinfo"
   },
   "files": [
+    "src/client/ProgressSettings.tsx",
     "src/client/ProgressText.tsx",
     "src/client/index.ts",
     "src/client/locales.ts",
     "src/client/progress-source.ts",
+    "src/client/settings.ts",
     "src/pause.ts",
     "src/routes.ts",
+    "src/settings-rules.ts",
     "src/types.ts"
   ],
   "references": [
     { "path": "../../../vendor/cordis" },
+    { "path": "../../api/remotes/tsconfig.client.json" },
     { "path": "../../client/locale/tsconfig.client.json" },
     { "path": "../../client/store" },
     { "path": "../../client/ui-chat/tsconfig.client.json" },
+    { "path": "../../client/ui-plugin-manager/tsconfig.client.json" },
+    { "path": "../../client/ui-primitives" },
     { "path": "../../client/ui-renderer" },
+    { "path": "../../client/ui-settings/tsconfig.client.json" },
     { "path": "../../client/ui-slots" },
     { "path": "../../core/session" },
     { "path": "../../util/values" }

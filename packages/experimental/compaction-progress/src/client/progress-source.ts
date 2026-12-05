@@ -73,9 +73,11 @@ export class ProgressSource implements ObservableSnapshot<CompactionProgress | n
         const response = await this.fetcher(route, { signal, cache: 'no-store' })
         if (response.ok) body = await response.json() as CompactionProgressResponse
       } catch (error: unknown) {
+        // oxlint-disable-next-line typescript/no-unnecessary-condition -- the signal can abort while the request is awaited.
         if (signal.aborted) return
         console.debug('compaction-progress: progress request failed', error)
       }
+      // oxlint-disable-next-line typescript/no-unnecessary-condition -- the signal can abort while the request is awaited.
       if (signal.aborted) return
       if (body !== undefined) this.interval = body.pollIntervalMs
       this.publish(body?.progress ?? null)

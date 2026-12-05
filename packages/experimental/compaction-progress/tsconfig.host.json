@@ -6,15 +6,18 @@
     "tsBuildInfoFile": "lib/tsconfig.host.tsbuildinfo"
   },
   "files": [
+    "src/config.ts",
     "src/index.ts",
     "src/pause.ts",
     "src/routes.ts",
     "src/server.ts",
+    "src/settings-rules.ts",
     "src/types.ts",
     "src/watcher.ts"
   ],
   "references": [
     { "path": "../../../vendor/cordis" },
+    { "path": "../../../vendor/loader" },
     { "path": "../../../vendor/schemastery" },
     { "path": "../../client/connection/tsconfig.host.json" },
     { "path": "../../compaction/compaction-basic" },
