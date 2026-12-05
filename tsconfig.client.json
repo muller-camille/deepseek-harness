@@ -61,6 +61,7 @@
     { "path": "./packages/client/ui-action-cards" },
     { "path": "./packages/client/ui-creation-recommendations" },
     { "path": "./packages/experimental/client-ui-connectors/tsconfig.client.json" },
+    { "path": "./packages/experimental/skill-manager/tsconfig.client.json" },
     { "path": "./packages/experimental/share-links/tsconfig.client.json" },
     { "path": "./packages/experimental/compaction-progress/tsconfig.client.json" },
     { "path": "./packages/experimental/mediawiki/tsconfig.client.json" },

@@ -85,6 +85,7 @@ export const OPTIONAL_BUNDLES: readonly string[] = [
   '@deepseek-ai/dsh-share-links',
   '@deepseek-ai/dsh-compaction-progress',
   '@deepseek-ai/dsh-client-ui-connectors',
+  '@deepseek-ai/dsh-skill-manager',
 ]
 
 /** Public DSH release members available through the ordinary on-demand bundle installer. */

@@ -96,5 +96,6 @@ export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
   '@deepseek-ai/dsh-share-links',
   '@deepseek-ai/dsh-compaction-progress',
   '@deepseek-ai/dsh-client-ui-connectors',
+  '@deepseek-ai/dsh-skill-manager',
   '@deepseek-ai/dsh-office-frame-forwarding-bundle',
 ])

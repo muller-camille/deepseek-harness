@@ -214,6 +214,13 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Streams the MCP server rows of the profile\'s composition to the Connectors tab and runs each save, removal, and switch as one Host operation over the configuration editor, the plugin manager, credentials, and the MCP manager; registers the account of each OAuth server row that is on with `ctx.mcpAccounts` while that service is loaded.',
   },
   {
+    key: 'skillManager',
+    pkg: 'skill-manager',
+    title: 'User skills on the Skills page',
+    mode: 'service',
+    note: 'Streams every skill the registry resolves for the Host\'s default working directory to the Skills page, and creates, replaces, and removes the skills under its managed root one write at a time, invalidating the registry catalog after each write.',
+  },
+  {
     key: 'pluginMarket',
     pkg: 'plugin-market',
     title: 'Plugin market index reader',

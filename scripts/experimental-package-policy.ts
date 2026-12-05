@@ -44,6 +44,7 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/speech-to-text-deepseek': '@deepseek-ai/dsh-speech-to-text-deepseek',
   'packages/experimental/sandbox-policy-git': '@deepseek-ai/dsh-sandbox-policy-git',
   'packages/experimental/client-ui-connectors': '@deepseek-ai/dsh-client-ui-connectors',
+  'packages/experimental/skill-manager': '@deepseek-ai/dsh-skill-manager',
   'packages/experimental/text-to-speech': '@deepseek-ai/dsh-text-to-speech',
   'packages/experimental/text-to-speech-deepseek': '@deepseek-ai/dsh-text-to-speech-deepseek',
   'packages/experimental/read-aloud': '@deepseek-ai/dsh-read-aloud',

@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/skill-manager/README.md
+/:
+  en: 6581c9afc455d53d
+  zh: b505571ad70893bc
+/deepseek-ai-dsh-skill-manager:
+  en: c93fd0e5cf46aa98
+  zh: 21af9269e9980f7b
+/deepseek-ai-dsh-skill-manager/summary:
+  en: 0d0307e86e453195
+  zh: 0bb303f769ef991e
+/deepseek-ai-dsh-skill-manager/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: b00dddf4c88f0a45
+/deepseek-ai-dsh-skill-manager/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-skill-manager/use-this-package/install-into-a-profile:
+  en: e58457937a4732c2
+  zh: 801c6b512ee0643e
+/deepseek-ai-dsh-skill-manager/use-this-package/what-you-get:
+  en: 6a733c4abfd9eca6
+  zh: 39adc6b5e1e9e929
+/deepseek-ai-dsh-skill-manager/understand-the-implementation:
+  en: 341254d6e2d86da0
+  zh: 64c11372cc68111f
+/deepseek-ai-dsh-skill-manager/further-exploration:
+  en: 4b9ffe32acd4264b
+  zh: 7e4f282fcbd20292
+/deepseek-ai-dsh-skill-manager/model-experience:
+  en: f00ee42de97154df
+  zh: f1efd3398f04006b
+/deepseek-ai-dsh-skill-manager/model-experience/kv-cache-effect:
+  en: 66fae5cfe76adf71
+  zh: c588d2dbc9e07c3a
+/deepseek-ai-dsh-skill-manager/known-limitations-and-deferred-work:
+  en: 0d6eb940a9d62b23
+  zh: 72bfc843ae35de59
+/deepseek-ai-dsh-skill-manager/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6
