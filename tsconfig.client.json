@@ -36,8 +36,9 @@
     "packages/*/*/tests/**/*.client.spec.tsx",
     "packages/*/*/tests/**/*.client.tsx",
     "packages/*/*/tests/**/*.client.ts",
-    // Client package outside packages/client with a local CSS module face.
+    // Client packages outside packages/client with a local CSS module face.
     "packages/extensions/ui-cordis/src/css-modules.d.ts",
+    "packages/host/authentication-ldap/src/css-modules.d.ts",
     "packages/client/tsdown.client.ts",
     "scripts/client-build-environment.ts",
     "scripts/shipped-locales.ts",
@@ -62,7 +63,7 @@
     { "path": "./packages/experimental/client-ui-connectors/tsconfig.client.json" },
     { "path": "./packages/experimental/share-links/tsconfig.client.json" },
     { "path": "./packages/experimental/compaction-progress/tsconfig.client.json" },
-    { "path": "./packages/experimental/authentication-ldap/tsconfig.client.json" },
+    { "path": "./packages/host/authentication-ldap/tsconfig.client.json" },
     { "path": "./packages/client/ui-plugin-recommendations" },
     { "path": "./packages/client/ui-file-drag" },
     { "path": "./packages/session/message-quotes" },

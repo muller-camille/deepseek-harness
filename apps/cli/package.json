@@ -38,7 +38,6 @@
     "@deepseek-ai/dsh-agent-tool-presentation": "workspace:*",
     "@deepseek-ai/dsh-app-boot": "workspace:*",
     "@deepseek-ai/dsh-atomic-write": "workspace:*",
-    "@deepseek-ai/dsh-authentication-ldap": "workspace:*",
     "@deepseek-ai/dsh-base": "workspace:*",
     "@deepseek-ai/dsh-browser-use-extension-bridge": "workspace:*",
     "@deepseek-ai/dsh-client-ui-agent-preset": "workspace:*",

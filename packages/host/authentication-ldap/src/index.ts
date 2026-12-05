@@ -1,69 +1,41 @@
 /**
- * LDAP sign-in for the Web UI. A browser without a session opening the application root is sent to a sign-in page;
- * a submitted username that the configuration lists is checked against the directory by searching with a service
- * account and binding as the found entry, and success sets a signed session cookie. Every listed user signs in as
- * the owner, with the same access the token link grants. The directory settings and the user list are volatile:
- * edits on the Plugins page apply to the next sign-in, and removing a user ends that user's live connections.
+ * LDAP sign-in for the Web UI, composed into every Web profile and off until `enabled` is true. While it is off, the
+ * plugin changes nothing about Web access: its authentication provider admits nobody, the application root is not
+ * redirected, the sign-in page redirects to the root, and no entry URL names the sign-in page. While it is on, a
+ * browser without a session opening the application root is sent to a sign-in page; a submitted username that the
+ * configuration lists is checked against the directory by searching with a service account and binding as the found
+ * entry, and success sets a signed session cookie. Every listed user signs in as the owner, with the same access the
+ * token link grants. The volatile settings apply at once: switching sign-in off ends every LDAP user's live
+ * connections, and removing a user ends that user's.
  */
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { setTimeout as delay } from 'node:timers/promises'
-import type { Context, Volatile } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
+import type { Context } from '@deepseek-ai/cordis'
+// Type-only: the Loader's `loader/volatile-update` event.
+import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type {} from '@deepseek-ai/dsh-client-connection'
 import type { ConnectionTrustRequest, PeerScope } from '@deepseek-ai/dsh-client-connection'
 import { credentialRef, resolveCredentialRef } from '@deepseek-ai/dsh-credentials'
 import type {} from '@deepseek-ai/dsh-host-webserver'
-import type {} from '@deepseek-ai/dsh-settings'
-import { verifyCredentials } from './directory.ts'
+import { activeDirectory, type Config } from './config.ts'
+import { verifyCredentials, type DirectorySettings, type DirectoryVerdict } from './directory.ts'
 import { readForm } from './form.ts'
 import { loginPage, loginTextFor, type LoginPageState, type LoginText } from './login-page.ts'
 import { LOGIN_PATH, LOGOUT_PATH, SESSION_PATH } from './routes.ts'
-import { LdapSessions } from './session.ts'
+import { expiredSessionCookie, LdapSessions, type SessionHeaders } from './session.ts'
 import type { LdapSessionInfo } from './types.ts'
 
 export type * from './types.ts'
+export { Config } from './config.ts'
 
 export const name = 'authentication-ldap'
 export const inject = ['connection', 'connection.authentication', 'credentials', 'webServer']
 
-/** LDAP sign-in policy; the volatile fields can be edited on the Plugins page. */
-export interface Config {
-  /** Directory server, `ldap://host[:port]` or `ldaps://host[:port]`. */
-  readonly url: Volatile<string>
-  /** Upgrade an `ldap://` connection with StartTLS before any password is sent. @default false */
-  readonly startTls: Volatile<boolean>
-  /** Distinguished name of the read-only service account that searches for users. */
-  readonly bindDn: Volatile<string>
-  /** Credential reference holding the service account's password. @default 'LDAP_BIND_PASSWORD' */
-  readonly bindPasswordEnv: Volatile<string>
-  /** Search base for user entries. */
-  readonly baseDn: Volatile<string>
-  /** Search filter with `{username}` placeholders. @default '(uid={username})' */
-  readonly userFilter: Volatile<string>
-  /** Usernames that may sign in, compared without regard to case. */
-  readonly allowedUsers: Volatile<string[]>
-  /** Budget for connecting to the directory and for each operation, in milliseconds. @default 10000 */
-  readonly timeoutMs: Volatile<number>
-  /** Delay before answering a failed sign-in, in milliseconds. @default 1000 */
-  readonly failureDelayMs: number
-  /** Absolute session lifetime in days. @default 30 */
-  readonly cookieMaxAgeDays: number
-}
-
-/** Validate LDAP sign-in policy. */
-export const Config = Schema.object({
-  url: Schema.string().pattern(/^ldaps?:\/\/[^\s/?#]+\/?$/u).required().volatile(),
-  startTls: Schema.boolean().default(false).volatile(),
-  bindDn: Schema.string().min(1).required().volatile(),
-  bindPasswordEnv: Schema.string().role('credential-ref').pattern(/^[A-Za-z_][A-Za-z0-9_]*$/u).default('LDAP_BIND_PASSWORD').volatile(),
-  baseDn: Schema.string().min(1).required().volatile(),
-  userFilter: Schema.string().pattern(/^\(.*\{username\}.*\)$/u).default('(uid={username})').volatile(),
-  allowedUsers: Schema.array(Schema.string()).default([]).volatile(),
-  timeoutMs: Schema.natural().min(1).max(600_000).default(10_000).volatile(),
-  failureDelayMs: Schema.natural().max(60_000).default(1000),
-  cookieMaxAgeDays: Schema.natural().min(1).max(3650).default(30),
-})
+/** A directory check, carrying the session signer when the directory accepted the user. */
+type SignInCheck =
+  | { readonly kind: 'accepted'; readonly dn: string; readonly sessions: LdapSessions }
+  | Exclude<DirectoryVerdict, { readonly kind: 'accepted' }>
 
 /**
  * Normalize a username for comparison and for the session.
@@ -80,17 +52,37 @@ function isUsableUsername(value: string): boolean {
 }
 
 /**
- * Register the authentication provider, the sign-in and sign-out routes, the root redirect, and the entry URL.
+ * Register the authentication provider, the sign-in and sign-out routes, the root redirect, and the entry URL; each
+ * reads `enabled` per request.
  * @param ctx - plugin scope.
  * @param config - resolved sign-in policy.
  */
 export async function apply(ctx: Context, config: Config): Promise<void> {
-  const sessions = await LdapSessions.create(ctx.credentials, config.cookieMaxAgeDays)
   const secure = (): boolean => ctx.webServer.protocol === 'https:'
+  const enabled = (): boolean => activeDirectory(config) !== undefined
+  let sessions: LdapSessions | undefined
+  let loading: Promise<LdapSessions> | undefined
+  /** Load the signing secret, creating it on first use, so a home that never enables sign-in stores none. */
+  const loadSessions = (): Promise<LdapSessions> => loading ??= LdapSessions.create(ctx.credentials, config.cookieMaxAgeDays).then(
+    (loaded) => {
+      sessions = loaded
+      return loaded
+    },
+    (error: unknown) => {
+      // A later sign-in or switch-on retries the load.
+      loading = undefined
+      throw error
+    },
+  )
+  if (enabled()) await loadSessions()
+
   const allowed = (): ReadonlySet<string> => new Set(config.allowedUsers.get().map(normalizeUsername))
+  /** The username a request's session cookie names while sign-in is on. */
+  const sessionUser = (headers: SessionHeaders): string | undefined =>
+    enabled() ? sessions?.read(headers, secure()) : undefined
   /** The allowed user a request's session names; a valid cookie of a removed user names none. */
-  const signedInUser = (headers: IncomingMessage['headers'] | Headers): string | undefined => {
-    const username = sessions.read(headers, secure())
+  const signedInUser = (headers: SessionHeaders): string | undefined => {
+    const username = sessionUser(headers)
     return username !== undefined && allowed().has(username) ? username : undefined
   }
   const peers = new Map<string, PeerScope>()
@@ -101,12 +93,13 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     peers.set(username, created)
     return created
   }
+  /** Close the connections of every user the current policy no longer admits: all of them while sign-in is off. */
   const sweep = (): void => {
-    const current = allowed()
+    const current = enabled() ? allowed() : new Set<string>()
     for (const [username, peer] of peers) {
       if (current.has(username)) continue
       peers.delete(username)
-      ctx.logger.info('authentication-ldap: %s is no longer allowed; closing that user\'s connections', username)
+      ctx.logger.info('authentication-ldap: closing %s\'s connections; %s', username, enabled() ? 'the user is no longer allowed' : 'LDAP sign-in is off')
       void peer.dispose()
     }
   }
@@ -118,7 +111,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
 
   ctx.connection.authentication.register({
     authenticate(request) {
-      const username = sessions.read(request.headers, secure())
+      const username = sessionUser(request.headers)
       if (username === undefined) return undefined
       if (!allowed().has(username)) {
         sweep()
@@ -127,14 +120,20 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       return peerFor(username)
     },
   })
-  ctx.on('settings/document-updated', () => { sweep() })
+  ctx.on('loader/volatile-update', () => {
+    sweep()
+    if (!enabled()) return
+    loadSessions().catch((error: unknown) => {
+      ctx.logger.error('authentication-ldap: the browser-session secret could not be loaded: %s', String(error))
+    })
+  })
 
   ctx.connection.fetch.register({
     path: SESSION_PATH,
     methods: ['GET'],
     requestBody: 'buffered',
     fetch: request => Promise.resolve(new Response(JSON.stringify({
-      username: sessions.read(request.headers, secure()) ?? null,
+      username: sessionUser(request.headers) ?? null,
     } satisfies LdapSessionInfo), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })),
   })
 
@@ -142,7 +141,23 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     response.writeHead(page.status, page.headers)
     response.end(page.body)
   }
-  const signIn = async (request: IncomingMessage, response: ServerResponse, text: LoginText): Promise<void> => {
+  /** Check one listed user against the directory, after making sure a session can be signed for that user. */
+  const check = async (directory: Omit<DirectorySettings, 'bindPassword'>, username: string, password: string): Promise<SignInCheck> => {
+    const reference = config.bindPasswordEnv.get()
+    const bindPassword = await resolveCredentialRef(ctx, credentialRef(reference))
+    if (bindPassword === undefined) return { kind: 'unavailable', reason: `the credential reference ${reference} holds no value` }
+    let signer: LdapSessions
+    try {
+      signer = await loadSessions()
+    } catch (error: unknown) {
+      return { kind: 'unavailable', reason: `the browser-session secret could not be loaded: ${String(error)}` }
+    }
+    const verdict = await verifyCredentials({ ...directory, bindPassword }, username, password)
+    return verdict.kind === 'accepted' ? { ...verdict, sessions: signer } : verdict
+  }
+  const signIn = async (
+    request: IncomingMessage, response: ServerResponse, text: LoginText, directory: Omit<DirectorySettings, 'bindPassword'>,
+  ): Promise<void> => {
     const form = await readForm(request)
     if (form.kind !== 'fields') {
       respond(response, loginPage({ text, message: { kind: 'error', text: text.incomplete } }, form.kind === 'too-large' ? 413 : 415))
@@ -161,16 +176,10 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       ctx.logger.warn('authentication-ldap: refused sign-in for %s, which allowedUsers does not list', username)
       outcome = retry(text.rejected, 401)
     } else {
-      const bindPassword = await resolveCredentialRef(ctx, credentialRef(config.bindPasswordEnv.get()))
-      const verdict = bindPassword === undefined
-        ? { kind: 'unavailable' as const, reason: `the credential reference ${config.bindPasswordEnv.get()} holds no value` }
-        : await verifyCredentials({
-          url: config.url.get(), startTls: config.startTls.get(), bindDn: config.bindDn.get(), bindPassword,
-          baseDn: config.baseDn.get(), userFilter: config.userFilter.get(), timeoutMs: config.timeoutMs.get(),
-        }, username, password)
+      const verdict = await check(directory, username, password)
       switch (verdict.kind) {
         case 'accepted': {
-          const cookie = sessions.issue(request.headers, secure(), username)
+          const cookie = verdict.sessions.issue(request.headers, secure(), username)
           /* v8 ignore next 4 -- the Connection source policy admits only requests whose Host parses, so the session has an audience. */
           if (cookie === undefined) {
             outcome = retry(text.incomplete, 400)
@@ -198,9 +207,18 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact', path: LOGIN_PATH, auth: 'anonymous',
     handler: async (request, response) => {
+      // A sign-in captures the policy once, so a submission started while sign-in is on finishes with those settings.
+      const directory = activeDirectory(config)
+      if (directory === undefined) {
+        // While sign-in is off there is no sign-in page; a bookmark or a stale form leads to the application instead.
+        request.resume()
+        response.writeHead(303, { 'cache-control': 'no-store', 'location': './' })
+        response.end()
+        return
+      }
       const text = loginTextFor(request.headers['accept-language'])
       if (request.method === 'POST') {
-        await signIn(request, response, text)
+        await signIn(request, response, text, directory)
         return
       }
       if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -221,6 +239,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     },
   }), 'authentication-ldap: sign-in page')
 
+  // Signing out only expires this plugin's cookie, so it answers whether or not sign-in is on.
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact', path: LOGOUT_PATH, auth: 'anonymous',
     handler: (request, response) => {
@@ -230,7 +249,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         response.end()
         return
       }
-      const cookie = sessions.clear(request.headers, secure())
+      const cookie = expiredSessionCookie(request.headers, secure())
       response.writeHead(303, {
         'cache-control': 'no-store', 'location': 'login?signed-out',
         /* v8 ignore next -- the Connection source policy admits only requests whose Host parses, so the session has an audience. */
@@ -243,7 +262,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   ctx.on('webserver/request', async (request, response, next) => {
     /* v8 ignore next -- node:http always sets url on server requests. */
     const url = new URL(request.url ?? '/', 'http://dsh.invalid')
-    if ((request.method !== 'GET' && request.method !== 'HEAD') || url.pathname !== '/' || url.search !== '') {
+    if (!enabled() || (request.method !== 'GET' && request.method !== 'HEAD') || url.pathname !== '/' || url.search !== '') {
       await next()
       return
     }
@@ -258,6 +277,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   })
 
   ctx.on('webserver/entry-url', (baseUrl, entries) => {
-    entries.push({ label: 'dsh web (LDAP sign-in)', url: new URL('login', baseUrl).href, open: true })
+    if (enabled()) entries.push({ label: 'dsh web (LDAP sign-in)', url: new URL('login', baseUrl).href, open: true })
   })
 }

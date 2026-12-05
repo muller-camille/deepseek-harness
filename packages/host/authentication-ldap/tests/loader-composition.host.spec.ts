@@ -2,14 +2,14 @@ import { request as httpRequest } from 'node:http'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { writeFile } from 'node:fs/promises'
-import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
+import { Context, FiberState } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import * as Connection from '@deepseek-ai/dsh-client-connection'
 import * as CredentialsLocal from '@deepseek-ai/dsh-credentials-local'
 import WebServer, { type WebEntryUrl } from '@deepseek-ai/dsh-host-webserver'
-import * as Ldap from '@deepseek-ai/dsh-authentication-ldap'
+import * as Ldap from '@deepseek-ai/dsh-host-authentication-ldap'
 import { startFakeDirectory } from './fake-ldap.ts'
 import { credentialDocument, temporaryDirectory } from './harness.ts'
 
@@ -33,7 +33,25 @@ function exchange(origin: string, path: string, options: ExchangeOptions = {}): 
   })
 }
 
-async function boot() {
+/** The settings that switch sign-in on against the given directory. */
+function enabledPolicy(url: string) {
+  return { enabled: true, url, bindDn: SERVICE.dn, baseDn: 'ou=people,dc=corp,dc=test', allowedUsers: ['alice', ' BOB '] }
+}
+
+/**
+ * Boot the plugin's row from a cordis.yml through the Loader.
+ * @param rowConfig - the row's `config` lines, given the directory URL; by default the policy switches sign-in on.
+ */
+async function boot(rowConfig: (url: string) => string[] = url => [
+  '  config:',
+  '    enabled: true',
+  `    url: ${url}`,
+  `    bindDn: ${JSON.stringify(SERVICE.dn)}`,
+  "    baseDn: 'ou=people,dc=corp,dc=test'",
+  '    allowedUsers: [alice, " BOB "]',
+  '    failureDelayMs: 0',
+  '    timeoutMs: 2000',
+]) {
   const root = await temporaryDirectory('dsh-ldap-loader-')
   const directory = await startFakeDirectory({ service: SERVICE, entries: [people('alice'), people('bob'), people('carol')] })
   const credentials = await credentialDocument(root, { LDAP_BIND_PASSWORD: SERVICE.password })
@@ -45,14 +63,8 @@ async function boot() {
     "- name: '@deepseek-ai/dsh-credentials-local'",
     `  config: { path: ${JSON.stringify(credentials)}, watch: false }`,
     '- id: authentication-ldap',
-    "  name: '@deepseek-ai/dsh-authentication-ldap'",
-    '  config:',
-    `    url: ${directory.url}`,
-    `    bindDn: ${JSON.stringify(SERVICE.dn)}`,
-    "    baseDn: 'ou=people,dc=corp,dc=test'",
-    '    allowedUsers: [alice, " BOB "]',
-    '    failureDelayMs: 0',
-    '    timeoutMs: 2000',
+    "  name: '@deepseek-ai/dsh-host-authentication-ldap'",
+    ...rowConfig(directory.url),
     '',
   ].join('\n'))
   const context = new Context()
@@ -64,7 +76,7 @@ async function boot() {
     ['@deepseek-ai/dsh-host-webserver', WebServer],
     ['@deepseek-ai/dsh-client-connection', Connection],
     ['@deepseek-ai/dsh-credentials-local', CredentialsLocal],
-    ['@deepseek-ai/dsh-authentication-ldap', Ldap],
+    ['@deepseek-ai/dsh-host-authentication-ldap', Ldap],
   ])
   context.loader.internal = {
     version: 'v2',
@@ -83,7 +95,19 @@ async function boot() {
     body: new URLSearchParams({ username, password }).toString(),
   })
   const get = (path: string, headers: Record<string, string> = {}) => exchange(origin, path, { headers })
-  return { context, directory, origin, signIn, webServer, get }
+  const entry = [...context.loader.entries()].find(candidate => candidate.options.id === 'authentication-ldap')
+  if (entry === undefined) throw new Error('the LDAP row is missing')
+  /** Replace the row's config through the Loader, as a Settings write does. */
+  const configure = async (config: Record<string, unknown>) => {
+    await context.loader.update(entry.id, { config })
+    await context.loader.await()
+  }
+  const entryUrls = () => {
+    const entries: WebEntryUrl[] = []
+    context.emit(webServer, 'webserver/entry-url', `${origin}/`, entries)
+    return entries
+  }
+  return { context, directory, origin, signIn, webServer, get, entry, configure, entryUrls }
 }
 
 function sessionCookie(reply: Reply): string {
@@ -128,9 +152,44 @@ describe('authentication-ldap real Loader composition', () => {
     expect(b.directory.binds).toEqual([SERVICE.dn, 'uid=alice,ou=people,dc=corp,dc=test'])
     expect((await b.signIn('bob', 'bob-pass')).status).toBe(303)
 
-    const entries: WebEntryUrl[] = []
-    b.context.emit(b.webServer, 'webserver/entry-url', `${b.origin}/`, entries)
-    expect(entries).toEqual([{ label: 'dsh web (LDAP sign-in)', url: `${b.origin}/login`, open: true }])
+    expect(b.entryUrls()).toEqual([{ label: 'dsh web (LDAP sign-in)', url: `${b.origin}/login`, open: true }])
+  })
+
+  it('loads a row without settings switched off, and switches it on and off live through the Loader', async () => {
+    const b = await boot(() => [])
+    const fiber = b.entry.fiber
+    const off = async () => {
+      expect((await b.get('/')).status).toBe(404)
+      expect((await b.get('/login')).headers.location).toBe('./')
+      expect((await b.signIn('alice', 'alice-pass')).headers.location).toBe('./')
+      expect((await b.get('/api/ldap.session')).status).toBe(401)
+      expect(b.entryUrls()).toEqual([])
+    }
+    await off()
+
+    // The Host refuses this combination; the running references keep their values and the fiber is not remounted.
+    const warn = vi.spyOn(b.context.logger, 'warn')
+    await b.configure({ enabled: true })
+    const refusal = warn.mock.calls.flat().find(argument => argument instanceof Error)
+    expect(refusal?.message).toContain('cannot be enabled without url, bindDn, baseDn')
+    await off()
+
+    await b.configure(enabledPolicy(b.directory.url))
+    expect(b.entry.fiber).toBe(fiber)
+    expect((await b.get('/')).headers.location).toBe('login')
+    const cookie = sessionCookie(await b.signIn('alice', 'alice-pass'))
+    expect(JSON.parse((await b.get('/api/ldap.session', { cookie })).body)).toEqual({ username: 'alice' })
+
+    await b.configure({ ...enabledPolicy(b.directory.url), enabled: false })
+    expect(b.entry.fiber).toBe(fiber)
+    expect((await b.get('/api/ldap.session', { cookie })).status).toBe(401)
+    await off()
+  })
+
+  it('refuses to load a row that switches sign-in on without the directory settings', async () => {
+    const b = await boot(() => ['  config: { enabled: true }'])
+    expect((await b.get('/login')).status).toBe(404)
+    expect(b.entry.fiber?.state).toBe(FiberState.FAILED)
   })
 
   it('refuses wrong passwords, unlisted users, malformed forms, cross-site posts, and an unreachable directory', async () => {

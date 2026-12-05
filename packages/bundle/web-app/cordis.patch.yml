@@ -268,6 +268,12 @@
     - id: authentication-token
       name: '@deepseek-ai/dsh-host-authentication-token'
 
+    # LDAP sign-in stays off until Settings, or `enabled: true` on this row,
+    # switches it on. Desktop admits its window through its own credential.
+    - id: authentication-ldap
+      name: '@deepseek-ai/dsh-host-authentication-ldap'
+      disabled: !!js "ctx.get('profileContext')?.name === 'desktop'"
+
     # Raw Blob and ReadableStream uploads run independently of Connection's
     # RPC and generation service.
     - id: file-upload

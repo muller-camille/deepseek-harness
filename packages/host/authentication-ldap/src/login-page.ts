@@ -119,12 +119,8 @@ const TEXT: ReadonlyMap<string, LoginText> = new Map(Object.entries({
  * @returns the dictionary for the chosen language.
  */
 export function loginTextFor(header: string | undefined): LoginText {
-  for (const range of header?.split(',') ?? []) {
-    const match = /^\s*([A-Za-z]+)/u.exec(range)
-    const text = match === null ? undefined : TEXT.get(String(match[1]).toLowerCase())
-    if (text !== undefined) return text
-  }
-  return en
+  const primaryTags = header?.match(/(?<=^|,)\s*[A-Za-z]+/gu) ?? []
+  return primaryTags.map(tag => TEXT.get(tag.trim().toLowerCase())).find(text => text !== undefined) ?? en
 }
 
 function escapeHtml(text: string): string {

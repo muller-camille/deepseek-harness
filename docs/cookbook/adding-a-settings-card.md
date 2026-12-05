@@ -27,7 +27,7 @@ export function apply(ctx: Context, config: Config): void {
 }
 ```
 
-Read `.get()` when starting an operation. A request that needs a consistent snapshot captures its values once. Use `.check()` for cross-field Config validation; these checks run on the Host before persistence and are omitted from serialized form schemas.
+Read `.get()` when starting an operation. A request that needs a consistent snapshot captures its values once. Schemastery has no cross-field rule: wrap the schema's non-enumerable `~standard` validator, as [timeline](../../packages/experimental/timeline/src/config.ts) and [LDAP sign-in](../../packages/host/authentication-ldap/src/config.ts) do. Cordis runs it at load, on volatile updates, and on the Host before persistence, and serialized form schemas omit it.
 
 ## 2. Compose the plugin
 

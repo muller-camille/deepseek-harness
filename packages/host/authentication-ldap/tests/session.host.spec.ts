@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { credentialKey, type CredentialProvider, type CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import { LdapSessions, requestAudience } from '../src/session.ts'
+import { expiredSessionCookie, LdapSessions, requestAudience } from '../src/session.ts'
 
 type RecordStore = Pick<CredentialProvider, 'modifyRecord'>
 
@@ -40,9 +40,9 @@ describe('LdapSessions', () => {
     const shorter = await LdapSessions.create(credentials, 1)
     expect(shorter.read(cookieOf(sessions.issue(HOST, false, 'bob', 2_000)), false, 3_000)).toBe('bob')
     expect(sessions.issue(HOST, true, 'alice', 1_000)).toMatch(/; Secure$/u)
-    expect(sessions.clear(HOST, false)).toMatch(/=; Max-Age=0; Path=\/; HttpOnly; SameSite=Strict$/u)
+    expect(expiredSessionCookie(HOST, false)).toMatch(/=; Max-Age=0; Path=\/; HttpOnly; SameSite=Strict$/u)
     expect(sessions.issue({}, false, 'alice')).toBeUndefined()
-    expect(sessions.clear({}, false)).toBeUndefined()
+    expect(expiredSessionCookie({}, false)).toBeUndefined()
   })
 
   it('refuses forged, malformed, and foreign cookies', async () => {

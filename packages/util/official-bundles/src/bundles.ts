@@ -42,6 +42,9 @@ export const RETIRED_BUNDLES: ReadonlySet<string> = new Set([
   // The Web composition mounts personalized recommendations itself
   // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.5/personalized-recommendations-bundle-retired/guide.md)).
   '@deepseek-ai/dsh-personalized-recommendations',
+  // The Web composition mounts LDAP sign-in itself, off until enabled in Settings
+  // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.3/ldap-sign-in-built-in/guide.md)).
+  '@deepseek-ai/dsh-authentication-ldap',
 ])
 
 /** The bundle list a `dsh plugin` init uses for a name with no shipped template. */
@@ -80,7 +83,6 @@ export const OPTIONAL_BUNDLES: readonly string[] = [
   '@deepseek-ai/dsh-mediawiki',
   '@deepseek-ai/dsh-oracle-db',
   '@deepseek-ai/dsh-share-links',
-  '@deepseek-ai/dsh-authentication-ldap',
   '@deepseek-ai/dsh-compaction-progress',
   '@deepseek-ai/dsh-client-ui-connectors',
 ]

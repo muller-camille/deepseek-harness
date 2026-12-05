@@ -47,6 +47,11 @@ function cookieName(authority: string): string {
   return COOKIE_PREFIX + createHash('sha256').update(authority).digest('base64url')
 }
 
+function sessionCookie(authority: string, value: string, maxAgeSeconds: number, secure: boolean): string {
+  const attributes = `${cookieName(authority)}=${value}; Max-Age=${String(maxAgeSeconds)}; Path=/; HttpOnly; SameSite=Strict`
+  return secure ? `${attributes}; Secure` : attributes
+}
+
 function cookieValue(headers: SessionHeaders, name: string): string | undefined {
   for (const segment of header(headers, 'cookie')?.split(';') ?? []) {
     const at = segment.indexOf('=')
@@ -75,7 +80,7 @@ function isPayload(value: unknown): value is SessionPayload {
     && Number.isSafeInteger(fields.issuedAt) && Number.isSafeInteger(fields.expiresAt)
 }
 
-/** Issues, reads, and clears LDAP session cookies. */
+/** Issues and reads LDAP session cookies with the signing secret. */
 export class LdapSessions {
   private constructor(private readonly secret: Buffer, private readonly maxAgeMilliseconds: number) {}
 
@@ -114,18 +119,7 @@ export class LdapSessions {
     }
     const body = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')
     const value = `v1.${body}.${sign(this.secret, body).toString('base64url')}`
-    return this.cookie(authority, value, Math.floor(this.maxAgeMilliseconds / 1000), secure)
-  }
-
-  /**
-   * The `Set-Cookie` value that signs the browser out for the request's authority.
-   * @param headers - the request's headers.
-   * @param secure - whether the receiving listener serves TLS.
-   * @returns the expiring cookie, or undefined when the request names no usable Host.
-   */
-  clear(headers: SessionHeaders, secure: boolean): string | undefined {
-    const authority = requestAudience(headers, secure)
-    return authority === undefined ? undefined : this.cookie(authority, '', 0, secure)
+    return sessionCookie(authority, value, Math.floor(this.maxAgeMilliseconds / 1000), secure)
   }
 
   /**
@@ -156,9 +150,16 @@ export class LdapSessions {
     if (payload.issuedAt > now || payload.expiresAt <= now || lifetime > this.maxAgeMilliseconds) return undefined
     return payload.username
   }
+}
 
-  private cookie(authority: string, value: string, maxAgeSeconds: number, secure: boolean): string {
-    const attributes = `${cookieName(authority)}=${value}; Max-Age=${String(maxAgeSeconds)}; Path=/; HttpOnly; SameSite=Strict`
-    return secure ? `${attributes}; Secure` : attributes
-  }
+/**
+ * The `Set-Cookie` value that signs the browser out for the request's authority. Expiring a cookie needs no signing
+ * secret, so it works before any session was issued in this process.
+ * @param headers - the request's headers.
+ * @param secure - whether the receiving listener serves TLS.
+ * @returns the expiring cookie, or undefined when the request names no usable Host.
+ */
+export function expiredSessionCookie(headers: SessionHeaders, secure: boolean): string | undefined {
+  const authority = requestAudience(headers, secure)
+  return authority === undefined ? undefined : sessionCookie(authority, '', 0, secure)
 }
