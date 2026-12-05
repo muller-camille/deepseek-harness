@@ -461,42 +461,6 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-attachment-local -->
 
-<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-authentication-ldap -->
-<a id="deepseek-aidsh-authentication-ldap"></a>
-
-## `@deepseek-ai/dsh-authentication-ldap`
-
-- `inject`: `connection` · `connection.authentication` · `credentials` · `webServer`
-- `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/experimental/authentication-ldap/src/index.ts:31`](../packages/experimental/authentication-ldap/src/index.ts)
-
-```ts config-catalog
-/** LDAP sign-in policy; the volatile fields can be edited on the Plugins page. */
-export interface Config {
-  /** Directory server, `ldap://host[:port]` or `ldaps://host[:port]`. */
-  readonly url: Volatile<string>
-  /** Upgrade an `ldap://` connection with StartTLS before any password is sent. @default false */
-  readonly startTls: Volatile<boolean>
-  /** Distinguished name of the read-only service account that searches for users. */
-  readonly bindDn: Volatile<string>
-  /** Credential reference holding the service account's password. @default 'LDAP_BIND_PASSWORD' */
-  readonly bindPasswordEnv: Volatile<string>
-  /** Search base for user entries. */
-  readonly baseDn: Volatile<string>
-  /** Search filter with `{username}` placeholders. @default '(uid={username})' */
-  readonly userFilter: Volatile<string>
-  /** Usernames that may sign in, compared without regard to case. */
-  readonly allowedUsers: Volatile<string[]>
-  /** Budget for connecting to the directory and for each operation, in milliseconds. @default 10000 */
-  readonly timeoutMs: Volatile<number>
-  /** Delay before answering a failed sign-in, in milliseconds. @default 1000 */
-  readonly failureDelayMs: number
-  /** Absolute session lifetime in days. @default 30 */
-  readonly cookieMaxAgeDays: number
-}
-```
-<!-- END GENERATED config-catalog:@deepseek-ai/dsh-authentication-ldap -->
-
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-bash-local -->
 <a id="deepseek-aidsh-bash-local"></a>
 
@@ -1059,27 +1023,28 @@ export interface ModelCompactPolicyConfig extends CompactionPolicyConfig {
 ## `@deepseek-ai/dsh-compaction-progress`
 
 - `inject`: `connection`
-- `source`: [`packages/experimental/compaction-progress/src/index.ts:46`](../packages/experimental/compaction-progress/src/index.ts)
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/experimental/compaction-progress/src/config.ts:18`](../packages/experimental/compaction-progress/src/config.ts)
 
 ```ts config-catalog
-/** Which servers to read and how often. */
+/** Which servers to read and how often; every field can be edited in Settings and applies without a restart. */
 export interface Config {
-  /** Servers to read, at most one per provider; at least one is required. */
-  servers: ProgressServerConfig[]
-  /** Time between readings of a server while a summary request runs, and before the first. */
-  pollIntervalMs?: number
-  /** Budget for one reading, the answer's body included. */
-  requestTimeoutMs?: number
+  /** Servers to read, at most one per provider; an empty list reads none. @default [] */
+  readonly servers: Volatile<readonly ProgressServerConfig[]>
+  /** Time between readings of a server while a summary request runs, and before the first. @default 5000 */
+  readonly pollIntervalMs: Volatile<number>
+  /** Budget for one reading, the answer's body included. @default 5000 */
+  readonly requestTimeoutMs: Volatile<number>
 }
 
 /** One model server that answers `GET /progress`. */
 export interface ProgressServerConfig {
   /** Provider id, as configured for the model provider plugin, whose compaction requests this server serves. */
-  provider: string
+  readonly provider: string
   /** HTTP(S) URL of the server's `GET /progress`, such as `http://127.0.0.1:8080/progress`. */
-  progressUrl: string
+  readonly progressUrl: string
   /** Credential reference holding the server's API key, sent as `Authorization: Bearer <key>`; omit when the server has none. */
-  apiKeyEnv?: string
+  readonly apiKeyEnv?: string
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-compaction-progress -->
@@ -2366,6 +2331,44 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-desktop -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-ldap -->
+<a id="deepseek-aidsh-host-authentication-ldap"></a>
+
+## `@deepseek-ai/dsh-host-authentication-ldap`
+
+- `inject`: `connection` · `connection.authentication` · `credentials` · `webServer`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/host/authentication-ldap/src/config.ts:8`](../packages/host/authentication-ldap/src/config.ts)
+
+```ts config-catalog
+/** LDAP sign-in policy; the volatile fields can be edited in Settings and apply without a restart. */
+export interface Config {
+  /** Whether LDAP sign-in governs Web access; while false the plugin changes nothing about it. @default false */
+  readonly enabled: Volatile<boolean>
+  /** Directory server, `ldap://host[:port]` or `ldaps://host[:port]`; required while enabled. */
+  readonly url: Volatile<string | undefined>
+  /** Upgrade an `ldap://` connection with StartTLS before any password is sent. @default false */
+  readonly startTls: Volatile<boolean>
+  /** Distinguished name of the read-only service account that searches for users; required while enabled. */
+  readonly bindDn: Volatile<string | undefined>
+  /** Credential reference holding the service account's password. @default 'LDAP_BIND_PASSWORD' */
+  readonly bindPasswordEnv: Volatile<string>
+  /** Search base for user entries; required while enabled. */
+  readonly baseDn: Volatile<string | undefined>
+  /** Search filter with `{username}` placeholders. @default '(uid={username})' */
+  readonly userFilter: Volatile<string>
+  /** Usernames that may sign in, compared without regard to case. */
+  readonly allowedUsers: Volatile<string[]>
+  /** Budget for connecting to the directory and for each operation, in milliseconds. @default 10000 */
+  readonly timeoutMs: Volatile<number>
+  /** Delay before answering a failed sign-in, in milliseconds. @default 1000 */
+  readonly failureDelayMs: number
+  /** Absolute session lifetime in days. @default 30 */
+  readonly cookieMaxAgeDays: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-ldap -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-token -->
 <a id="deepseek-aidsh-host-authentication-token"></a>
 
@@ -3469,19 +3472,30 @@ export interface McpManagedServerEntry {
 ## `@deepseek-ai/dsh-mediawiki`
 
 - `inject`: `tools`
-- `source`: [`packages/experimental/mediawiki/src/index.ts:22`](../packages/experimental/mediawiki/src/index.ts)
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/experimental/mediawiki/src/config.ts:18`](../packages/experimental/mediawiki/src/config.ts)
 
 ```ts config-catalog
-/** The wiki address and the tools' time and size limits. */
+/** The wikis and the limits for each tool call; every field can be edited in Settings and applies without a restart. */
 export interface Config {
+  /** Wikis the tools can read; an empty list registers no tools. @default [] */
+  readonly wikis: Volatile<readonly WikiConfig[]>
+  /** Budget for one HTTP request to a wiki, including reading its answer. @default 15000 */
+  readonly timeoutMs: Volatile<number>
+  /** Cap on the complete text one `wiki_read` returns. @default 40000 */
+  readonly maxContentChars: Volatile<number>
+  /** Default and maximum number of results one `wiki_search` returns. @default 10 */
+  readonly searchLimit: Volatile<number>
+}
+
+/** One wiki the tools can read. */
+export interface WikiConfig {
+  /** Name the model passes as `wiki`: a letter, then letters, digits, `_`, or `-`; unique within `wikis`. */
+  readonly id: string
+  /** What the wiki holds, shown to the model beside its id. */
+  readonly description?: string
   /** Absolute http(s) URL of the wiki's `api.php`, such as `http://wiki.intranet/w/api.php`. */
-  apiUrl: string
-  /** Budget for one HTTP request to the wiki, including reading its answer. */
-  timeoutMs?: number
-  /** Cap on the complete text one `wiki_read` returns. */
-  maxContentChars?: number
-  /** Default and maximum number of results one `wiki_search` returns. */
-  searchLimit?: number
+  readonly apiUrl: string
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-mediawiki -->
@@ -3609,27 +3623,38 @@ export type DocumentRenderer = 'libreoffice' | 'poppler'
 ## `@deepseek-ai/dsh-oracle-db`
 
 - `inject`: `tools`
-- `source`: [`packages/experimental/oracle-db/src/index.ts:26`](../packages/experimental/oracle-db/src/index.ts)
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/experimental/oracle-db/src/config.ts:22`](../packages/experimental/oracle-db/src/config.ts)
 
 ```ts config-catalog
-/** The database to connect to and the limits for each tool call. */
+/** The databases and the limits for each tool call; every field can be edited in Settings and applies without a restart. */
 export interface Config {
+  /** Databases the tools can query; an empty list registers no tools. @default [] */
+  readonly databases: Volatile<readonly OracleDatabaseConfig[]>
+  /** Most rows one query or listing returns, and the default for `max_rows`. @default 200 */
+  readonly maxRows: Volatile<number>
+  /** Limit for each database round trip in milliseconds, applied as the session's `callTimeout`. @default 60000 */
+  readonly queryTimeoutMs: Volatile<number>
+  /** Most database sessions open at once per database; further queries wait for a free session. @default 2 */
+  readonly poolMax: Volatile<number>
+  /** Most characters one result cell takes. @default 1000 */
+  readonly maxCellChars: Volatile<number>
+  /** Most characters one complete tool result takes. @default 50000 */
+  readonly maxOutputChars: Volatile<number>
+}
+
+/** One database the tools can query. */
+export interface OracleDatabaseConfig {
+  /** Name the model passes as `database`: a letter, then letters, digits, `_`, or `-`; unique within `databases`. */
+  readonly id: string
+  /** What the database holds, shown to the model beside its id. */
+  readonly description?: string
   /** Easy Connect string such as `dbhost:1521/ORCLPDB1`, or a full connect descriptor. */
-  connectString: string
+  readonly connectString: string
   /** Database user the tools sign in as; a read-only account is the real write boundary. */
-  user: string
+  readonly user: string
   /** Credential reference holding the user's password: a stored credential, else this launch environment variable. */
-  passwordEnv?: string
-  /** Most rows one query or listing returns, and the default for `max_rows`. */
-  maxRows?: number
-  /** Limit for each database round trip in milliseconds, applied as the session's `callTimeout`. */
-  queryTimeoutMs?: number
-  /** Most database sessions open at once; further queries wait for a free session. */
-  poolMax?: number
-  /** Most characters one result cell takes. */
-  maxCellChars?: number
-  /** Most characters one complete tool result takes. */
-  maxOutputChars?: number
+  readonly passwordEnv: string
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-oracle-db -->
@@ -4569,6 +4594,23 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-skill-filesystem -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-skill-manager -->
+<a id="deepseek-aidsh-skill-manager"></a>
+
+## `@deepseek-ai/dsh-skill-manager`
+
+- `inject`: `skills` · `workingDirectory`
+- `source`: [`packages/experimental/skill-manager/src/index.ts:48`](../packages/experimental/skill-manager/src/index.ts)
+
+```ts config-catalog
+/** The skill manager's configuration. */
+export interface Config {
+  /** Folder that holds the skills the Skills page writes; `~` expands to the home folder. @default '$DSH_HOME/skills' */
+  readonly root?: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-skill-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-skill-office -->
 <a id="deepseek-aidsh-skill-office"></a>

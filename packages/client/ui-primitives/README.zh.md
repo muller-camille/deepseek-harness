@@ -74,7 +74,10 @@ kind: "package-reference"
 | `usePointerGrace` | 可取消的延迟关闭，让指针能够跨越触发控件与卡片间的空隙；卸载时清除待执行定时器。 |
 | `Toast` | 顶部居中的瞬时横幅，保持时长由所有者的 `holdMs` 决定。 |
 | `SettingsForm`、`SettingsValueField`、`SettingsSecretField` | 插件设置页的框架与控件：框架以 `labels` 接收文案，只在按钮点击时保存，卸载即丢弃；值字段显示暂存文本以及已覆盖标签和重置；密文字段每次为空，请求浏览器不要自动填入已保存的密码，只报告是否已配置。 |
-| `SettingsFormModel`、`settingsNumberField`、`settingsTextField` | 这类页面背后基于设置 scope 的暂存编辑模型：草稿先暂存、保存时写入，字段是否被覆盖看用户层是否含有它，未落地的保存保留草稿。 |
+| `SettingsFormModel`、`settingsNumberField`、`settingsTextField` | 这类页面背后基于设置 scope 的暂存编辑模型：草稿先暂存、保存时写入，字段是否被覆盖看用户层是否含有它，未落地的保存保留草稿。数字字段可设上下限与整数规则；文本字段可设必填、格式与检查函数。 |
+| `SettingsListField`、`SettingsListSpec` | 这类页面中的记录列表字段，例如服务器列表：每条记录是一组带标签的单元格并可删除，列表可添加与重置，文档只读时所有控件禁用。模型暂存各行，保留没有列编辑的记录键，把格式错误、缺失或重复的唯一单元格标为无效，并为重复的单元格显示专门的提示，保存时一次写入整个数组；新增行的某列会随另一列的文本自动填写，直到用户手动编辑它。 |
+| `SettingsListPage`、`SettingsListRow`、`SettingsListPageForm` | 由一个记录列表及其下方标量字段组成的插件页：表单通过一次保存暂存两者，并持有列表只写列的凭据状态；页面在表单框架内渲染它们。`SettingsListRow` 渲染该页面，或在摘要视图中渲染一行由记录数构成的文字，设置不可用时不渲染任何内容。视图引用页面没有的字段或列时，渲染会抛出错误。 |
+| `SettingsCredentials` | 设置页基于 Host 凭据读写的凭据状态：哪些引用已配置，以及把输入的值存到某个引用下。列表的只写列在列表本身落地后，把文本存到该行指定的引用下，从不写入配置节。 |
 | `JsonTree`、`JsonBlock` | 只读 JSON 查看。 |
 | `MarkdownText`、`MarkdownDelegateProvider`、`CodeBlock`、`FenceCodeBlock`、`FenceMathBlock` | 不可信 GFM 与 TeX 数学、owner 委托的 HTTP(S) 导航与围栏渲染，以及高亮代码。`CodeBlock` 可通过 `lineNumbers` 开启行号；复制的源码不含行号栏，`contentRef` 则向需要把稳定源码包装节点用作滚动区的 owner 提供该节点。调用方提供自己的语言与复制工具栏时，设置 `showHeader={false}`。`diff` 与 `patch` 围栏按标记列划分行，按侧边栏文件 diff 的样式给新增、删除行上色，并按文件头写明的语言分别对该文件的删除侧与新增侧做语法高亮，因此源码 diff 保留语法颜色；标记列仍保留在复制的源码里。`CodeBlock.diff` 对任意 `lang` 强制开启（`true`）或关闭（`false`）这些行。`MarkdownDelegateProvider.renderCode` 按 `MarkdownDelegateFenceInfo` `{ lang, code, streaming, meta }`（`lang` 已转小写，`meta` 在存在时为 info string 其余部分）渲染每个带语言且有内容的围栏，包括 `math` 与 `diff` 围栏；无语言或无内容的围栏保留内置块。有 `renderCode` 时，每个这样的围栏渲染在一个块级外框里，由外框承担该围栏与相邻块之间的上下间距，外框内的代码块与展示公式不带外边距；没有 `renderCode` 时，围栏不加外框。`FenceCodeBlock` 把围栏正文渲染为代码块，可选 `diff` 开关；`FenceMathBlock` 把 `math` 围栏正文渲染为展示公式；二者即文档在没有 `renderCode` 时使用的内置块。 |
 | `DetailDocument`、`detailDocumentState`、`useDetailDocumentLabels` | 用于较长 Markdown 描述（例如插件的详细介绍文档）的区块，本身不带标题：加载期间显示三行骨架屏，随后显示文档、owner 提供的失败消息和重试，或在没有文档时不显示任何内容。文档高度超过 `min(560px, 60vh)` 时，在可通过键盘聚焦、由 owner 的标题命名的区域内滚动。文档中的原始 HTML 会被省略。相对链接保持为文本，只加载 owner 的 `images` 解析器接受的图片或绝对 HTTP(S) 地址的图片。`detailDocumentState` 把 owner 的读取结果映射为显示状态，`useDetailDocumentLabels` 根据翻译后的字符串构建引用稳定的标签。 |
@@ -189,7 +192,7 @@ Markdown 链接图标保留完整图标框及内部留白。与前文的外间�
 | [`src/client/input-modality.ts`](src/client/input-modality.ts) | 全文档输入模态，发布到 `<html>` |
 | [`src/client/plugin-artwork.tsx`](src/client/plugin-artwork.tsx) | 固定配色插件插画，SVG def id 按实例生成 |
 | [`src/client/useAnchoredMaxHeight.ts`](src/client/useAnchoredMaxHeight.ts) | 底部锚定浮层的高度限制 |
-| [`src/client/settings-form/`](src/client/settings-form/) | 设置页套件：基于设置 scope 的暂存表单模型、值字段与密文字段、表单框架 |
+| [`src/client/settings-form/`](src/client/settings-form/) | 设置页套件：基于设置 scope 的暂存表单模型、值字段、密文字段与记录列表字段、凭据状态、表单框架 |
 
 <a id="input-modality"></a>
 ### 输入模态

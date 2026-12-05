@@ -12,10 +12,13 @@ import {
   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragDotsFillRegular, IconTrashOutlineRegular,
   useRowDragPreview,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { CompatEditor } from './CompatEditor.tsx'
 import type { DeepSeekModelDraft, ModelFailureField } from './DeepSeekModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
 import { ModelInputTypes } from './ModelInputTypes.tsx'
 import { ModelReasoningEfforts } from './ModelReasoningEfforts.tsx'
+import { withField } from './schema-fields.ts'
+import type { SchemaFieldFailure, SchemaNode } from './schema-fields.ts'
 import type { ModelRowOrder } from './useModelRows.ts'
 import styles from './ModelsSection.module.css'
 
@@ -25,6 +28,18 @@ interface CapacityInput {
   placeholder: string
   onChange: (value: string) => void
   onBlur?: () => void
+}
+
+/** A model row's `compat` fold: the schema, the provider switches beneath the row, and the card's check. */
+export interface ModelRowCompat {
+  /** The model entry's `compat` object schema. */
+  node: SchemaNode
+  /** The value one field inherits from the provider when the row leaves it unset. */
+  inherited: (path: readonly string[]) => unknown
+  /** The row's refused field, if any. */
+  failure: SchemaFieldFailure | undefined
+  /** Count of the card's refused saves. */
+  attempt: number
 }
 
 /** Adapter-owned data and actions for one model row. */
@@ -40,6 +55,8 @@ interface ModelRowProps {
   reasoningLevels?: readonly string[] | undefined
   /** Whether the route's protocol accepts only {@link reasoningLevels}, each sent under its own name. */
   reasoningLevelsOnly?: boolean | undefined
+  /** The row's `compat` fold; absent shows none. */
+  compat?: ModelRowCompat | undefined
   expanded: boolean
   /** The fields the card's last save refused that still fail, each with its message key. */
   failures: ReadonlyMap<ModelFailureField, ModelsKey>
@@ -216,6 +233,16 @@ export function ModelRow(props: ModelRowProps): ReactNode {
                   />
                 )
                 : null}
+              {props.compat === undefined
+                ? null
+                : (
+                  <CompatEditor
+                    node={props.compat.node} value={model['compat']} inherited={props.compat.inherited} placement="model"
+                    failure={props.compat.failure} failureId={`${rowId}-compat`} attempt={props.compat.attempt}
+                    nameSuffix={String(position)} t={t} disabled={disabled}
+                    onChange={(next) => { props.onChange(withField(model, ['compat'], next)) }}
+                  />
+                )}
             </div>
           )
           : null}

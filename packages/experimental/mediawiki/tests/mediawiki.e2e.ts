@@ -28,7 +28,7 @@ beforeAll(async () => {
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(NativeToolRegistry)
-  await ctx.plugin(MediaWiki, { apiUrl })
+  await ctx.plugin(MediaWiki, { wikis: [{ id: 'e2e', apiUrl }] })
 })
 
 afterAll(async () => {
@@ -36,8 +36,8 @@ afterAll(async () => {
   await ctx.fiber.dispose()
 })
 
-async function run(name: string, args: unknown) {
-  const result = await executeToolFixture(ctx, { name, arguments: args, callId: brandString<ToolCallId>(`e2e-${name}`), signal: new AbortController().signal })
+async function run(name: string, args: Record<string, unknown>) {
+  const result = await executeToolFixture(ctx, { name, arguments: { wiki: 'e2e', ...args }, callId: brandString<ToolCallId>(`e2e-${name}`), signal: new AbortController().signal })
   expect(result.error).toBeUndefined()
   return result.content.map(block => block.type === 'text' ? block.text : '').join('')
 }

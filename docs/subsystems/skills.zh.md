@@ -263,6 +263,64 @@ Host service backing `ctx.remote.skills` without activating a cold Agent.
 
 Source: [`packages/api/session-controller/src/skill-catalog.ts`](../../packages/api/session-controller/src/skill-catalog.ts)
 
+<a id="ctxskillmanager--skillmanager"></a>
+
+### `ctx.skillManager` — `SkillManager`
+
+Lists the skills the global skill registry resolves for the Host's default working directory and writes the skills of the managed root. Writes run one at a time. After each write the service invalidates the registry's catalog, so the next list and every Session's next catalog read see the change, then emits `skill-manager/changed`.
+
+```ts cordis-catalog
+/**
+ * List every skill the global skill registry resolves for the Host's default working directory, including skills
+ * that only the model or only a person can invoke.
+ * @returns the managed root and the winning skills sorted by name.
+ * @throws RemoteError `skill-manager/failed` when the registry cannot be read.
+ */
+@Remote async listSkills(): Promise<ManagedSkillList>
+
+/**
+ * Stream the list once at subscription and again after each change of the skill registry's catalog, including the
+ * writes of this service and the file changes the filesystem skill provider observes.
+ * @param signal - ends the stream.
+ * @returns each list.
+ * @throws RemoteError `skill-manager/failed` when the registry cannot be read; the stream ends there.
+ */
+@Remote({ mode: 'stream' }) async* watchSkills(signal: AbortSignal): AsyncIterable<ManagedSkillList>
+
+/**
+ * Read one editable skill as the form edits it.
+ * @param name - the skill name.
+ * @returns the skill's fields, the revision of its file, and its path.
+ * @throws RemoteError `skill-manager/not-editable` when the skill is not editable, or `skill-manager/failed` when
+ *   its file cannot be read.
+ */
+@Remote async readSkill(name: string): Promise<SkillDocument>
+
+/**
+ * Create a skill, or replace an editable one, as `<managed root>/<name>/SKILL.md`. Without a revision the save
+ * creates a skill whose name no listed skill and no entry of the managed root uses. With one it replaces the
+ * editable skill of the draft's name when its file still has that revision, keeping the frontmatter keys the draft
+ * does not own. A refused save writes nothing.
+ * @param draft - the form's values; text fields are trimmed before validation.
+ * @param revision - the revision a read returned, for a replacement.
+ * @returns whether the registry lists the saved skill from the written file.
+ * @throws RemoteError `skill-manager/invalid` for a draft with problems, `skill-manager/name-taken` for a new skill
+ *   whose name is used, `skill-manager/not-editable` for a replacement of a skill that is not editable,
+ *   `skill-manager/conflict` when the file changed after the revision, or `skill-manager/failed` when the write fails.
+ */
+@Remote saveSkill(draft: SkillDraft, revision?: SkillRevision): Promise<SkillSaveOutcome>
+
+/**
+ * Remove an editable skill's folder with every file in it.
+ * @param name - the skill name.
+ * @throws RemoteError `skill-manager/not-editable` when the skill is not editable, or `skill-manager/failed` when
+ *   the folder cannot be removed.
+ */
+@Remote removeSkill(name: string): Promise<void>
+```
+
+Source: [`packages/experimental/skill-manager/src/index.ts`](../../packages/experimental/skill-manager/src/index.ts)
+
 <a id="ctxskills--skillregistry"></a>
 
 ### `ctx.skills` — `SkillRegistry`
@@ -350,6 +408,29 @@ register(registration: UpstreamSkillsRegistration): UpstreamSkillsHandle
 ```
 
 Source: [`packages/connector/upstream-skills/src/index.ts`](../../packages/connector/upstream-skills/src/index.ts)
+
+<a id="skill-manager-events"></a>
+
+### `skill-manager/*` events
+
+<a id="skill-managerchanged--emit"></a>
+
+#### `skill-manager/changed` — emit
+
+The skill manager created, replaced, or removed a skill's file. The skill registry's catalog was invalidated before the event, so a catalog read in a listener sees the change. Listener failures are logged and cannot undo the write.
+
+```ts cordis-catalog
+/**
+ * The skill manager created, replaced, or removed a skill's file. The skill registry's catalog was invalidated
+ * before the event, so a catalog read in a listener sees the change. Listener failures are logged and cannot undo
+ * the write.
+ * @mode emit
+ * @param change - the skill, what happened to it, and its `SKILL.md` path.
+ */
+'skill-manager/changed'(change: SkillManagerChange): void
+```
+
+Source: [`packages/experimental/skill-manager/src/index.ts`](../../packages/experimental/skill-manager/src/index.ts)
 
 <a id="skills-events"></a>
 

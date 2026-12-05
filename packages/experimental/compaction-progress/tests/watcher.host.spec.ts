@@ -21,13 +21,13 @@ function openStream() {
   return { stream, end }
 }
 
-function bench(readings: ServerReading[] = []) {
+function bench(readings: ServerReading[] = [], pollIntervalMs = () => 1_000) {
   vi.useFakeTimers({ now: 10_000 })
   const read = vi.fn(async (_server: string, _request: SummaryRequest, _signal: AbortSignal) => readings.shift() ?? writing(0))
   const onFailure = vi.fn()
   let ids = 0
   const requestId = () => brandString<RequestId>(`id-${String(++ids)}`)
-  const watcher = new ProgressWatcher<string>({ pollIntervalMs: 1_000, now: Date.now, requestId, read, onFailure })
+  const watcher = new ProgressWatcher<string>({ pollIntervalMs, now: Date.now, requestId, read, onFailure })
   return { watcher, read, onFailure }
 }
 
@@ -139,6 +139,56 @@ describe('ProgressWatcher', () => {
     ])
     end()
     await drain(iterator)
+  })
+
+  it('reads the poll interval before each wait', async () => {
+    let interval = 1_000
+    const b = bench([], () => interval)
+    const { stream, end } = openStream()
+    const iterator = b.watcher.watch('s1', 'server-a', stream)[Symbol.asyncIterator]()
+    await iterator.next()
+    await vi.advanceTimersByTimeAsync(1_000)
+    interval = 3_000
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(b.read).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(b.read).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(b.read).toHaveBeenCalledTimes(3)
+    end()
+    await drain(iterator)
+  })
+
+  it('moves a running request to its server\'s current configuration, and stops reading one whose server is gone', async () => {
+    const b = bench([failed({ reason: 'network' }), failed({ reason: 'network' })])
+    const kept = openStream()
+    const dropped = openStream()
+    const keptIterator = b.watcher.watch('s1', 'server-a', kept.stream)[Symbol.asyncIterator]()
+    const droppedIterator = b.watcher.watch('s2', 'server-b', dropped.stream)[Symbol.asyncIterator]()
+    await keptIterator.next()
+    await droppedIterator.next()
+    let settle!: (reading: ServerReading) => void
+    b.read.mockImplementationOnce(() => new Promise((resolve) => { settle = resolve }))
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(b.watcher.progress('s2')).toEqual({ sentAt: 10_000, readAt: 11_000, reading: failed({ reason: 'network' }) })
+    const droppedSignal = b.read.mock.calls[1]![2]
+
+    b.watcher.reconcile(server => server === 'server-a' ? 'server-a2' : undefined)
+    expect(droppedSignal.aborted).toBe(true)
+    expect(b.watcher.progress('s2')).toBeNull()
+    expect(b.watcher.sendRequestId('s2')).toBeUndefined()
+    settle(failed({ reason: 'timeout' }))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(b.onFailure.mock.calls).toEqual([['server-b', { reason: 'network' }], ['server-a', { reason: 'timeout' }]])
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(b.read.mock.calls.map(call => call[0])).toEqual(['server-a', 'server-b', 'server-a2'])
+    expect(b.watcher.progress('s1')).toEqual({ sentAt: 10_000, readAt: 12_000, reading: failed({ reason: 'network' }) })
+
+    dropped.end()
+    expect(await drain(droppedIterator)).toEqual(['last'])
+    kept.end()
+    expect(await drain(keptIterator)).toEqual(['last'])
+    expect(b.watcher.progress('s1')).toBeNull()
   })
 
   it('stops reading every server when disposed while the streams continue', async () => {

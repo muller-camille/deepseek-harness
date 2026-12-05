@@ -1,0 +1,10 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="8" width="24" height="20" rx="3.5" fill="url(#skill-manager-panel)" fill-opacity="0.85" />
+  <path d="M18 11.5Q18.9 17.1 24.5 18Q18.9 18.9 18 24.5Q17.1 18.9 11.5 18Q17.1 17.1 18 11.5Z" fill="#FFFFFF" />
+  <defs>
+    <linearGradient id="skill-manager-panel" x1="18" y1="8" x2="18" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C7B2FF" />
+      <stop offset="1" stop-color="#7A5BE0" />
+    </linearGradient>
+  </defs>
+</svg>

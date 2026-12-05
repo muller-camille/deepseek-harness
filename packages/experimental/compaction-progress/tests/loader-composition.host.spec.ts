@@ -214,7 +214,7 @@ describe('compaction-progress real Loader composition', () => {
       b.start({ provider: 'local', purpose: 'compaction' }),
     ]
     for (const request of passed) expect(await request.finish()).toEqual(CHUNKS)
-    expect(b.requestIds.slice(0, 4)).toEqual(Array.from({ length: 4 }, () => expect.stringMatching(/^[0-9a-f-]{36}$/u)))
+    for (const id of b.requestIds.slice(0, 4)) expect(id).toMatch(/^[0-9a-f-]{36}$/u)
     expect(new Set(b.requestIds.slice(0, 4)).size).toBe(4)
     expect(b.requestIds.slice(4)).toEqual([null, null, null])
   })
@@ -248,6 +248,39 @@ describe('compaction-progress real Loader composition', () => {
     expect(resolve).toHaveBeenCalledWith('LOCAL_MODEL_API_KEY')
     expect(local.requests).toEqual([])
     expect(await request.finish()).toEqual(CHUNKS)
+  })
+
+  it('follows settings changes without a reload, and refuses a provider listed twice', async () => {
+    const [local, moved] = await Promise.all([fakeProgressServer(), fakeProgressServer()])
+    const b = await boot({ servers: [{ provider: 'local', server: local }] })
+    const entry = [...b.context.loader.entries()].find(candidate => candidate.options.name === '@deepseek-ai/dsh-compaction-progress')
+    if (entry === undefined) throw new Error('expected the compaction-progress entry')
+    local.reply(200, progressBody(Date.now(), [{ state: 'writing', ageMs: 100, tokens: 5 }]))
+    moved.reply(200, progressBody(Date.now(), [{ state: 'writing', ageMs: 100, tokens: 7 }]))
+    const request = b.start({ provider: 'local', sessionId: 's1', purpose: 'compaction' })
+    await vi.waitFor(async () => {
+      expect((await b.progress('s1')).progress?.reading).toEqual({ state: 'writing', tokens: 5, tokensPerSecond: null })
+    }, settle)
+
+    // The request keeps its watch across the change, so its next reading comes from the moved server.
+    const server = (url: string) => ({ provider: 'local', progressUrl: url })
+    await entry.update({ config: { pollIntervalMs: 600, servers: [server(moved.url)] } })
+    await vi.waitFor(async () => {
+      expect((await b.progress('s1')).progress?.reading).toEqual({ state: 'writing', tokens: 7, tokensPerSecond: null })
+    }, settle)
+    expect((await b.progress('s1')).pollIntervalMs).toBe(600)
+    await entry.update({ config: { pollIntervalMs: 700, servers: [server(local.url), server(moved.url)] } })
+    expect((await b.progress('s1')).pollIntervalMs).toBe(600)
+
+    await entry.update({ config: { pollIntervalMs: 600, servers: [] } })
+    expect(await b.progress('s1')).toEqual({ pollIntervalMs: 600, progress: null })
+    await new Promise((resolve) => { setTimeout(resolve, 700) })
+    const readings = moved.requests.length
+    await new Promise((resolve) => { setTimeout(resolve, 700) })
+    expect(moved.requests).toHaveLength(readings)
+    expect(await request.finish()).toEqual(CHUNKS)
+    expect(await b.start({ provider: 'local', sessionId: 's2', purpose: 'compaction' }).finish()).toEqual(CHUNKS)
+    expect(b.requestIds).toEqual([expect.stringMatching(/^[0-9a-f-]{36}$/u), null])
   })
 
   it('removes the route and stops reading when the plugin is disposed', async () => {

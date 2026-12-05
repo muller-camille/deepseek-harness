@@ -99,23 +99,27 @@ Three settings in the provider entry from the previous section keep compaction w
 
 ## Connect to your wiki, Oracle, and Kibana
 
-Three experimental plugins give the agent read-only access to systems on your network. Each is off by default. Add its settings to `~/.dsh/profiles/web/cordis.patch.yml`, then switch it on in **Plugins**:
+Three experimental plugins give the agent read-only access to systems on your network. Each is off by default. Switch it on in **Plugins**, then open its row's settings page: the wiki and Oracle rows hold a list of wikis or databases, and every setting applies when you save. The settings can also go in `~/.dsh/profiles/web/cordis.patch.yml`:
 
 | Plugin | Tools | Settings |
 |---|---|---|
-| **Local wiki (MediaWiki)** | `wiki_search`, `wiki_read` | `apiUrl` of the wiki's `api.php` |
-| **Oracle database (read-only)** | `oracle_schema`, `oracle_query` | `connectString`, `user`, and `passwordEnv`, the variable that holds the password |
+| **Local wiki (MediaWiki)** | `wiki_search`, `wiki_read` | `wikis`: an `id` and the `apiUrl` of the wiki's `api.php` for each wiki |
+| **Oracle database (read-only)** | `oracle_schema`, `oracle_query` | `databases`: an `id`, `connectString`, `user`, and `passwordEnv`, the credential that holds the password, for each database |
 | **Kibana logs and dashboards** | `kibana_data_views`, `kibana_fields`, `kibana_search`, `kibana_saved_objects`, `kibana_saved_object` | `url`, plus `username` and `passwordEnv`, or `apiKeyEnv` |
 
 ```yaml
 - id: mediawiki
   config:
-    apiUrl: http://wiki.intranet/w/api.php
+    wikis:
+      - id: it
+        apiUrl: http://wiki.intranet/w/api.php
 - id: oracle-db
   config:
-    connectString: dbhost:1521/ORCLPDB1
-    user: report_reader
-    passwordEnv: ORACLE_PASSWORD
+    databases:
+      - id: reports
+        connectString: dbhost:1521/ORCLPDB1
+        user: report_reader
+        passwordEnv: ORACLE_REPORTS_PASSWORD
 - id: kibana
   config:
     url: http://kibana.intranet:5601
@@ -123,7 +127,7 @@ Three experimental plugins give the agent read-only access to systems on your ne
     passwordEnv: KIBANA_PASSWORD
 ```
 
-Start `dsh` with the password variables set, for example `ORACLE_PASSWORD=... KIBANA_PASSWORD=... dsh web --no-open`, and list the three hosts in `no_proxy` when the host uses an HTTP proxy. Use database and Kibana accounts that can only read. The [MediaWiki](../../../packages/experimental/mediawiki/README.md), [Oracle](../../../packages/experimental/oracle-db/README.md), and [Kibana](../../../packages/experimental/kibana/README.md) references describe every setting and limit.
+Store the Oracle passwords on the settings page, or start `dsh` with the password variables set, for example `ORACLE_REPORTS_PASSWORD=... KIBANA_PASSWORD=... dsh web --no-open`, and list the three hosts in `no_proxy` when the host uses an HTTP proxy. Use database and Kibana accounts that can only read. The [MediaWiki](../../../packages/experimental/mediawiki/README.md), [Oracle](../../../packages/experimental/oracle-db/README.md), and [Kibana](../../../packages/experimental/kibana/README.md) references describe every setting and limit.
 
 ## Share read-only links
 
@@ -133,18 +137,9 @@ The link uses the address you opened dsh at, so a link copied over an SSH tunnel
 
 ## Sign in with LDAP instead of the token link
 
-The **LDAP sign-in** plugin, off by default, replaces the printed token link with a sign-in page that checks usernames and passwords against your directory. Add its settings to `~/.dsh/profiles/web/cordis.patch.yml`, store the service account's password as `LDAP_BIND_PASSWORD`, and switch it on in **Plugins**:
+The Web UI includes **LDAP sign-in**, off by default, which replaces the printed token link with a sign-in page that checks usernames and passwords against your directory. Open **Settings → LDAP sign-in**, enter the directory URL, the service account and its password, the search base, and the allowed users, then turn on **Enable LDAP sign-in** and save. The change applies without a restart.
 
-```yaml
-- id: authentication-ldap
-  config:
-    url: ldap://ldap.corp.example:389
-    bindDn: cn=dsh-reader,ou=services,dc=corp,dc=example
-    baseDn: ou=people,dc=corp,dc=example
-    allowedUsers: [alice, bob]
-```
-
-Open the Web UI address without a token, sign in with a listed account, then turn the token link off with `- id: authentication-token` and `disabled: true` in the same file and restart dsh. The allowed users and directory settings stay editable under **Plugins → LDAP sign-in**; removing a user signs that user out at once. Every allowed user has full owner access, and with `ldap://` passwords cross the network unencrypted. The [LDAP sign-in reference](../../../packages/experimental/authentication-ldap/README.md) covers Active Directory filters, StartTLS, and recovery.
+Open the Web UI address in a private window, sign in with a listed account, then turn the token link off with `- id: authentication-token` and `disabled: true` in `~/.dsh/profiles/web/cordis.patch.yml` and restart dsh. Removing a user or switching sign-in off signs those users out at once. Every allowed user has full owner access, and with `ldap://` passwords cross the network unencrypted. The [LDAP sign-in reference](../../../packages/host/authentication-ldap/README.md) covers profile-file settings, Active Directory filters, StartTLS, and recovery.
 
 ## Browse with your own Chrome
 

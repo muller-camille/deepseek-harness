@@ -16,6 +16,7 @@ function setup(options: Partial<OracleClientOptions> = {}) {
   const warnings: string[] = []
   const state = { password: 'secret' as string | undefined, passwordReads: 0 }
   const client = new OracleClient(oracle, {
+    database: 'hr',
     connectString: 'dbhost:1521/ORCLPDB1',
     user: 'reporter',
     passwordRef: 'ORACLE_PASSWORD',
@@ -91,7 +92,7 @@ describe('OracleClient', () => {
     state.password = undefined
     const error = await failure(client.select('SELECT 1 FROM dual', { maxRows: 1 }, signal()))
     expect(error.code).toBe('ORACLE_PASSWORD_MISSING')
-    expect(error.message).toBe('No password is set for the Oracle database user reporter. Ask the user to store it as the credential ORACLE_PASSWORD, or to start DeepSeek Harness with the ORACLE_PASSWORD environment variable set.')
+    expect(error.message).toBe('No password is set for the user reporter of the Oracle database hr. Ask the user to store it as the credential ORACLE_PASSWORD, or to start DeepSeek Harness with the ORACLE_PASSWORD environment variable set.')
     expect(oracle.pools).toHaveLength(0)
     state.password = 'secret'
     await client.select('SELECT 1 FROM dual', { maxRows: 1 }, signal())
@@ -103,7 +104,7 @@ describe('OracleClient', () => {
     oracle.createPoolFailure = oracleError('NJS-515', 'error in Easy Connect connection string: missing host')
     const error = await failure(client.select('SELECT 1 FROM dual', { maxRows: 1 }, signal()))
     expect(error.code).toBe('ORACLE_CONNECT_FAILED')
-    expect(error.message).toBe('The connection to the Oracle database dbhost:1521/ORCLPDB1 as reporter failed: NJS-515: error in Easy Connect connection string: missing host\nAsk the user to check that the database is running and reachable and that connectString is correct, then retry.')
+    expect(error.message).toBe('The connection to the Oracle database hr (dbhost:1521/ORCLPDB1) as reporter failed: NJS-515: error in Easy Connect connection string: missing host\nAsk the user to check that the database is running and reachable and that the connect string of hr is correct, then retry.')
     expect(error.cause).toBe(oracle.createPoolFailure)
     oracle.createPoolFailure = undefined
     await client.select('SELECT 1 FROM dual', { maxRows: 1 }, signal())
@@ -139,14 +140,14 @@ describe('OracleClient', () => {
   })
 
   it.each([
-    ['ORA-00942', 'table or view does not exist', 'ORACLE_QUERY_FAILED', 'The database rejected the statement: ORA-00942: table or view does not exist\nCheck table and column names with oracle_schema.'],
-    ['ORA-00904', '"SALRY": invalid identifier', 'ORACLE_QUERY_FAILED', 'The database rejected the statement: ORA-00904: "SALRY": invalid identifier\nCheck table and column names with oracle_schema.'],
-    ['ORA-01722', 'invalid number', 'ORACLE_QUERY_FAILED', 'The database rejected the statement: ORA-01722: invalid number\nFix the SQL and retry.'],
-    ['NJS-123', 'call timeout of 5000 ms exceeded', 'ORACLE_TIMEOUT', 'The database call timed out: NJS-123: call timeout of 5000 ms exceeded\nNarrow the query with WHERE conditions or FETCH FIRST n ROWS ONLY, or ask the user to raise queryTimeoutMs.'],
-    ['DPI-1067', 'call timeout of 5000 ms exceeded with ORA-3156', 'ORACLE_TIMEOUT', 'The database call timed out: DPI-1067: call timeout of 5000 ms exceeded with ORA-3156\nNarrow the query'],
+    ['ORA-00942', 'table or view does not exist', 'ORACLE_QUERY_FAILED', 'The database hr rejected the statement: ORA-00942: table or view does not exist\nCheck table and column names with oracle_schema.'],
+    ['ORA-00904', '"SALRY": invalid identifier', 'ORACLE_QUERY_FAILED', 'The database hr rejected the statement: ORA-00904: "SALRY": invalid identifier\nCheck table and column names with oracle_schema.'],
+    ['ORA-01722', 'invalid number', 'ORACLE_QUERY_FAILED', 'The database hr rejected the statement: ORA-01722: invalid number\nFix the SQL and retry.'],
+    ['NJS-123', 'call timeout of 5000 ms exceeded', 'ORACLE_TIMEOUT', 'The call to the database hr timed out: NJS-123: call timeout of 5000 ms exceeded\nNarrow the query with WHERE conditions or FETCH FIRST n ROWS ONLY, or ask the user to raise queryTimeoutMs.'],
+    ['DPI-1067', 'call timeout of 5000 ms exceeded with ORA-3156', 'ORACLE_TIMEOUT', 'The call to the database hr timed out: DPI-1067: call timeout of 5000 ms exceeded with ORA-3156\nNarrow the query'],
     ['NJS-500', 'connection to Oracle Database was closed or broken', 'ORACLE_CONNECT_FAILED', 'failed: NJS-500: connection to Oracle Database was closed or broken\nAsk the user'],
     ['ORA-12541', 'Cannot connect. No listener at host dbhost port 1521.', 'ORACLE_CONNECT_FAILED', 'failed: ORA-12541'],
-    ['ORA-01456', 'may not perform insert/delete/update operation inside a READ ONLY transaction', 'ORACLE_READ_ONLY', 'The database refused a change inside the read-only transaction: ORA-01456: may not perform insert/delete/update operation inside a READ ONLY transaction\nThe query calls something that writes data; only reading is allowed.'],
+    ['ORA-01456', 'may not perform insert/delete/update operation inside a READ ONLY transaction', 'ORACLE_READ_ONLY', 'The database hr refused a change inside the read-only transaction: ORA-01456: may not perform insert/delete/update operation inside a READ ONLY transaction\nThe query calls something that writes data; only reading is allowed.'],
   ])('translates %s from a statement and still rolls back and releases the session', async (code, text, expected, message) => {
     const { oracle, client } = setup()
     oracle.respond = () => { throw oracleError(code, text) }
@@ -230,7 +231,7 @@ describe('OracleClient', () => {
     const gate = new Promise<void>((resolve) => { release = resolve })
     const passwords = ['first', 'second']
     const client = new OracleClient(oracle, {
-      connectString: '', user: 'reporter', passwordRef: 'ORACLE_PASSWORD', callTimeoutMs: 1_000, poolMax: 2, warn: () => {},
+      database: 'hr', connectString: '', user: 'reporter', passwordRef: 'ORACLE_PASSWORD', callTimeoutMs: 1_000, poolMax: 2, warn: () => {},
       password: () => gate.then(() => passwords.shift()),
     })
     clients.push(client)
@@ -282,7 +283,7 @@ describe('OracleClient', () => {
     await expect(client.select('SELECT 1 FROM dual', { maxRows: 1 }, controller.signal)).rejects.toMatchObject({ name: 'AbortError' })
     const late = new AbortController()
     const lateClient = new OracleClient(oracle, {
-      connectString: 'db', user: 'u', passwordRef: 'P', callTimeoutMs: 1_000, poolMax: 2, warn: () => {},
+      database: 'db', connectString: 'db', user: 'u', passwordRef: 'P', callTimeoutMs: 1_000, poolMax: 2, warn: () => {},
       password: () => {
         late.abort()
         return Promise.resolve('secret')
@@ -338,7 +339,7 @@ describe('OracleClient', () => {
     if (pool !== undefined) pool.closeFailure = oracleError('NJS-104', 'connection pool cannot be closed because connections are busy')
     await client.close()
     expect(warnings).toEqual([
-      'oracle-db: closing the session pool for reporter on dbhost:1521/ORCLPDB1 failed, so its sessions may stay open until the database ends them: Error: NJS-104: connection pool cannot be closed because connections are busy',
+      'oracle-db: closing the session pool of the database hr (reporter on dbhost:1521/ORCLPDB1) failed, so its sessions may stay open until the database ends them: Error: NJS-104: connection pool cannot be closed because connections are busy',
     ])
   })
 })

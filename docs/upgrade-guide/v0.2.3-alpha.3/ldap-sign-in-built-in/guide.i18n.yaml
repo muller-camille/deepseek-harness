@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/ldap-sign-in-built-in/guide.md
+/:
+  en: 9587ba5d1a32dea2
+  zh: 98f84a1ae2f015f6
+/ldap-sign-in-is-built-into-the-web-ui:
+  en: efd24f7e699df1fc
+  zh: 7f32ff8619bfaaf1
+/ldap-sign-in-is-built-into-the-web-ui/change:
+  en: a41d43004ec561ae
+  zh: 3e8c8f85a82bf0da
+/ldap-sign-in-is-built-into-the-web-ui/migration:
+  en: 5d94d78b0d5eab33
+  zh: c6a573b42086ed50

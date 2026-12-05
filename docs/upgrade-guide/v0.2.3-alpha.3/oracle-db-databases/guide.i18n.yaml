@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/oracle-db-databases/guide.md
+/:
+  en: a2f575b3d23fe278
+  zh: 02eda9c4f7dbcaa4
+/oracle-databases-move-into-a-databases-list:
+  en: a74b31e03afb4596
+  zh: 8a7d08c8a848f638
+/oracle-databases-move-into-a-databases-list/change:
+  en: 2cf374c73d35eaec
+  zh: 611af31d8911cd17
+/oracle-databases-move-into-a-databases-list/migration:
+  en: 5bcfebf673f0c765
+  zh: 086d080cd3ed2196

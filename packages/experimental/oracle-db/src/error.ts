@@ -40,8 +40,10 @@ export class OracleDbError extends HarnessError {
 /** Where a driver failure happened: opening a session, or running statements on an open one. */
 export type OracleFailurePhase = 'connect' | 'statement'
 
-/** The database a failure refers to, named in connection failures. */
+/** The database a failure refers to, named in every failure. */
 export interface OracleTarget {
+  /** The configured database id, which the model passes as `database`. */
+  readonly database: string
   /** The configured connect string. */
   readonly connectString: string
   /** The configured database user. */
@@ -95,7 +97,7 @@ function driverMessage(error: Error, code: string): string {
  * Values that are not driver errors, including an existing {@link OracleDbError}, come back unchanged.
  * @param error - the thrown value.
  * @param phase - whether a session was being opened or statements were running on an open one.
- * @param target - the database the plugin connects to.
+ * @param target - the database the call used.
  * @returns the translated error, or `error` itself.
  */
 export function driverFailure(error: unknown, phase: OracleFailurePhase, target: OracleTarget): unknown {
@@ -106,17 +108,17 @@ export function driverFailure(error: unknown, phase: OracleFailurePhase, target:
     const next = code === 'NJS-040'
       ? 'Every pooled database session stayed busy; retry after the other queries finish.'
       : 'Narrow the query with WHERE conditions or FETCH FIRST n ROWS ONLY, or ask the user to raise queryTimeoutMs.'
-    return new OracleDbError(`The database call timed out: ${detail}\n${next}`, 'ORACLE_TIMEOUT', { cause: error })
+    return new OracleDbError(`The call to the database ${target.database} timed out: ${detail}\n${next}`, 'ORACLE_TIMEOUT', { cause: error })
   }
   if (phase === 'connect' || CONNECT_CODES.has(code) || code.startsWith('NJS-5')) {
     const next = SIGN_IN_CODES.has(code)
       ? `The database refused the sign-in for user ${target.user}. Ask the user to check the account and the password stored under ${target.passwordRef}.`
-      : 'Ask the user to check that the database is running and reachable and that connectString is correct, then retry.'
-    return new OracleDbError(`The connection to the Oracle database ${target.connectString} as ${target.user} failed: ${detail}\n${next}`, 'ORACLE_CONNECT_FAILED', { cause: error })
+      : `Ask the user to check that the database is running and reachable and that the connect string of ${target.database} is correct, then retry.`
+    return new OracleDbError(`The connection to the Oracle database ${target.database} (${target.connectString}) as ${target.user} failed: ${detail}\n${next}`, 'ORACLE_CONNECT_FAILED', { cause: error })
   }
   if (code === READ_ONLY_TRANSACTION_CODE) {
-    return new OracleDbError(`The database refused a change inside the read-only transaction: ${detail}\nThe query calls something that writes data; only reading is allowed.`, 'ORACLE_READ_ONLY', { cause: error })
+    return new OracleDbError(`The database ${target.database} refused a change inside the read-only transaction: ${detail}\nThe query calls something that writes data; only reading is allowed.`, 'ORACLE_READ_ONLY', { cause: error })
   }
   const next = NAME_CODES.has(code) ? 'Check table and column names with oracle_schema.' : 'Fix the SQL and retry.'
-  return new OracleDbError(`The database rejected the statement: ${detail}\n${next}`, 'ORACLE_QUERY_FAILED', { cause: error })
+  return new OracleDbError(`The database ${target.database} rejected the statement: ${detail}\n${next}`, 'ORACLE_QUERY_FAILED', { cause: error })
 }

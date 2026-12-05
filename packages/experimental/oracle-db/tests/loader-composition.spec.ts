@@ -1,7 +1,7 @@
 /**
- * A real Loader and AgentLoop drive the Oracle tools from cordis.yml. Only node-oracledb, the external
- * database client, is replaced by the scripted fake; the plugin entry, its configuration, and the
- * credential lookup run as shipped.
+ * A real Loader and AgentLoop drive the Oracle tools from cordis.yml, and a settings change reaches the running
+ * plugin through the Loader's volatile update. Only node-oracledb, the external database client, is replaced by
+ * the scripted fake; the plugin entry, its configuration, and the credential lookup run as shipped.
  */
 
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
@@ -22,6 +22,7 @@ import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
 import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as Plugin from '../src/index.ts'
 import { table } from './fake-oracle.ts'
@@ -38,9 +39,9 @@ class AnalystModel extends LlmAdapter {
   async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
     this.requests.push(options)
     const calls = [
-      { name: 'oracle_schema', arguments: '{}' },
-      { name: 'oracle_query', arguments: JSON.stringify({ sql: 'SELECT d.name, COUNT(*) AS staff FROM employees e JOIN departments d ON d.department_id = e.department_id GROUP BY d.name ORDER BY d.name' }) },
-      { name: 'oracle_query', arguments: JSON.stringify({ sql: 'DELETE FROM employees' }) },
+      { name: 'oracle_schema', arguments: JSON.stringify({ database: 'hr' }) },
+      { name: 'oracle_query', arguments: JSON.stringify({ database: 'hr', sql: 'SELECT d.name, COUNT(*) AS staff FROM employees e JOIN departments d ON d.department_id = e.department_id GROUP BY d.name ORDER BY d.name' }) },
+      { name: 'oracle_query', arguments: JSON.stringify({ database: 'hr', sql: 'DELETE FROM employees' }) },
     ]
     const call = calls[this.requests.length - 1]
     if (call !== undefined) {
@@ -81,13 +82,16 @@ it('loads the Oracle tools from cordis.yml and logs read-only results the model 
     ...[...modules.keys()].filter(name => name !== '@deepseek-ai/dsh-oracle-db').map(name => `- name: '${name}'`),
     '- name: \'@deepseek-ai/dsh-oracle-db\'',
     '  config:',
-    '    connectString: dbhost:1521/ORCLPDB1',
-    '    user: reporter',
-    '    passwordEnv: ORACLE_REPORTER_PASSWORD',
+    '    databases:',
+    '      - id: hr',
+    '        description: Staff and departments',
+    '        connectString: dbhost:1521/ORCLPDB1',
+    '        user: reporter',
+    '        passwordEnv: ORACLE_HR_PASSWORD',
     '    queryTimeoutMs: 15000',
   ].join('\n') + '\n')
   const context = ctx = new Context()
-  context.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { ORACLE_REPORTER_PASSWORD: 'from-launch-env' } }]))
+  context.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { ORACLE_HR_PASSWORD: 'from-launch-env', ORACLE_SALES_PASSWORD: 'sales-env' } }]))
   context.baseUrl = pathToFileURL(root).href + '/'
   await context.plugin(Loader)
   context.loader.builtins.include = Include
@@ -115,7 +119,7 @@ it('loads the Oracle tools from cordis.yml and logs read-only results the model 
 
   expect(model.requests).toHaveLength(4)
   expect(model.requests[0]?.tools?.map(tool => tool.name)).toEqual(expect.arrayContaining(['oracle_schema', 'oracle_query']))
-  expect(JSON.stringify(model.requests[0]?.messages)).toContain('oracle_schema and oracle_query give read-only access to the user\'s Oracle database.')
+  expect(JSON.stringify(model.requests[0]?.messages)).toContain(JSON.stringify('read-only access to the user\'s Oracle databases; pass the id of one as database:\n- hr: Staff and departments\n').slice(1, -1))
   const results = agent.session.snapshotEvents().filter(event => event.type === 'tool/result').map(event => JSON.stringify(event.data))
   expect(results).toEqual([
     expect.stringContaining(JSON.stringify('Tables and views in schema HR:\nNAME\tTYPE\tCOMMENT\nDEPARTMENTS\tTABLE\tCompany departments\nEMPLOYEES\tTABLE\t\n\n2 objects.')),
@@ -134,7 +138,21 @@ it('loads the Oracle tools from cordis.yml and logs read-only results the model 
     expect(connection.callTimeout).toBe(15_000)
   }
 
+  const entry = [...context.loader.entries()].find(candidate => candidate.options.name === '@deepseek-ai/dsh-oracle-db')
+  const hr = { id: 'hr', description: 'Staff and departments', connectString: 'dbhost:1521/ORCLPDB1', user: 'reporter', passwordEnv: 'ORACLE_HR_PASSWORD' }
+  const sales = { id: 'sales', connectString: 'salesdb/SALES', user: 'analyst', passwordEnv: 'ORACLE_SALES_PASSWORD' }
+  await entry?.update({ config: { databases: [hr, hr], queryTimeoutMs: 15_000 } })
+  expect(context.tools.get('oracle_query')?.parameters).toMatchObject({ properties: { database: { enum: ['hr'] } } })
+  await entry?.update({ config: { databases: [hr, sales], queryTimeoutMs: 15_000 } })
+  expect(context.tools.get('oracle_query')?.parameters).toMatchObject({ properties: { database: { enum: ['hr', 'sales'] } } })
+  expect(oracle.pools[0]?.closedWith).toBeUndefined()
+  const sold = await executeToolFixture(context, {
+    name: 'oracle_query', arguments: { database: 'sales', sql: 'SELECT 1 FROM dual' }, callId: brandString<ToolCallId>('call-sales'), signal: new AbortController().signal,
+  })
+  expect(sold.error).toBeUndefined()
+  expect(oracle.pools[1]?.attributes).toMatchObject({ user: 'analyst', password: 'sales-env', connectString: 'salesdb/SALES' })
+
   await context.fiber.dispose()
   ctx = undefined
-  expect(oracle.pools[0]?.closedWith).toBe(0)
+  expect(oracle.pools.map(pool => pool.closedWith)).toEqual([0, 0])
 })

@@ -1,19 +1,22 @@
 /**
- * Read-only Oracle database tools for the model: browse the data dictionary and run SELECT queries.
- * node-oracledb runs in its pure-JavaScript Thin mode, so the host needs no Oracle client libraries.
- * The password stays out of configuration and is read from the credential store, or the launch
- * environment, for each connection attempt.
+ * Read-only Oracle database tools for the model: browse the data dictionary and run SELECT queries on any of the
+ * configured databases. node-oracledb runs in its pure-JavaScript Thin mode, so the host needs no Oracle client
+ * libraries. Each password stays out of configuration and is read from the credential store, or the launch
+ * environment, for each connection attempt. Every setting can be edited in Settings and applies without a restart.
  * @module @deepseek-ai/dsh-oracle-db
  */
 
 import type { Context } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
+// Type-only: the Loader's `loader/volatile-update` event.
+import type {} from '@deepseek-ai/cordis-plugin-loader'
 import { credentialRef, resolveCredentialRef } from '@deepseek-ai/dsh-credentials'
 import type {} from '@deepseek-ai/dsh-tools'
 import oracledb from 'oracledb'
 import { OracleClient } from './client.ts'
-import { registerOracleTools } from './tools.ts'
+import type { Config, OracleDatabaseConfig } from './config.ts'
+import { registerOracleTools, type OracleToolLimits } from './tools.ts'
 
+export { Config, type OracleDatabaseConfig } from './config.ts'
 export { OracleDbError, type OracleDbErrorCode } from './error.ts'
 
 /** Cordis identity for the Oracle database tools. */
@@ -22,64 +25,97 @@ export const name = 'oracle-db'
 /** Services required before activation; the credentials service is optional. */
 export const inject = ['tools']
 
-/** The database to connect to and the limits for each tool call. */
-export interface Config {
-  /** Easy Connect string such as `dbhost:1521/ORCLPDB1`, or a full connect descriptor. */
-  connectString: string
-  /** Database user the tools sign in as; a read-only account is the real write boundary. */
-  user: string
-  /** Credential reference holding the user's password: a stored credential, else this launch environment variable. */
-  passwordEnv?: string
-  /** Most rows one query or listing returns, and the default for `max_rows`. */
-  maxRows?: number
-  /** Limit for each database round trip in milliseconds, applied as the session's `callTimeout`. */
-  queryTimeoutMs?: number
-  /** Most database sessions open at once; further queries wait for a free session. */
-  poolMax?: number
-  /** Most characters one result cell takes. */
-  maxCellChars?: number
-  /** Most characters one complete tool result takes. */
-  maxOutputChars?: number
+/** One configured database and the client that owns its session pool. */
+interface OpenDatabase {
+  readonly config: OracleDatabaseConfig
+  readonly client: OracleClient
 }
 
-type ResolvedConfig = Required<Config>
+/** What a client depends on beyond its database entry; a change rebuilds every client. */
+interface PoolSettings {
+  readonly queryTimeoutMs: number
+  readonly poolMax: number
+}
 
-/** Loader defaults and validation. */
-export const Config: Schema<Config, ResolvedConfig> = Schema.object({
-  connectString: Schema.string().min(1).required(),
-  user: Schema.string().min(1).required(),
-  passwordEnv: Schema.string().pattern(/^[A-Za-z_][A-Za-z0-9_]*$/u).default('ORACLE_PASSWORD'),
-  maxRows: Schema.natural().min(1).max(10_000).default(200),
-  queryTimeoutMs: Schema.natural().min(1_000).max(600_000).default(60_000),
-  poolMax: Schema.natural().min(1).max(16).default(2),
-  maxCellChars: Schema.natural().min(32).max(100_000).default(1_000),
-  maxOutputChars: Schema.natural().min(1_000).max(1_000_000).default(50_000),
-})
+function sameConnection(left: OracleDatabaseConfig, right: OracleDatabaseConfig): boolean {
+  return left.connectString === right.connectString && left.user === right.user && left.passwordEnv === right.passwordEnv
+}
 
 /**
- * Register `oracle_schema`, `oracle_query`, and their prompt guidance, backed by one session pool
- * that opens on first use and closes, after running queries stop, when the plugin unloads.
+ * Register `oracle_schema`, `oracle_query`, and their prompt guidance for the configured databases, each backed by
+ * one session pool that opens on first use. A settings change rebuilds only the clients whose connection changed,
+ * re-registers the tools when the databases they name or the row limit change, and closes a removed or replaced
+ * client after its running queries stop. Unloading closes every client.
  * @param ctx - context providing the tool and system-prompt registries.
- * @param input - the database and limits.
+ * @param config - the databases and limits, as volatile references.
  */
-export function apply(ctx: Context, input: Config): void {
-  const config = Config(input)
-  const passwordRef = credentialRef(config.passwordEnv)
-  ctx.effect(function* () {
-    const client = new OracleClient(oracledb, {
-      connectString: config.connectString,
-      user: config.user,
+export function apply(ctx: Context, config: Config): void {
+  const open = new Map<string, OpenDatabase>()
+  const closing = new Set<Promise<void>>()
+  let pool: PoolSettings | undefined
+  let tools: Array<() => void> = []
+  let definitions: string | undefined
+  const limits = (): OracleToolLimits => ({
+    maxRows: config.maxRows.get(), maxCellChars: config.maxCellChars.get(), maxOutputChars: config.maxOutputChars.get(),
+  })
+  const retire = (client: OracleClient): void => {
+    const closed = client.close().finally(() => { closing.delete(closed) })
+    closing.add(closed)
+  }
+  const connect = (database: OracleDatabaseConfig, settings: PoolSettings): OracleClient => {
+    const passwordRef = credentialRef(database.passwordEnv)
+    return new OracleClient(oracledb, {
+      database: database.id,
+      connectString: database.connectString,
+      user: database.user,
       passwordRef,
-      callTimeoutMs: config.queryTimeoutMs,
-      poolMax: config.poolMax,
+      callTimeoutMs: settings.queryTimeoutMs,
+      poolMax: settings.poolMax,
       password: () => resolveCredentialRef(ctx, passwordRef),
       warn: (message) => { ctx.logger.warn(message) },
     })
-    yield () => client.close()
-    yield* registerOracleTools(ctx, client, {
-      maxRows: config.maxRows,
-      maxCellChars: config.maxCellChars,
-      maxOutputChars: config.maxOutputChars,
-    })
+  }
+  const reconcile = (): void => {
+    const databases = config.databases.get()
+    const settings: PoolSettings = { queryTimeoutMs: config.queryTimeoutMs.get(), poolMax: config.poolMax.get() }
+    const rebuild = pool?.queryTimeoutMs !== settings.queryTimeoutMs || pool.poolMax !== settings.poolMax
+    pool = settings
+    const ids = new Set(databases.map(database => database.id))
+    for (const [id, entry] of open) {
+      if (ids.has(id)) continue
+      open.delete(id)
+      retire(entry.client)
+    }
+    for (const database of databases) {
+      const current = open.get(database.id)
+      if (current !== undefined && !rebuild && sameConnection(current.config, database)) {
+        open.set(database.id, { config: database, client: current.client })
+        continue
+      }
+      if (current !== undefined) retire(current.client)
+      open.set(database.id, { config: database, client: connect(database, settings) })
+    }
+    const named = databases.map(database => ({ id: database.id, description: database.description }))
+    const maxRows = config.maxRows.get()
+    // The definitions name the ids, the descriptions, and the row limit; an unchanged set keeps the registrations.
+    const next = named.length === 0 ? '' : JSON.stringify({ named, maxRows })
+    if (next === definitions) return
+    definitions = next
+    for (const dispose of tools.splice(0)) dispose()
+    if (named.length === 0) {
+      ctx.logger.info('oracle-db: no databases are configured, so the Oracle tools are not offered; add one under databases')
+      return
+    }
+    tools = registerOracleTools(ctx, { databases: named, maxRows, client: id => open.get(id)?.client, limits })
+  }
+  ctx.effect(function* () {
+    yield async () => {
+      for (const entry of open.values()) retire(entry.client)
+      open.clear()
+      await Promise.all(closing)
+    }
+    reconcile()
+    yield () => { for (const dispose of tools.splice(0)) dispose() }
   }, 'oracle-db.runtime')
+  ctx.on('loader/volatile-update', reconcile)
 }

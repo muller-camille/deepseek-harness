@@ -13,8 +13,6 @@ const USER_AGENT = 'DeepSeek-Harness-MediaWiki/1.0 (+https://github.com/deepseek
 /** Answer format every request pins: formatversion 2 JSON with `{ code, info }` error objects. */
 const FORMAT_PARAMETERS = { format: 'json', formatversion: '2', errorformat: 'bc' } as const
 
-const CHECK_ADDRESS = 'Tell the user to check that the wiki tools are configured with the address of the wiki\'s api.php.'
-
 /** API error codes for a title that names no readable page. */
 const NOT_FOUND_CODES: ReadonlySet<string> = new Set(['missingtitle', 'invalidtitle'])
 
@@ -32,10 +30,15 @@ const READABLE_ESCAPES = /%(?:3B|40|24|2C|2F|3A)/giu
 
 /** Connection and timing for one wiki. */
 export interface MediaWikiClientOptions {
-  /** Validated absolute http(s) URL of the wiki's `api.php`. */
+  /** The wiki's configured id, which every failure names. */
+  readonly wiki: string
+  /** Absolute http(s) URL of the wiki's `api.php`, as the configuration validated it. */
   readonly apiUrl: string
-  /** Budget for one HTTP request, including reading its body. */
-  readonly timeoutMs: number
+  /**
+   * Read the budget for one HTTP request, including reading its body, when the request starts.
+   * @returns milliseconds.
+   */
+  readonly timeoutMs: () => number
 }
 
 /** One `list=search` result. */
@@ -95,25 +98,6 @@ export interface SiteFacts {
 type JsonRecord = Readonly<Record<string, unknown>>
 
 /**
- * Validate the configured `api.php` address. Runs at plugin load, so a misconfigured address fails
- * before any tool is registered.
- * @param value - the configured address.
- * @returns the normalized absolute URL.
- * @throws Error naming the setting and the required form.
- */
-export function parseApiUrl(value: string): string {
-  const url = URL.parse(value)
-  const form = 'such as http://wiki.intranet/w/api.php'
-  if (url === null || (url.protocol !== 'http:' && url.protocol !== 'https:')) {
-    throw new Error(`mediawiki: apiUrl must be the absolute http(s) URL of the wiki's api.php, ${form}; got ${JSON.stringify(value)}`)
-  }
-  if (url.username !== '' || url.password !== '') throw new Error('mediawiki: apiUrl must not contain a user name or password; the wiki tools read public wikis without signing in')
-  if (url.search !== '' || url.hash !== '') throw new Error(`mediawiki: apiUrl must not contain a query or fragment, ${form}`)
-  if (!url.pathname.endsWith('/api.php')) throw new Error(`mediawiki: apiUrl must name the wiki's api.php endpoint, ${form}; got ${JSON.stringify(value)}`)
-  return url.href
-}
-
-/**
  * Percent-encode a title the way MediaWiki writes it into article URLs: spaces become underscores,
  * and `;@$,/:` stay readable.
  * @param title - the page title.
@@ -151,45 +135,57 @@ function isRecord(value: unknown): value is JsonRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function malformed(path: string, expected: string): MediaWikiError {
-  return new MediaWikiError(`The wiki's answer has no valid ${path} (expected ${expected}). ${CHECK_ADDRESS}`, 'WIKI_BAD_RESPONSE')
+/** A field of an API answer that does not hold what the tools read; the client turns it into a `WIKI_BAD_RESPONSE`. */
+class MalformedAnswer extends Error {
+  /**
+   * @param path - the field's path in the answer.
+   * @param expected - what the field must hold.
+   */
+  constructor(path: string, expected: string) {
+    super(`no valid ${path} (expected ${expected})`)
+  }
 }
 
 function readRecord(value: unknown, path: string): JsonRecord {
   if (isRecord(value)) return value
-  throw malformed(path, 'an object')
+  throw new MalformedAnswer(path, 'an object')
 }
 
 function readList(value: unknown, path: string): readonly unknown[] {
   if (Array.isArray(value)) return value
-  throw malformed(path, 'an array')
+  throw new MalformedAnswer(path, 'an array')
 }
 
 function readString(value: unknown, path: string): string {
   if (typeof value === 'string') return value
-  throw malformed(path, 'a string')
+  throw new MalformedAnswer(path, 'a string')
 }
 
 function readInteger(value: unknown, path: string, min: number, max: number): number {
   if (typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max) return value
-  throw malformed(path, `an integer from ${min} to ${max}`)
+  throw new MalformedAnswer(path, `an integer from ${min} to ${max}`)
 }
 
 function readTimestamp(value: unknown, path: string): string {
   const text = readString(value, path)
   if (ISO_TIMESTAMP.test(text)) return text
-  throw malformed(path, 'an ISO 8601 timestamp')
+  throw new MalformedAnswer(path, 'an ISO 8601 timestamp')
 }
 
-/** Classify an API `error` object, or return `undefined` for an answer without one. */
-function apiFailure(json: JsonRecord): MediaWikiError | undefined {
+/**
+ * Classify an API `error` object.
+ * @param json - the answer.
+ * @param wiki - the wiki's id.
+ * @returns the failure, or `undefined` for an answer without an `error` object.
+ */
+function apiFailure(json: JsonRecord, wiki: string): MediaWikiError | undefined {
   if (json.error === undefined) return undefined
   const error = readRecord(json.error, 'error')
   const code = readString(error.code, 'error.code')
   const info = readString(error.info, 'error.info')
-  if (NOT_FOUND_CODES.has(code)) return new MediaWikiError(`${info} Call wiki_search to find the exact article title.`, 'WIKI_PAGE_NOT_FOUND')
+  if (NOT_FOUND_CODES.has(code)) return new MediaWikiError(`${info} Call wiki_search on the wiki ${wiki} to find the exact article title.`, 'WIKI_PAGE_NOT_FOUND')
   const hint = API_ERROR_HINTS.get(code)
-  return new MediaWikiError(`The wiki refused the request (${code}): ${info}${hint === undefined ? '' : ` ${hint}`}`, 'WIKI_API_ERROR')
+  return new MediaWikiError(`The wiki ${wiki} refused the request (${code}): ${info}${hint === undefined ? '' : ` ${hint}`}`, 'WIKI_API_ERROR')
 }
 
 function searchAnswer(json: JsonRecord): SearchAnswer {
@@ -235,19 +231,23 @@ function parsedArticle(json: JsonRecord): ParsedArticle {
 function siteFacts(json: JsonRecord): SiteFacts {
   const general = readRecord(readRecord(json.query, 'query').general, 'query.general')
   const articlePath = readString(general.articlepath, 'query.general.articlepath')
-  if (!articlePath.includes('$1')) throw malformed('query.general.articlepath', 'a path containing $1')
+  if (!articlePath.includes('$1')) throw new MalformedAnswer('query.general.articlepath', 'a path containing $1')
   return { server: readString(general.server, 'query.general.server'), articlePath }
 }
 
-/** Reads one wiki's API. One instance serves one plugin activation and owns that activation's site facts. */
+/** Reads one wiki's API. One instance serves one configured address and owns its site facts. */
 export class MediaWikiClient {
   /** Site facts from the first successful `siteinfo` read; failures are not cached. */
   private site: SiteFacts | undefined
-  private readonly origin: string
+  /** The wiki as failures name it after `the`: its id and origin. */
+  private readonly label: string
+  /** The next step for an answer the tools cannot read. */
+  private readonly checkAddress: string
 
-  /** @param options - the validated address and the per-request budget. */
+  /** @param options - the wiki's id, its validated address, and the per-request budget. */
   constructor(private readonly options: MediaWikiClientOptions) {
-    this.origin = new URL(options.apiUrl).origin
+    this.label = `wiki ${options.wiki} (${new URL(options.apiUrl).origin})`
+    this.checkAddress = `Tell the user to check the api.php address configured for the wiki ${options.wiki}.`
   }
 
   /**
@@ -258,7 +258,7 @@ export class MediaWikiClient {
    * @returns the validated answer.
    */
   async search(query: string, limit: number, signal: AbortSignal): Promise<SearchAnswer> {
-    return searchAnswer(await this.request({
+    const answer = await this.request({
       action: 'query',
       list: 'search',
       srsearch: query,
@@ -266,7 +266,8 @@ export class MediaWikiClient {
       srlimit: String(limit),
       srprop: 'snippet|wordcount|timestamp',
       srinfo: 'totalhits|suggestion',
-    }, signal))
+    }, signal)
+    return this.validated(() => searchAnswer(answer))
   }
 
   /**
@@ -277,7 +278,7 @@ export class MediaWikiClient {
    * @returns the validated parser output.
    */
   async parse(title: string, section: number | undefined, signal: AbortSignal): Promise<ParsedArticle> {
-    return parsedArticle(await this.request({
+    const answer = await this.request({
       action: 'parse',
       page: title,
       prop: 'text|sections|displaytitle',
@@ -285,7 +286,8 @@ export class MediaWikiClient {
       disableeditsection: '1',
       disabletoc: '1',
       ...section === undefined ? {} : { section: String(section) },
-    }, signal))
+    }, signal)
+    return this.validated(() => parsedArticle(answer))
   }
 
   /**
@@ -303,7 +305,8 @@ export class MediaWikiClient {
   private async readSite(signal: AbortSignal): Promise<SiteFacts | undefined> {
     let site: SiteFacts
     try {
-      site = siteFacts(await this.request({ action: 'query', meta: 'siteinfo', siprop: 'general' }, signal))
+      const answer = await this.request({ action: 'query', meta: 'siteinfo', siprop: 'general' }, signal)
+      site = this.validated(() => siteFacts(answer))
     } catch (error: unknown) {
       // The URL line is optional, so this read omits it. Cancellation still ends the tool call.
       if (signal.aborted) throw error
@@ -317,7 +320,8 @@ export class MediaWikiClient {
   private async request(parameters: Readonly<Record<string, string>>, signal: AbortSignal): Promise<JsonRecord> {
     const url = new URL(this.options.apiUrl)
     for (const [key, value] of Object.entries({ ...parameters, ...FORMAT_PARAMETERS })) url.searchParams.set(key, value)
-    const deadline = AbortSignal.timeout(this.options.timeoutMs)
+    const timeoutMs = this.options.timeoutMs()
+    const deadline = AbortSignal.timeout(timeoutMs)
     let response: Response
     let text: string
     try {
@@ -330,22 +334,38 @@ export class MediaWikiClient {
       // The tool pipeline reports the caller's own cancellation; rethrowing keeps its identity.
       if (signal.aborted) throw error
       if (deadline.aborted) {
-        throw new MediaWikiError(`The wiki at ${this.origin} did not answer within ${this.options.timeoutMs / 1000} seconds. Try again later, or tell the user that the wiki is slow or down.`, 'WIKI_TIMEOUT', { cause: error })
+        throw new MediaWikiError(`The ${this.label} did not answer within ${timeoutMs / 1000} seconds. Try again later, or tell the user that the wiki is slow or down.`, 'WIKI_TIMEOUT', { cause: error })
       }
-      throw new MediaWikiError(`Could not reach the wiki at ${this.origin}: ${innermostMessage(error)}. Tell the user that the wiki is unreachable from DeepSeek Harness.`, 'WIKI_UNREACHABLE', { cause: error })
+      throw new MediaWikiError(`Could not reach the ${this.label}: ${innermostMessage(error)}. Tell the user that the wiki is unreachable from DeepSeek Harness.`, 'WIKI_UNREACHABLE', { cause: error })
     }
     if (!response.ok) {
-      throw new MediaWikiError(`The wiki at ${this.origin} answered HTTP ${response.status}. Try again later, or tell the user that the wiki's API is failing.`, 'WIKI_UNREACHABLE')
+      throw new MediaWikiError(`The ${this.label} answered HTTP ${response.status}. Try again later, or tell the user that the wiki's API is failing.`, 'WIKI_UNREACHABLE')
     }
     let json: unknown
     try {
       json = JSON.parse(text)
     } catch (error: unknown) {
-      throw new MediaWikiError(`The wiki at ${this.origin} answered with something other than JSON. ${CHECK_ADDRESS}`, 'WIKI_BAD_RESPONSE', { cause: error })
+      throw new MediaWikiError(`The ${this.label} answered with something other than JSON. ${this.checkAddress}`, 'WIKI_BAD_RESPONSE', { cause: error })
     }
-    const answer = readRecord(json, 'top-level object')
-    const failure = apiFailure(answer)
+    const answer = this.validated(() => readRecord(json, 'top-level object'))
+    const failure = this.validated(() => apiFailure(answer, this.options.wiki))
     if (failure !== undefined) throw failure
     return answer
+  }
+
+  /**
+   * Read the fields of an answer.
+   * @param read - the reader, which throws {@link MalformedAnswer} for a field it cannot read.
+   * @returns what the reader returns.
+   * @throws MediaWikiError `WIKI_BAD_RESPONSE` naming the field and the wiki.
+   */
+  private validated<T>(read: () => T): T {
+    try {
+      return read()
+    } catch (error: unknown) {
+      /* v8 ignore next -- the readers throw only MalformedAnswer; any other error is a defect that keeps its identity. */
+      if (!(error instanceof MalformedAnswer)) throw error
+      throw new MediaWikiError(`The answer of the ${this.label} has ${error.message}. ${this.checkAddress}`, 'WIKI_BAD_RESPONSE')
+    }
   }
 }

@@ -1,6 +1,7 @@
 /**
  * Per-Session progress of running compaction summary requests. While a request streams, its model server is read
- * every poll interval, one reading at a time; the latest reading is kept until the request ends.
+ * every poll interval, one reading at a time; the latest reading is kept until the request ends or its server is no
+ * longer configured.
  */
 
 import type { RequestId, SummaryRequest } from './server.ts'
@@ -9,8 +10,12 @@ import { pause } from './pause.ts'
 
 /** What the watcher needs from its plugin. */
 export interface WatcherOptions<Server> {
-  /** Time between the end of one reading and the start of the next, and before the first. */
-  readonly pollIntervalMs: number
+  /**
+   * Read the time between the end of one reading and the start of the next, and before the first; read before each
+   * wait, so a change applies from the next wait.
+   * @returns milliseconds.
+   */
+  readonly pollIntervalMs: () => number
   /** Host clock. */
   readonly now: () => number
   /** A new id for each summary request. */
@@ -32,7 +37,8 @@ export interface WatcherOptions<Server> {
 }
 
 interface Watch<Server> {
-  readonly server: Server
+  /** The server the next reading asks; `reconcile` replaces it. */
+  server: Server
   readonly sentAt: number
   readonly requestId: RequestId
   /** Whether a request header carried `requestId` to the server. */
@@ -94,6 +100,24 @@ export class ProgressWatcher<Server> {
     return this.watches.get(sessionId)?.progress ?? null
   }
 
+  /**
+   * Point each running request at its server's current configuration. A request whose server is no longer configured
+   * stops being read and loses its reading, while its stream continues; every other request takes its next reading
+   * from the server `current` returns.
+   * @param current - the current configuration of a request's server, or `undefined` when it is no longer configured.
+   */
+  reconcile(current: (server: Server) => Server | undefined): void {
+    for (const [sessionId, watch] of this.watches) {
+      const server = current(watch.server)
+      if (server !== undefined) {
+        watch.server = server
+        continue
+      }
+      watch.abort.abort()
+      this.watches.delete(sessionId)
+    }
+  }
+
   /** Stop reading every server; the streams themselves continue. */
   dispose(): void {
     for (const watch of this.watches.values()) watch.abort.abort()
@@ -114,14 +138,16 @@ export class ProgressWatcher<Server> {
     const { signal } = watch.abort
     let failure: ProgressFailure | null = null
     for (;;) {
-      await pause(this.options.pollIntervalMs, signal)
+      await pause(this.options.pollIntervalMs(), signal)
       if (signal.aborted) return
       const request = { sentAt: watch.sentAt, requestId: watch.idSent ? watch.requestId : null }
-      const reading = await this.options.read(watch.server, request, signal)
+      const server = watch.server
+      const reading = await this.options.read(server, request, signal)
+      // oxlint-disable-next-line typescript/no-unnecessary-condition -- the request can end while the reading runs.
       if (signal.aborted) return
       watch.progress = { sentAt: watch.sentAt, readAt: this.options.now(), reading }
       const next = reading.state === 'unavailable' ? reading.failure : null
-      if (next !== null && !sameFailure(failure, next)) this.options.onFailure(watch.server, next)
+      if (next !== null && !sameFailure(failure, next)) this.options.onFailure(server, next)
       failure = next
     }
   }

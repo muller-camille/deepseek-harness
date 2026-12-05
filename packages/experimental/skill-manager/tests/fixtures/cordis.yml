@@ -1,0 +1,12 @@
+- name: '@deepseek-ai/dsh-session'
+- name: '@deepseek-ai/dsh-system-prompt'
+- name: '@deepseek-ai/dsh-fs-local'
+- name: '@deepseek-ai/dsh-session-projection'
+- name: '@deepseek-ai/dsh-working-directory'
+  config:
+    defaultDirectory: '{{project}}'
+- name: '@deepseek-ai/dsh-skill'
+- name: '@deepseek-ai/dsh-skill-filesystem'
+  config:
+    watch: false
+- name: '@deepseek-ai/dsh-skill-manager'

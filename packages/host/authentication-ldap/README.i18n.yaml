@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/host/authentication-ldap/README.md
+/:
+  en: c458123fb778beb9
+  zh: f183f1a0fb0cf6fe
+/deepseek-ai-dsh-host-authentication-ldap:
+  en: 07e8f3e7de9e9777
+  zh: bd23d8e0625d0f61
+/deepseek-ai-dsh-host-authentication-ldap/summary:
+  en: 830e47672731d6e2
+  zh: b5ac3d757e7dfc9e
+/deepseek-ai-dsh-host-authentication-ldap/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: ea2227f28624a0e6
+/deepseek-ai-dsh-host-authentication-ldap/use-this-package:
+  en: bdc7aac84d5794ca
+  zh: d85f1de47911684d
+/deepseek-ai-dsh-host-authentication-ldap/use-this-package/1-configure-the-directory:
+  en: b26e942a28646d67
+  zh: fe5a0e315a8b0287
+/deepseek-ai-dsh-host-authentication-ldap/use-this-package/2-switch-it-on-and-test:
+  en: 54521427f8a0ffc3
+  zh: b132489604afade4
+/deepseek-ai-dsh-host-authentication-ldap/use-this-package/3-remove-the-token-link:
+  en: e6276755d1e0254f
+  zh: f328ef1bb2503a82
+/deepseek-ai-dsh-host-authentication-ldap/use-this-package/allowed-users-and-online-editing:
+  en: 831f6ff89334a92d
+  zh: b6f362185b363b02
+/deepseek-ai-dsh-host-authentication-ldap/use-this-package/security-notes:
+  en: ad9ab0d663f19fb6
+  zh: ddc19aa8f656522d
+/deepseek-ai-dsh-host-authentication-ldap/use-this-package/configuration:
+  en: f5cbeb1ca1388cea
+  zh: 38cd11c943815745
+/deepseek-ai-dsh-host-authentication-ldap/understand-the-implementation:
+  en: 51ca3f4ffc3bf435
+  zh: 7d733c8bfd681b1c
+/deepseek-ai-dsh-host-authentication-ldap/further-exploration:
+  en: fe5db33e0af342cf
+  zh: a70a6083934e3c0c
+/deepseek-ai-dsh-host-authentication-ldap/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-host-authentication-ldap/model-experience/ldap-sign-in:
+  en: a42a77b488e8902f
+  zh: 4a7dd52478588cc2
+/deepseek-ai-dsh-host-authentication-ldap/model-experience/ldap-sign-in/what-the-model-sees:
+  en: 513283f2946a850e
+  zh: 7b301d50c416bce4
+/deepseek-ai-dsh-host-authentication-ldap/model-experience/ldap-sign-in/token-effect:
+  en: 843979cce98fe115
+  zh: 262bceb2ae49f3dd
+/deepseek-ai-dsh-host-authentication-ldap/model-experience/ldap-sign-in/kv-cache-effect:
+  en: 52ec19fc52ba3d44
+  zh: e5200a43cfa87eee
+/deepseek-ai-dsh-host-authentication-ldap/known-limitations-and-deferred-work:
+  en: 2271f9b98e7d94ad
+  zh: f753b17acb52f043
+/deepseek-ai-dsh-host-authentication-ldap/known-limitations-and-deferred-work/dev-note:
+  en: 4a59a92918e663c2
+  zh: f02788819455a028

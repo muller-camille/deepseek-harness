@@ -27,7 +27,7 @@ export function apply(ctx: Context, config: Config): void {
 }
 ```
 
-在操作开始时读取 `.get()`。需要一致快照的请求一次性捕获所需值。使用 `.check()` 进行跨字段 Config 验证；这些检查在持久化前由 Host 执行，不进入序列化的表单 schema。
+在操作开始时读取 `.get()`。需要一致快照的请求一次性捕获所需值。Schemastery 没有跨字段规则：请包装 schema 不可枚举的 `~standard` 验证器，参考 [timeline](../../packages/experimental/timeline/src/config.ts) 与 [LDAP 登录](../../packages/host/authentication-ldap/src/config.ts) 的做法。Cordis 会在加载时、volatile 更新时以及 Host 持久化之前执行它，序列化的表单 schema 不包含它。
 
 ## 2. 组合插件
 
