@@ -957,6 +957,67 @@
   padding-top: 8px;
 }
 
+/* Wire-compatibility fold: spans a model row's two columns; its chevron turns like the backoff fold's. */
+.compatFold {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.compatFold[open] > .customizedSummary::before {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.compatBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+/* Selects and inputs in as many even columns as fit. */
+.compatFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  align-items: end;
+  gap: 12px 8px;
+}
+
+/* Switch rows in as many even columns as fit: the field name, its state or reset, then the switch. */
+.compatSwitches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px 16px;
+}
+
+.compatSwitch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Field names are configuration keys, set in the code face and wrapped anywhere so a long key fits a narrow column. */
+.compatKey {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.compatSwitch > .compatKey {
+  flex: 1;
+}
+
+.compatValue {
+  overflow-wrap: anywhere;
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+
 .modelField {
   display: flex;
   flex-direction: column;

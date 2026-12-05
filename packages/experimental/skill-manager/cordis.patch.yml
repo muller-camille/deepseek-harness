@@ -1,0 +1,5 @@
+# Opt-in Skills page bundle. Shipped profiles do not include this layer.
+# Set `root` in a profile patch only when the filesystem skill provider reads user skills from another folder.
+- insert:
+    - id: skill-manager
+      name: '@deepseek-ai/dsh-skill-manager'

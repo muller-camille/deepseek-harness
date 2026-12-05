@@ -51,7 +51,6 @@ describe('release families', () => {
       .filter(member => member.directory.startsWith('packages/experimental/'))
       .map(member => member.name)).toEqual([
       '@deepseek-ai/dsh-experimental-api-speech-to-text',
-      '@deepseek-ai/dsh-authentication-ldap',
       '@deepseek-ai/dsh-experimental-auto-review',
       '@deepseek-ai/dsh-experimental-badge-skill-bundle',
       '@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp',
@@ -115,6 +114,7 @@ describe('release families', () => {
       '@deepseek-ai/dsh-experimental-session-titles-bundle',
       '@deepseek-ai/dsh-share-links',
       '@deepseek-ai/dsh-skill-badge',
+      '@deepseek-ai/dsh-skill-manager',
       '@deepseek-ai/dsh-speech-to-text-deepseek',
       '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice',
       '@deepseek-ai/dsh-experimental-speech-to-text',

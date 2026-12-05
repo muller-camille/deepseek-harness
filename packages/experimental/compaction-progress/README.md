@@ -25,30 +25,30 @@ While a conversation is compacted on your own model server, the running compacti
 <a id="use-this-package"></a>
 ## Use this package
 
-The `dsh` installation ships this package as an optional bundle that shipped profiles leave off. Add it with the server list to your profile's `cordis.patch.yml`; switching it on from the Plugins page without `servers` fails to load, because the plugin needs at least one server.
+The `dsh` installation ships this package as an optional bundle that shipped profiles leave off. Switch on **Compaction progress** on the Web UI's Plugins page; its [`cordis.patch.yml`](cordis.patch.yml) inserts this plugin as the row `compaction-progress`. Open the row's settings page to add model servers, store their API keys, and set the timings; a save applies without a restart. While no server is listed, the plugin reads nothing and says so once at info level. The same settings can be written in your profile's `cordis.patch.yml` or in a `--patch` overlay.
 
 ### Configure
 
-Name the provider whose requests the server serves, as configured for the [pi-ai adapter](../../llm/llm-pi-ai/README.md), and the URL of its `GET /progress`. The server reads the same API key as its other endpoints; `apiKeyEnv` names the credential that holds it, usually the provider's own.
+Name the provider whose requests the server serves, as configured for the [pi-ai adapter](../../llm/llm-pi-ai/README.md), and the URL of its `GET /progress`. The server reads the same API key as its other endpoints; `apiKeyEnv` names the credential that holds it, usually the provider's own. A key typed into the settings page's API key field is saved in the credential store under that name.
 
 ```yaml
-- insert:
-    - id: compaction-progress
-      name: '@deepseek-ai/dsh-compaction-progress'
-      config:
-        servers:
-          - provider: local
-            progressUrl: http://127.0.0.1:8080/progress
-            apiKeyEnv: LOCAL_MODEL_API_KEY
+- id: compaction-progress
+  config:
+    servers:
+      - provider: local
+        progressUrl: http://127.0.0.1:8080/progress
+        apiKeyEnv: LOCAL_MODEL_API_KEY
 ```
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `servers` | required | One entry per provider: `provider`, `progressUrl`, and optional `apiKeyEnv`, sent as `Authorization: Bearer <key>` |
+| `servers` | `[]` | One entry per provider: `provider`, `progressUrl`, and optional `apiKeyEnv`, sent as `Authorization: Bearer <key>`; a provider listed twice is refused |
 | `pollIntervalMs` | `5000` | Time between readings while a summary request runs, and before the first; 500 to 60000 |
 | `requestTimeoutMs` | `5000` | Budget for one reading; 100 to 60000 |
 
 The server publishes its progress once per batch of the prompt, 2048 tokens on the CPU server, so reading it more often than a batch takes shows the same counts.
+
+A settings change reaches running summary requests: each takes its next reading from its provider's current server, a request whose provider was removed is no longer read, and the timings apply from the next wait or reading.
 
 A summary request sent through the pi-ai adapter carries an `X-Request-Id` header. A server that reports that id per slot as `request_id` is matched by it; any other server is matched by time, as Known Limitations and Deferred Work describes.
 
@@ -92,7 +92,7 @@ The Host plugin registers one `llm/stream` listener, one `llm-pi-ai/request-head
 
 | Part | Behavior |
 |---|---|
-| `llm/stream` | A request with `purpose: 'compaction'`, a Session id, and a provider listed in `servers` passes through unchanged while the watcher reads that server every `pollIntervalMs`, one reading at a time. The Session keeps the latest reading until the request's stream ends; a later request of the same Session replaces it. Every other request goes to `next()` untouched. |
+| `llm/stream` | A request with `purpose: 'compaction'`, a Session id, and a provider listed in `servers` passes through unchanged while the watcher reads that server every `pollIntervalMs`, one reading at a time. On the Loader's volatile update, the watcher points each running request at its provider's current server and stops reading one whose provider is gone. The Session keeps the latest reading until the request's stream ends; a later request of the same Session replaces it. Every other request goes to `next()` untouched. |
 | `llm-pi-ai/request-headers` | The same requests get a random UUID per summary request in `X-Request-Id`. Readings send the id only after the header carried it, so a request sent through another adapter is matched by time. |
 | Matching the request | The answer lists the server's slots. When the request carried its id and the server reports `request_id`, the busy slot with that id is the request's. Otherwise the slot is found by time: the summary request took its slot after it was sent, and the answer was made before it arrived, so its slot's age on the server clock is at most the request's age on the Host clock, give or take 2 ms of rounding; the oldest busy slot that fits is taken as the request's. With no slot found, the request is `waiting`. |
 | `GET /api/compaction.progress` | Owner-only Connection Fetch route; answers JSON with `cache-control: no-store`, or 400 without `session`. |
@@ -100,11 +100,14 @@ The Host plugin registers one `llm/stream` listener, one `llm-pi-ai/request-head
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | Host plugin entry: configuration, listeners, and route |
+| [`src/index.ts`](src/index.ts) | Host plugin entry: listeners, route, and settings changes |
+| [`src/config.ts`](src/config.ts) | Configuration schema and the one-server-per-provider rule |
+| [`src/settings-rules.ts`](src/settings-rules.ts) | Value rules the Host schema and the settings page share |
 | [`src/server.ts`](src/server.ts) | One reading of `GET /progress`: validation and slot matching |
 | [`src/watcher.ts`](src/watcher.ts) | Per-Session readings of running summary requests |
 | [`src/client/index.ts`](src/client/index.ts) | Browser plugin entry and the per-Session sources |
 | [`src/client/ProgressText.tsx`](src/client/ProgressText.tsx) | Row text |
+| [`src/client/ProgressSettings.tsx`](src/client/ProgressSettings.tsx) | Settings page on the Plugins page row, built on the [ui-primitives](../../client/ui-primitives/README.md) list page |
 
 </details>
 
@@ -151,6 +154,6 @@ None. The request prefix does not change, `X-Request-Id` travels outside the pro
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-`tests/loader-composition.host.spec.ts` boots the Web server, Connection, the LLM runtime, and this plugin through the Loader with fake `/progress` servers on loopback. A test `llm/stream` listener stands in for the provider adapter and holds the first chunk, so readings are observable over HTTP while the request runs.
+`tests/loader-composition.host.spec.ts` boots the Web server, Connection, the LLM runtime, and this plugin through the Loader with fake `/progress` servers on loopback. A test `llm/stream` listener stands in for the provider adapter and holds the first chunk, so readings are observable over HTTP while the request runs; it also drives settings changes through the Loader entry. `tests/settings.client.spec.tsx` covers the settings page.
 
 </details>

@@ -209,6 +209,7 @@ const liveshareRemoteBuild = fileURLToPath(new URL('./packages/experimental/live
 const chatImportRemoteBuild = fileURLToPath(new URL('./packages/experimental/deepseek-chat-import/lib/typert.remote-client.js', import.meta.url))
 const hmrRemoteBuild = fileURLToPath(new URL('./packages/client/hmr/lib/typert.remote-client.js', import.meta.url))
 const connectorsRemoteBuild = fileURLToPath(new URL('./packages/experimental/client-ui-connectors/lib/typert.remote-client.js', import.meta.url))
+const skillManagerRemoteBuild = fileURLToPath(new URL('./packages/experimental/skill-manager/lib/typert.remote-client.js', import.meta.url))
 const generatedRemoteAliases = {
   ...existsSync(hmrRemoteBuild) ? {} : {
     '@deepseek-ai/dsh-client-hmr/remote': fileURLToPath(new URL('./packages/client/hmr/tests/generated-remote-stub.ts', import.meta.url)),
@@ -221,6 +222,9 @@ const generatedRemoteAliases = {
   },
   ...existsSync(connectorsRemoteBuild) ? {} : {
     '@deepseek-ai/dsh-client-ui-connectors/remote': fileURLToPath(new URL('./packages/experimental/client-ui-connectors/tests/generated-remote-stub.ts', import.meta.url)),
+  },
+  ...existsSync(skillManagerRemoteBuild) ? {} : {
+    '@deepseek-ai/dsh-skill-manager/remote': fileURLToPath(new URL('./packages/experimental/skill-manager/tests/generated-remote-stub.ts', import.meta.url)),
   },
 }
 const testingAliases = { ...claudeCodeTestingAliases, ...generatedRemoteAliases }

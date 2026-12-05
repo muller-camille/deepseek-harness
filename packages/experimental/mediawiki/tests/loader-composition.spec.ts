@@ -1,4 +1,7 @@
-/** A real Loader and AgentLoop run a scripted model that searches and reads the fake wiki. */
+/**
+ * A real Loader and AgentLoop run a scripted model that searches and reads the fake wiki, and a settings change
+ * reaches the running plugin through the Loader's volatile update.
+ */
 
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -17,6 +20,7 @@ import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
 import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as MediaWiki from '../src/index.ts'
 import { FakeWiki } from './wiki-server.ts'
@@ -26,8 +30,8 @@ class WikiModel extends LlmAdapter {
   async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
     this.requests.push(options)
     const calls = [
-      { name: 'wiki_search', arguments: '{"query":"oracle","limit":1}' },
-      { name: 'wiki_read', arguments: '{"title":"Oracle Database","section":1}' },
+      { name: 'wiki_search', arguments: '{"wiki":"enwiki","query":"oracle","limit":1}' },
+      { name: 'wiki_read', arguments: '{"wiki":"enwiki","title":"Oracle Database","section":1}' },
     ]
     const call = calls[this.requests.length - 1]
     if (call !== undefined) {
@@ -68,7 +72,7 @@ it('loads the wiki tools from cordis.yml and logs the search and article the mod
   ])
   const configPath = join(root, 'cordis.yml')
   const rows = [...modules.keys()].map(name => name === '@deepseek-ai/dsh-mediawiki'
-    ? `- name: '${name}'\n  config:\n    apiUrl: '${server.apiUrl}'`
+    ? `- name: '${name}'\n  config:\n    wikis:\n      - id: enwiki\n        description: English encyclopedia\n        apiUrl: '${server.apiUrl}'`
     : `- name: '${name}'`)
   await writeFile(configPath, `${rows.join('\n')}\n`)
   const context = ctx = new Context()
@@ -94,7 +98,7 @@ it('loads the wiki tools from cordis.yml and logs the search and article the mod
 
   expect(model.requests).toHaveLength(3)
   expect(model.requests[0]?.tools?.map(tool => tool.name)).toEqual(expect.arrayContaining(['wiki_search', 'wiki_read']))
-  expect(JSON.stringify(model.requests[0]?.messages[0])).toContain('wiki_search and wiki_read reach the user\'s own MediaWiki site')
+  expect(JSON.stringify(model.requests[0]?.messages[0])).toContain(JSON.stringify('MediaWiki sites, such as a local Wikipedia mirror; pass the id of one as wiki:\n- enwiki: English encyclopedia\n').slice(1, -1))
   expect(server.requestsFor('search').map(request => request.params.get('srlimit'))).toEqual(['1'])
   const results = agent.session.snapshotEvents().filter(event => event.type === 'tool/result')
   expect(results.map(event => JSON.stringify(event.data))).toEqual([
@@ -111,4 +115,19 @@ it('loads the wiki tools from cordis.yml and logs the search and article the mod
       'Larry Ellison founded Software Development Laboratories in 1977.',
     ].join('\n')).slice(1, -1)),
   ])
+
+  const entry = [...context.loader.entries()].find(candidate => candidate.options.name === '@deepseek-ai/dsh-mediawiki')
+  const enwiki = { id: 'enwiki', apiUrl: server.apiUrl }
+  await entry?.update({ config: { wikis: [enwiki, enwiki] } })
+  expect(context.tools.get('wiki_search')?.parameters).toMatchObject({ properties: { wiki: { enum: ['enwiki'] } } })
+  await entry?.update({ config: { wikis: [enwiki, { id: 'it', apiUrl: server.apiUrl }], searchLimit: 3 } })
+  expect(context.tools.get('wiki_search')?.parameters).toMatchObject({
+    properties: { wiki: { enum: ['enwiki', 'it'] }, limit: { description: 'Maximum number of results, from 1 to 3. Defaults to 3.' } },
+  })
+  // The kept client of enwiki still holds the site facts it read, so this read asks for none.
+  const reread = await executeToolFixture(context, {
+    name: 'wiki_read', arguments: { wiki: 'enwiki', title: 'Oracle Database', section: 1 }, callId: brandString<ToolCallId>('call-reread'), signal: new AbortController().signal,
+  })
+  expect(reread.error).toBeUndefined()
+  expect(server.requestsFor('siteinfo')).toHaveLength(1)
 })

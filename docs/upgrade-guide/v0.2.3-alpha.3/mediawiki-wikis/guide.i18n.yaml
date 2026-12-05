@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/mediawiki-wikis/guide.md
+/:
+  en: c0a8a9d9aa3c9155
+  zh: 2fad7507b03b2ee8
+/mediawiki-sites-move-into-a-wikis-list:
+  en: 85b0591e64f70d1d
+  zh: 4579d62c16bb88d5
+/mediawiki-sites-move-into-a-wikis-list/change:
+  en: da7408c1c0776bbc
+  zh: 447fc31aeb25f2ce
+/mediawiki-sites-move-into-a-wikis-list/migration:
+  en: a775443b69331b17
+  zh: a59943b96f1f83d0

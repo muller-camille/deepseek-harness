@@ -119,7 +119,7 @@ export class OracleClient {
     if (password === undefined) {
       const ref = this.options.passwordRef
       throw new OracleDbError(
-        `No password is set for the Oracle database user ${this.options.user}. Ask the user to store it as the credential ${ref}, or to start DeepSeek Harness with the ${ref} environment variable set.`,
+        `No password is set for the user ${this.options.user} of the Oracle database ${this.options.database}. Ask the user to store it as the credential ${ref}, or to start DeepSeek Harness with the ${ref} environment variable set.`,
         'ORACLE_PASSWORD_MISSING',
       )
     }
@@ -234,7 +234,7 @@ export class OracleClient {
     try {
       await pool.close(0)
     } catch (error) {
-      this.options.warn(`oracle-db: closing the session pool for ${this.options.user} on ${this.options.connectString} failed, so its sessions may stay open until the database ends them: ${String(error)}`)
+      this.options.warn(`oracle-db: closing the session pool of the database ${this.options.database} (${this.options.user} on ${this.options.connectString}) failed, so its sessions may stay open until the database ends them: ${String(error)}`)
     }
   }
 

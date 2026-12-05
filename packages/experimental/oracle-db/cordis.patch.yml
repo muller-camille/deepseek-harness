@@ -1,4 +1,5 @@
 # Opt-in Oracle database (read-only) bundle. Shipped profiles do not include this layer.
+# The row starts with no databases and offers no tools; add them on the row's settings page or under config.databases.
 - insert:
     - id: oracle-db
       name: '@deepseek-ai/dsh-oracle-db'

@@ -1,4 +1,0 @@
-# Opt-in LDAP sign-in for the Web UI. Shipped profiles do not include this layer.
-- insert:
-    - id: authentication-ldap
-      name: '@deepseek-ai/dsh-authentication-ldap'

@@ -7,7 +7,7 @@ import type { DeepSeekModelDraft } from './DeepSeekModelsEditor.tsx'
 export type CapacityField = 'contextWindow' | 'maxTokens'
 
 /** A part of a model row that a refused save can mark. */
-export type ModelRowField = 'id' | 'name' | 'contextWindow' | 'maxTokens' | 'reasoning'
+export type ModelRowField = 'id' | 'name' | 'contextWindow' | 'maxTokens' | 'reasoning' | 'compat'
 
 /**
  * What a card's refused saves ask of the list: `attempt` counts them, and

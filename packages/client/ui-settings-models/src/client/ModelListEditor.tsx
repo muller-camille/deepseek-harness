@@ -31,6 +31,7 @@ import { FoldSection } from './FoldSection.tsx'
 import type { en } from './locales.ts'
 import { ModelRow } from './ModelRow.tsx'
 import { validateReasoningEfforts } from './ModelReasoningEfforts.tsx'
+import type { SchemaFieldFailure, SchemaNode } from './schema-fields.ts'
 import { shownFailures, useModelRows } from './useModelRows.ts'
 import type { CapacityField, ModelRowField } from './useModelRows.ts'
 import styles from './ModelsSection.module.css'
@@ -71,6 +72,16 @@ export interface ProbeTarget {
   apiKey?: string
 }
 
+/** The `compat` fold every row of a list shows. */
+export interface ModelListCompat {
+  /** A model entry's `compat` object schema. */
+  node: SchemaNode
+  /** The value one field inherits from the provider when a row leaves it unset. */
+  inherited: (path: readonly string[]) => unknown
+  /** The refused field of one row's drafted `compat`, if any. */
+  failure: (value: unknown) => SchemaFieldFailure | undefined
+}
+
 /** Props of {@link ModelListEditor}. */
 export interface ModelListEditorProps {
   /** The rows as currently drafted. */
@@ -86,6 +97,8 @@ export interface ModelListEditorProps {
   reasoningLevelsOnly?: boolean | undefined
   /** Route input types for models absent from the installed catalog. */
   defaultInput?: readonly string[] | undefined
+  /** Each row's `compat` fold; absent shows none. */
+  compat?: ModelListCompat | undefined
   /** Whether the user layer currently owns the whole array; absent on a create. */
   overridden?: boolean
   /** Whether the heading folds the list; a card that requires a model passes `false`. */
@@ -194,10 +207,15 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
   // A row whose reasoning levels the adapter refuses explains itself in its own
   // control, so a refused save only has to unfold it.
   const reasoningOnly = props.reasoningLevelsOnly === true ? props.reasoningLevels : undefined
+  const compatFailures = models.map(model => props.compat?.failure(model['compat']))
   const failing = failures.map((row, index): ReadonlySet<ModelRowField> => {
     const reasoningFails = props.reasoningLevels !== undefined && props.reasoningLevels.length > 0
       && validateReasoningEfforts([models[index]], reasoningOnly) !== undefined
-    return new Set<ModelRowField>([...row.keys(), ...reasoningFails ? ['reasoning' as const] : []])
+    return new Set<ModelRowField>([
+      ...row.keys(),
+      ...reasoningFails ? ['reasoning' as const] : [],
+      ...compatFailures[index] === undefined ? [] : ['compat' as const],
+    ])
   })
   const rowState = useModelRows(models, onChange, disabled, { attempt: props.attempt, failing })
 
@@ -386,6 +404,9 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
             inputLoading={catalogProvider !== undefined && catalog === undefined}
             reasoningLevels={props.reasoningLevels}
             reasoningLevelsOnly={props.reasoningLevelsOnly}
+            compat={props.compat === undefined
+              ? undefined
+              : { node: props.compat.node, inherited: props.compat.inherited, failure: compatFailures[index], attempt: props.attempt }}
             expanded={expanded}
             failures={shownFailures(marked, failures[index] as ModelRowFailures)}
             disabled={disabled}

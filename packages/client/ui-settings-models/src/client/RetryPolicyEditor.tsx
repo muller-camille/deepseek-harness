@@ -13,10 +13,9 @@ import type { ReactNode } from 'react'
 import { Checkbox } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { ModelsKey } from './locales.ts'
+import { fieldAt, isRecord, numberDraft, numberFailure, textOf, withField } from './schema-fields.ts'
+import type { SchemaFieldFailure, SchemaNode } from './schema-fields.ts'
 import styles from './ModelsSection.module.css'
-
-/** One schema node of the provider's settings form. */
-type SchemaNode = NonNullable<ReturnType<SettingsSchemaOperations['nodeAtPath']>>
 
 /** Labels of known modes and fields by schema key; any other key shows verbatim. */
 const LABELS: ReadonlyMap<string, ModelsKey> = new Map([
@@ -46,20 +45,8 @@ const CODE_LABELS: ReadonlyMap<string, ModelsKey> = new Map([
   ['QUOTA', 'retryCodeQuota'],
 ])
 
-/** Plain decimal text; prefixed forms such as `0x10` stay invalid text. */
-const DECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/iu
-
 /** The pair `resolveRetryPolicy` orders beyond any single field bound: initial delay at most the maximum. */
 const DELAY_ORDER = [['backoff', 'initialDelayMs'], ['backoff', 'maxDelayMs']] as const
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-/** Read a nested field of a plain policy object. */
-function fieldAt(value: Record<string, unknown>, path: readonly string[]): unknown {
-  return path.reduce<unknown>((node, key) => isRecord(node) ? node[key] : undefined, value)
-}
 
 /** The mode a union branch selects, read from its `mode` constant. */
 function modeOf(branch: SchemaNode): string | undefined {
@@ -127,22 +114,7 @@ export function retryPolicyDefaults(
 }
 
 /** A refused drafted policy: the message and, when one field causes it, that field. */
-export interface RetryPolicyFailure {
-  message: string
-  path?: readonly string[]
-}
-
-/** The first bound of a number field's schema that `value` breaks, as copy. */
-function numberFailure(node: SchemaNode, value: unknown, t: (key: ModelsKey) => string): string | undefined {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return t('retryValueNumber')
-  const { min, max, step } = node.meta
-  if (step === 1 && !Number.isInteger(value)) return t('retryValueInteger')
-  // `Number.MIN_VALUE` is the schema idiom for a positive bound.
-  if (min === Number.MIN_VALUE && value <= 0) return t('retryValuePositive')
-  if (typeof min === 'number' && value < min) return t('retryValueMin').replace('{min}', () => String(min))
-  if (typeof max === 'number' && value > max) return t('retryValueMax').replace('{max}', () => String(max))
-  return undefined
-}
+export type RetryPolicyFailure = SchemaFieldFailure
 
 /**
  * The first refused field of a drafted policy, checked against the selected
@@ -221,23 +193,6 @@ export interface RetryPolicyEditorProps {
   onChange: (next: Record<string, unknown> | undefined) => void
 }
 
-function textOf(value: unknown): string {
-  return typeof value === 'number' || typeof value === 'string' ? String(value) : ''
-}
-
-/** Set or remove one nested field of a plain policy object, dropping emptied parents. */
-function withField(policy: Record<string, unknown>, path: readonly string[], value: unknown): Record<string, unknown> {
-  const [key, ...rest] = path
-  /* v8 ignore next -- paths come from schema fields and are never empty */
-  if (key === undefined) return policy
-  const result = { ...policy }
-  const prior = result[key]
-  const next = rest.length === 0 ? value : withField(isRecord(prior) ? prior : {}, rest, value)
-  if (next === undefined || (isRecord(next) && Object.keys(next).length === 0)) Reflect.deleteProperty(result, key)
-  else result[key] = next
-  return result
-}
-
 /**
  * Render the retry mode and its policy fields.
  * @param props - drafted policy, inherited values, and the draft writer.
@@ -275,10 +230,9 @@ export function RetryPolicyEditor(props: RetryPolicyEditorProps): ReactNode {
           aria-describedby={invalid ? props.failureId : undefined}
           disabled={disabled}
           onChange={(event) => {
-            const trimmed = event.target.value.trim()
-            setTexts(previous => ({ ...previous, [id]: trimmed.length === 0 ? '' : event.target.value }))
-            const value = DECIMAL.test(trimmed) ? Number(trimmed) : trimmed
-            props.onChange(withField(current, path, value === '' ? undefined : value))
+            const value = numberDraft(event.target.value)
+            setTexts(previous => ({ ...previous, [id]: value === undefined ? '' : event.target.value }))
+            props.onChange(withField(current, path, value))
           }}
         />
       </label>

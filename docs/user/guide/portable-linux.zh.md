@@ -99,23 +99,27 @@ dsh --profile headless "Summarize this repository"
 
 ## 连接你的 Wiki、Oracle 和 Kibana
 
-三个实验性插件让 Agent 以只读方式访问你网络中的系统。它们默认关闭。先把设置写入 `~/.dsh/profiles/web/cordis.patch.yml`，再在**插件**中开启：
+三个实验性插件让 Agent 以只读方式访问你网络中的系统。它们默认关闭。在**插件**中开启后，打开其条目的设置页面：Wiki 和 Oracle 条目各保存一个 Wiki 或数据库列表，保存后每项设置即生效。这些设置也可以写入 `~/.dsh/profiles/web/cordis.patch.yml`：
 
 | 插件 | 工具 | 设置 |
 |---|---|---|
-| **本地 Wiki（MediaWiki）** | `wiki_search`、`wiki_read` | Wiki 的 `api.php` 地址 `apiUrl` |
-| **Oracle 数据库（只读）** | `oracle_schema`、`oracle_query` | `connectString`、`user`，以及保存密码的环境变量名 `passwordEnv` |
+| **本地 Wiki（MediaWiki）** | `wiki_search`、`wiki_read` | `wikis`：每个 Wiki 的 `id` 和其 `api.php` 地址 `apiUrl` |
+| **Oracle 数据库（只读）** | `oracle_schema`、`oracle_query` | `databases`：每个数据库的 `id`、`connectString`、`user`，以及保存密码的凭据名 `passwordEnv` |
 | **Kibana 日志与仪表板** | `kibana_data_views`、`kibana_fields`、`kibana_search`、`kibana_saved_objects`、`kibana_saved_object` | `url`，加上 `username` 和 `passwordEnv`，或 `apiKeyEnv` |
 
 ```yaml
 - id: mediawiki
   config:
-    apiUrl: http://wiki.intranet/w/api.php
+    wikis:
+      - id: it
+        apiUrl: http://wiki.intranet/w/api.php
 - id: oracle-db
   config:
-    connectString: dbhost:1521/ORCLPDB1
-    user: report_reader
-    passwordEnv: ORACLE_PASSWORD
+    databases:
+      - id: reports
+        connectString: dbhost:1521/ORCLPDB1
+        user: report_reader
+        passwordEnv: ORACLE_REPORTS_PASSWORD
 - id: kibana
   config:
     url: http://kibana.intranet:5601
@@ -123,7 +127,7 @@ dsh --profile headless "Summarize this repository"
     passwordEnv: KIBANA_PASSWORD
 ```
 
-设置好密码变量后启动 `dsh`，例如 `ORACLE_PASSWORD=... KIBANA_PASSWORD=... dsh web --no-open`；主机使用 HTTP 代理时，把这三台主机加入 `no_proxy`。请使用只能读取的数据库和 Kibana 账号。[MediaWiki](../../../packages/experimental/mediawiki/README.zh.md)、[Oracle](../../../packages/experimental/oracle-db/README.zh.md) 和 [Kibana](../../../packages/experimental/kibana/README.zh.md) 参考文档介绍了全部设置和限制。
+在设置页面中存储 Oracle 密码，或设置好密码变量后启动 `dsh`，例如 `ORACLE_REPORTS_PASSWORD=... KIBANA_PASSWORD=... dsh web --no-open`；主机使用 HTTP 代理时，把这三台主机加入 `no_proxy`。请使用只能读取的数据库和 Kibana 账号。[MediaWiki](../../../packages/experimental/mediawiki/README.zh.md)、[Oracle](../../../packages/experimental/oracle-db/README.zh.md) 和 [Kibana](../../../packages/experimental/kibana/README.zh.md) 参考文档介绍了全部设置和限制。
 
 ## 分享只读链接
 
@@ -133,18 +137,9 @@ dsh --profile headless "Summarize this repository"
 
 ## 使用 LDAP 登录代替令牌链接
 
-默认关闭的 **LDAP 登录**插件会用登录页面代替输出的令牌链接，并在你的目录中校验用户名和密码。把它的设置写入 `~/.dsh/profiles/web/cordis.patch.yml`，以 `LDAP_BIND_PASSWORD` 保存服务账号的密码，然后在**插件**中开启它：
+Web UI 内置默认关闭的 **LDAP 登录**，它会用登录页面代替输出的令牌链接，并在你的目录中校验用户名和密码。打开**设置 → LDAP 登录**，填写目录 URL、服务账号及其密码、搜索基准和允许的用户，然后打开**启用 LDAP 登录**并保存。修改无需重启即可生效。
 
-```yaml
-- id: authentication-ldap
-  config:
-    url: ldap://ldap.corp.example:389
-    bindDn: cn=dsh-reader,ou=services,dc=corp,dc=example
-    baseDn: ou=people,dc=corp,dc=example
-    allowedUsers: [alice, bob]
-```
-
-不带令牌打开 Web UI 地址，用列出的账号登录，然后在同一文件中写入 `- id: authentication-token` 和 `disabled: true` 并重启 dsh，以关闭令牌链接。允许的用户和目录设置仍可在**插件 → LDAP 登录**中编辑；移除用户会让其立即退出登录。每个允许的用户都拥有完整的所有者权限；使用 `ldap://` 时，密码会以未加密的形式在网络上传输。[LDAP 登录参考](../../../packages/experimental/authentication-ldap/README.zh.md)介绍了 Active Directory 过滤器、StartTLS 和恢复方法。
+在隐私窗口中打开 Web UI 地址，用列出的账号登录，然后在 `~/.dsh/profiles/web/cordis.patch.yml` 中写入 `- id: authentication-token` 和 `disabled: true` 并重启 dsh，以关闭令牌链接。移除用户或关闭登录会让相应用户立即退出登录。每个允许的用户都拥有完整的所有者权限；使用 `ldap://` 时，密码会以未加密的形式在网络上传输。[LDAP 登录参考](../../../packages/host/authentication-ldap/README.zh.md)介绍了 profile 文件中的设置、Active Directory 过滤器、StartTLS 和恢复方法。
 
 ## 使用你自己的 Chrome 浏览
 

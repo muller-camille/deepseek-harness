@@ -31,7 +31,7 @@ afterAll(async () => {
 it('sends wiki requests through the proxy the user exported', async () => {
   const dispose = await installProxyFromEnvironment({ get: name => (name === 'HTTP_PROXY' ? { value: proxyUrl } : undefined) }, () => undefined)
   try {
-    const client = new MediaWikiClient({ apiUrl: 'http://wiki-probe.invalid/w/api.php', timeoutMs: 5_000 })
+    const client = new MediaWikiClient({ wiki: 'probe', apiUrl: 'http://wiki-probe.invalid/w/api.php', timeoutMs: () => 5_000 })
     await expect(client.search('probe', 1, new AbortController().signal)).rejects.toMatchObject({ code: 'WIKI_UNREACHABLE' })
   } finally {
     await dispose()
