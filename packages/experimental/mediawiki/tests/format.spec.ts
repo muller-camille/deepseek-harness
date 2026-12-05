@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { articleUrl, encodeTitle, innermostMessage, parseApiUrl } from '../src/client.ts'
+import { articleUrl, encodeTitle, innermostMessage } from '../src/client.ts'
+import { apiUrlProblem } from '../src/settings-rules.ts'
 import { fitRead, formatReadOutput, type ReadValue } from '../src/tools.ts'
 
 describe('article URLs', () => {
@@ -22,9 +23,9 @@ describe('article URLs', () => {
 })
 
 describe('client helpers', () => {
-  it('normalizes a valid api.php address', () => {
-    expect(parseApiUrl('HTTP://Wiki.Intranet/w/api.php')).toBe('http://wiki.intranet/w/api.php')
-    expect(parseApiUrl('https://wiki.intranet:8443/api.php')).toBe('https://wiki.intranet:8443/api.php')
+  it('accepts an absolute http(s) address of an api.php in any letter case', () => {
+    expect(apiUrlProblem('HTTP://Wiki.Intranet/w/api.php')).toBeUndefined()
+    expect(apiUrlProblem('https://wiki.intranet:8443/api.php')).toBeUndefined()
   })
 
   it('names the deepest cause of a failure', () => {

@@ -1,4 +1,5 @@
 # Opt-in Local wiki (MediaWiki) bundle. Shipped profiles do not include this layer.
+# The row starts with no wikis and offers no tools; add them on the row's settings page or under config.wikis.
 - insert:
     - id: mediawiki
       name: '@deepseek-ai/dsh-mediawiki'

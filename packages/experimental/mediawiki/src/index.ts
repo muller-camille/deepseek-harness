@@ -1,15 +1,19 @@
 /**
- * Tools that search and read articles on a MediaWiki site, such as a local Wikipedia mirror,
- * through its `api.php`. Requests carry no credentials, so the wiki must allow anonymous reading.
+ * Tools that search and read articles on the user's MediaWiki sites, such as a local Wikipedia mirror, through each
+ * wiki's `api.php`. Requests carry no credentials, so each wiki must allow anonymous reading. Every setting can be
+ * edited in Settings and applies without a restart.
  * @module @deepseek-ai/dsh-mediawiki
  */
 
 import type { Context } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
+// Type-only: the Loader's `loader/volatile-update` event.
+import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type {} from '@deepseek-ai/dsh-tools'
-import { MediaWikiClient, parseApiUrl } from './client.ts'
+import { MediaWikiClient } from './client.ts'
+import type { Config, WikiConfig } from './config.ts'
 import { registerWikiTools } from './tools.ts'
 
+export { Config, type WikiConfig } from './config.ts'
 export { MediaWikiError, type MediaWikiErrorCode } from './error.ts'
 
 /** Cordis identity for the MediaWiki tools. */
@@ -18,35 +22,52 @@ export const name = 'mediawiki'
 /** Services required before activation. */
 export const inject = ['tools']
 
-/** The wiki address and the tools' time and size limits. */
-export interface Config {
-  /** Absolute http(s) URL of the wiki's `api.php`, such as `http://wiki.intranet/w/api.php`. */
-  apiUrl: string
-  /** Budget for one HTTP request to the wiki, including reading its answer. */
-  timeoutMs?: number
-  /** Cap on the complete text one `wiki_read` returns. */
-  maxContentChars?: number
-  /** Default and maximum number of results one `wiki_search` returns. */
-  searchLimit?: number
+/** One configured wiki and the client that reads it. */
+interface OpenWiki {
+  readonly config: WikiConfig
+  readonly client: MediaWikiClient
 }
 
-type ResolvedConfig = Required<Config>
-
-/** Loader defaults and validation; a missing or malformed `apiUrl` fails the load. */
-export const Config: Schema<Config, ResolvedConfig> = Schema.object({
-  apiUrl: Schema.transform(Schema.string(), parseApiUrl).required(),
-  timeoutMs: Schema.natural().min(1_000).max(120_000).default(15_000),
-  maxContentChars: Schema.natural().min(1_000).max(1_000_000).default(40_000),
-  searchLimit: Schema.natural().min(1).max(50).default(10),
-})
-
 /**
- * Register `wiki_search`, `wiki_read`, and their prompt guidance for the configured wiki.
+ * Register `wiki_search`, `wiki_read`, and their prompt guidance for the configured wikis, each read through its own
+ * client. A settings change replaces the client of a wiki whose address changed and re-registers the tools when the
+ * wikis they name or the search limit change; the request timeout and the output limit apply to the next call.
  * @param ctx - context providing the tool and system-prompt registries.
- * @param input - the wiki address and limits.
+ * @param config - the wikis and limits, as volatile references.
  */
-export function apply(ctx: Context, input: Config): void {
-  const config = Config(input)
-  const client = new MediaWikiClient({ apiUrl: config.apiUrl, timeoutMs: config.timeoutMs })
-  registerWikiTools(ctx, client, { maxContentChars: config.maxContentChars, searchLimit: config.searchLimit })
+export function apply(ctx: Context, config: Config): void {
+  const open = new Map<string, OpenWiki>()
+  let tools: Array<() => void> = []
+  let definitions: string | undefined
+  const reconcile = (): void => {
+    const wikis = config.wikis.get()
+    const ids = new Set(wikis.map(wiki => wiki.id))
+    for (const id of open.keys()) if (!ids.has(id)) open.delete(id)
+    for (const wiki of wikis) {
+      const current = open.get(wiki.id)
+      const client = current !== undefined && current.config.apiUrl === wiki.apiUrl
+        ? current.client
+        : new MediaWikiClient({ wiki: wiki.id, apiUrl: wiki.apiUrl, timeoutMs: () => config.timeoutMs.get() })
+      open.set(wiki.id, { config: wiki, client })
+    }
+    const named = wikis.map(wiki => ({ id: wiki.id, description: wiki.description }))
+    const searchLimit = config.searchLimit.get()
+    // The definitions name the ids, the descriptions, and the search limit; an unchanged set keeps the registrations.
+    const next = named.length === 0 ? '' : JSON.stringify({ named, searchLimit })
+    if (next === definitions) return
+    definitions = next
+    for (const dispose of tools.splice(0)) dispose()
+    if (named.length === 0) {
+      ctx.logger.info('mediawiki: no wikis are configured, so the wiki tools are not offered; add one under wikis')
+      return
+    }
+    tools = registerWikiTools(ctx, {
+      wikis: named, searchLimit, client: id => open.get(id)?.client, maxContentChars: () => config.maxContentChars.get(),
+    })
+  }
+  ctx.effect(() => {
+    reconcile()
+    return () => { for (const dispose of tools.splice(0)) dispose() }
+  }, 'mediawiki.runtime')
+  ctx.on('loader/volatile-update', reconcile)
 }

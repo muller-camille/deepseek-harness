@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/mediawiki/README.md
 /:
-  en: a789467ea54ac29b
-  zh: d7f8773f37d40af8
+  en: 1f6e3d020cb8af94
+  zh: adf30b53dac1984a
 /deepseek-ai-dsh-mediawiki:
   en: 1f1c0b541e0177f8
   zh: 0bdc39e49cddb0c8
 /deepseek-ai-dsh-mediawiki/summary:
-  en: 2a2aae9026307ce4
-  zh: d41d79089a41f95c
+  en: 882f125828eca31e
+  zh: 5eb2ca1dabc8ced2
 /deepseek-ai-dsh-mediawiki/table-of-contents:
   en: d152484eb41ac6b4
   zh: ea2227f28624a0e6
@@ -18,17 +18,17 @@
   en: bbff250eba0f1b89
   zh: b20a47f82d8ab6e0
 /deepseek-ai-dsh-mediawiki/use-this-package/enable-the-bundle:
-  en: fff4483c0a467ac7
-  zh: 0bfde00c41d1e4b0
+  en: 2b4e73cbab608151
+  zh: c155472429d23446
 /deepseek-ai-dsh-mediawiki/use-this-package/reach-an-intranet-wiki-through-a-proxy:
-  en: 73ccd6671598e714
-  zh: 3432bd2d7144b4b1
+  en: 9a85c0dfe402e3e7
+  zh: 820b50bcaa7dcd74
 /deepseek-ai-dsh-mediawiki/use-this-package/failures:
-  en: f33518734bc4ba53
-  zh: 1bd366f240cadd04
+  en: 555fcfd1364dbc43
+  zh: 5165f8095c498d74
 /deepseek-ai-dsh-mediawiki/understand-the-implementation:
-  en: 56af4efc4710c2ad
-  zh: 588f7ad73c980867
+  en: faad3e520c897ae9
+  zh: ccefee0af9c6bfa9
 /deepseek-ai-dsh-mediawiki/further-exploration:
   en: d6555e4542fa4d0f
   zh: b741bed02e32fb00
@@ -39,32 +39,32 @@
   en: 4ae290a58b4fc2df
   zh: 6fd1bef972a868dd
 /deepseek-ai-dsh-mediawiki/model-experience/wiki-tools/what-the-model-sees:
-  en: 3a06a9aad5982279
-  zh: acb74710e900371e
+  en: 7853b8ddc10f2651
+  zh: 52e5712ee1efae27
 /deepseek-ai-dsh-mediawiki/model-experience/wiki-tools/token-effect:
-  en: f39b512f521efb58
-  zh: 0bd86bf220a8d241
+  en: 10ef92dfe2729142
+  zh: 235e808384dc207b
 /deepseek-ai-dsh-mediawiki/model-experience/wiki-tools/kv-cache-effect:
-  en: 8142ecbbd73185bb
-  zh: f06a9ee1a4211ac2
+  en: 3a3a770a376bcc3b
+  zh: 709fb85685972b38
 /deepseek-ai-dsh-mediawiki/model-experience/system-prompt-guidance:
   en: 53782a305dcf507d
   zh: dcbd09f31f0c54df
 /deepseek-ai-dsh-mediawiki/model-experience/system-prompt-guidance/what-the-model-sees:
-  en: 81a5b10ada9d7e4a
-  zh: 37e14f145a7ece3b
+  en: 67cd4c6db999fa94
+  zh: f9b55cc1f1fef813
 /deepseek-ai-dsh-mediawiki/model-experience/system-prompt-guidance/what-the-model-sees/guidance-text:
   en: 8f57292f6821da96
   zh: b2d3bc7e5c9cbc05
 /deepseek-ai-dsh-mediawiki/model-experience/system-prompt-guidance/token-effect:
-  en: 8431f8a19c7322ca
-  zh: 1208242fc89a41d2
+  en: 4fa1b4038180b919
+  zh: 48112a607a85f5e3
 /deepseek-ai-dsh-mediawiki/model-experience/system-prompt-guidance/kv-cache-effect:
-  en: a8809fe7f3f7d01f
-  zh: 0ffebb338e8ae923
+  en: 9745ba31513c2dfa
+  zh: 5c5b31014a7c09de
 /deepseek-ai-dsh-mediawiki/known-limitations-and-deferred-work:
-  en: 20ad6fae1bb22ecc
-  zh: f2cb991e2772fa0d
+  en: 3cb993458a2bd0bf
+  zh: 86d4c445915a77ad
 /deepseek-ai-dsh-mediawiki/known-limitations-and-deferred-work/dev-note:
-  en: 27eac250073ea40e
-  zh: a50655ee28c3bb31
+  en: 0a5dcc39e69f2f70
+  zh: ff8fcc0412646c3d
