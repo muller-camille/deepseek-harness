@@ -131,7 +131,7 @@ jobs:
         run: pnpm run release:verify --family dsh
 
       - name: Build
-        run: ${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official' || 'pnpm run build:official' }}
+        run: ${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official --stage-dsh-docs' || 'pnpm run build:official' }}
 
       - name: Pack release tarballs
         run: pnpm run release:pack --family dsh --out dist/npm --concurrency 8
