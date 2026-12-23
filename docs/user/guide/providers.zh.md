@@ -66,7 +66,7 @@ Provider ID 是永久的，因为请求、已保存会话、模型默认值和�
 自动生成的[插件配置目录](../../config-catalog.zh.md)列出每个插件的所有受支持字段与默认值；[`dsh-llm-pi-ai`](../../config-catalog.zh.md#deepseek-aidsh-llm-pi-ai) 就是本页所配置的那个提供商段落。[`dsh-llm-pi-ai`](../../../packages/llm/llm-pi-ai/README.zh.md) 和 [`dsh-llm-deepseek`](../../../packages/llm/llm-deepseek/README.zh.md) 参考文档负责直接 `cordis.patch.yml` 配置、目录解析、推理控制、凭据与适配器错误。
 
 ::: tip 其他设置
-模型页提供 API 密钥、显示名称、API 地址、API 协议，以及每个模型的 ID、显示名称、上下文窗口、最大输出 token 数和输入类型；内置提供商和自定义模型 API 提供商的模型还可以在这里设置推理等级。提供商卡片的**高级设置**折叠区还可以设置默认推理等级、请求超时与流空闲超时、重试策略和请求兼容性开关；每个模型行的**兼容性**折叠区可以为单个模型覆盖这些开关。请求头和字典类型的兼容性字段在 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中设置，也就是模型页写入的同一份文档。可以直接编辑它；浏览器与服务器在同一台机器时，也可以点击设置页顶部的**打开配置文件**打开它。适配器会在下一次请求时重新读取，无需重启任何东西。下面各小节介绍多数网关会用到的字段。
+模型页提供 API 密钥、显示名称、API 地址、API 协议，以及每个模型的 ID、显示名称、上下文窗口、最大输出 token 数和输入类型；内置提供商和自定义模型 API 提供商的模型还可以在这里设置推理等级。提供商卡片的**高级设置**折叠区还可以设置默认推理等级、请求超时与流空闲超时、服务器可接受的图片格式、重试策略和请求兼容性开关；每个模型行的**兼容性**折叠区可以为单个模型覆盖这些开关。请求头和字典类型的兼容性字段在 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中设置，也就是模型页写入的同一份文档。可以直接编辑它；浏览器与服务器在同一台机器时，也可以点击设置页顶部的**打开配置文件**打开它。适配器会在下一次请求时重新读取，无需重启任何东西。下面各小节介绍多数网关会用到的字段。
 
 按常规方式通过 `dsh web` 启动 Web UI 时，`<profile>` 就是 `web`，完整路径为 `$DSH_HOME/profiles/web/cordis.patch.yml`。如果使用自定义 profile，请替换为启动时指定的名称。
 :::
@@ -267,5 +267,6 @@ Pi-ai 的 `input` 接受 `text` 和 `image`，且只作用于该模型。显式�
 - **自定义路由上的 Gemini 3 或更新模型不按所选推理等级思考**：对于已安装目录未收录的模型，pi-ai 根据模型 ID 识别 Gemini 版本。遇到无法识别的 ID（例如 `gemini-helium`），它会按 Gemini 2.5 的请求形式发送 token 预算，且不带工具调用 ID。在模型上设置 `compat.thinkingConfig: level` 和 `compat.requiresToolCallId: true`。
 - **某个 compat 开关因没有值而被拒绝**：冒号后什么都没写。给它一个值，或删掉该键以沿用已安装 catalog 的值。
 - **图片在发送前被拒绝**：该模型未声明图片模态。请给自定义提供商的模型加上 `input: [text, image]`；在 DeepSeek 自身的路由上，请从配置的目录中选择支持图片的条目（默认为 `deepseek-flash`），并确认网关提供该模型且支持图片输入。
+- **提供商返回 `Failed to load image or audio file`。** 服务端无法解码 dsh 发送的某种图片格式；例如 llama.cpp 服务端无法读取 WebP，而 dsh 对附加的 WebP 文件以及重新编码的透明图片都使用 WebP。在提供商卡片的**高级设置**中勾选**可接受的图片格式**里的 PNG 和 JPEG，或在 `cordis.patch.yml` 的 pi-ai 提供商配置中设置 `requestImageMediaTypes: [image/png, image/jpeg]`；dsh 会在请求前把其他格式的图片重新编码为 PNG 或 JPEG，透明图片以 PNG 保留透明度。该列表必须包含 `image/png` 或 `image/webp`。
 - **提供商提示图片尺寸超限。** 在 `cordis.patch.yml` 的 pi-ai 提供商配置中，将 `requestImageMaxDimension` 设为端点对宽度和高度都接受的像素上限。省略该设置时，宽高分别采用模型目录中的上限，缺失的上限默认为 2000 像素。
 - **提供商提示模型不支持图片。** 检查模型的 `input` 和路由的 `defaultInput`，从启用图片的那一项中移除 `image`，然后开启新会话。原会话的日志里仍有这张图片，继续发送可能再次失败。

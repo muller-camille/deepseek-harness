@@ -45,6 +45,7 @@ const Profile = Schema.object({
   reasoning: Schema.union(LEVELS),
   timeoutMs: Schema.natural(),
   streamIdleTimeoutMs: Schema.number().min(Number.MIN_VALUE).max(2_147_483_647).default(300_000),
+  requestImageMediaTypes: Schema.array(Schema.union(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])),
 })
 
 const json = (schema: Schema): JsonValue => JSON.parse(JSON.stringify(schema.toJSON())) as JsonValue
@@ -105,6 +106,10 @@ const providerFold = () => screen.getAllByText(en.compat)[0]?.closest('details')
 const opsOf = (writeSettings: ReturnType<typeof setup>['writeSettings']) => writeSettings.mock.calls[0]?.[1]
 const PATH = ['providers', 'xeon']
 const settled = () => act(() => new Promise<void>((resolve) => { setTimeout(resolve, 0) }))
+const formatGroup = () => screen.getByRole('group', { name: en.requestImageFormats })
+const format = (name: string) => within(formatGroup()).getByRole<HTMLInputElement>('checkbox', { name })
+const formatBoxes = () => within(formatGroup()).getAllByRole<HTMLInputElement>('checkbox')
+const checkedFormats = () => formatBoxes().filter(box => box.checked).map(box => box.labels?.[0]?.textContent)
 
 describe('provider request fields', () => {
   it('shows the stored profile and writes edits as path operations', async () => {
@@ -191,6 +196,7 @@ describe('provider request fields', () => {
         reasoning: Schema.string(),
         streamIdleTimeoutMs: Schema.number().min(Number.MIN_VALUE).default(300_000),
         compat: Schema.string(),
+        requestImageMediaTypes: Schema.array(Schema.string()),
       })),
       value: {}, base: {}, user: {}, autoGenerate: true, applies: 'live', secrets: [], revision: 0,
     }
@@ -202,6 +208,65 @@ describe('provider request fields', () => {
     expect(screen.queryByLabelText(en.requestTimeout)).toBeNull()
     expect(input(en.streamIdleTimeout).placeholder).toBe('300000')
     expect(screen.queryByText(en.compat)).toBeNull()
+    expect(screen.queryByRole('group', { name: en.requestImageFormats })).toBeNull()
+  })
+})
+
+describe('provider image formats', () => {
+  it('offers the schema\'s formats and shows the composition layer\'s selection until one is drafted', async () => {
+    const { writeSettings, onClose } = setup(piAiNamespace({ api: 'openai-completions' }, {
+      api: 'openai-completions', requestImageMediaTypes: ['image/png', 'image/jpeg'],
+    }))
+    expect(formatBoxes().map(box => box.labels?.[0]?.textContent)).toEqual(['PNG', 'JPEG', 'WebP', 'GIF'])
+    expect(formatGroup().getAttribute('aria-describedby')).toBe('xeon-image-formats-hint')
+    expect(document.getElementById('xeon-image-formats-hint')?.textContent).toBe(en.requestImageFormatsHint)
+    expect(checkedFormats()).toEqual(['PNG', 'JPEG'])
+
+    fireEvent.click(format('JPEG'))
+    fireEvent.click(format('WebP'))
+    expect(checkedFormats()).toEqual(['PNG', 'WebP'])
+    fireEvent.click(apply())
+    await waitFor(() => { expect(onClose).toHaveBeenCalledWith(true) })
+    expect(opsOf(writeSettings)).toEqual([
+      { op: 'set', path: [...PATH, 'requestImageMediaTypes'], value: ['image/png', 'image/webp'] },
+    ])
+  })
+
+  it('removes the stored list once every format is unchecked', async () => {
+    const { writeSettings, onClose } = setup(piAiNamespace({ api: 'openai-completions', requestImageMediaTypes: ['image/webp'] }))
+    expect(checkedFormats()).toEqual(['WebP'])
+    fireEvent.click(format('WebP'))
+    expect(checkedFormats()).toEqual([])
+    fireEvent.click(apply())
+    await waitFor(() => { expect(onClose).toHaveBeenCalledWith(true) })
+    expect(opsOf(writeSettings)).toEqual([{ op: 'unset', path: [...PATH, 'requestImageMediaTypes'] }])
+  })
+
+  it('refuses a selection without PNG or WebP until one is checked', async () => {
+    const { writeSettings, onClose } = setup(piAiNamespace({ api: 'openai-completions', requestImageMediaTypes: ['image/png', 'image/jpeg'] }))
+    fireEvent.click(format('PNG'))
+    expect(screen.getByText(en.requestImageFormatsAlpha).id).toBe('xeon-request-failure')
+    for (const box of formatBoxes()) {
+      expect(box.getAttribute('aria-invalid')).toBe('true')
+      expect(box.getAttribute('aria-describedby')).toBe('xeon-request-failure')
+    }
+    expect(input(en.requestTimeout).getAttribute('aria-invalid')).toBe('false')
+    // Folding the section and pressing Apply unfolds it again, focuses the first format, and writes nothing.
+    fireEvent.click(screen.getByRole('button', { name: en.customized }))
+    fireEvent.click(apply())
+    await settled()
+    expect(screen.getByRole('button', { name: en.customized }).getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(format('PNG'))
+    expect(writeSettings).not.toHaveBeenCalled()
+
+    fireEvent.click(format('WebP'))
+    expect(screen.queryByText(en.requestImageFormatsAlpha)).toBeNull()
+    expect(format('JPEG').getAttribute('aria-invalid')).toBe('false')
+    fireEvent.click(apply())
+    await waitFor(() => { expect(onClose).toHaveBeenCalledWith(true) })
+    expect(opsOf(writeSettings)).toEqual([
+      { op: 'set', path: [...PATH, 'requestImageMediaTypes'], value: ['image/jpeg', 'image/webp'] },
+    ])
   })
 })
 
@@ -256,7 +321,7 @@ describe('provider compatibility', () => {
   })
 
   it('ignores refused stored fields while only the credential is edited', async () => {
-    const stored = piAiNamespace({ ...XEON, compat: { vllmPriority: 0.5 }, timeoutMs: -1 })
+    const stored = piAiNamespace({ ...XEON, compat: { vllmPriority: 0.5 }, timeoutMs: -1, requestImageMediaTypes: ['image/jpeg'] })
     const { writeSettings, onClose } = setup(stored, { credentialOnly: true })
     expect(screen.queryByText(en.compat)).toBeNull()
     fireEvent.change(input(en.keyInput), { target: { value: 'sk-test' } })

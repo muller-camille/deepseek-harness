@@ -3190,7 +3190,7 @@ export interface Config {
 ## `@deepseek-ai/dsh-llm-pi-ai`
 
 - `inject`: `llm`
-- `refs`: `Api` (`@earendil-works/pi-ai`) · `CacheRetention` (`@earendil-works/pi-ai`) · `ChatTemplateKwargValue` (`@earendil-works/pi-ai`) · `GoogleCompat` (`@earendil-works/pi-ai`) · `Model` (`@earendil-works/pi-ai`) · `ModelThinkingLevel` (`@earendil-works/pi-ai`) · `OpenAICompletionsCompat` (`@earendil-works/pi-ai`) · [`RetryPolicyConfig`](../packages/llm/llm/src/index.ts) · `ThinkingBudgets` (`@earendil-works/pi-ai`) · `Transport` (`@earendil-works/pi-ai`) · `Volatile` (`@deepseek-ai/cordis`)
+- `refs`: `Api` (`@earendil-works/pi-ai`) · `CacheRetention` (`@earendil-works/pi-ai`) · `ChatTemplateKwargValue` (`@earendil-works/pi-ai`) · `GoogleCompat` (`@earendil-works/pi-ai`) · [`ImageMediaType`](../packages/attachment/attachment/src/index.ts) · `Model` (`@earendil-works/pi-ai`) · `ModelThinkingLevel` (`@earendil-works/pi-ai`) · `OpenAICompletionsCompat` (`@earendil-works/pi-ai`) · [`RetryPolicyConfig`](../packages/llm/llm/src/index.ts) · `ThinkingBudgets` (`@earendil-works/pi-ai`) · `Transport` (`@earendil-works/pi-ai`) · `Volatile` (`@deepseek-ai/cordis`)
 - `source`: [`packages/llm/llm-pi-ai/src/config.ts`](../packages/llm/llm-pi-ai/src/config.ts)
 
 ```ts config-catalog
@@ -3305,6 +3305,12 @@ export interface PiAiProviderProfile {
   requestImagePixelBudget?: number
   /** Sets both request image limits in pixels. Omission uses the catalog width and height, defaulting each missing limit to 2000. */
   requestImageMaxDimension?: number
+  /**
+   * Image formats the provider's server decodes, such as `[image/png, image/jpeg]` for a llama.cpp server, which cannot
+   * read WebP. An image in another format is re-encoded into one of these before the request. Includes `image/png` or
+   * `image/webp`, so a transparent image keeps its alpha. Omission or an empty list sends PNG, JPEG, WebP, and GIF.
+   */
+  requestImageMediaTypes?: ImageMediaType[]
   /**
    * Hard per-image encoded-byte cap overriding the selected model's base64 budget.
    * The effective cap is the smaller of this value and the route's equal share of maxRequestImageBytes.

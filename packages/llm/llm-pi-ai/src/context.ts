@@ -12,6 +12,7 @@ import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
 import type {
   AttachmentStore,
   ImageAttachmentRef,
+  ImageMediaType,
   ImageRequestTarget,
   RequestImageAttachment,
 } from '@deepseek-ai/dsh-attachment'
@@ -270,19 +271,22 @@ export interface PiImageRequestBudget {
   maxHeight: number
   /** Hard encoded-byte limit for one request image; pi also uses it as the preferred target. */
   maxImageBytes: number
+  /** Image formats the provider decodes; absent accepts every format the attachment store admits. */
+  mediaTypes?: readonly ImageMediaType[]
 }
 
 /**
  * Resolve the request target for one source under the route budgets.
  * @param ref - normalized source image.
  * @param budget - resolved route pixel and byte limits.
- * @returns dimensions and byte target shared by serialization and screenshot coordinate mapping.
+ * @returns dimensions, byte target, and accepted formats shared by serialization and screenshot coordinate mapping.
  */
 export function requestImageTarget(ref: ImageAttachmentRef, budget: PiImageRequestBudget): ImageRequestTarget {
   return {
     ...requestImageDimensions(ref.width, ref.height, budget.maxPixels, budget.maxWidth, budget.maxHeight),
     maxImageBytes: budget.maxImageBytes,
     imageTargetBytes: budget.maxImageBytes,
+    ...budget.mediaTypes === undefined ? {} : { mediaTypes: budget.mediaTypes },
   }
 }
 

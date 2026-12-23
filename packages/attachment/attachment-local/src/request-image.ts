@@ -65,6 +65,17 @@ function validateTarget(target: ImageRequestTarget): void {
   if (target.imageTargetBytes > target.maxImageBytes) {
     throw new AttachmentError('Image request imageTargetBytes must not exceed maxImageBytes.', 'INVALID_ATTACHMENT_REF')
   }
+  const accepted = target.mediaTypes
+  if (accepted !== undefined && !accepted.includes('image/png') && !accepted.includes('image/webp')) {
+    throw new AttachmentError(
+      'Image request mediaTypes must include image/png or image/webp, so a transparent image keeps its alpha.',
+      'INVALID_ATTACHMENT_REF',
+    )
+  }
+}
+
+function accepts(target: ImageRequestTarget, mediaType: ImageMediaType): boolean {
+  return target.mediaTypes === undefined || target.mediaTypes.includes(mediaType)
 }
 
 function descriptor(attachment: ImageAttachmentRef, target: ImageRequestTarget, policy: RequestImageResizePolicy): string {
@@ -76,6 +87,8 @@ function descriptor(attachment: ImageAttachmentRef, target: ImageRequestTarget, 
     maxImageBytes: target.maxImageBytes,
     imageTargetBytes: target.imageTargetBytes,
     resize: { minShrinkFactor: policy.minShrinkFactor, byteHeadroom: policy.byteHeadroom },
+    // Present only for a restricted route, so unrestricted variants keep their identities.
+    ...target.mediaTypes === undefined ? {} : { mediaTypes: [...new Set(target.mediaTypes)].sort() },
     encoding: {
       webpQualities: IMAGE_ENCODING_QUALITIES,
       webpEffort: WEBP_ENCODING_EFFORT,
@@ -122,7 +135,8 @@ async function createRequestImage(
 ): Promise<EncodedRequestImage> {
   if (target.width >= attachment.ref.width
     && target.height >= attachment.ref.height
-    && attachment.data.byteLength <= target.imageTargetBytes) {
+    && attachment.data.byteLength <= target.imageTargetBytes
+    && accepts(target, attachment.ref.mediaType)) {
     return {
       data: attachment.data,
       mediaType: attachment.ref.mediaType,
@@ -138,7 +152,7 @@ async function createRequestImage(
   for (;;) {
     signal?.throwIfAborted()
     const encoded = await encodeFirstWithinLimit(
-      encodingLadder(pipeline(attachment, dimensions), hasAlpha),
+      encodingLadder(pipeline(attachment, dimensions), hasAlpha, target.mediaTypes),
       target.imageTargetBytes,
     )
     signal?.throwIfAborted()
@@ -173,6 +187,7 @@ async function readCached(
     const detected = await probeImage(data)
     if (detected.depth !== 'uchar' || detected.space !== 'srgb'
       || detected.width > target.width || detected.height > target.height
+      || !accepts(target, detected.mediaType)
       || !encodedAlphaIsCompatible(expectedAlpha, detected)) return undefined
     return { data, mediaType: detected.mediaType, width: detected.width, height: detected.height, hasAlpha: detected.hasAlpha }
   } catch (error: unknown) {
@@ -213,7 +228,8 @@ async function writeCached(path: string, data: Uint8Array): Promise<void> {
  * Generate or reuse one request image below the local attachment cache root.
  * @param root - absolute attachment cache root; variants use its `request-images` child.
  * @param attachment - verified normalized attachment bytes and reference.
- * @param target - maximum dimensions, hard byte limit, and preferred byte target; small sources are never enlarged.
+ * @param target - maximum dimensions, hard byte limit, preferred byte target, and accepted formats; small sources are
+ *   never enlarged, and a source in a format the target does not accept is re-encoded.
  * @param policy - resolved size-reduction controls.
  * @param signal - optional cancellation for cache I/O and image transformation.
  * @returns verified request bytes and deterministic variant identity.

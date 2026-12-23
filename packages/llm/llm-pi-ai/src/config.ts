@@ -5,6 +5,7 @@
  * @module dsh-llm-pi-ai/config
  */
 import type { Volatile } from '@deepseek-ai/cordis'
+import type { ImageMediaType } from '@deepseek-ai/dsh-attachment'
 
 import type { CacheRetention, ModelThinkingLevel, Provider, ThinkingBudgets, Transport } from '@earendil-works/pi-ai'
 import z from '@deepseek-ai/schemastery'
@@ -71,6 +72,8 @@ export const DEFAULT_REQUEST_IMAGE_MAX_WIDTH = 2000
 export const DEFAULT_REQUEST_IMAGE_MAX_HEIGHT = 2000
 /** Fallback hard per-image byte cap when the catalog declares none, before sharing the aggregate budget. */
 export const DEFAULT_REQUEST_IMAGE_MAX_BYTES = 1024 * 1024
+/** Image formats a route can name in `requestImageMediaTypes`: those the attachment store admits. */
+const IMAGE_MEDIA_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const satisfies readonly ImageMediaType[]
 
 /** Context capacity assumed for a model neither configuration nor the catalog sizes. */
 export const DEFAULT_CONTEXT_WINDOW = 1_000_000
@@ -200,6 +203,12 @@ export interface PiAiProviderProfile {
   requestImagePixelBudget?: number
   /** Sets both request image limits in pixels. Omission uses the catalog width and height, defaulting each missing limit to 2000. */
   requestImageMaxDimension?: number
+  /**
+   * Image formats the provider's server decodes, such as `[image/png, image/jpeg]` for a llama.cpp server, which cannot
+   * read WebP. An image in another format is re-encoded into one of these before the request. Includes `image/png` or
+   * `image/webp`, so a transparent image keeps its alpha. Omission or an empty list sends PNG, JPEG, WebP, and GIF.
+   */
+  requestImageMediaTypes?: ImageMediaType[]
   /**
    * Hard per-image encoded-byte cap overriding the selected model's base64 budget.
    * The effective cap is the smaller of this value and the route's equal share of maxRequestImageBytes.
@@ -394,6 +403,7 @@ const profile = z.object({
   requestImageBudgetCount: z.number().step(1).min(1).max(Number.MAX_SAFE_INTEGER).default(DEFAULT_REQUEST_IMAGE_BUDGET_COUNT),
   requestImagePixelBudget: z.number().step(1).min(1).default(DEFAULT_REQUEST_IMAGE_PIXEL_BUDGET),
   requestImageMaxDimension: z.number().step(1).min(1).max(Number.MAX_SAFE_INTEGER),
+  requestImageMediaTypes: z.array(z.union(IMAGE_MEDIA_TYPES)),
   requestImageMaxBytes: z.number().step(1).min(1).max(Number.MAX_SAFE_INTEGER),
   retryPolicy: RetryPolicySchema,
 })
@@ -545,6 +555,20 @@ export function resolveProfiles(
         throw new Error(`llm-pi-ai: provider "${provider}" ${field} must be a positive safe integer`)
       }
     }
+    // The schema reads an omitted list as an empty one; both leave every format accepted.
+    const requestImageMediaTypes = source.requestImageMediaTypes?.length ? source.requestImageMediaTypes : undefined
+    if (requestImageMediaTypes !== undefined) {
+      if (new Set(requestImageMediaTypes).size !== requestImageMediaTypes.length) {
+        throw /* plain-error: plugin load-time config validation fails loud without a machine code. */ new Error(
+          `llm-pi-ai: provider "${provider}" requestImageMediaTypes must not repeat a format`,
+        )
+      }
+      if (!requestImageMediaTypes.includes('image/png') && !requestImageMediaTypes.includes('image/webp')) {
+        throw /* plain-error: plugin load-time config validation fails loud without a machine code. */ new Error(
+          `llm-pi-ai: provider "${provider}" requestImageMediaTypes must include image/png or image/webp, so a transparent image keeps its alpha`,
+        )
+      }
+    }
     // Detached from the configuration object because pi-ai types `Model.input`
     // mutable. The schema's explicit default covers an absent key, so an empty
     // list here is always one someone typed — and unlike an entry's, nothing
@@ -586,7 +610,10 @@ export function resolveProfiles(
       if (validation === 'strict' || !(error instanceof PiAiCatalogError)) throw error
       catalogError ??= error.message
     }
-    const { apiKeyEnv, retryPolicy, models: _models, displayName: _displayName, requestImageMaxBytes, ...rest } = source
+    const {
+      apiKeyEnv, retryPolicy, models: _models, displayName: _displayName, requestImageMaxBytes,
+      requestImageMediaTypes: _requestImageMediaTypes, ...rest
+    } = source
     resolved.set(provider, {
       ...rest,
       ...requestImageMaxBytes === undefined ? {} : { maxImageBytes: requestImageMaxBytes },
@@ -602,6 +629,7 @@ export function resolveProfiles(
       retryPolicy: resolveRetryPolicy(retryPolicy, `llm-pi-ai: provider "${provider}" retryPolicy`),
       ...rest.headers === undefined ? {} : { headers: { ...rest.headers } },
       ...rest.thinkingBudgets === undefined ? {} : { thinkingBudgets: { ...rest.thinkingBudgets } },
+      ...requestImageMediaTypes === undefined ? {} : { requestImageMediaTypes: [...requestImageMediaTypes] },
       configuredMaxTokens: catalog?.configuredMaxTokens ?? new Map(),
       modelErrors: catalog?.modelErrors ?? new Map(),
       ...piProvider === undefined ? {} : { piProvider },

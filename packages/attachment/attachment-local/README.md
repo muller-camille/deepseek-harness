@@ -82,7 +82,7 @@ This section explains the durability and verification design behind the storage,
 
 - **Durability by fsync chain, not existence.** A synced file alone does not survive a crash when its directory entry never reached storage, so the write path syncs every ancestor entry to a process-proven boundary before a reference can reach a session checkpoint.
 - **Normalize once, project per route.** Admission persists one provider-independent normalized attachment; request projection derives deterministic variants without rewriting durable history.
-- **Lazy alpha-routed encoding.** Alpha images use WebP and opaque images use JPEG; quality candidates run in 85/75/60 order, and the smallest output is retained when none meets the encoded-byte target.
+- **Lazy alpha-routed encoding.** Alpha images use WebP and opaque images use JPEG; quality candidates run in 85/75/60 order, and the smallest output is retained when none meets the encoded-byte target. A request target's `mediaTypes` limits the formats a request image may use: a source in another format is re-encoded even when it fits, an alpha image falls back to lossless PNG without WebP, and an opaque image falls back to WebP, then PNG, without JPEG. The accepted formats are part of the variant identity.
 - **Limits are write-time policy.** Byte, total-pixel, and per-side dimension limits bind admission only, so tightening them later never makes admitted history unreadable.
 
 ### Write and read paths
