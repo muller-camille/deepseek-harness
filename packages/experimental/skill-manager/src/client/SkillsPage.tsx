@@ -1,5 +1,5 @@
 /** The Skills page: every resolved skill, grouped into the skills this page writes and the read-only rest. */
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from 'react'
 import {
   Button, IconPlusOutlineRegular, IconSearchOutlineRegular, IconSkillOutlineRegular, Input, Modal, PathLabel, Tag,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -39,6 +39,11 @@ export function sourceLabel(source: string, t: Translate): string {
   return key === undefined ? source : t(key)
 }
 
+/** The dialog key, which remounts the form for each target. */
+function formKey(target: SkillFormTarget): string {
+  return target.kind === 'new' ? '' : target.name
+}
+
 /** The folder a removal deletes: the editable skill's `SKILL.md` folder. */
 function folderOf(skill: ManagedSkill, root: string): string {
   return skill.path === undefined ? root : skill.path.replace(/[\\/]SKILL\.md$/, '')
@@ -69,9 +74,40 @@ export function SkillsPage({ useSkills, ensure, retry, read, save, remove, t }: 
   const other = shown.filter(skill => !skill.editable)
   const searching = query.trim() !== ''
 
-  const saved = (outcome: SkillSaveOutcome): void => {
+  const saved = useCallback((outcome: SkillSaveOutcome): void => {
     setForm(undefined)
     setUnlisted(outcome.kind === 'unlisted' ? outcome.path : undefined)
+  }, [])
+  const openNew = useCallback((): void => { setForm({ kind: 'new' }) }, [])
+  const openEdit = useCallback((skill: ManagedSkill): void => { setForm({ kind: 'edit', name: skill.name }) }, [])
+  const closeForm = useCallback((): void => { setForm(undefined) }, [])
+  const closeDelete = useCallback((): void => { setDeleting(undefined) }, [])
+  const dismissUnlisted = useCallback((): void => { setUnlisted(undefined) }, [])
+  const changeQuery = useCallback((event: ChangeEvent<HTMLInputElement>): void => { setQuery(event.currentTarget.value) }, [])
+  const taken = useCallback((name: string): boolean => (skills ?? []).some(skill => skill.name === name), [skills])
+
+  let listBody: ReactNode = null
+  if (list === undefined) {
+    if (state.status !== 'error') listBody = <ListSkeleton label={t('loading')} />
+  } else if (list.skills.length === 0) {
+    listBody = <p className={css.empty}>{t('empty')}</p>
+  } else if (shown.length === 0) {
+    listBody = <p className={css.empty}>{t('noMatch', { query: query.trim() })}</p>
+  } else {
+    listBody = (
+      <>
+        {own.length > 0 || !searching
+          ? (
+            <SkillGroup title={t('group.own')} hint={t('group.ownHint', { root: list.root })}
+              empty={t('group.ownEmpty')} skills={own} t={t}
+              onEdit={openEdit} onDelete={setDeleting} />
+          )
+          : null}
+        {other.length > 0
+          ? <SkillGroup title={t('group.other')} hint={t('group.otherHint')} skills={other} t={t} />
+          : null}
+      </>
+    )
   }
 
   return (
@@ -81,21 +117,21 @@ export function SkillsPage({ useSkills, ensure, retry, read, save, remove, t }: 
           <header className={css.pageHeading}>
             <h1>{t('title')}</h1>
             <Button variant="primary" className={css.headerAction} icon={<IconPlusOutlineRegular size={14} />}
-              onClick={() => { setForm({ kind: 'new' }) }}>
+              onClick={openNew}>
               {t('new')}
             </Button>
           </header>
           <p className={css.summary}>{t('summary')}</p>
           <div className={css.search}>
             <Input type="search" icon={<IconSearchOutlineRegular size={14} />} value={query} placeholder={t('search')}
-              aria-label={t('search')} onChange={(event) => { setQuery(event.currentTarget.value) }} />
+              aria-label={t('search')} onChange={changeQuery} />
           </div>
           {unlisted === undefined
             ? null
             : (
               <div className={css.notice} role="status">
                 <p>{t('unlisted', { path: unlisted })}</p>
-                <Button variant="ghost" size="sm" onClick={() => { setUnlisted(undefined) }}>{t('dismiss')}</Button>
+                <Button variant="ghost" size="sm" onClick={dismissUnlisted}>{t('dismiss')}</Button>
               </div>
             )}
           {state.status === 'error'
@@ -107,40 +143,20 @@ export function SkillsPage({ useSkills, ensure, retry, read, save, remove, t }: 
             )
             : null}
           {list !== undefined && !list.complete ? <p className={css.notice} role="status">{t('incomplete')}</p> : null}
-          {list === undefined
-            ? (state.status === 'error' ? null : <ListSkeleton label={t('loading')} />)
-            : list.skills.length === 0
-              ? <p className={css.empty}>{t('empty')}</p>
-              : shown.length === 0
-                ? <p className={css.empty}>{t('noMatch', { query: query.trim() })}</p>
-                : (
-                  <>
-                    {own.length > 0 || !searching
-                      ? (
-                        <SkillGroup title={t('group.own')} hint={t('group.ownHint', { root: list.root })}
-                          empty={t('group.ownEmpty')} skills={own} t={t}
-                          onEdit={(skill) => { setForm({ kind: 'edit', name: skill.name }) }} onDelete={setDeleting} />
-                      )
-                      : null}
-                    {other.length > 0
-                      ? <SkillGroup title={t('group.other')} hint={t('group.otherHint')} skills={other} t={t} />
-                      : null}
-                  </>
-                )}
+          {listBody}
         </div>
       </div>
       {form === undefined
         ? null
         : (
-          <SkillForm key={form.kind === 'new' ? '' : form.name} target={form} read={read} save={save} t={t}
-            taken={name => (skills ?? []).some(skill => skill.name === name)}
-            onClose={() => { setForm(undefined) }} onSaved={saved} />
+          <SkillForm key={formKey(form)} target={form} read={read} save={save} t={t}
+            taken={taken} onClose={closeForm} onSaved={saved} />
         )}
       {deleting === undefined || list === undefined
         ? null
         : (
           <DeleteDialog key={deleting.name} skill={deleting} folder={folderOf(deleting, list.root)} remove={remove} t={t}
-            onClose={() => { setDeleting(undefined) }} />
+            onClose={closeDelete} />
         )}
     </div>
   )
@@ -183,12 +199,7 @@ function SkillGroup({ title, hint, empty, skills, t, onEdit, onDelete }: {
                 {onEdit === undefined || onDelete === undefined
                   ? null
                   : (
-                    <div className={css.rowActions}>
-                      <Button variant="ghost" size="sm" aria-label={t('editLabel', { name: skill.name })}
-                        onClick={() => { onEdit(skill) }}>{t('edit')}</Button>
-                      <Button variant="ghost" size="sm" aria-label={t('deleteLabel', { name: skill.name })}
-                        onClick={() => { onDelete(skill) }}>{t('delete')}</Button>
-                    </div>
+                    <RowActions skill={skill} t={t} onEdit={onEdit} onDelete={onDelete} />
                   )}
               </li>
             ))}
@@ -235,6 +246,23 @@ function ListSkeleton({ label }: { readonly label: string }): ReactNode {
   )
 }
 
+/** The Edit and Delete buttons of one editable row. */
+function RowActions({ skill, t, onEdit, onDelete }: {
+  readonly skill: ManagedSkill
+  readonly t: Translate
+  readonly onEdit: (skill: ManagedSkill) => void
+  readonly onDelete: (skill: ManagedSkill) => void
+}): ReactNode {
+  const edit = useCallback((): void => { onEdit(skill) }, [onEdit, skill])
+  const remove = useCallback((): void => { onDelete(skill) }, [onDelete, skill])
+  return (
+    <div className={css.rowActions}>
+      <Button variant="ghost" size="sm" aria-label={t('editLabel', { name: skill.name })} onClick={edit}>{t('edit')}</Button>
+      <Button variant="ghost" size="sm" aria-label={t('deleteLabel', { name: skill.name })} onClick={remove}>{t('delete')}</Button>
+    </div>
+  )
+}
+
 /** The confirmation before a removal; a refused removal keeps the dialog open with its reason. */
 function DeleteDialog({ skill, folder, remove, t, onClose }: {
   readonly skill: ManagedSkill
@@ -245,21 +273,22 @@ function DeleteDialog({ skill, folder, remove, t, onClose }: {
 }): ReactNode {
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<Exclude<SkillFailure, { kind: 'problems' }> | undefined>(undefined)
-  const confirm = async (): Promise<void> => {
+  const confirm = useCallback((): void => {
     setBusy(true)
     setFailure(undefined)
-    const result = await remove(skill.name)
-    setBusy(false)
-    if (result.kind === 'removed') onClose()
-    else setFailure(result.failure.kind === 'problems' ? { kind: 'unknown' } : result.failure)
-  }
+    void remove(skill.name).then((result) => {
+      setBusy(false)
+      if (result.kind === 'removed') onClose()
+      else setFailure(result.failure.kind === 'problems' ? { kind: 'unknown' } : result.failure)
+    })
+  }, [onClose, remove, skill.name])
   return (
     <Modal open tone="warning" onClose={onClose} title={t('deleteTitle', { name: skill.name })} closeLabel={t('close')}
       description={t('deleteBody', { folder })}
       footer={(
         <div className={css.footer}>
           <Button variant="ghost" onClick={onClose}>{t('cancel')}</Button>
-          <Button variant="primary" data-modal-autofocus disabled={busy} onClick={() => { void confirm() }}>{t('delete')}</Button>
+          <Button variant="primary" data-modal-autofocus disabled={busy} onClick={confirm}>{t('delete')}</Button>
         </div>
       )}>
       {failure === undefined ? undefined : <p className={css.failure} role="alert">{failureText(failure, t)}</p>}

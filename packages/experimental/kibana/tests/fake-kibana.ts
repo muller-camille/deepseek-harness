@@ -132,9 +132,9 @@ export function kibana815(fixture: KibanaFixture): Handler {
     if (request.method === 'POST' && path === '/api/console/proxy') {
       const esPath = url.searchParams.get('path') ?? ''
       const [index = ''] = esPath.split('/')
-      const answer = esPath.endsWith('/_field_caps?fields=*')
-        ? fixture.fieldCaps?.[index]
-        : esPath.endsWith('/_search') && url.searchParams.get('method') === 'POST' ? fixture.search?.(index, JSON.parse(request.body)) : undefined
+      let answer: unknown
+      if (esPath.endsWith('/_field_caps?fields=*')) answer = fixture.fieldCaps?.[index]
+      else if (esPath.endsWith('/_search') && url.searchParams.get('method') === 'POST') answer = fixture.search?.(index, JSON.parse(request.body))
       return answer === undefined ? { status: 404, json: indexNotFound(index) } : { json: answer }
     }
     return { status: 404, json: { statusCode: 404, error: 'Not Found', message: 'Not Found' } }

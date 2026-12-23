@@ -69,7 +69,7 @@ export function apply(ctx: ClientContext): void {
     locale: NS,
     inject: (sessionId: SessionId): ProgressTextInjected => ({ hooks: { compactionProgress: sourceOf(sessionId) }, formatCount }),
   }, ProgressText))
-  ctx.inject(['configForms', 'remote', 'remote.credentials'], (scope) => {
+  ctx.inject(['configForms', 'remote', 'remote:credentials'], (scope) => {
     const page = new SettingsListPageForm(scope.configForms.get(ROW), PROGRESS_SETTINGS, scope.remote.credentials)
     scope.effect(() => () => { page.dispose() }, 'compaction-progress: settings page')
     // An API key written on another surface changes no settings section; this event is the only signal of it.

@@ -8,6 +8,9 @@ on:
     paths:
       - '.github/workflows/node-addon-system.yml'
       - 'native/system/**'
+      # `pnpm build:ts` and `pnpm typecheck` start the compiler with the `tsc-compat` command of this entry.
+      - 'scripts/typescript-compiler.ts'
+      - 'scripts/tsc-compat/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -16,14 +19,17 @@ on:
     paths:
       - '.github/workflows/node-addon-system.yml'
       - 'native/system/**'
+      # `pnpm build:ts` and `pnpm typecheck` start the compiler with the `tsc-compat` command of this entry.
+      - 'scripts/typescript-compiler.ts'
+      - 'scripts/tsc-compat/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read

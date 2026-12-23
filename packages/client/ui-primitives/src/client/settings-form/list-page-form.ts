@@ -91,7 +91,7 @@ export class SettingsListPageForm<T> {
   }
 
   private credentialStore(field: string): SettingsCredentials {
-    if (this.credentials === undefined) throw new Error(`settings list ${field} has write-only columns but the page has no credential store`)
+    if (this.credentials === undefined) throw /* plain-error: the constructor requires a credential store for a list with write-only columns. */ new Error(`settings list ${field} has write-only columns but the page has no credential store`)
     return this.credentials
   }
 }

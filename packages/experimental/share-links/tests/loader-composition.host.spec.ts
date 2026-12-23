@@ -110,7 +110,10 @@ async function boot() {
   await context.loader.await()
   const connection = context.get('connection')!
   connection.authentication.register({
-    authenticate: request => (request.headers instanceof Headers ? request.headers.get('x-owner') : request.headers['x-owner']) === 'yes' ? connection.browserPeer : undefined,
+    authenticate: (request) => {
+      const owner = request.headers instanceof Headers ? request.headers.get('x-owner') : request.headers['x-owner']
+      return owner === 'yes' ? connection.browserPeer : undefined
+    },
   })
   const origin = context.get('webServer')!.getOrigin()
   const owner = { 'x-owner': 'yes', 'content-type': 'application/json' }

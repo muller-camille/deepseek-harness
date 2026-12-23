@@ -107,7 +107,8 @@ export function withField(value: Record<string, unknown>, path: readonly string[
   if (key === undefined) return value
   const result = { ...value }
   const prior = result[key]
-  const replaced = rest.length === 0 ? next : withField(isRecord(prior) ? prior : {}, rest, next)
+  const parent = isRecord(prior) ? prior : {}
+  const replaced = rest.length === 0 ? next : withField(parent, rest, next)
   if (replaced === undefined || (isRecord(replaced) && Object.keys(replaced).length === 0)) Reflect.deleteProperty(result, key)
   else result[key] = replaced
   return result

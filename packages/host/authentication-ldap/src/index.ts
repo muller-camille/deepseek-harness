@@ -30,7 +30,7 @@ export type * from './types.ts'
 export { Config } from './config.ts'
 
 export const name = 'authentication-ldap'
-export const inject = ['connection', 'connection.authentication', 'credentials', 'webServer']
+export const inject = ['connection', 'connection:authentication', 'credentials', 'webServer']
 
 /** A directory check, carrying the session signer when the directory accepted the user. */
 type SignInCheck =

@@ -67,6 +67,13 @@ export const Config: Schema<Config, ResolvedConfig> = Schema.object({
 /** Grace the tool budget adds over the request budget, so the plugin's own timeout failure arrives first. */
 const TOOL_GRACE_MS = 5_000
 
+/** The authentication a resolved configuration selects: Basic with a username, an API key, or none. */
+function resolveAuth(config: ResolvedConfig): KibanaAuth {
+  if (config.username !== undefined) return { kind: 'basic', username: config.username, passwordRef: credentialRef(config.passwordEnv) }
+  if (config.apiKeyEnv !== undefined) return { kind: 'api-key', apiKeyRef: credentialRef(config.apiKeyEnv) }
+  return { kind: 'none' }
+}
+
 /**
  * Validate the configuration and register the Kibana tools.
  * @param ctx - context providing the tool and system-prompt registries.
@@ -76,14 +83,11 @@ const TOOL_GRACE_MS = 5_000
 export function apply(ctx: Context, input: Config): void {
   const config = Config(input)
   if (config.username !== undefined && config.apiKeyEnv !== undefined) {
-    throw new TypeError('kibana: set username (with passwordEnv) for Basic authentication or apiKeyEnv for an API key, not both')
+    throw /* plain-error: plugin load-time config validation fails loud without a machine code. */ new TypeError('kibana: set username (with passwordEnv) for Basic authentication or apiKeyEnv for an API key, not both')
   }
   const url = new URL(config.url)
   const base = `${url.origin}${url.pathname.replace(/\/+$/u, '')}${config.space === undefined ? '' : `/s/${config.space}`}`
-  const auth: KibanaAuth = config.username !== undefined
-    ? { kind: 'basic', username: config.username, passwordRef: credentialRef(config.passwordEnv) }
-    : config.apiKeyEnv === undefined ? { kind: 'none' } : { kind: 'api-key', apiKeyRef: credentialRef(config.apiKeyEnv) }
-  registerKibanaTools(ctx, new KibanaClient(ctx, { base, auth, timeoutMs: config.timeoutMs }), {
+  registerKibanaTools(ctx, new KibanaClient(ctx, { base, auth: resolveAuth(config), timeoutMs: config.timeoutMs }), {
     maxHits: config.maxHits,
     maxOutputChars: config.maxOutputChars,
     maxFieldChars: config.maxFieldChars,

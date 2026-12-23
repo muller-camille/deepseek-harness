@@ -36,6 +36,12 @@ export const DATA_VIEWS_OUTPUT = {
 /** Canonical value of `kibana_data_views`. */
 export type DataViewsValue = InferValue<typeof DATA_VIEWS_OUTPUT>
 
+/** Order data views by title in UTF-16 code unit order. */
+function byTitle(left: { readonly title: string }, right: { readonly title: string }): number {
+  if (left.title < right.title) return -1
+  return left.title > right.title ? 1 : 0
+}
+
 /**
  * List data views whose titles match `search`, sorted by title.
  * @param call - the tool call's requests.
@@ -63,7 +69,7 @@ export async function listDataViews(call: KibanaCall, search: string | undefined
       ...timeFieldName === undefined || timeFieldName === '' ? {} : { timeFieldName },
     }
   })
-  dataViews.sort((left, right) => left.title < right.title ? -1 : left.title > right.title ? 1 : 0)
+  dataViews.sort(byTitle)
   return { total: page.total, dataViews }
 }
 

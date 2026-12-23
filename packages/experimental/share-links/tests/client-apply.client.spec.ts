@@ -19,8 +19,16 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+/** The fake Host's answer to each share route the plugin calls. */
+function replyTo(input: string | URL): object {
+  const url = String(input)
+  if (url === 'api/share.list') return { shares: [link] }
+  if (url === 'api/share.revoke') return { revoked: true }
+  return link
+}
+
 async function bench() {
-  const fetcher = vi.fn(async (input: string | URL, _init?: RequestInit) => new Response(JSON.stringify(String(input) === 'api/share.list' ? { shares: [link] } : String(input) === 'api/share.revoke' ? { revoked: true } : link)))
+  const fetcher = vi.fn(async (input: string | URL, _init?: RequestInit) => new Response(JSON.stringify(replyTo(input))))
   vi.stubGlobal('fetch', fetcher)
   vi.stubGlobal('document', { baseURI: 'http://127.0.0.1:3080/' })
   const clipboard = vi.fn(async () => undefined)

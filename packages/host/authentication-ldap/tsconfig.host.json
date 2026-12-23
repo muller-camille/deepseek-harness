@@ -21,6 +21,6 @@
     { "path": "../../../vendor/schemastery" },
     { "path": "../../client/connection/tsconfig.host.json" },
     { "path": "../../credentials/credentials" },
-    { "path": "../webserver" }
+    { "path": "../webserver/tsconfig.host.json" }
   ]
 }

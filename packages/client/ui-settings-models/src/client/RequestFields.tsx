@@ -125,6 +125,11 @@ export function RequestFields(props: RequestFieldsProps): ReactNode {
   const inheritedLevel = props.inherited(REASONING)
   // A stored level the offer leaves out, such as one the protocol narrows away, stays selectable.
   const levels = typeof stored === 'string' && !props.levels.includes(stored) ? [...props.levels, stored] : props.levels
+  const selectedLevel = typeof stored === 'string' ? stored : ''
+  const unsetLevel = typeof inheritedLevel === 'string'
+    ? t('inheritedValue').replace('{value}', () => inheritedLevel)
+    : t('requestReasoningUnset')
+  const failureNote = failure === undefined ? null : <p id={failureId} className={styles['error']}>{failure.message}</p>
   return (
     <>
       {nodes.levels === undefined
@@ -134,17 +139,13 @@ export function RequestFields(props: RequestFieldsProps): ReactNode {
             <span className={styles['fieldLabel']}>{t('requestReasoning')}</span>
             <select
               className={`${styles['input']} ${styles['selectInput']}`}
-              value={typeof stored === 'string' ? stored : ''}
+              value={selectedLevel}
               aria-label={t('requestReasoning')}
               aria-describedby={hintId}
               disabled={disabled}
               onChange={(event) => { props.onChange(REASONING, event.target.value === '' ? undefined : event.target.value) }}
             >
-              <option value="">
-                {typeof inheritedLevel === 'string'
-                  ? t('inheritedValue').replace('{value}', () => inheritedLevel)
-                  : t('requestReasoningUnset')}
-              </option>
+              <option value="">{unsetLevel}</option>
               {levels.map(level => <option key={level} value={level}>{level}</option>)}
             </select>
             <span id={hintId} className={styles['advancedHint']}>{t('requestReasoningHint')}</span>
@@ -181,7 +182,7 @@ export function RequestFields(props: RequestFieldsProps): ReactNode {
                 )
               })}
             </div>
-            {failure === undefined ? null : <p id={failureId} className={styles['error']}>{failure.message}</p>}
+            {failureNote}
           </div>
         )}
     </>

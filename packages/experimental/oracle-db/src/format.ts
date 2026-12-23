@@ -119,10 +119,10 @@ export function formatCell(value: unknown, column: OracleColumn, maxChars: numbe
   if (value === null || value === undefined) return 'NULL'
   if (value instanceof Uint8Array) return hexText(value, maxChars)
   if (value instanceof Date) return dateText(value, column)
-  const text = typeof value === 'string' ? value
-    : typeof value === 'number' || typeof value === 'bigint' || typeof value === 'boolean' ? String(value)
-      : typeof value === 'object' ? objectText(value) : `(${typeof value} value)`
-  return textCell(text, maxChars)
+  if (typeof value === 'string') return textCell(value, maxChars)
+  if (typeof value === 'number' || typeof value === 'bigint' || typeof value === 'boolean') return textCell(String(value), maxChars)
+  if (typeof value === 'object') return textCell(objectText(value), maxChars)
+  return textCell(`(${typeof value} value)`, maxChars)
 }
 
 /**

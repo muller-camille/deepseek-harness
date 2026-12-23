@@ -45,8 +45,9 @@ async function render() {
   } catch (_workerStarting) {
     // The service worker is starting; the status refreshes on the next render.
   }
+  const tabs = relays === 1 ? 'tab' : 'tabs'
   document.getElementById('status').innerHTML = relays > 0
-    ? `<strong>Connected</strong> through ${relays} Web UI tab${relays === 1 ? '' : 's'}`
+    ? `<strong>Connected</strong> through ${relays} Web UI ${tabs}`
     : 'Not connected. Open the Web UI in a tab.'
 }
 

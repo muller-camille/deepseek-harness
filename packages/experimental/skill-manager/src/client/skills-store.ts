@@ -149,7 +149,7 @@ export class SkillsController {
     const stream = this.ctx.remote.$stream<ManagedSkillList>({
       name: 'Skills',
       open: signal => this.ctx.remote.skillManager.watchSkills(signal),
-      ended: () => new Error('Skills stream ended'),
+      ended: () => /* plain-error: observe() shows any stream failure as the error state and logs it; nothing reads a code. */ new Error('Skills stream ended'),
     })
     this.stream = stream
     this.store.set({ ...this.state(), status: 'loading' })

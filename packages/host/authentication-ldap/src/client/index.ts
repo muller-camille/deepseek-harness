@@ -49,7 +49,7 @@ export function apply(ctx: ClientContext): void {
     locale: NS,
     inject: (): SignOutInjected => ({ hooks: { ldapUser: user.store } }),
   }, SignOut))
-  ctx.inject(['remote.credentials'], (scope) => {
+  ctx.inject(['remote:credentials'], (scope) => {
     const form = new LdapSettingsForm(scope.configForms.get<LdapSettingsFields>(SETTINGS_NS), scope.remote.credentials)
     scope.effect(() => () => { form.dispose() }, 'authentication-ldap: settings form')
     // A password written on another surface changes no settings section; this event is the only signal of it.

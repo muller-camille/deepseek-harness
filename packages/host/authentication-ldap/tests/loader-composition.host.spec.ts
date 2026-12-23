@@ -145,7 +145,10 @@ describe('authentication-ldap real Loader composition', () => {
     expect((await b.get('/api/ldap.session')).status).not.toBe(200)
     const connection = b.context.get('connection')
     connection?.authentication.register({
-      authenticate: request => (request.headers instanceof Headers ? null : request.headers['x-token']) === 'yes' ? connection.browserPeer : undefined,
+      authenticate: (request) => {
+        const token = request.headers instanceof Headers ? null : request.headers['x-token']
+        return token === 'yes' ? connection.browserPeer : undefined
+      },
     })
     expect(JSON.parse((await b.get('/api/ldap.session', { 'x-token': 'yes' })).body)).toEqual({ username: null })
     expect((await b.get('/', { 'x-token': 'yes' })).status).toBe(404)

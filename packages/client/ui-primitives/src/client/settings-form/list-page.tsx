@@ -4,7 +4,7 @@
  * a {@link SettingsListPageForm}, and the one-line summary of the same list.
  */
 
-import { useId, type ReactNode } from 'react'
+import { useCallback, useId, type ReactNode } from 'react'
 import { SettingsValueField } from './fields.tsx'
 import type { SettingsFieldState } from './form-model.ts'
 import { SettingsListField, type SettingsListColumnView, type SettingsListFieldLabels } from './list-field.tsx'
@@ -71,7 +71,7 @@ export interface SettingsListPageProps {
  */
 function fieldState(state: SettingsListPageState, field: string): SettingsFieldState {
   const value = state.fields[field]
-  if (value === undefined) throw new Error(`settings page has no field ${field}`)
+  if (value === undefined) throw /* plain-error: a view naming a field its page spec lacks is a wiring defect. */ new Error(`settings page has no field ${field}`)
   return value
 }
 
@@ -95,35 +95,68 @@ function pageLabels(copy: SettingsListPageProps['copy']): SettingsFormLabels & S
  */
 export function SettingsListPage(props: SettingsListPageProps) {
   const { state, actions, list } = props
+  const { editCell, addRow, removeRow, resetField } = actions
+  const { field: listField, nameColumn, unnamed } = list
   const id = useId()
   const disabled = !state.writable || state.saving
   const labels = pageLabels(props.copy)
-  const rowLabel = (row: SettingsListRowState, index: number): string => {
-    const name = row.cells[list.nameColumn]?.text.trim() ?? ''
-    return name === '' ? list.unnamed(index) : name
-  }
+  const rowLabel = useCallback((row: SettingsListRowState, index: number): string => {
+    const name = row.cells[nameColumn]?.text.trim() ?? ''
+    return name === '' ? unnamed(index) : name
+  }, [nameColumn, unnamed])
+  const editListCell = useCallback((row: string, column: string, text: string): void => {
+    editCell(listField, row, column, text)
+  }, [editCell, listField])
+  const addListRow = useCallback((): void => { addRow(listField) }, [addRow, listField])
+  const removeListRow = useCallback((row: string): void => { removeRow(listField, row) }, [removeRow, listField])
+  const resetList = useCallback((): void => { resetField(listField) }, [resetField, listField])
   return (
     <SettingsForm labels={labels} state={state} onSave={actions.save} onDiscard={actions.discard}>
-      <SettingsListField id={`${id}-${list.field}`} label={list.label} {...list.hint === undefined ? {} : { hint: list.hint }}
+      <SettingsListField id={`${id}-${listField}`} label={list.label} {...list.hint === undefined ? {} : { hint: list.hint }}
         columns={list.columns} state={state.list} labels={labels} rowLabel={rowLabel} disabled={disabled}
-        onEdit={(row, column, text) => { actions.editCell(list.field, row, column, text) }}
-        onAdd={() => { actions.addRow(list.field) }}
-        onRemove={(row) => { actions.removeRow(list.field, row) }}
-        onReset={() => { actions.resetField(list.field) }} />
-      {props.fields.map((view) => {
-        const field = fieldState(state, view.field)
-        return (
-          <SettingsValueField key={view.field} id={`${id}-${view.field}`} label={view.label}
-            {...view.hint === undefined ? {} : { hint: view.hint }}
-            {...view.numeric === true ? { numeric: true } : {}}
-            text={field.text} overridden={field.overridden} invalid={field.invalid}
-            overriddenLabel={labels.overridden} resetLabel={labels.reset} invalidLabel={labels.invalid}
-            disabled={disabled}
-            onEdit={(text) => { actions.edit(view.field, text) }}
-            onReset={() => { actions.resetField(view.field) }} />
-        )
-      })}
+        onEdit={editListCell} onAdd={addListRow} onRemove={removeListRow} onReset={resetList} />
+      {props.fields.map(view => (
+        <ListPageValueField key={view.field} id={`${id}-${view.field}`} view={view} state={fieldState(state, view.field)}
+          labels={labels} disabled={disabled} edit={actions.edit} resetField={resetField} />
+      ))}
     </SettingsForm>
+  )
+}
+
+/** Props of {@link ListPageValueField}. */
+interface ListPageValueFieldProps {
+  /** Control id. */
+  id: string
+  /** How the field renders. */
+  view: SettingsListPageFieldView
+  /** The field's state. */
+  state: SettingsFieldState
+  /** The page's labels. */
+  labels: SettingsFormLabels & SettingsListFieldLabels
+  /** Disable edits. */
+  disabled: boolean
+  /** The page's edit action. */
+  edit: SettingsListPageActions['edit']
+  /** The page's reset action. */
+  resetField: SettingsListPageActions['resetField']
+}
+
+/**
+ * Render one scalar field of a record-list page.
+ * @param props - the field's view and state, and the page's labels and actions.
+ * @returns the labelled input.
+ */
+function ListPageValueField({ id, view, state, labels, disabled, edit, resetField }: ListPageValueFieldProps): ReactNode {
+  const { field } = view
+  const onEdit = useCallback((text: string): void => { edit(field, text) }, [edit, field])
+  const onReset = useCallback((): void => { resetField(field) }, [resetField, field])
+  return (
+    <SettingsValueField id={id} label={view.label}
+      {...view.hint === undefined ? {} : { hint: view.hint }}
+      {...view.numeric === true ? { numeric: true } : {}}
+      text={state.text} overridden={state.overridden} invalid={state.invalid}
+      overriddenLabel={labels.overridden} resetLabel={labels.reset} invalidLabel={labels.invalid}
+      disabled={disabled} onEdit={onEdit} onReset={onReset} />
   )
 }
 

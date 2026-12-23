@@ -69,7 +69,9 @@ function readSecret(record: CredentialRecord | undefined): Buffer | undefined {
   const payload: unknown = record.kind === 'grant' ? record.payload : undefined
   const secret: unknown = typeof payload === 'object' && payload !== null ? Reflect.get(payload, 'secret') : undefined
   const bytes = typeof secret === 'string' ? Buffer.from(secret, 'base64url') : undefined
-  if (bytes?.byteLength !== SECRET_BYTES) throw new Error('authentication-ldap: the browser-session credential record has an unsupported format')
+  if (bytes?.byteLength !== SECRET_BYTES) {
+    throw /* plain-error: plugin start-up and sign-in report it by its message; nothing reads a code. */ new Error('authentication-ldap: the browser-session credential record has an unsupported format')
+  }
   return bytes
 }
 
@@ -99,7 +101,9 @@ export class LdapSessions {
       return Promise.resolve({ kind: 'grant', payload: { version: 1, secret: randomBytes(SECRET_BYTES).toString('base64url') } })
     })
     const secret = readSecret(record)
-    if (secret === undefined) throw new Error('authentication-ldap: the browser-session credential record was not created')
+    if (secret === undefined) {
+      throw /* plain-error: modifyRecord returns the written or current record; none is a provider defect. */ new Error('authentication-ldap: the browser-session credential record was not created')
+    }
     return new LdapSessions(secret, maxAgeDays * DAY_MILLISECONDS)
   }
 

@@ -30,8 +30,13 @@ export function snapshotPage(selector, maxChars) {
     const labelled = element.labels?.[0]?.innerText ?? element.getAttribute('aria-label') ?? element.getAttribute('placeholder') ?? element.getAttribute('name') ?? ''
     return labelled.trim().replace(/\s+/gu, ' ').slice(0, 120)
   }
+  const fieldKind = (element) => {
+    if (element instanceof HTMLSelectElement) return 'select'
+    if (element instanceof HTMLTextAreaElement) return 'textarea'
+    return (element.getAttribute('type') ?? 'text').toLowerCase()
+  }
   const field = (element, ref) => {
-    const kind = element instanceof HTMLSelectElement ? 'select' : element instanceof HTMLTextAreaElement ? 'textarea' : (element.getAttribute('type') ?? 'text').toLowerCase()
+    const kind = fieldKind(element)
     const parts = [`ref=${ref}`, kind]
     const name = label(element)
     if (name !== '') parts.push(JSON.stringify(name))

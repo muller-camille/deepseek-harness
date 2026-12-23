@@ -299,6 +299,44 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  # A second type check, with the official compiler of the other TypeScript
+  # major than the one that builds. It starts once the build has passed and
+  # compiles a clean checkout: that compiler does not accept the incremental
+  # state of the build output.
+  node-24-typecheck-cross-check:
+    needs: node-24-build
+    runs-on: ubuntu-24.04
+    name: node 24 / typecheck (other TypeScript major)
+    timeout-minutes: 60
+    env:
+      # Serial steps keep the two faces' compilations apart, so a compiler never
+      # reads a shared declaration file that the other face is rewriting.
+      DSH_GATE_CONCURRENCY: '1'
+    steps:
+      - name: Use runner-owned temporary storage
+        run: |
+          echo "TMPDIR=${{ runner.temp }}" >> "$GITHUB_ENV"
+          echo "NODE_COMPILE_CACHE=${{ runner.temp }}/node-compile-cache" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v5.0.0
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: ${{ env.PRIMARY_NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check with the other TypeScript major
+        run: pnpm run typecheck:cross-check
+
   node-24-consumers:
     needs: node-24-build
     runs-on: ubuntu-24.04
@@ -642,7 +680,7 @@ jobs:
   all-checks-passed:
     name: all checks passed
     runs-on: ubuntu-24.04
-    needs: [node-24, node-24-coverage-report, node-24-lint, node-24-bench, node-24-build, node-24-consumers, node-24-web-snapshot, node-compat]
+    needs: [node-24, node-24-coverage-report, node-24-lint, node-24-bench, node-24-build, node-24-typecheck-cross-check, node-24-consumers, node-24-web-snapshot, node-compat]
     if: ${{ !cancelled() }}
     steps:
       - name: Fail if any needed job did not succeed

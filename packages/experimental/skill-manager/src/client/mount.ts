@@ -33,7 +33,7 @@ export async function mountSkillManager(ctx: ClientContext, contribution: Typert
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'skill-manager: dictionaries')
   const t = ctx.locale.bind(NS)
   const unmountRemote = await ctx.remote.$mount(contribution)
-  const page = ctx.inject(['remote.skillManager'], (scope) => {
+  const page = ctx.inject(['remote:skillManager'], (scope) => {
     const controller = new SkillsController(scope)
     scope.effect(() => async () => { await controller.dispose() }, 'skill-manager: skills stream')
     const face = controller.face()

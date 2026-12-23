@@ -11,7 +11,7 @@
  * removes the field from the draft, and an emptied `compat` is removed too.
  */
 
-import { Fragment, useState } from 'react'
+import { Fragment, useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ModelsKey } from './locales.ts'
@@ -54,6 +54,33 @@ function fieldsOf(node: SchemaNode, base: readonly string[]): Field[] {
 /** A schema key with a line-break opportunity before each camel-case word, so a long key wraps between words. */
 function keyText(key: string): ReactNode {
   return key.split(/(?=[A-Z])/).map((part, index) => index === 0 ? part : <Fragment key={index}><wbr />{part}</Fragment>)
+}
+
+/** A text draft; text of nothing but whitespace is unset, as on the card's other text fields. */
+function textDraft(text: string): string | undefined {
+  return text.trim().length === 0 ? undefined : text
+}
+
+/** Props of {@link FieldSwitch}. */
+interface FieldSwitchProps {
+  /** The field's path inside `compat`. */
+  path: readonly string[]
+  /** Set one field of the drafted `compat` value. */
+  write: (path: readonly string[], next: unknown) => void
+  checked: boolean
+  label: string
+  disabled: boolean
+  describedBy: string | undefined
+}
+
+/**
+ * Render the switch of one boolean `compat` field.
+ * @param props - the field's path, the draft writer, and the switch's state.
+ * @returns the switch.
+ */
+function FieldSwitch({ path, write, checked, label, disabled, describedBy }: FieldSwitchProps): ReactNode {
+  const onChange = useCallback((next: boolean): void => { write(path, next) }, [write, path])
+  return <Switch checked={checked} label={label} disabled={disabled} describedBy={describedBy} onChange={onChange} />
 }
 
 /** A value as one line of text: scalars as written, anything else as JSON. */
@@ -153,10 +180,11 @@ export function CompatEditor(props: CompatEditorProps): ReactNode {
   const name = (path: readonly string[]): string =>
     props.nameSuffix === undefined ? path.join('.') : `${path.join('.')} ${props.nameSuffix}`
   const invalidAt = (path: readonly string[]): boolean => failure?.path?.join('.') === path.join('.')
-  const write = (path: readonly string[], next: unknown): void => {
+  const { onChange } = props
+  const write = useCallback((path: readonly string[], next: unknown): void => {
     const result = withField(current, path, next)
-    props.onChange(Object.keys(result).length === 0 ? undefined : result)
-  }
+    onChange(Object.keys(result).length === 0 ? undefined : result)
+  }, [current, onChange])
   const unset = (inherited: unknown): string =>
     inherited === undefined ? t('compatAutomatic') : t('inheritedValue').replace('{value}', () => display(inherited))
   const keyLabel = (field: Field): ReactNode =>
@@ -207,8 +235,7 @@ export function CompatEditor(props: CompatEditorProps): ReactNode {
           disabled={disabled}
           onChange={(event) => {
             const text = event.target.value
-            // Text of nothing but whitespace is unset, as on the card's other text fields.
-            const next = numeric ? numberDraft(text) : text.trim().length === 0 ? undefined : text
+            const next = numeric ? numberDraft(text) : textDraft(text)
             setTexts(previous => ({ ...previous, [id]: next === undefined ? '' : text }))
             write(field.path, next)
           }}
@@ -220,11 +247,12 @@ export function CompatEditor(props: CompatEditorProps): ReactNode {
   const switchField = (field: Field): ReactNode => {
     const stored = fieldAt(current, field.path)
     const inherited = props.inherited(field.path)
+    const unsetKey = inherited === undefined ? 'compatAutomatic' : 'compatDefault'
     return (
       <div key={field.path.join('.')} className={styles['compatSwitch']}>
         <span className={styles['compatKey']}>{keyText(field.key)}</span>
         {stored === undefined
-          ? <span className={styles['foldMeta']}>{t(inherited === undefined ? 'compatAutomatic' : 'compatDefault')}</span>
+          ? <span className={styles['foldMeta']}>{t(unsetKey)}</span>
           : (
             <button
               type="button"
@@ -236,12 +264,13 @@ export function CompatEditor(props: CompatEditorProps): ReactNode {
               {t('compatReset')}
             </button>
           )}
-        <Switch
+        <FieldSwitch
+          path={field.path}
+          write={write}
           checked={stored === undefined ? inherited === true : stored === true}
           label={name(field.path)}
           disabled={disabled}
           describedBy={invalidAt(field.path) ? props.failureId : undefined}
-          onChange={(next) => { write(field.path, next) }}
         />
       </div>
     )

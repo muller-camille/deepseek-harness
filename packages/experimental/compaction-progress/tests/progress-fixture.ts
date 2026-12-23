@@ -20,6 +20,18 @@ export interface SlotFixture {
 }
 
 /**
+ * Fill a count the fixture leaves out.
+ * @param value - the fixture's count; `undefined` when left out.
+ * @param busy - whether the slot holds a request.
+ * @param busyCount - the count of a busy slot.
+ * @returns `value` when given, else `busyCount` for a busy slot and null for an idle one.
+ */
+function countOrDefault(value: number | null | undefined, busy: boolean, busyCount: number): number | null {
+  if (value !== undefined) return value
+  return busy ? busyCount : null
+}
+
+/**
  * Build an answer with every field the server sends.
  * @param nowMs - server wall clock.
  * @param slots - the slots.
@@ -33,7 +45,7 @@ export function progressBody(nowMs: number, slots: readonly SlotFixture[], queue
     queued_requests: queued,
     slots: slots.map((slot, id) => {
       const busy = slot.state !== 'idle'
-      const age = slot.ageMs === undefined ? (busy ? 1_000 : null) : slot.ageMs
+      const age = countOrDefault(slot.ageMs, busy, 1_000)
       return {
         id,
         state: slot.state,
@@ -41,15 +53,15 @@ export function progressBody(nowMs: number, slots: readonly SlotFixture[], queue
         updated_ms: nowMs - 100,
         ...slot.requestId === undefined ? {} : { request_id: slot.requestId },
         prompt: {
-          total_tokens: slot.total === undefined ? (busy ? 1_000 : null) : slot.total,
-          cached_tokens: slot.cached === undefined ? (busy ? 200 : null) : slot.cached,
-          processed_tokens: slot.processed === undefined ? (busy ? 300 : null) : slot.processed,
+          total_tokens: countOrDefault(slot.total, busy, 1_000),
+          cached_tokens: countOrDefault(slot.cached, busy, 200),
+          processed_tokens: countOrDefault(slot.processed, busy, 300),
           tokens_per_second: slot.promptRate ?? null,
           eta_ms: slot.etaMs ?? null,
         },
         output: {
           first_token_ms: null,
-          tokens: slot.tokens === undefined ? (busy ? (slot.state === 'writing' ? 40 : 0) : null) : slot.tokens,
+          tokens: countOrDefault(slot.tokens, busy, slot.state === 'writing' ? 40 : 0),
           tokens_per_second: slot.outputRate ?? null,
         },
         last: { ended_ms: nowMs - 60_000, prompt_tokens: 10, cached_tokens: 0, reading_ms: 25, output_tokens: 3, stop: 'eos' },

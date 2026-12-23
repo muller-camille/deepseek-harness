@@ -156,8 +156,9 @@ describe('provider request fields', () => {
   })
 
   it('offers the protocol\'s levels and keeps a stored level outside them selectable', () => {
-    setup(piAiNamespace({ api: 'google-generative-ai', apiKeyEnv: 'GEMINI_KEY', reasoning: 'xhigh' }))
-    expect([...reasoning().options].map(option => option.value)).toEqual(['', 'minimal', 'low', 'medium', 'high', 'xhigh'])
+    setup(piAiNamespace({ api: 'google-generative-ai', apiKeyEnv: 'GEMINI_KEY', reasoning: 'max' }))
+    expect([...reasoning().options].map(option => option.value)).toEqual(['', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'])
+    expect(reasoning().value).toBe('max')
   })
 
   it.each([
