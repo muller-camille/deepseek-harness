@@ -10,12 +10,13 @@ import type { PiImageRequestBudget } from './context.ts'
  * Resolve one model's image dimensions and hard raw encoded-byte limit.
  * @param model - selected pi-ai catalog model.
  * @param profile - validated route with optional overrides.
- * @returns resize limits shared by request serialization and screenshot coordinates.
+ * @returns resize limits and accepted image formats shared by request serialization and screenshot coordinates.
  */
 export function resolveImageRequestBudget(
   model: Pick<Model<Api>, 'inputLimits'>,
   profile: Pick<ResolvedPiAiProviderProfile,
-    'requestImagePixelBudget' | 'requestImageMaxDimension' | 'maxImageBytes' | 'maxRequestImageBytes' | 'requestImageBudgetCount'>,
+    'requestImagePixelBudget' | 'requestImageMaxDimension' | 'maxImageBytes' | 'maxRequestImageBytes' | 'requestImageBudgetCount'
+    | 'requestImageMediaTypes'>,
 ): PiImageRequestBudget {
   const resize = model.inputLimits?.images?.resize
   // Each four base64 characters carry at most three raw bytes, including padding.
@@ -30,5 +31,6 @@ export function resolveImageRequestBudget(
     maxImageBytes,
     maxWidth: profile.requestImageMaxDimension ?? resize?.maxWidth ?? DEFAULT_REQUEST_IMAGE_MAX_WIDTH,
     maxHeight: profile.requestImageMaxDimension ?? resize?.maxHeight ?? DEFAULT_REQUEST_IMAGE_MAX_HEIGHT,
+    ...profile.requestImageMediaTypes === undefined ? {} : { mediaTypes: profile.requestImageMediaTypes },
   }
 }

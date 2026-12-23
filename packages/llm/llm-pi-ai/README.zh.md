@@ -89,6 +89,7 @@ kind: "package-reference"
 | `defaultMaxTokens` | `128,000` | 未描述模型的输出上限回退 |
 | `requestImagePixelBudget` | `4,194,304` | 每张确定性请求图片的总像素预算 |
 | `requestImageMaxDimension` | 目录中的宽高上限，缺失的上限默认为 2000 像素 | 为每张请求图片的宽度和高度设置相同的上限 |
+| `requestImageMediaTypes` | PNG、JPEG、WebP 与 GIF | 服务端能解码的图片格式；其他格式的图片会重新编码为其中一种。必须包含 `image/png` 或 `image/webp`；空列表表示接受所有格式 |
 | `requestImageMaxBytes` | 目录的 base64 上限换算为原始字节；否则为 `1 MiB` | 分摊前的单图硬上限；显式配置会覆盖目录上限 |
 | `requestImageBudgetCount` | `20` | 图片总预算的固定分摊张数，与当前保留图片数量无关 |
 | `maxRequestImageBytes` | `20 MiB` | base64 图片载荷总上限，保留图片超过时请求以 `IMAGE_OFFLOAD_REQUIRED` 失败 |

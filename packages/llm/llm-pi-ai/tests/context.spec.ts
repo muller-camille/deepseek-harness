@@ -10,7 +10,7 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import { createDeveloperMessage, type ToolCallId, createAssistantMessage, createMessage, createToolResultMessage, createUserMessage, offloadedImageText } from '@deepseek-ai/dsh-llm'
 import type { ContentBlock, GenerateOptions, Message, RequestUserInput } from '@deepseek-ai/dsh-llm'
 import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { toPiContext } from '../src/context.ts'
+import { requestImageTarget, toPiContext } from '../src/context.ts'
 import type { PiImageRequestContext } from '../src/context.ts'
 import { toPiAssistant } from '../src/replay.ts'
 
@@ -764,5 +764,16 @@ describe('pi-ai system prompt source', () => {
     const read = vi.fn()
     await expect(toPiContext(options, imageContext(projectionStore(read)))).rejects.toThrow(error)
     expect(read).not.toHaveBeenCalled()
+  })
+})
+
+describe('request image target', () => {
+  const ref = { attachmentId: brandString<AttachmentId>('image-1'), mediaType: 'image/webp', bytes: 1000, width: 4000, height: 1000 } as const
+  const budget = { maxPixels: 4_194_304, maxWidth: 2000, maxHeight: 2000, maxImageBytes: 786_432 }
+
+  it('names the route\'s accepted formats when the budget restricts them', () => {
+    expect(requestImageTarget(ref, { ...budget, mediaTypes: ['image/png', 'image/jpeg'] }))
+      .toEqual({ width: 2000, height: 500, maxImageBytes: 786_432, imageTargetBytes: 786_432, mediaTypes: ['image/png', 'image/jpeg'] })
+    expect(requestImageTarget(ref, budget)).not.toHaveProperty('mediaTypes')
   })
 })

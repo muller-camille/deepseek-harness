@@ -89,6 +89,7 @@ Each profile may set a `retryPolicy`; omission uses normal mode with five retrie
 | `defaultMaxTokens` | `128,000` | Output-cap fallback for undescribed models |
 | `requestImagePixelBudget` | `4,194,304` | Total-pixel budget for each deterministic request image |
 | `requestImageMaxDimension` | Catalog limit for each dimension, or 2000 px if missing | Sets the maximum width and height of each request image to the same value |
+| `requestImageMediaTypes` | PNG, JPEG, WebP, and GIF | Image formats the server decodes; images in other formats are re-encoded into one of them. Must include `image/png` or `image/webp`; an empty list means every format |
 | `requestImageMaxBytes` | catalog base64 cap converted to raw bytes; otherwise `1 MiB` | Hard per-image cap before allocation; an explicit value overrides the catalog cap |
 | `requestImageBudgetCount` | `20` | Fixed divisor of the aggregate image budget; independent of retained image count |
 | `maxRequestImageBytes` | `20 MiB` | Aggregate base64 image-payload bound; a request whose retained images exceed it fails with `IMAGE_OFFLOAD_REQUIRED` |

@@ -142,6 +142,11 @@ interface ImageRequestTarget {
   maxImageBytes: number
   /** Preferred encoded-byte target, no greater than maxImageBytes; exceeding only this target does not reduce resolution. */
   imageTargetBytes: number
+  /**
+   * Image formats the route's server decodes; absent accepts every {@link ImageMediaType}. A source in another format
+   * is re-encoded into one of these. Includes `image/png` or `image/webp`, so a transparent image keeps its alpha.
+   */
+  mediaTypes?: readonly ImageMediaType[]
 }
 ```
 

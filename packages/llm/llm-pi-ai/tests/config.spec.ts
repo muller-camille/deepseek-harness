@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { ImageMediaType } from '@deepseek-ai/dsh-attachment'
 import { assertServiceable, Config, resolveProfiles, type Options } from '../src/config.ts'
 
 /** Validate one hand-declared route, with the caller's fields layered onto it. */
@@ -133,6 +134,36 @@ describe('request image policy bounds', () => {
   })
 })
 
+
+describe('requestImageMediaTypes', () => {
+  it('resolves an omitted or empty list as absent and copies a configured one', () => {
+    expect(resolveProfiles((routeWith({})() as Options).providers).get('acme-gateway')?.requestImageMediaTypes).toBeUndefined()
+    const empty = routeWith({ requestImageMediaTypes: [] })() as Options
+    expect(resolveProfiles(empty.providers).get('acme-gateway')).not.toHaveProperty('requestImageMediaTypes')
+    const configured = routeWith({ requestImageMediaTypes: ['image/png', 'image/jpeg'] })() as Options
+    const profile = resolveProfiles(configured.providers).get('acme-gateway')!
+    expect(profile.requestImageMediaTypes).toEqual(['image/png', 'image/jpeg'])
+    expect(profile.requestImageMediaTypes).not.toBe(configured.providers?.['acme-gateway']?.requestImageMediaTypes)
+  })
+
+  it('rejects a format the attachment store does not admit at the configuration parser', () => {
+    expect(routeWith({ requestImageMediaTypes: ['image/png', 'image/bmp'] })).toThrow()
+  })
+
+  it.each([
+    [['image/png', 'image/png'], /requestImageMediaTypes must not repeat a format/],
+    [['image/jpeg', 'image/gif'], /requestImageMediaTypes must include image\/png or image\/webp, so a transparent image keeps its alpha/],
+  ] satisfies Array<[ImageMediaType[], RegExp]>)('rejects %j at service resolution', (requestImageMediaTypes, message) => {
+    const programmatic = {
+      providers: {
+        'acme-gateway': { api: 'openai-completions', baseURL: 'https://acme.test', models: [{ id: 'm' }], requestImageMediaTypes },
+      },
+    } as Options
+    expect(() => {
+      assertServiceable(programmatic)
+    }).toThrow(message)
+  })
+})
 
 it('rejects an aggregate budget without room for one base64 group per allocated image', () => {
   expect(() => resolveProfiles({ anthropic: { maxRequestImageBytes: 79, requestImageBudgetCount: 20 } }))

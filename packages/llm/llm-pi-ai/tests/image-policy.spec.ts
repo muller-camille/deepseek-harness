@@ -36,6 +36,12 @@ describe('pi-ai hard image budget', () => {
     }
   })
 
+  it('carries the route\'s accepted image formats', () => {
+    expect(resolveImageRequestBudget(model, { ...profile, requestImageMediaTypes: ['image/png', 'image/jpeg'] }))
+      .toMatchObject({ mediaTypes: ['image/png', 'image/jpeg'] })
+    expect(resolveImageRequestBudget(model, profile)).not.toHaveProperty('mediaTypes')
+  })
+
   it('changes per-image allocation only when configured budgets change', () => {
     expect(resolveImageRequestBudget(model, { ...profile, requestImageBudgetCount: 10 }).maxImageBytes).toBe(1_572_864)
     expect(resolveImageRequestBudget(model, { ...profile, maxRequestImageBytes: 40 * 1024 * 1024 }).maxImageBytes).toBe(1_572_864)
