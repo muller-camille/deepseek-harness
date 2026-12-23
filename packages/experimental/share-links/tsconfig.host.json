@@ -22,7 +22,7 @@
     { "path": "../../api/workspace-files/tsconfig.host.json" },
     { "path": "../../client/connection/tsconfig.host.json" },
     { "path": "../../core/session" },
-    { "path": "../../host/webserver" },
+    { "path": "../../host/webserver/tsconfig.host.json" },
     { "path": "../../session-query/session-log-export/tsconfig.host.json" },
     { "path": "../../session-query/session-query" },
     { "path": "../../session/session-title" },

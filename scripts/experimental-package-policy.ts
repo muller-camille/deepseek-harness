@@ -25,7 +25,6 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/webhook': '@deepseek-ai/dsh-webhook',
   'packages/experimental/webhook-github': '@deepseek-ai/dsh-webhook-github',
   'packages/experimental/forge-gitlab': '@deepseek-ai/dsh-forge-gitlab',
-  'packages/experimental/deepseek-chat-import': '@deepseek-ai/dsh-deepseek-chat-import',
   'packages/experimental/browser-use-extension-bridge': '@deepseek-ai/dsh-browser-use-extension-bridge',
   'packages/experimental/kibana': '@deepseek-ai/dsh-kibana',
   'packages/experimental/mediawiki': '@deepseek-ai/dsh-mediawiki',

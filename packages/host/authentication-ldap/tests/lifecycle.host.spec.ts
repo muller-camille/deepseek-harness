@@ -173,6 +173,6 @@ describe('authentication-ldap lifecycle', () => {
 
   it('declares its services', () => {
     expect(Ldap.name).toBe('authentication-ldap')
-    expect(Ldap.inject).toEqual(['connection', 'connection.authentication', 'credentials', 'webServer'])
+    expect(Ldap.inject).toEqual(['connection', 'connection:authentication', 'credentials', 'webServer'])
   })
 })

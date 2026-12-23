@@ -57,7 +57,7 @@ The list follows changes: a save or deletion here, and a file change the filesys
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The bundle patch inserts the row `skill-manager`. The Host entry provides the `skillManager` service and Remote; the browser entry mounts the generated Remote and, while `remote.skillManager` exists and the Peer may call `skillManager/listSkills`, registers the page into `main` under the key `skills` and its entry into `sidebar.panellist` at order 30.
+The bundle patch inserts the row `skill-manager`. The Host entry provides the `skillManager` service and Remote; the browser entry mounts the generated Remote and, while `remote:skillManager` exists and the Peer may call `skillManager/listSkills`, registers the page into `main` under the key `skills` and its entry into `sidebar.panellist` at order 30.
 
 `listSkills()` reads `ctx.skills.snapshot()` for `ctx.workingDirectory.defaultDirectory` in the default agent preset's scope, which is the catalog a new conversation reads, or in the global layer when no `agentPresets` service exists, and marks a skill editable when the real path of its file is `<root>/<name>/SKILL.md`. `watchSkills()` streams the list at subscription and after each `skills/change`. `readSkill(name)` returns an editable skill's fields and a revision, the SHA-256 digest of its file text. `saveSkill(draft, revision?)` creates the folder and file when the revision is absent and refuses a name the registry lists or a folder that exists; with a revision, it rewrites the file only while the file still has that revision and keeps the frontmatter keys the form does not edit. `removeSkill(name)` deletes an editable skill's folder. Writes run one at a time, and each file write is atomic.
 

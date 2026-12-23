@@ -57,7 +57,7 @@ kind: "package-bundle"
 <details>
 <summary>实现细节 — 点击展开</summary>
 
-bundle 补丁插入 `skill-manager` 行。Host 入口提供 `skillManager` 服务和 Remote；浏览器入口挂载生成的 Remote，并在 `remote.skillManager` 存在且 Peer 可以调用 `skillManager/listSkills` 期间，把页面以键 `skills` 注册到 `main`，把入口以顺序 30 注册到 `sidebar.panellist`。
+bundle 补丁插入 `skill-manager` 行。Host 入口提供 `skillManager` 服务和 Remote；浏览器入口挂载生成的 Remote，并在 `remote:skillManager` 存在且 Peer 可以调用 `skillManager/listSkills` 期间，把页面以键 `skills` 注册到 `main`，把入口以顺序 30 注册到 `sidebar.panellist`。
 
 `listSkills()` 在默认 agent preset 的作用域中为 `ctx.workingDirectory.defaultDirectory` 读取 `ctx.skills.snapshot()`，这正是新对话读取的目录；没有 `agentPresets` 服务时读取全局层。当 skill 文件的真实路径是 `<root>/<name>/SKILL.md` 时把它标记为可编辑。`watchSkills()` 在订阅时以及每次 `skills/change` 之后推送列表。`readSkill(name)` 返回可编辑 skill 的字段和一个修订号，即其文件文本的 SHA-256 摘要。`saveSkill(draft, revision?)` 在没有修订号时创建文件夹和文件，并拒绝注册表已列出的名称或已存在的文件夹；带修订号时，只有文件仍是这个修订号才会重写文件，并保留表单不编辑的 frontmatter 键。`removeSkill(name)` 删除可编辑 skill 的文件夹。写入逐个执行，每次文件写入都是原子的。
 

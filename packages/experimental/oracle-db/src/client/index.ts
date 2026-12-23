@@ -33,7 +33,7 @@ const ROW = 'oracle-db'
  */
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'oracle-db: browser dictionaries')
-  ctx.inject(['remote.credentials'], (scope) => {
+  ctx.inject(['remote:credentials'], (scope) => {
     const page = new SettingsListPageForm(scope.configForms.get(ROW), ORACLE_SETTINGS, scope.remote.credentials)
     scope.effect(() => () => { page.dispose() }, 'oracle-db: settings page')
     // A password written on another surface changes no settings section; this event is the only signal of it.

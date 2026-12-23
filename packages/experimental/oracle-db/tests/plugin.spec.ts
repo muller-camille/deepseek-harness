@@ -6,6 +6,7 @@ import type {} from '@deepseek-ai/cordis-plugin-loader'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { createLaunchEnvironmentSnapshot, DSH_LAUNCH_ENVIRONMENT_KEY } from '@deepseek-ai/dsh-launch-environment'
 import type { ToolCallId } from '@deepseek-ai/dsh-llm'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
@@ -51,6 +52,7 @@ async function mount(
 ) {
   contexts.push(ctx)
   ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: environment }]))
+  await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
@@ -245,6 +247,7 @@ describe('oracle-db plugin', () => {
     const stored = new Context()
     contexts.push(stored)
     stored.provide('credentials', { resolve: (ref: string) => Promise.resolve(ref === 'DB_PW' ? { value: 'from-store', source: 'file' } : undefined) } as never)
+    await stored.plugin(PersistedSessionDataService)
     await stored.plugin(SessionProjectionRegistry)
     await stored.plugin(SystemPrompt)
     await stored.plugin(ToolRuntime)
