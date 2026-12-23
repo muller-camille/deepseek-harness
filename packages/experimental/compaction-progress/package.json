@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-compaction-progress",
   "description": "Experimental progress of a compaction on the running compaction row, read from the model server's GET /progress",
-  "version": "0.2.3-alpha.3",
+  "version": "0.4.0-alpha.1",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

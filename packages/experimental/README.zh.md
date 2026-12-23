@@ -41,6 +41,13 @@ kind: "package-group"
 | [`tool-session-query`](tool-session-query/README.zh.md) | 按工作区授权的模型会话搜索、追踪与事件读取 | — |
 | [`session-search`](session-search/README.zh.md) | 可选实验性全局会话搜索工具 | — |
 | [`session-auto-resume`](session-auto-resume/README.zh.md) | 可选继续被 Host 重启中断的会话，并提供 Web 恢复卡片 | `ctx.sessionAutoResume` |
+| [`browser-use-extension-bridge`](browser-use-extension-bridge/README.zh.md) | 通过配套扩展操作用户自己的 Chrome 的浏览器工具 | — |
+| [`compaction-progress`](compaction-progress/README.zh.md) | 在进行中的压缩行显示模型服务器的进度，读取其 `GET /progress` | — |
+| [`kibana`](kibana/README.zh.md) | 通过 Kibana 搜索日志、读取仪表盘和已保存搜索的只读工具 | — |
+| [`mediawiki`](mediawiki/README.zh.md) | 通过 `api.php` 搜索和读取所配置 MediaWiki 站点的工具 | — |
+| [`oracle-db`](oracle-db/README.zh.md) | 浏览所配置 Oracle 数据库的模式并执行只读查询的工具 | — |
+| [`share-links`](share-links/README.zh.md) | 从 Web 服务器提供实时对话、文件或文件夹的只读分享链接 | — |
+| [`skill-manager`](skill-manager/README.zh.md) | 列出全部已解析技能，并创建、编辑和删除用户自己技能的“技能”页面 | `ctx.skillManager` |
 | [`terminal-bundle`](terminal-bundle/README.zh.md) | 可选全局持久终端工具 | — |
 | [`badge-skill-bundle`](badge-skill-bundle/README.zh.md) | 可选 powered-by-dsh 徽章技能 | — |
 | [`session-titles-bundle`](session-titles-bundle/README.zh.md) | 随对话中人类提示更新的可选标题 | — |

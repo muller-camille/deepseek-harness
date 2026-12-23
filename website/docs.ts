@@ -168,7 +168,7 @@ const homeAndGuide = pairedPages([
     label: { root: '便携式 Linux 发行版', en: 'Portable Linux release' },
     sidebar: { root: 'zh-guide', en: 'en-guide' },
     section: { root: '入门', en: 'Guide' },
-    order: 6,
+    order: 7,
   },
   {
     source: 'docs/user/guide/python-sdk.md',

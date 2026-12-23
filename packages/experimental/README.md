@@ -41,6 +41,13 @@ Promotion requires a named product role, documented public behavior and limitati
 | [`tool-session-query`](tool-session-query/README.md) | Workspace-authorized model session search, trace, and event reads | — |
 | [`session-search`](session-search/README.md) | Optional experimental global session search tools | — |
 | [`session-auto-resume`](session-auto-resume/README.md) | Optional resumption of the Sessions a Host restart interrupted, with a Web recovery card | `ctx.sessionAutoResume` |
+| [`browser-use-extension-bridge`](browser-use-extension-bridge/README.md) | Browser tools that operate the user's own Chrome through a companion extension | — |
+| [`compaction-progress`](compaction-progress/README.md) | Model server progress on the running compaction row, read from its `GET /progress` | — |
+| [`kibana`](kibana/README.md) | Read-only tools that search logs and read dashboards and saved searches through Kibana | — |
+| [`mediawiki`](mediawiki/README.md) | Tools that search and read the configured MediaWiki sites through their `api.php` | — |
+| [`oracle-db`](oracle-db/README.md) | Read-only tools that browse the schemas of and query the configured Oracle databases | — |
+| [`share-links`](share-links/README.md) | Read-only share links that serve a live conversation, file, or folder from the Web server | — |
+| [`skill-manager`](skill-manager/README.md) | Skills page that lists every resolved skill and creates, edits, and deletes the user's own skills | `ctx.skillManager` |
 | [`terminal-bundle`](terminal-bundle/README.md) | Optional global persistent terminal tools | — |
 | [`badge-skill-bundle`](badge-skill-bundle/README.md) | Optional powered-by-dsh badge skill | — |
 | [`session-titles-bundle`](session-titles-bundle/README.md) | Optional titles following human prompts in a conversation | — |

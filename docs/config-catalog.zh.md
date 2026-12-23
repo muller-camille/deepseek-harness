@@ -553,7 +553,7 @@ export type Config = LocalConfig
 ## `@deepseek-ai/dsh-browser-use-extension-bridge`
 
 - `inject`: `browserUse` · `tools` · `webServer`
-- `source`: [`packages/experimental/browser-use-extension-bridge/src/index.ts:30`](../packages/experimental/browser-use-extension-bridge/src/index.ts)
+- `source`: [`packages/experimental/browser-use-extension-bridge/src/index.ts`](../packages/experimental/browser-use-extension-bridge/src/index.ts)
 
 ```ts config-catalog
 /** Time and size limits for browser commands. */
@@ -1146,7 +1146,7 @@ export interface ToolResultLimits {
 
 - `inject`: `connection`
 - `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/experimental/compaction-progress/src/config.ts:18`](../packages/experimental/compaction-progress/src/config.ts)
+- `source`: [`packages/experimental/compaction-progress/src/config.ts`](../packages/experimental/compaction-progress/src/config.ts)
 
 ```ts config-catalog
 /** Which servers to read and how often; every field can be edited in Settings and applies without a restart. */
@@ -2686,9 +2686,9 @@ export interface Config {
 
 ## `@deepseek-ai/dsh-host-authentication-ldap`
 
-- `inject`: `connection` · `connection.authentication` · `credentials` · `webServer`
+- `inject`: `connection` · `connection:authentication` · `credentials` · `webServer`
 - `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/host/authentication-ldap/src/config.ts:8`](../packages/host/authentication-ldap/src/config.ts)
+- `source`: [`packages/host/authentication-ldap/src/config.ts`](../packages/host/authentication-ldap/src/config.ts)
 
 ```ts config-catalog
 /** LDAP sign-in policy; the volatile fields can be edited in Settings and apply without a restart. */
@@ -3054,6 +3054,41 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-jobs-local -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-kibana -->
+<a id="deepseek-aidsh-kibana"></a>
+
+## `@deepseek-ai/dsh-kibana`
+
+- `inject`: `tools`
+- `source`: [`packages/experimental/kibana/src/index.ts`](../packages/experimental/kibana/src/index.ts)
+
+```ts config-catalog
+/** Where Kibana is, how to authenticate, and the request and output limits. */
+export interface Config {
+  /** HTTP(S) base URL of Kibana, including any base path, such as `https://host/kibana`. */
+  url: string
+  /** Kibana space id; every API path is then prefixed with `/s/<space>`. */
+  space?: string
+  /** Username for HTTP Basic authentication with the password behind {@link passwordEnv}. */
+  username?: string
+  /** Credential reference holding the Basic authentication password; used only with {@link username}. */
+  passwordEnv?: string
+  /** Credential reference holding an encoded Kibana API key, sent as `Authorization: ApiKey <key>`. */
+  apiKeyEnv?: string
+  /** Budget for all Kibana requests of one tool call. */
+  timeoutMs?: number
+  /** Largest number of hits one search returns. */
+  maxHits?: number
+  /** Cap on the complete text one tool call returns. */
+  maxOutputChars?: number
+  /** Cap on one displayed value: a hit field, a title, a description, or a filter. */
+  maxFieldChars?: number
+  /** Elasticsearch date math that starts a search's time range when the call gives no `from`. */
+  defaultFrom?: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-kibana -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-latest-reminder -->
 <a id="deepseek-aidsh-latest-reminder"></a>
@@ -3852,7 +3887,7 @@ export interface McpManagedServerEntry {
 
 - `inject`: `tools`
 - `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/experimental/mediawiki/src/config.ts:18`](../packages/experimental/mediawiki/src/config.ts)
+- `source`: [`packages/experimental/mediawiki/src/config.ts`](../packages/experimental/mediawiki/src/config.ts)
 
 ```ts config-catalog
 /** The wikis and the limits for each tool call; every field can be edited in Settings and applies without a restart. */
@@ -3995,6 +4030,48 @@ export interface Config {
 export type DocumentRenderer = 'libreoffice' | 'poppler'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-office-kit -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-oracle-db -->
+<a id="deepseek-aidsh-oracle-db"></a>
+
+## `@deepseek-ai/dsh-oracle-db`
+
+- `inject`: `tools`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/experimental/oracle-db/src/config.ts`](../packages/experimental/oracle-db/src/config.ts)
+
+```ts config-catalog
+/** The databases and the limits for each tool call; every field can be edited in Settings and applies without a restart. */
+export interface Config {
+  /** Databases the tools can query; an empty list registers no tools. @default [] */
+  readonly databases: Volatile<readonly OracleDatabaseConfig[]>
+  /** Most rows one query or listing returns, and the default for `max_rows`. @default 200 */
+  readonly maxRows: Volatile<number>
+  /** Limit for each database round trip in milliseconds, applied as the session's `callTimeout`. @default 60000 */
+  readonly queryTimeoutMs: Volatile<number>
+  /** Most database sessions open at once per database; further queries wait for a free session. @default 2 */
+  readonly poolMax: Volatile<number>
+  /** Most characters one result cell takes. @default 1000 */
+  readonly maxCellChars: Volatile<number>
+  /** Most characters one complete tool result takes. @default 50000 */
+  readonly maxOutputChars: Volatile<number>
+}
+
+/** One database the tools can query. */
+export interface OracleDatabaseConfig {
+  /** Name the model passes as `database`: a letter, then letters, digits, `_`, or `-`; unique within `databases`. */
+  readonly id: string
+  /** What the database holds, shown to the model beside its id. */
+  readonly description?: string
+  /** Easy Connect string such as `dbhost:1521/ORCLPDB1`, or a full connect descriptor. */
+  readonly connectString: string
+  /** Database user the tools sign in as; a read-only account is the real write boundary. */
+  readonly user: string
+  /** Credential reference holding the user's password: a stored credential, else this launch environment variable. */
+  readonly passwordEnv: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-oracle-db -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-otel -->
 <a id="deepseek-aidsh-otel"></a>
@@ -4928,7 +5005,7 @@ export interface Config extends SessionTitleLlmConfig {
 ## `@deepseek-ai/dsh-share-links`
 
 - `inject`: `webServer` · `connection` · `storageDomain`
-- `source`: [`packages/experimental/share-links/src/index.ts:37`](../packages/experimental/share-links/src/index.ts)
+- `source`: [`packages/experimental/share-links/src/index.ts`](../packages/experimental/share-links/src/index.ts)
 
 ```ts config-catalog
 /** Share page policy. */
@@ -5020,7 +5097,7 @@ export interface Config {
 ## `@deepseek-ai/dsh-skill-manager`
 
 - `inject`: `skills` · `workingDirectory`
-- `source`: [`packages/experimental/skill-manager/src/index.ts:48`](../packages/experimental/skill-manager/src/index.ts)
+- `source`: [`packages/experimental/skill-manager/src/index.ts`](../packages/experimental/skill-manager/src/index.ts)
 
 ```ts config-catalog
 /** The skill manager's configuration. */
