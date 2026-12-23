@@ -54,6 +54,22 @@ const EXTENSION_CODE_MAP: Readonly<Record<ExtensionErrorCode, BrowserBridgeError
 }
 
 /**
+ * The next step the model takes after an extension-reported failure.
+ * @param code - the extension's failure class.
+ * @param allowedSites - the sites the user granted, listed when a site was refused.
+ * @returns the sentence appended to the extension's description, or an empty string for a failure without one.
+ */
+function nextStep(code: ExtensionErrorCode, allowedSites: readonly string[]): string {
+  if (code === 'SITE_NOT_ALLOWED') {
+    const sites = allowedSites.length === 0 ? 'none' : allowedSites.join(', ')
+    return ` Allowed sites: ${sites}. Ask the user to allow the site in the DeepSeek Harness extension.`
+  }
+  if (code === 'ELEMENT_NOT_FOUND') return ' Call browser_read again for current refs.'
+  if (code === 'PAUSED') return ' Ask the user to resume browser control in the extension.'
+  return ''
+}
+
+/**
  * Translate an extension-reported failure into a bridge error with the next step for the model.
  * @param code - the extension's failure class.
  * @param message - the extension's description.
@@ -61,12 +77,5 @@ const EXTENSION_CODE_MAP: Readonly<Record<ExtensionErrorCode, BrowserBridgeError
  * @returns the bridge error the tool throws.
  */
 export function extensionFailure(code: ExtensionErrorCode, message: string, allowedSites: readonly string[]): BrowserBridgeError {
-  const next = code === 'SITE_NOT_ALLOWED'
-    ? ` Allowed sites: ${allowedSites.length === 0 ? 'none' : allowedSites.join(', ')}. Ask the user to allow the site in the DeepSeek Harness extension.`
-    : code === 'ELEMENT_NOT_FOUND'
-      ? ' Call browser_read again for current refs.'
-      : code === 'PAUSED'
-        ? ' Ask the user to resume browser control in the extension.'
-        : ''
-  return new BrowserBridgeError(`${message}${next}`, EXTENSION_CODE_MAP[code])
+  return new BrowserBridgeError(`${message}${nextStep(code, allowedSites)}`, EXTENSION_CODE_MAP[code])
 }

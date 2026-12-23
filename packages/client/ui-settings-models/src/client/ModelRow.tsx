@@ -6,7 +6,7 @@
  * last save refused is marked invalid with the reason under it.
  */
 
-import { useId } from 'react'
+import { useCallback, useId } from 'react'
 import type { DragEvent, ReactNode } from 'react'
 import {
   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragDotsFillRegular, IconTrashOutlineRegular,
@@ -88,7 +88,7 @@ function textOf(model: DeepSeekModelDraft, field: 'id' | 'name'): string {
  * @returns one expandable model entry.
  */
 export function ModelRow(props: ModelRowProps): ReactNode {
-  const { model, position, t, disabled, failures } = props
+  const { model, position, t, disabled, failures, onChange } = props
   const preview = useRowDragPreview(styles['modelDragPreview'] as string)
   const rowId = useId()
   /** The invalid state of one field's input, and the reason shown under it. */
@@ -121,6 +121,53 @@ export function ModelRow(props: ModelRowProps): ReactNode {
       />
       {refusal(field).reason}
     </label>
+  )
+  const changeCompat = useCallback((next: Record<string, unknown> | undefined): void => {
+    onChange(withField(model, ['compat'], next))
+  }, [onChange, model])
+  const advancedFields = (): ReactNode => (
+    <div className={styles['modelAdvanced']}>
+      {(['contextWindow', 'maxTokens'] as const).map(field => (
+        <label className={styles['modelField']} key={field}>
+          <span className={styles['modelFieldLabel']}>{t(field)}</span>
+          <input
+            className={styles['input']}
+            type="text"
+            inputMode="numeric"
+            value={props[field].value}
+            placeholder={props[field].placeholder}
+            aria-label={`${t(field)} ${String(position)}`}
+            disabled={disabled}
+            {...refusal(field).input}
+            onChange={(event) => { props[field].onChange(event.target.value) }}
+            onBlur={props[field].onBlur}
+          />
+          {refusal(field).reason}
+        </label>
+      ))}
+      <ModelInputTypes
+        model={model} field={props.inputField} position={position}
+        fallback={props.inputFallback} disabled={disabled || props.inputLoading === true} t={t} onChange={props.onChange}
+      />
+      {props.reasoningLevels !== undefined && props.reasoningLevels.length > 0
+        ? (
+          <ModelReasoningEfforts
+            model={model} levels={props.reasoningLevels} levelsOnly={props.reasoningLevelsOnly === true}
+            position={position} disabled={disabled} t={t} onChange={props.onChange}
+          />
+        )
+        : null}
+      {props.compat === undefined
+        ? null
+        : (
+          <CompatEditor
+            node={props.compat.node} value={model['compat']} inherited={props.compat.inherited} placement="model"
+            failure={props.compat.failure} failureId={`${rowId}-compat`} attempt={props.compat.attempt}
+            nameSuffix={String(position)} t={t} disabled={disabled}
+            onChange={changeCompat}
+          />
+        )}
+    </div>
   )
   const id = textOf(model, 'id')
   const name = textOf(model, 'name')
@@ -200,52 +247,7 @@ export function ModelRow(props: ModelRowProps): ReactNode {
         >
           <IconTrashOutlineRegular size={14} />
         </button>
-        {props.expanded
-          ? (
-            <div className={styles['modelAdvanced']}>
-              {(['contextWindow', 'maxTokens'] as const).map(field => (
-                <label className={styles['modelField']} key={field}>
-                  <span className={styles['modelFieldLabel']}>{t(field)}</span>
-                  <input
-                    className={styles['input']}
-                    type="text"
-                    inputMode="numeric"
-                    value={props[field].value}
-                    placeholder={props[field].placeholder}
-                    aria-label={`${t(field)} ${String(position)}`}
-                    disabled={disabled}
-                    {...refusal(field).input}
-                    onChange={(event) => { props[field].onChange(event.target.value) }}
-                    onBlur={props[field].onBlur}
-                  />
-                  {refusal(field).reason}
-                </label>
-              ))}
-              <ModelInputTypes
-                model={model} field={props.inputField} position={position}
-                fallback={props.inputFallback} disabled={disabled || props.inputLoading === true} t={t} onChange={props.onChange}
-              />
-              {props.reasoningLevels !== undefined && props.reasoningLevels.length > 0
-                ? (
-                  <ModelReasoningEfforts
-                    model={model} levels={props.reasoningLevels} levelsOnly={props.reasoningLevelsOnly === true}
-                    position={position} disabled={disabled} t={t} onChange={props.onChange}
-                  />
-                )
-                : null}
-              {props.compat === undefined
-                ? null
-                : (
-                  <CompatEditor
-                    node={props.compat.node} value={model['compat']} inherited={props.compat.inherited} placement="model"
-                    failure={props.compat.failure} failureId={`${rowId}-compat`} attempt={props.compat.attempt}
-                    nameSuffix={String(position)} t={t} disabled={disabled}
-                    onChange={(next) => { props.onChange(withField(model, ['compat'], next)) }}
-                  />
-                )}
-            </div>
-          )
-          : null}
+        {props.expanded ? advancedFields() : null}
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 /** The dialog that creates a skill or edits an editable one. */
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useState, type ChangeEvent, type ReactNode } from 'react'
 import { Button, Input, Modal, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
@@ -89,16 +89,28 @@ export function SkillForm({ target, taken, read, save, onClose, onSaved, t }: Sk
   const nameProblems = problems.filter(problem => NAME_PROBLEMS.includes(problem))
   const descriptionProblems = problems.filter(problem => problem === 'description-missing')
 
-  const change = (patch: Partial<SkillDraft>): void => {
+  // An edit clears the problems the Host reported for the previous draft.
+  const change = useCallback((patch: Partial<SkillDraft>): void => {
     setDraft(previous => ({ ...previous, ...patch }))
-    if (failure?.kind === 'problems') setFailure(undefined)
-  }
+    setFailure(current => current?.kind === 'problems' ? undefined : current)
+  }, [])
+  const changeName = useCallback((event: ChangeEvent<HTMLInputElement>): void => { change({ name: event.currentTarget.value }) }, [change])
+  const changeDescription = useCallback(
+    (event: ChangeEvent<HTMLInputElement>): void => { change({ description: event.currentTarget.value }) },
+    [change],
+  )
+  const changeWhenToUse = useCallback(
+    (event: ChangeEvent<HTMLInputElement>): void => { change({ whenToUse: event.currentTarget.value }) },
+    [change],
+  )
+  const changeUserInvocable = useCallback((next: boolean): void => { change({ userInvocable: next }) }, [change])
+  const changeModelInvocable = useCallback((next: boolean): void => { change({ modelInvocable: next }) }, [change])
 
-  const reload = (): void => {
+  const reload = useCallback((): void => {
     setFailure(undefined)
     setLoaded({ status: 'loading' })
     setReads(count => count + 1)
-  }
+  }, [])
 
   const submit = async (): Promise<void> => {
     setAttempted(true)
@@ -113,6 +125,66 @@ export function SkillForm({ target, taken, read, save, onClose, onSaved, t }: Sk
 
   const formId = `${id}-form`
   const editing = target.kind === 'edit'
+  let content: ReactNode
+  switch (loaded.status) {
+    case 'loading':
+      content = <p className={css.loading} role="status">{t('form.loading')}</p>
+      break
+    case 'failed':
+      content = <p className={css.failure} role="alert">{readFailureText(loaded.failure, t)}</p>
+      break
+    case 'ready':
+      content = (
+        <form id={formId} className={css.form} noValidate onSubmit={(event) => {
+          event.preventDefault()
+          void submit()
+        }}>
+          <Field id={`${id}-name`} label={t('form.name')} hint={t(editing ? 'form.nameLocked' : 'form.nameHint')}
+            problems={nameProblems} t={t}>
+            <div className={css.input}>
+              <Input id={`${id}-name`} value={draft.name} disabled={editing} autoComplete="off"
+                spellCheck={false} aria-invalid={nameProblems.length > 0} aria-describedby={`${id}-name-note`}
+                data-modal-autofocus={editing ? undefined : ''} onChange={changeName} />
+            </div>
+          </Field>
+          <Field id={`${id}-description`} label={t('form.description')} hint={t('form.descriptionHint')}
+            problems={descriptionProblems} t={t}>
+            <div className={css.input}>
+              <Input id={`${id}-description`} value={draft.description} autoComplete="off"
+                aria-invalid={descriptionProblems.length > 0} aria-describedby={`${id}-description-note`}
+                data-modal-autofocus={editing ? '' : undefined}
+                onChange={changeDescription} />
+            </div>
+          </Field>
+          <Field id={`${id}-when`} label={t('form.whenToUse')} hint={t('form.whenToUseHint')} problems={[]} t={t}>
+            <div className={css.input}>
+              <Input id={`${id}-when`} value={draft.whenToUse} autoComplete="off"
+                aria-describedby={`${id}-when-note`} onChange={changeWhenToUse} />
+            </div>
+          </Field>
+          <Field id={`${id}-body`} label={t('form.body')} hint={t('form.bodyHint')} problems={[]} t={t}>
+            <textarea id={`${id}-body`} className={css.textarea} value={draft.body} rows={8} spellCheck={false}
+              aria-describedby={`${id}-body-note`} onChange={(event) => { change({ body: event.currentTarget.value }) }} />
+          </Field>
+          <div className={css.switchRow}>
+            <span aria-hidden="true">{t('form.userInvocable')}</span>
+            <Switch checked={draft.userInvocable} label={t('form.userInvocable')}
+              onChange={changeUserInvocable} />
+          </div>
+          <div className={css.switchRow}>
+            <span aria-hidden="true">{t('form.modelInvocable')}</span>
+            <Switch checked={draft.modelInvocable} label={t('form.modelInvocable')}
+              onChange={changeModelInvocable} />
+          </div>
+          {failure === undefined || failure.kind === 'problems'
+            ? null
+            : <SaveFailure failure={failure} onReload={reload} t={t} />}
+        </form>
+      )
+      break
+    /* v8 ignore next -- closed load union; a new status fails to compile here */
+    default: content = assertNever(loaded)
+  }
   return (
     <Modal open onClose={onClose} title={t(editing ? 'form.editTitle' : 'form.newTitle')} closeLabel={t('close')}
       footer={(
@@ -123,69 +195,24 @@ export function SkillForm({ target, taken, read, save, onClose, onSaved, t }: Sk
           </Button>
         </div>
       )}>
-      {loaded.status === 'loading'
-        ? <p className={css.loading} role="status">{t('form.loading')}</p>
-        : null}
-      {loaded.status === 'failed'
-        ? <p className={css.failure} role="alert">{readFailureText(loaded.failure, t)}</p>
-        : null}
-      {loaded.status === 'ready'
-        ? (
-          <form id={formId} className={css.form} noValidate onSubmit={(event) => {
-            event.preventDefault()
-            void submit()
-          }}>
-            <Field id={`${id}-name`} label={t('form.name')} hint={t(editing ? 'form.nameLocked' : 'form.nameHint')}
-              problems={nameProblems} t={t}>
-              <div className={css.input}>
-                <Input id={`${id}-name`} value={draft.name} disabled={editing} autoComplete="off"
-                  spellCheck={false} aria-invalid={nameProblems.length > 0} aria-describedby={`${id}-name-note`}
-                  data-modal-autofocus={editing ? undefined : ''} onChange={(event) => { change({ name: event.currentTarget.value }) }} />
-              </div>
-            </Field>
-            <Field id={`${id}-description`} label={t('form.description')} hint={t('form.descriptionHint')}
-              problems={descriptionProblems} t={t}>
-              <div className={css.input}>
-                <Input id={`${id}-description`} value={draft.description} autoComplete="off"
-                  aria-invalid={descriptionProblems.length > 0} aria-describedby={`${id}-description-note`}
-                  data-modal-autofocus={editing ? '' : undefined}
-                  onChange={(event) => { change({ description: event.currentTarget.value }) }} />
-              </div>
-            </Field>
-            <Field id={`${id}-when`} label={t('form.whenToUse')} hint={t('form.whenToUseHint')} problems={[]} t={t}>
-              <div className={css.input}>
-                <Input id={`${id}-when`} value={draft.whenToUse} autoComplete="off"
-                  aria-describedby={`${id}-when-note`} onChange={(event) => { change({ whenToUse: event.currentTarget.value }) }} />
-              </div>
-            </Field>
-            <Field id={`${id}-body`} label={t('form.body')} hint={t('form.bodyHint')} problems={[]} t={t}>
-              <textarea id={`${id}-body`} className={css.textarea} value={draft.body} rows={8} spellCheck={false}
-                aria-describedby={`${id}-body-note`} onChange={(event) => { change({ body: event.currentTarget.value }) }} />
-            </Field>
-            <div className={css.switchRow}>
-              <span aria-hidden="true">{t('form.userInvocable')}</span>
-              <Switch checked={draft.userInvocable} label={t('form.userInvocable')}
-                onChange={(next) => { change({ userInvocable: next }) }} />
-            </div>
-            <div className={css.switchRow}>
-              <span aria-hidden="true">{t('form.modelInvocable')}</span>
-              <Switch checked={draft.modelInvocable} label={t('form.modelInvocable')}
-                onChange={(next) => { change({ modelInvocable: next }) }} />
-            </div>
-            {failure === undefined || failure.kind === 'problems'
-              ? null
-              : (
-                <div className={css.failure} role="alert">
-                  <p>{failureText(failure, t)}</p>
-                  {failure.kind === 'conflict'
-                    ? <Button variant="outline" size="sm" onClick={reload}>{t('failure.reload')}</Button>
-                    : null}
-                </div>
-              )}
-          </form>
-        )
-        : null}
+      {content}
     </Modal>
+  )
+}
+
+/** The failure of the last save other than draft problems; a conflict offers to read the skill again. */
+function SaveFailure({ failure, onReload, t }: {
+  readonly failure: Exclude<SkillFailure, { kind: 'problems' }>
+  readonly onReload: () => void
+  readonly t: TranslateNS<typeof NS>
+}): ReactNode {
+  return (
+    <div className={css.failure} role="alert">
+      <p>{failureText(failure, t)}</p>
+      {failure.kind === 'conflict'
+        ? <Button variant="outline" size="sm" onClick={onReload}>{t('failure.reload')}</Button>
+        : null}
+    </div>
   )
 }
 

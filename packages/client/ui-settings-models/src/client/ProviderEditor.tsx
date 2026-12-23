@@ -602,6 +602,35 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
       },
       onReset: () => { setDraft(current => schema.deletePath(current, ['models'])) },
     }
+    /**
+     * The family's model list. Both families edit the same rows through the same contract; only the
+     * extras differ — DeepSeek's inherited capacities, pi-ai's endpoint interrogation.
+     */
+    const catalogEditor = (): ReactNode => {
+      if (family === 'deepseek') {
+        return (
+          <DeepSeekModelsEditor
+            {...catalogProps}
+            defaultContextWindow={typeof defaultContextWindow === 'number' ? defaultContextWindow : undefined}
+            defaultMaxTokens={typeof defaultMaxTokens === 'number' ? defaultMaxTokens : undefined}
+          />
+        )
+      }
+      return (
+        <ModelListEditor
+          {...catalogProps}
+          catalogProvider={props.declared === true ? undefined : props.provider}
+          reasoningLevels={reasoning.levels}
+          reasoningLevelsOnly={reasoning.levelsOnly}
+          defaultInput={Array.isArray(defaultInput) ? defaultInput : undefined}
+          compat={modelCompat}
+          probe={probe}
+          probeBlocked={keyRemoval !== undefined ? 'keyRemovePending' : shownKeyFailure}
+          operations={operations}
+          onBusyChange={setListBusy}
+        />
+      )
+    }
     return (
       <>
         {!keylessNativeAuth
@@ -637,33 +666,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
         {props.credentialOnly !== true
           && (
             <>
-              {/* Both families edit the same rows through the same contract; only
-                  the extras differ — DeepSeek's inherited capacities, pi-ai's
-                  endpoint interrogation. */}
-              {family === 'deepseek'
-                ? (
-                  <DeepSeekModelsEditor
-                    {...catalogProps}
-                    defaultContextWindow={typeof defaultContextWindow === 'number'
-                      ? defaultContextWindow
-                      : undefined}
-                    defaultMaxTokens={typeof defaultMaxTokens === 'number' ? defaultMaxTokens : undefined}
-                  />
-                )
-                : (
-                  <ModelListEditor
-                    {...catalogProps}
-                    catalogProvider={props.declared === true ? undefined : props.provider}
-                    reasoningLevels={reasoning.levels}
-                    reasoningLevelsOnly={reasoning.levelsOnly}
-                    defaultInput={Array.isArray(defaultInput) ? defaultInput : undefined}
-                    compat={modelCompat}
-                    probe={probe}
-                    probeBlocked={keyRemoval !== undefined ? 'keyRemovePending' : shownKeyFailure}
-                    operations={operations}
-                    onBusyChange={setListBusy}
-                  />
-                )}
+              {catalogEditor()}
               <FoldSection title={t('customized')} open={customizedOpen} onToggle={setCustomizedOpen}>
                 {/* The name and the protocol are the create card's two remaining
                     profile fields; a route the adapter ships defaults both from

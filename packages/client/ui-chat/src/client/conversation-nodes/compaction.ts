@@ -40,6 +40,17 @@ function fallbackState(context: ConversationNodeContext<CompactionState>): Compa
   }
 }
 
+/** Progress without a committed summary: ended by `compaction/end`, else interrupted by a closed turn, else running. */
+function compactionProgress(ended: ConversationMatch | undefined, closed: boolean, startedAt: number): CompactionProgress {
+  const event = ended?.event
+  if (event?.type === 'compaction/end') {
+    const { error } = event.data
+    return { kind: 'compaction-progress', status: 'ended', ...error === undefined ? {} : { error } }
+  }
+  if (closed) return { kind: 'compaction-progress', status: 'interrupted' }
+  return { kind: 'compaction-progress', status: 'running', startedAt }
+}
+
 /** Automatic compaction lifecycle and landed checkpoint Definition. */
 export const compactionDefinition: ConversationNodeDefinition<CompactionState> = {
   kind: 'compaction',
@@ -70,12 +81,7 @@ export const compactionDefinition: ConversationNodeDefinition<CompactionState> =
       if (anchor === undefined) return null
       const location = contextLocation(context)
       const closed = (location.kind === 'turn' || location.kind === 'step') && location.turn.status === 'closed'
-      const ended = state.ended?.event
-      const progress: CompactionProgress = ended?.type === 'compaction/end'
-        ? { kind: 'compaction-progress', status: 'ended', ...ended.data.error === undefined ? {} : { error: ended.data.error } }
-        : closed
-          ? { kind: 'compaction-progress', status: 'interrupted' }
-          : { kind: 'compaction-progress', status: 'running', startedAt: anchor.event.time }
+      const progress = compactionProgress(state.ended, closed, anchor.event.time)
       return chatNode(context, 'compaction', anchor.event.seq, progress)
     }
     const marker = compactSummary(state.summary, state.checkpoint)

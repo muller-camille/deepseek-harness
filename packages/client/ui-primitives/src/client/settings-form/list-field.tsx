@@ -5,7 +5,7 @@
  * form's save writes the whole list.
  */
 
-import type { ReactNode } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import { Button } from '../Button.tsx'
 import { Tag } from '../Tag.tsx'
 import { SettingsSecretField, SettingsValueField } from './fields.tsx'
@@ -88,37 +88,77 @@ export interface SettingsListFieldProps {
 }
 
 /**
+ * Pick the tag of a write-only cell.
+ * @param secret - the column's state copy.
+ * @param configured - whether the Host reports a credential under the row's reference; `undefined` while unknown.
+ * @returns the tag copy, or `undefined` while the state is unknown.
+ */
+function secretStateLabel(secret: NonNullable<SettingsListColumnView['secret']>, configured: boolean | undefined): string | undefined {
+  if (configured === undefined) return undefined
+  return configured ? secret.configured : secret.unset
+}
+
+/** Props of one row or one cell of a record list. */
+interface ListRowProps {
+  /** The list's props. */
+  list: SettingsListFieldProps
+  /** The row. */
+  row: SettingsListRowState
+}
+
+/**
  * Render one cell. A cell never reports an override of its own, so its reset is the list's.
- * @param props - the list's props.
- * @param row - the cell's row.
- * @param column - the cell's column.
+ * @param props - the list's props, the cell's row, and the cell's column.
  * @returns the labelled input.
  * @throws Error when the column names no cell of the row, a view that does not match its list spec.
  */
-function cell(props: SettingsListFieldProps, row: SettingsListRowState, column: SettingsListColumnView): ReactNode {
+function ListCell({ list, row, column }: ListRowProps & { column: SettingsListColumnView }): ReactNode {
+  const { onEdit: editCell } = list
+  const onEdit = useCallback((text: string): void => { editCell(row.key, column.field, text) }, [editCell, row.key, column.field])
   const state = row.cells[column.field]
-  if (state === undefined) throw new Error(`settings list ${props.id} has no column ${column.field}`)
-  const id = `${props.id}-${row.key}-${column.field}`
-  const onEdit = (text: string): void => { props.onEdit(row.key, column.field, text) }
+  if (state === undefined) throw /* plain-error: a column view naming a field its list spec lacks is a wiring defect. */ new Error(`settings list ${list.id} has no column ${column.field}`)
+  const id = `${list.id}-${row.key}-${column.field}`
   if (column.secret !== undefined) {
     const configured = state.configured
     return (
-      <SettingsSecretField key={column.field} id={id} label={column.label} hint={column.hint ?? ''} text={state.text}
+      <SettingsSecretField id={id} label={column.label} hint={column.hint ?? ''} text={state.text}
         configured={configured === true}
-        stateLabel={configured === undefined ? undefined : configured ? column.secret.configured : column.secret.unset}
+        stateLabel={secretStateLabel(column.secret, configured)}
         invalid={state.invalid} invalidLabel={column.secret.invalid}
-        disabled={props.disabled} onEdit={onEdit} />
+        disabled={list.disabled} onEdit={onEdit} />
     )
   }
   return (
-    <SettingsValueField key={column.field} id={id} label={column.label}
+    <SettingsValueField id={id} label={column.label}
       {...column.hint === undefined ? {} : { hint: column.hint }}
       {...column.placeholder === undefined ? {} : { placeholder: column.placeholder }}
       {...column.numeric === true ? { numeric: true } : {}}
       text={state.text} overridden={false} invalid={state.invalid}
-      overriddenLabel={props.labels.overridden} resetLabel={props.labels.reset}
-      invalidLabel={state.repeated === true ? props.labels.repeated : props.labels.invalid}
-      disabled={props.disabled} onEdit={onEdit} onReset={props.onReset} />
+      overriddenLabel={list.labels.overridden} resetLabel={list.labels.reset}
+      invalidLabel={state.repeated === true ? list.labels.repeated : list.labels.invalid}
+      disabled={list.disabled} onEdit={onEdit} onReset={list.onReset} />
+  )
+}
+
+/**
+ * Render one record: its name, its remove control, and a cell per column.
+ * @param props - the list's props, the row, and its position from 0.
+ * @returns the row's group.
+ */
+function ListRow({ list, row, index }: ListRowProps & { index: number }): ReactNode {
+  const { onRemove } = list
+  const remove = useCallback((): void => { onRemove(row.key) }, [onRemove, row.key])
+  const rowLabelId = `${list.id}-${row.key}-label`
+  return (
+    <div className={css.row} role="group" aria-labelledby={rowLabelId}>
+      <div className={css.rowHead}>
+        <span id={rowLabelId} className={css.rowLabel}>{list.rowLabel(row, index)}</span>
+        <Button size="sm" variant="ghost" disabled={list.disabled} onClick={remove}>
+          {list.labels.remove}
+        </Button>
+      </div>
+      {list.columns.map(column => <ListCell key={column.field} list={list} row={row} column={column} />)}
+    </div>
   )
 }
 
@@ -145,20 +185,7 @@ export function SettingsListField(props: SettingsListFieldProps) {
       </div>
       {props.hint === undefined ? null : <p className={fieldCss.hint}>{props.hint}</p>}
       {state.rows.length === 0 ? <p className={css.empty}>{labels.empty}</p> : null}
-      {state.rows.map((row, index) => {
-        const rowLabelId = `${props.id}-${row.key}-label`
-        return (
-          <div key={row.key} className={css.row} role="group" aria-labelledby={rowLabelId}>
-            <div className={css.rowHead}>
-              <span id={rowLabelId} className={css.rowLabel}>{props.rowLabel(row, index)}</span>
-              <Button size="sm" variant="ghost" disabled={props.disabled} onClick={() => { props.onRemove(row.key) }}>
-                {labels.remove}
-              </Button>
-            </div>
-            {props.columns.map(column => cell(props, row, column))}
-          </div>
-        )
-      })}
+      {state.rows.map((row, index) => <ListRow key={row.key} list={props} row={row} index={index} />)}
       <div className={css.footer}>
         <Button size="sm" variant="outline" disabled={props.disabled} onClick={props.onAdd}>{labels.add}</Button>
       </div>

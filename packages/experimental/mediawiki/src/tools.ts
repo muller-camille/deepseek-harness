@@ -144,9 +144,10 @@ export interface ReadValue {
  * @returns the model-facing text.
  */
 export function formatSearchOutput(value: SearchValue): string {
+  const total = value.totalHits === undefined ? '' : ` of ${value.totalHits} matching articles`
   const lines = [value.results.length === 0
     ? `No articles match "${value.query}".`
-    : `Results for "${value.query}": ${value.results.length} shown${value.totalHits === undefined ? '' : ` of ${value.totalHits} matching articles`}.`]
+    : `Results for "${value.query}": ${value.results.length} shown${total}.`]
   if (value.suggestion !== undefined) lines.push(`Did you mean: ${value.suggestion}?`)
   if (value.results.length === 0) return lines.join('\n')
   value.results.forEach((result, position) => {

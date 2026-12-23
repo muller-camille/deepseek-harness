@@ -155,6 +155,16 @@ async function execute(command, timeoutMs, signal) {
   }
 }
 
+/**
+ * The code and message a failed command reports to the server.
+ * @param {unknown} error - what the command threw.
+ * @returns {{ code: string, message: string }}
+ */
+function commandFailure(error) {
+  if (error instanceof BridgeFailure) return { code: error.code, message: error.message }
+  return { code: 'FAILED', message: String(error instanceof Error ? error.message : error) }
+}
+
 function post(port, message) {
   try {
     port.postMessage(message)
@@ -180,9 +190,7 @@ async function handle(port, message) {
         const result = await execute(message.command, message.timeoutMs, controller.signal)
         post(port, { type: 'response', id: message.id, ok: true, result })
       } catch (error) {
-        const failure = error instanceof BridgeFailure
-          ? { code: error.code, message: error.message }
-          : { code: 'FAILED', message: String(error instanceof Error ? error.message : error) }
+        const failure = commandFailure(error)
         post(port, { type: 'response', id: message.id, ok: false, error: { code: failure.code, message: failure.message.slice(0, 4000) } })
       } finally {
         running.delete(message.id)

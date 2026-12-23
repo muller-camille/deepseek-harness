@@ -134,6 +134,7 @@ export function SettingsSecretField(props: Pick<SettingsFieldProps, 'id' | 'labe
 }) {
   const messageId = `${props.id}-message`
   const invalid = props.invalid === true
+  const stateTone = props.configured ? 'neutral' : 'quiet'
   return (
     <div className={css.field}>
       <div className={css.head}>
@@ -142,7 +143,7 @@ export function SettingsSecretField(props: Pick<SettingsFieldProps, 'id' | 'labe
           ? null
           : (
             <span className={css.badges}>
-              <Tag tone={props.configured ? 'neutral' : 'quiet'}>{props.stateLabel}</Tag>
+              <Tag tone={stateTone}>{props.stateLabel}</Tag>
             </span>
           )}
       </div>

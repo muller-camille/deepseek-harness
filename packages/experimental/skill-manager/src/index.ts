@@ -306,7 +306,7 @@ export class SkillManager extends TypertRemoteService {
       try {
         await rm(folder, { recursive: true, force: true })
       } catch (cleanup) {
-        throw failed('save', draft.name, new Error(
+        throw failed('save', draft.name, /* plain-error: the cause of the skill-manager/failed RemoteError, which carries the code. */ new Error(
           `${messageOf(error)}; the folder ${folder} remains and keeps the name taken until it is removed: ${messageOf(cleanup)}`,
           { cause: error },
         ))

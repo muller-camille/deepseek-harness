@@ -525,7 +525,7 @@ export class SettingsFormModel<T> {
 
   private listSpec(field: string): SettingsListSpec {
     const spec = this.listSpecs.get(field)
-    if (spec === undefined) throw new Error(`plugin card has no list field ${field}`)
+    if (spec === undefined) throw /* plain-error: every caller names a list field its card declared; a missing one is a wiring defect. */ new Error(`plugin card has no list field ${field}`)
     return spec
   }
 

@@ -25,6 +25,16 @@ export function serverPattern(origin) {
 }
 
 /**
+ * The host a site address names.
+ * @param {string} text - a trimmed, lower-case address without a `*.` prefix: a host name or a URL.
+ * @returns {string} the host name, without port or path.
+ */
+function addressHost(text) {
+  if (/^[a-z][a-z0-9+.-]*:\/\//u.test(text)) return new URL(text).hostname
+  return text.split('/')[0].split(':')[0]
+}
+
+/**
  * The host permission pattern for a site the agent may use.
  * @param {string} input - `example.com`, `*.example.com`, or a URL.
  * @returns {string} a match pattern covering HTTP and HTTPS, such as `*://example.com/*`.
@@ -32,7 +42,7 @@ export function serverPattern(origin) {
 export function sitePattern(input) {
   const text = input.trim().toLowerCase()
   const wildcard = text.startsWith('*.')
-  const host = wildcard ? text.slice(2) : /^[a-z][a-z0-9+.-]*:\/\//u.test(text) ? new URL(text).hostname : text.split('/')[0].split(':')[0]
+  const host = wildcard ? text.slice(2) : addressHost(text)
   if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/u.test(host)) throw new Error(`"${input}" is not a host name.`)
   return `*://${wildcard ? '*.' : ''}${host}/*`
 }

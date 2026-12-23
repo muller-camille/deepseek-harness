@@ -49,10 +49,10 @@ function previousFrontmatter(text: string): Document {
   const lines = text.split('\n')
   const open = lines[0]?.replace(/\r$/, '')
   const close = lines.findIndex((line, index) => index > 0 && line.replace(/\r$/, '') === '---')
-  if (open !== '---' || close < 0) throw new Error('the skill file has no YAML frontmatter between "---" lines')
+  if (open !== '---' || close < 0) throw /* plain-error: the caller reports it as the cause of a skill-manager/failed RemoteError. */ new Error('the skill file has no YAML frontmatter between "---" lines')
   const document = parseDocument(lines.slice(1, close).join('\n'))
   if (document.errors.length > 0 || !isMap(document.contents)) {
-    throw new Error('the skill file\'s frontmatter is not a YAML mapping')
+    throw /* plain-error: the caller reports it as the cause of a skill-manager/failed RemoteError. */ new Error('the skill file\'s frontmatter is not a YAML mapping')
   }
   return document
 }

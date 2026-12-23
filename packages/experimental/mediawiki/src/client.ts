@@ -136,7 +136,7 @@ function isRecord(value: unknown): value is JsonRecord {
 }
 
 /** A field of an API answer that does not hold what the tools read; the client turns it into a `WIKI_BAD_RESPONSE`. */
-class MalformedAnswer extends Error {
+class MalformedAnswer extends /* plain-error: a sentinel that validated() converts to MediaWikiError WIKI_BAD_RESPONSE. */ Error {
   /**
    * @param path - the field's path in the answer.
    * @param expected - what the field must hold.

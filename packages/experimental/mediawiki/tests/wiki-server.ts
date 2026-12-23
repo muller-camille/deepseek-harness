@@ -147,6 +147,13 @@ export function sendJson(response: ServerResponse, body: unknown, status = 200):
   response.end(JSON.stringify(body))
 }
 
+/** The query parameter and value that select each action's requests. */
+const ACTION_PARAMETERS = {
+  parse: ['action', 'parse'],
+  search: ['list', 'search'],
+  siteinfo: ['meta', 'siteinfo'],
+} as const
+
 /** A running fake wiki; `apiUrl` addresses its `api.php`. */
 export class FakeWiki {
   readonly requests: WikiRequest[] = []
@@ -188,9 +195,8 @@ export class FakeWiki {
    * @returns the matching requests.
    */
   requestsFor(action: 'parse' | 'search' | 'siteinfo'): WikiRequest[] {
-    return this.requests.filter(request => action === 'parse'
-      ? request.params.get('action') === 'parse'
-      : action === 'search' ? request.params.get('list') === 'search' : request.params.get('meta') === 'siteinfo')
+    const [name, value] = ACTION_PARAMETERS[action]
+    return this.requests.filter(request => request.params.get(name) === value)
   }
 
   /** Close every connection, including requests a test left hanging, and stop listening. */

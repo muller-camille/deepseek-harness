@@ -105,6 +105,12 @@ async function referenceTitles(call: KibanaCall, references: readonly NamedRefer
   return titles
 }
 
+/** A stored query as text: a string as written, another JSON value serialized, and an absent query empty. */
+function queryText(query: unknown): string {
+  if (typeof query === 'string') return query
+  return query === undefined ? '' : JSON.stringify(query)
+}
+
 /** Reads the parts of one saved object's attributes that the value reports. */
 class AttributeReader {
   constructor(
@@ -144,12 +150,13 @@ class AttributeReader {
   /** Query and filters of a search source or Lens state. */
   queryAndFilters(source: JsonObject | undefined, path: string, filterKey: string): Pick<Details, 'query' | 'filters'> {
     const query = this.wire.optionalObject(source?.query, `${path}.query`)
-    const text = typeof query?.query === 'string' ? query.query : query?.query === undefined ? '' : JSON.stringify(query.query)
+    const text = queryText(query?.query)
     const language = this.wire.optionalString(query?.language, `${path}.query.language`)
+    const languageField = language === undefined ? {} : { language }
     const filters = this.wire.optionalArray(source?.[filterKey], `${path}.${filterKey}`)
       .map((filter, index) => this.filter(this.wire.object(filter, `${path}.${filterKey}[${String(index)}]`)))
     return {
-      ...text === '' ? {} : { query: { query: text, ...language === undefined ? {} : { language } } },
+      ...text === '' ? {} : { query: { query: text, ...languageField } },
       ...filters.length === 0 ? {} : { filters },
     }
   }

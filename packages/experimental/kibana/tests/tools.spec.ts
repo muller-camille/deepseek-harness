@@ -48,7 +48,9 @@ describe('registration', () => {
     expect(present('kibana_saved_objects', { type: 'search', search: 'err' })).toEqual({ card: 'generic', title: 'Find Kibana saved searches matching err', kind: 'search' })
     expect(present('kibana_saved_object', { type: 'dashboard', id: 'overview' })).toEqual({ card: 'generic', title: 'Read Kibana dashboard overview', kind: 'read' })
     const args = { index: 'x', type: 'dashboard', id: 'overview' }
-    expect(KIBANA_TOOL_NAMES.map(name => ctx.tools.get(name)?.isConcurrencySafe?.(name === 'kibana_data_views' ? {} : name === 'kibana_saved_objects' ? { type: 'lens' } : args))).toEqual([true, true, true, true, true])
+    const argsOf: Readonly<Record<string, unknown>> = { kibana_data_views: {}, kibana_saved_objects: { type: 'lens' } }
+    const safe = KIBANA_TOOL_NAMES.map(name => ctx.tools.get(name)?.isConcurrencySafe?.(argsOf[name] ?? args))
+    expect(safe).toEqual([true, true, true, true, true])
   })
 })
 

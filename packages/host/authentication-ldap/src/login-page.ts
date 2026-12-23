@@ -151,6 +151,12 @@ export interface LoginPageState {
   readonly message?: { readonly kind: 'error' | 'notice'; readonly text: string }
 }
 
+/** The message paragraph above the form: an error is an alert, a notice a status. */
+function messageHtml(message: NonNullable<LoginPageState['message']>): string {
+  const role = message.kind === 'error' ? 'alert' : 'status'
+  return `<p class="${message.kind}" role="${role}">${escapeHtml(message.text)}</p>`
+}
+
 /**
  * Render the sign-in page and its response headers.
  * @param state - language, prefilled username, and message.
@@ -160,7 +166,7 @@ export interface LoginPageState {
 export function loginPage(state: LoginPageState, status: number): { status: number; headers: Record<string, string>; body: string } {
   const nonce = randomBytes(16).toString('base64')
   const { text } = state
-  const message = state.message === undefined ? '' : `<p class="${state.message.kind}" role="${state.message.kind === 'error' ? 'alert' : 'status'}">${escapeHtml(state.message.text)}</p>`
+  const message = state.message === undefined ? '' : messageHtml(state.message)
   const body = `<!doctype html>
 <html lang="${escapeHtml(text.lang)}">
 <head>

@@ -1,5 +1,5 @@
 /** The LDAP sign-in section in Settings: the Enable switch, the directory settings, the password, and the allowed users. */
-import { useId, type ReactNode } from 'react'
+import { useCallback, useId, type ReactNode } from 'react'
 import { SettingsForm, SettingsSecretField, SettingsValueField, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
@@ -31,6 +31,8 @@ function isRequired(field: LdapInputField, missing: readonly LdapRequiredField[]
 
 function ValueField({ field, context }: { field: LdapInputField; context: ControlContext }): ReactNode {
   const { props: { t, edit, resetField }, state, id, disabled } = context
+  const onEdit = useCallback((text: string): void => { edit(field, text) }, [edit, field])
+  const onReset = useCallback((): void => { resetField(field) }, [field, resetField])
   const hint = HINTS[field]
   const required = isRequired(field, state.missing)
   return (
@@ -46,14 +48,15 @@ function ValueField({ field, context }: { field: LdapInputField; context: Contro
       resetLabel={t('settings.reset')}
       invalidLabel={t(required ? 'settings.required' : 'settings.invalid')}
       disabled={disabled}
-      onEdit={(text) => { edit(field, text) }}
-      onReset={() => { resetField(field) }}
+      onEdit={onEdit}
+      onReset={onReset}
     />
   )
 }
 
 function SwitchRow({ field, context }: { field: LdapSwitchField; context: ControlContext }): ReactNode {
   const { props: { t, edit }, state, disabled } = context
+  const onChange = useCallback((next: boolean): void => { edit(field, next ? 'true' : 'false') }, [edit, field])
   return (
     <div className={css.switchRow}>
       <div className={css.switchText}>
@@ -61,7 +64,7 @@ function SwitchRow({ field, context }: { field: LdapSwitchField; context: Contro
         <span className={css.switchHint}>{t(`settings.${field}.hint`)}</span>
       </div>
       <Switch checked={state[field].text === 'true'} disabled={disabled} label={t(`settings.${field}`)}
-        onChange={(next) => { edit(field, next ? 'true' : 'false') }} />
+        onChange={onChange} />
     </div>
   )
 }
@@ -73,8 +76,9 @@ function SwitchRow({ field, context }: { field: LdapSwitchField; context: Contro
  * @returns the section.
  */
 export function LdapSettings(props: LdapSettingsProps): ReactNode {
-  const { t } = props
+  const { t, edit } = props
   const id = useId()
+  const editPassword = useCallback((text: string): void => { edit('bindPassword', text) }, [edit])
   const state = props.useLdapForm(value => value)
   const context: ControlContext = { props, state, id, disabled: !state.writable || state.saving }
   const labels = {
@@ -101,7 +105,7 @@ export function LdapSettings(props: LdapSettingsProps): ReactNode {
           configured={state.password.configured}
           stateLabel={t(state.password.configured ? 'settings.bindPassword.stored' : 'settings.bindPassword.missing')}
           disabled={context.disabled || !state.password.writable}
-          onEdit={(text) => { props.edit('bindPassword', text) }}
+          onEdit={editPassword}
         />
         <ValueField field="bindPasswordEnv" context={context} />
         <ValueField field="baseDn" context={context} />
