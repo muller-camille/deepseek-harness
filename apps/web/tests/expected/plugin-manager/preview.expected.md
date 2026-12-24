@@ -1,26 +1,26 @@
-- heading "DSH 徽章技能" [level=3]
-- text: v{{version}} 实验性
-- paragraph: 让 Agent 为文档、PR 等产出添加「powered by dsh」徽章。
+- heading "DSH badge skill" [level=3]
+- text: v{{version}} Experimental
+- paragraph: Let agents add a “powered by dsh” badge to documents, pull requests, and other outputs.
 - status
-- switch "启用 DSH 徽章技能": 启用插件
-- img "DSH 徽章技能功能预览"
-- tablist "DSH 徽章技能":
-  - tab "设置" [selected]
-- tabpanel "设置":
-  - heading "包含的组件" [level=4]
-  - text: 共 1 个
+- switch "Enable DSH badge skill": Enable
+- img "DSH badge skill feature preview"
+- tablist "DSH badge skill":
+  - tab "Settings" [selected]
+- tabpanel "Settings":
+  - heading "Components" [level=4]
+  - text: 1 total
   - list:
     - listitem:
-      - text: DSH 提供官方 powered-by-DSH 徽章技能。
+      - text: DSH Provide the official powered-by-DSH badge skill.
       - code: skill-badge
       - code: "@deepseek-ai/dsh-skill-badge"
-      - text: 已关闭
+      - text: "Off"
 - complementary:
-  - heading "版本信息" [level=4]
-  - term: 当前版本
+  - heading "Version information" [level=4]
+  - term: Current version
   - definition: {{version}}
-  - term: 代码来源
-  - definition: 内置
-  - term: 包名
+  - term: Code source
+  - definition: Built in
+  - term: Package name
   - definition:
     - code: "@deepseek-ai/dsh-experimental-badge-skill-bundle"

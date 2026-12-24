@@ -52,8 +52,7 @@ import {
 } from '../../../packages/experimental/webworker-runtime/tests/vfs-example-fixture.ts'
 import { captureStableAria, compareOrRefreshGolden, webSnapshotMode } from './scaffold.ts'
 import {
-  expandOwningTurnProcess, hideSessionPanel, newEnglishPage, REPO_ROOT, saveFailureShot,
-  showSessionPanel,
+  expandOwningTurnProcess, hideSessionPanel, newEnglishPage, REPO_ROOT, saveFailureShot, showSessionPanel,
 } from './support.ts'
 
 const DIST_ROOT = fileURLToPath(new URL('../dist', import.meta.url))
@@ -823,7 +822,7 @@ async function bootEmptyPreview(origin: string, browser: Browser): Promise<void>
   })
   try {
     await page.goto(`${origin}/preview.html?preview-fixture=none`, { waitUntil: 'domcontentloaded' })
-    expect(await page.getByRole('heading', { name: '选择 Preview 数据源' }).count()).toBe(0)
+    expect(await page.getByRole('heading', { name: 'Choose a Preview data source' }).count()).toBe(0)
     const bootLine = await within(
       treeActive,
       BOOT_TIMEOUT_MS,

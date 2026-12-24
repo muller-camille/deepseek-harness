@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
-import { connectFreshWorkspaceZh, writeComposerDraft, ZH_BROWSER_LOCALE } from './support.ts'
+import { connectFreshWorkspace, writeComposerDraft } from './support.ts'
 
 const NAME = 'DeepSeek-V4.1-Flash'
 const LONG_NAME = 'DeepSeek model with a very long release and capability description that exceeds the selector width'
@@ -51,10 +51,10 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
       ],
     })
     browser = await chromium.launch()
-    page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: ZH_BROWSER_LOCALE })
+    page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-US' })
     tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
+    await connectFreshWorkspace(page, scaffold.workspaceCwd)
   })
 
   afterAll(async () => {
@@ -63,22 +63,22 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
   })
 
   it('shows each catalog badge in all placements while preserving the chosen provider and model id', async () => {
-    const trigger = page.getByRole('button', { name: /^选择模型/ })
-    await trigger.getByText('新', { exact: true }).waitFor()
-    expect(await trigger.textContent()).toContain(`新 ${NAME}`)
-    expect(await trigger.getAttribute('aria-label')).toBe(`选择模型，当前 ${NAME}`)
-    expect(await trigger.getByText('新', { exact: true }).getAttribute('data-tone')).toBe('success')
+    const trigger = page.getByRole('button', { name: /^Select model/ })
+    await trigger.getByText('New', { exact: true }).waitFor()
+    expect(await trigger.textContent()).toContain(`New ${NAME}`)
+    expect(await trigger.getAttribute('aria-label')).toBe(`Select model, current ${NAME}`)
+    expect(await trigger.getByText('New', { exact: true }).getAttribute('data-tone')).toBe('success')
     try {
       await trigger.click()
-      const current = page.getByRole('menuitem', { name: /^模型/ })
-      expect(await current.getByText('新', { exact: true }).count()).toBe(1)
+      const current = page.getByRole('menuitem', { name: /^Model\b/ })
+      expect(await current.getByText('New', { exact: true }).count()).toBe(1)
       await current.click()
-      const menu = page.getByRole('menu', { name: '模型', exact: true })
-      await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[role="menu"][aria-label="模型"]', scaffold.workspaceCwd), MODE)
+      const menu = page.getByRole('menu', { name: 'Model', exact: true })
+      await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[role="menu"][aria-label="Model"]', scaffold.workspaceCwd), MODE)
       expect(await menu.getByRole('group', { name: 'External', exact: true }).locator('[data-tone]').count()).toBe(0)
       expect(await menu.getByRole('menuitemradio', { name: 'Invalid badge model', exact: true }).locator('[data-tone]').count()).toBe(0)
       expect(await menu.getByRole('menuitemradio', { name: `${LONG_NAME} Preview`, exact: true }).locator('[data-tone]').getAttribute('data-tone')).toBe('neutral')
-      const account = menu.getByRole('group', { name: 'DeepSeek 账号', exact: true })
+      const account = menu.getByRole('group', { name: 'DeepSeek Account', exact: true })
       expect(await account.getByText('1017', { exact: true }).getAttribute('data-tone')).toBe('info')
       await account.getByRole('menuitemradio', { name: `${NAME} 1017`, exact: true }).click()
       await expect.poll(() => scaffold.ctx.agentDefaultModel.currentSelection()).toEqual({ provider: 'deepseek-account', model: 'deepseek-flash' })
@@ -92,19 +92,19 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
   })
 
   it('keeps the Team icon visible and the send button clickable with a long effort name', async () => {
-    const trigger = page.getByRole('button', { name: /^选择模型/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     const menu = page.locator('[data-model-menu]')
-    const summary = menu.getByRole('menuitem', { name: /^智能体团队协作/ })
-    const toggle = menu.getByRole('switch', { name: '开启智能体团队协作' })
-    const effort = menu.getByRole('menuitem', { name: /^推理等级/ })
+    const summary = menu.getByRole('menuitem', { name: /^Agent teamwork/ })
+    const toggle = menu.getByRole('switch', { name: 'Enable agent teamwork' })
+    const effort = menu.getByRole('menuitem', { name: /^Effort/ })
     await trigger.click()
-    await menu.getByRole('menuitem', { name: /^模型/ }).click()
+    await menu.getByRole('menuitem', { name: /^Model\b/ }).click()
     await page.getByRole('menuitemradio', { name: `${NAME} 1017`, exact: true }).click()
     await trigger.getByText('High', { exact: true }).waitFor()
     await trigger.click()
     await summary.click()
     await toggle.click()
-    await expect.poll(() => trigger.getAttribute('aria-label')).toBe('选择模型，当前 DeepSeek-V4.1-Flash · High · Team')
+    await expect.poll(() => trigger.getAttribute('aria-label')).toBe('Select model, current DeepSeek-V4.1-Flash · High · Team')
     await toggle.press('Escape')
     await effort.waitFor()
     const enabled = await trigger.ariaSnapshot()
@@ -121,7 +121,7 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
     const input = page.locator('[data-composer-input]').first()
     try {
       await writeComposerDraft(page, input, 'Test draft')
-      await page.getByRole('button', { name: '发送消息', exact: true }).click({ trial: true })
+      await page.getByRole('button', { name: 'Send message', exact: true }).click({ trial: true })
     } finally {
       await writeComposerDraft(page, input, '')
     }
@@ -133,7 +133,7 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
     await trigger.click()
     await summary.click()
     await toggle.click()
-    await expect.poll(() => trigger.getAttribute('aria-label')).toBe('选择模型，当前 DeepSeek-V4.1-Flash，推理等级 High')
+    await expect.poll(() => trigger.getAttribute('aria-label')).toBe('Select model, current DeepSeek-V4.1-Flash, reasoning effort High')
     await trigger.click()
     await compareOrRefreshGolden(TEAM_EXPECTED,
       `## Enabled\n\n${enabled}\n${settings}\n\n## Long effort\n\n${longEffort}\n\n## Disabled\n\n${await trigger.ariaSnapshot()}`, MODE)
@@ -150,14 +150,14 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
     }
     const adapter = new CatalogAdapter()
     const unregister = scaffold.ctx.llm.registerAdapter([provider], adapter)
-    const trigger = page.getByRole('button', { name: /^选择模型/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     try {
       await trigger.click()
-      await page.getByRole('menuitem', { name: /^模型/ }).click()
+      await page.getByRole('menuitem', { name: /^Model\b/ }).click()
       await page.getByRole('menuitemradio', { name: 'Live model New', exact: true }).click()
       await expect.poll(() => trigger.textContent()).toContain('New Live model')
       await trigger.click()
-      await page.getByRole('menuitem', { name: /^模型/ }).click()
+      await page.getByRole('menuitem', { name: /^Model\b/ }).click()
       adapter.badge = { text: 'Updated', tone: 'success' }
       scaffold.ctx.emit('llm/models-updated', provider)
       await expect.poll(() => trigger.textContent()).toContain('Updated Live model')
@@ -174,17 +174,17 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
       await page.keyboard.press('Escape')
       await page.keyboard.press('Escape')
       await trigger.click()
-      await page.getByRole('menuitem', { name: /^模型/ }).click()
+      await page.getByRole('menuitem', { name: /^Model\b/ }).click()
       await page.getByRole('menuitemradio', { name: `${NAME} 1017`, exact: true }).click()
       unregister()
     }
   })
 
   it('ellipsizes long names while keeping badges visible in every placement and both theme palettes', async () => {
-    const trigger = page.getByRole('button', { name: /^选择模型/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     try {
       await trigger.click()
-      await page.getByRole('menuitem', { name: /^模型/ }).click()
+      await page.getByRole('menuitem', { name: /^Model\b/ }).click()
       await page.getByRole('menuitemradio', { name: `${LONG_NAME} Preview`, exact: true }).click()
       await expect.poll(() => trigger.textContent()).toBe(`Preview ${LONG_NAME}`)
       const triggerBadge = trigger.getByText('Preview', { exact: true })
@@ -196,9 +196,9 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
       expect(await triggerName.evaluate(node => node.scrollWidth > node.clientWidth && getComputedStyle(node).textOverflow === 'ellipsis')).toBe(true)
 
       await trigger.click()
-      await page.getByRole('menuitem', { name: /^智能体团队协作 / }).click()
-      await page.getByRole('switch', { name: '开启智能体团队协作' }).click()
-      await expect.poll(() => trigger.getAttribute('aria-label')).toBe(`选择模型，当前 ${LONG_NAME} · Team`)
+      await page.getByRole('menuitem', { name: /^Agent teamwork / }).click()
+      await page.getByRole('switch', { name: 'Enable agent teamwork' }).click()
+      await expect.poll(() => trigger.getAttribute('aria-label')).toBe(`Select model, current ${LONG_NAME} · Team`)
       await trigger.click()
       await page.locator('[data-model-menu]').waitFor({ state: 'hidden' })
       const teamIcon = trigger.locator('svg[data-icon="dsw-icon-agents-outline-regular"]:visible')
@@ -207,7 +207,7 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
       expect((await trigger.boundingBox())!.width).toBeLessThanOrEqual(360)
       expect(await triggerName.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true)
       const teamColor = await teamIcon.evaluate(node => getComputedStyle(node).color)
-      const sendColor = await page.getByRole('button', { name: '发送消息', exact: true })
+      const sendColor = await page.getByRole('button', { name: 'Send message', exact: true })
         .evaluate(node => getComputedStyle(node).backgroundColor)
       expect(teamColor).toBe(sendColor)
       const wideIconColors = await trigger.locator('svg[data-icon]:visible').evaluateAll(nodes =>
@@ -220,14 +220,14 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
       await expect.poll(() => compactIcon.count()).toBe(1)
       expect(await compactIcon.evaluate(node => getComputedStyle(node).color)).toBe(teamColor)
       await trigger.click()
-      const current = page.getByRole('menuitem', { name: /^模型/ })
+      const current = page.getByRole('menuitem', { name: /^Model\b/ })
       const rootBadgeBox = (await current.getByText('Preview', { exact: true }).boundingBox())!
       const rootBox = (await current.boundingBox())!
       expect(rootBadgeBox.x).toBeGreaterThanOrEqual(rootBox.x)
       expect(rootBadgeBox.x + rootBadgeBox.width).toBeLessThanOrEqual(rootBox.x + rootBox.width)
       expect(await current.getByText(LONG_NAME, { exact: true }).evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true)
       await current.click()
-      const menu = page.getByRole('menu', { name: '模型', exact: true })
+      const menu = page.getByRole('menu', { name: 'Model', exact: true })
       const option = menu.getByRole('menuitemradio', { name: `${LONG_NAME} Preview`, exact: true })
       const badge = option.getByText('Preview', { exact: true })
       const box = await badge.boundingBox()

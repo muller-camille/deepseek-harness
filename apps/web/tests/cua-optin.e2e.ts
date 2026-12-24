@@ -11,7 +11,7 @@ import type {} from '@deepseek-ai/dsh-agent-preset-registry'
 import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
 import { expect, it } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
-import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
+import { connectFreshWorkspace } from './support.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { stepToolNames } from '@deepseek-ai/dsh-tool-testkit'
@@ -55,15 +55,15 @@ it.skipIf(process.platform !== 'darwin').each([
     await scaffold.ctx.settings.update('ui-settings', { enabled: codingTools })
     const settingsPath = join(harnessHome, 'profiles/scaffold/cordis.patch.yml')
     browser = await chromium.launch()
-    const page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+    const page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: 'en-US' })
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
-    await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+    await connectFreshWorkspace(page, scaffold.workspaceCwd)
+    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
     const plugins = page.locator('[data-plugin-panel]')
     const card = plugins.locator('[data-mine-group="builtin"] [data-plugin-item="ui-cua"]')
     await card.waitFor()
     expect(await card.getByRole('switch').count()).toBe(0)
-    let toggle = plugins.locator('[data-plugin-item-detail="ui-cua"]').getByRole('switch', { name: '启用自动电脑操作', exact: true })
+    let toggle = plugins.locator('[data-plugin-item-detail="ui-cua"]').getByRole('switch', { name: 'Enable computer use', exact: true })
     const originalAgent = scaffold.ctx.agents.list()[0]!
     const ptcAgent = (await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('cua-existing-ptc'),
@@ -79,27 +79,26 @@ it.skipIf(process.platform !== 'darwin').each([
     expect(scaffold.ctx.get('computerUse')).toBeUndefined()
     const profileManifest = () => readProfileManifest('scaffold', join(scaffold.harnessHome, 'profiles/scaffold'))
     const initialManifest = profileManifest()
-    await card.getByRole('button', { name: '自动电脑操作', exact: true }).click()
+    await card.getByRole('button', { name: 'Computer use', exact: true }).click()
     const itemDetail = plugins.locator('[data-plugin-item-detail="ui-cua"]')
     await itemDetail.waitFor()
-    const detailToggle = itemDetail.getByRole('switch', { name: '启用自动电脑操作', exact: true })
-    expect(await detailToggle.textContent()).toContain('启用插件')
+    const detailToggle = itemDetail.getByRole('switch', { name: 'Enable computer use', exact: true })
+    expect(await detailToggle.textContent()).toContain('Enable')
     await card.hover()
     await toggle.click()
     await toggle.and(page.locator('[aria-checked="true"]')).waitFor()
-    const setup = page.getByRole('dialog', { name: '配置自动电脑操作', exact: true })
+    const setup = page.getByRole('dialog', { name: 'Set up computer use before use', exact: true })
     await setup.waitFor()
-    expect(await setup.getByText('“自动电脑操作”已开启，但暂时无法检查系统权限。请前往插件详情页查看详情并重试。', { exact: true }).count()).toBe(1)
+    expect(await setup.getByText('Computer use is enabled, but system permissions could not be checked. Open the plugin details to view the error and try again.', { exact: true }).count()).toBe(1)
     await compareOrRefreshGolden(fileURLToPath(new URL('./expected/cua-permissions/setup.expected.md', import.meta.url)),
       await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
-    expect(await setup.getByRole('group', { name: '新会话默认模式', exact: true }).count()).toBe(0)
+    expect(await setup.getByRole('group', { name: 'Default mode for new sessions', exact: true }).count()).toBe(0)
     expect(scaffold.ctx.agentPresets.defaultId).toBe(initialDefault)
     expect(profileManifest()).toEqual(initialManifest)
     const hero = itemDetail.locator(':scope > div').first()
-    expect(await hero.getByText('实验性', { exact: true }).count()).toBe(0)
-    expect(await hero.textContent()).not.toContain('将 PTC 模式改为可持久化')
-    expect(await hero.textContent()).not.toContain('请切换到 PTC 模式')
-    expect(await hero.textContent()).toContain('允许智能体直接操作电脑上的应用程序。')
+    expect(await hero.getByText('Experimental', { exact: true }).count()).toBe(0)
+    expect(await hero.textContent()).not.toContain('PTC')
+    expect(await hero.textContent()).toContain('Allow the agent to directly control applications on your computer.')
     expect(await hero.textContent()).not.toContain('helper')
     expect(await hero.textContent()).not.toContain('Swift')
     expect(scaffold.ctx.get('computerUse')).toBeDefined()
@@ -127,8 +126,8 @@ it.skipIf(process.platform !== 'darwin').each([
     expect(runtimeFiber() === originalRuntimeFiber).toBe(true)
     expect(scaffold.ctx.ptcRuntime.programFormat).toBe(script ? 'script' : 'function-body')
     await setup.waitFor()
-    expect(await setup.getByText('“自动电脑操作”已开启，但暂时无法检查系统权限。请前往插件详情页查看详情并重试。', { exact: true }).count()).toBe(1)
-    await setup.getByRole('button', { name: '稍后', exact: true }).click()
+    expect(await setup.getByText('Computer use is enabled, but system permissions could not be checked. Open the plugin details to view the error and try again.', { exact: true }).count()).toBe(1)
+    await setup.getByRole('button', { name: 'Later', exact: true }).click()
     await setup.waitFor({ state: 'hidden' })
     const saved = await readFile(settingsPath, 'utf8')
     expect(parseEntryYaml(saved)).toContainEqual(expect.objectContaining({ id: 'ui-cua', config: expect.objectContaining({ enabled: true }) as object }))
@@ -155,7 +154,7 @@ it.skipIf(process.platform !== 'darwin').each([
     expect(scaffold.ctx.agentPresets.composedPreset(fresh.ctx)).toBe('ptc')
     expect((await reachable(scaffold, fresh)).includes('cua')).toBe(true)
     const detail = itemDetail.locator('[data-detail-document]')
-    const preview = detail.getByRole('img', { name: '允许智能体直接操作电脑上的应用程序。' })
+    const preview = detail.getByRole('img', { name: 'Allow the agent to directly control applications on your computer.' })
     await preview.waitFor()
     const stage = preview.locator('..')
     const corners = await stage.evaluate((element) => {
@@ -164,14 +163,14 @@ it.skipIf(process.platform !== 'darwin').each([
     })
     expect(corners.radius).toBe(corners.expected)
     const guidance = plugins.locator('[data-cua-guidance]')
-    await guidance.getByText(/请确保目标应用允许自动化操作，并注意操作风险/).waitFor()
+    await guidance.getByText(/Make sure the app allows automation, and use caution/).waitFor()
     expect(await guidance.textContent()).not.toContain('helperPath')
     expect(await detail.textContent()).not.toContain('PTC')
     toggle = detailToggle
-    expect(await toggle.textContent()).toContain('停用插件')
+    expect(await toggle.textContent()).toContain('Disable')
     const panel = page.locator('[data-cua-settings]')
     await expect.poll(() => panel.getAttribute('aria-busy')).toBe('false')
-    for (const title of ['新会话默认模式', 'PTC 执行方式']) {
+    for (const title of ['Default mode for new sessions', 'PTC execution mode']) {
       expect(await panel.getByText(title, { exact: true }).count()).toBe(0)
     }
     if (!codingTools) {
@@ -227,11 +226,11 @@ it.skipIf(process.platform !== 'darwin').each([
     await toggle.click()
     await toggle.and(page.locator('[aria-checked="true"]')).waitFor({ state: 'visible' })
     await setup.waitFor()
-    expect(await setup.getByText('“自动电脑操作”已开启，但暂时无法检查系统权限。请前往插件详情页查看详情并重试。', { exact: true }).count()).toBe(1)
+    expect(await setup.getByText('Computer use is enabled, but system permissions could not be checked. Open the plugin details to view the error and try again.', { exact: true }).count()).toBe(1)
     expect(scaffold.ctx.agentPresets.defaultId).toBe(initialDefault)
-    await setup.getByRole('button', { name: '前往设置', exact: true }).click()
+    await setup.getByRole('button', { name: 'Open settings', exact: true }).click()
     await setup.waitFor({ state: 'hidden' })
-    await page.getByRole('region', { name: '系统权限', exact: true }).getByRole('alert').waitFor()
+    await page.getByRole('region', { name: 'System permissions', exact: true }).getByRole('alert').waitFor()
     expect(await readFile(settingsPath, 'utf8')).toBe(saved)
     expect(scaffold.ctx.settings.describe().find(row => row.ns === 'ui-settings')?.value).toMatchObject({ enabled: codingTools })
     expect(scaffold.ctx.agentPresets.defaultId).toBe(initialDefault)

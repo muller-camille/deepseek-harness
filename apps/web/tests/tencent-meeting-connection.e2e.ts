@@ -8,7 +8,7 @@ import type { Browser, BrowserContext, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
+import { saveFailureShot } from './support.ts'
 
 const TENCENT_MEETING_DIR = fileURLToPath(new URL('../../../packages/connector/tencent-meeting', import.meta.url))
 const AUTH_PAGE = 'https://meeting.tencent.com/marketplace/tencentmeeting-cli-auth.html'
@@ -76,7 +76,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Tencent Meeting plugin a
       profile: { packages: [{ dir: TENCENT_MEETING_DIR, enabled: true }] },
     })
     browser = await chromium.launch()
-    context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+    context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: 'en-US' })
     await context.route(url => url.href.startsWith(AUTH_PAGE), async (route) => {
       await writeFile(join(binDir, 'auth-visited'), '')
       await route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>Tencent Meeting</title><p>Tencent Meeting stand-in page</p>' })
@@ -95,17 +95,17 @@ describe.skipIf(process.platform === 'win32')('web e2e: Tencent Meeting plugin a
 
   it('reports a failed sign-in without its output, signs in, and signs out after confirmation', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-tencent-meeting-connection'))
-    await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
     const panel = page.locator('[data-plugin-panel]')
-    await panel.getByRole('button', { name: '腾讯会议', exact: true }).click({ timeout: 20_000 })
+    await panel.getByRole('button', { name: 'Tencent Meeting', exact: true }).click({ timeout: 20_000 })
     const section = panel.locator('[data-connector-account-key="@deepseek-ai/dsh-tencent-meeting"]')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
-    expect(await panel.locator('[data-plugin-detail]').getByText('未连接', { exact: true }).count()).toBe(2)
+    expect(await panel.locator('[data-plugin-detail]').getByText('Not connected', { exact: true }).count()).toBe(2)
 
     const opened: Page[] = []
     context.on('page', (popup) => { opened.push(popup) })
     await writeFile(join(binDir, 'login-fails'), '')
-    await section.getByRole('button', { name: '连接腾讯会议', exact: true }).click()
+    await section.getByRole('button', { name: 'Connect Tencent Meeting', exact: true }).click()
     await section.getByRole('alert').waitFor({ timeout: 20_000 })
     expect(await section.getAttribute('data-connector-account')).toBe('disconnected')
     expect(await section.getByRole('alert').innerText()).toContain('auth-login · exit 1')
@@ -113,16 +113,16 @@ describe.skipIf(process.platform === 'win32')('web e2e: Tencent Meeting plugin a
 
     await rm(join(binDir, 'login-fails'))
     await rm(join(binDir, 'auth-visited'))
-    await section.getByRole('button', { name: '连接腾讯会议', exact: true }).click()
+    await section.getByRole('button', { name: 'Connect Tencent Meeting', exact: true }).click()
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connected')
     expect(opened.map(popup => popup.url())).toEqual([authUrl(1), authUrl(2)])
-    await section.getByText('已登录为 测试用户。可以在对话中直接请 Agent 使用腾讯会议。', { exact: true }).waitFor({ timeout: 10_000 })
-    await page.getByText('腾讯会议已连接', { exact: true }).waitFor({ timeout: 10_000 })
+    await section.getByText('Signed in as 测试用户. Ask the agent to use Tencent Meeting directly in a conversation.', { exact: true }).waitFor({ timeout: 10_000 })
+    await page.getByText('Tencent Meeting connected', { exact: true }).waitFor({ timeout: 10_000 })
 
-    await section.getByRole('button', { name: '退出登录', exact: true }).click()
-    await page.getByRole('dialog').getByRole('button', { name: '退出登录', exact: true }).click()
+    await section.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click()
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
-    await page.getByText('已退出腾讯会议登录', { exact: true }).waitFor({ timeout: 10_000 })
+    await page.getByText('Signed out of Tencent Meeting', { exact: true }).waitFor({ timeout: 10_000 })
     expect(tripwire.pageErrors).toEqual([])
   })
 })

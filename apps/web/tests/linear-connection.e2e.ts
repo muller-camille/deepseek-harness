@@ -12,7 +12,7 @@ import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import { startLinearOAuthFixture, type LinearOAuthFixture } from './linear-oauth-fixture.ts'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
+import { saveFailureShot } from './support.ts'
 
 const LINEAR_DIR = fileURLToPath(new URL('../../../packages/connector/linear', import.meta.url))
 
@@ -35,7 +35,7 @@ describe('web e2e: Linear plugin connection', () => {
       profile: { packages: [{ dir: LINEAR_DIR, enabled: true }] },
     })
     browser = await chromium.launch()
-    context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+    context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: 'en-US' })
     page = await context.newPage()
     tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
@@ -51,25 +51,25 @@ describe('web e2e: Linear plugin connection', () => {
 
   it('connects the account from the plugin page and signs out after confirmation', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-linear-connection'))
-    await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
     const panel = page.locator('[data-plugin-panel]')
     await panel.getByRole('button', { name: 'Linear', exact: true }).click({ timeout: 20_000 })
     const section = panel.locator('[data-connector-account]')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
-    expect(await panel.locator('[data-plugin-detail]').getByText('未连接', { exact: true }).count()).toBe(2)
+    expect(await panel.locator('[data-plugin-detail]').getByText('Not connected', { exact: true }).count()).toBe(2)
 
     const opened = context.waitForEvent('page')
-    await section.getByRole('button', { name: '连接 Linear', exact: true }).click()
+    await section.getByRole('button', { name: 'Connect Linear', exact: true }).click()
     const authorization = await opened
     await expect.poll(async () => await authorization.locator('body').textContent(), { timeout: 20_000 })
-      .toContain('已收到授权。可以关闭此页，回到 DSH 查看连接结果。')
+      .toContain('Authorization received. You can close this page and check the connection in DSH.')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connected')
-    await page.getByText('Linear 已连接', { exact: true }).waitFor({ timeout: 10_000 })
+    await page.getByText('Linear connected', { exact: true }).waitFor({ timeout: 10_000 })
     expect(fixture.authorizations()).toBe(1)
     await authorization.close()
 
-    await section.getByRole('button', { name: '退出登录', exact: true }).click()
-    await page.getByRole('dialog', { name: '退出 Linear 登录？' }).getByRole('button', { name: '退出登录', exact: true }).click()
+    await section.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Sign out of Linear?' }).getByRole('button', { name: 'Sign out', exact: true }).click()
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
     expect(tripwire.pageErrors).toEqual([])
     expect(fixture.failures()).toEqual([])

@@ -8,7 +8,7 @@ import type { Browser, BrowserContext, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
+import { saveFailureShot } from './support.ts'
 
 const WECOM_DIR = fileURLToPath(new URL('../../../packages/connector/wecom', import.meta.url))
 const QR_PAGE = 'https://work.weixin.qq.com/ai/qc/gen'
@@ -67,7 +67,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: WeCom plugin authorizati
       profile: { packages: [{ dir: WECOM_DIR, enabled: true }] },
     })
     browser = await chromium.launch()
-    context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+    context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: 'en-US' })
     await context.route(url => url.href.startsWith(QR_PAGE), async (route) => {
       await writeFile(join(binDir, 'qr-visited'), '')
       await route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>WeCom</title><p>WeCom stand-in page</p>' })
@@ -86,17 +86,17 @@ describe.skipIf(process.platform === 'win32')('web e2e: WeCom plugin authorizati
 
   it('reports a failed QR-code authorization without its output, connects, and changes the bot after confirmation', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-wecom-connection'))
-    await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
     const panel = page.locator('[data-plugin-panel]')
-    await panel.getByRole('button', { name: '企业微信', exact: true }).click({ timeout: 20_000 })
+    await panel.getByRole('button', { name: 'WeCom', exact: true }).click({ timeout: 20_000 })
     const section = panel.locator('[data-connector-account-key="@deepseek-ai/dsh-wecom"]')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
-    expect(await panel.locator('[data-plugin-detail]').getByText('未授权', { exact: true }).count()).toBe(2)
+    expect(await panel.locator('[data-plugin-detail]').getByText('Not authorized', { exact: true }).count()).toBe(2)
 
     const opened: Page[] = []
     context.on('page', (popup) => { opened.push(popup) })
     await writeFile(join(binDir, 'init-fails'), '')
-    await section.getByRole('button', { name: '连接企业微信', exact: true }).click()
+    await section.getByRole('button', { name: 'Connect WeCom', exact: true }).click()
     await section.getByRole('alert').waitFor({ timeout: 20_000 })
     expect(await section.getAttribute('data-connector-account')).toBe('disconnected')
     expect(await section.getByRole('alert').innerText()).toContain('auth-init · exit 4')
@@ -104,18 +104,18 @@ describe.skipIf(process.platform === 'win32')('web e2e: WeCom plugin authorizati
 
     await rm(join(binDir, 'init-fails'))
     await rm(join(binDir, 'qr-visited'))
-    await section.getByRole('button', { name: '连接企业微信', exact: true }).click()
+    await section.getByRole('button', { name: 'Connect WeCom', exact: true }).click()
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connected')
     expect(opened.map(popup => popup.url())).toEqual([qrUrl(1), qrUrl(2)])
-    await section.getByText('可以在对话中直接请 Agent 使用企业微信。', { exact: true }).waitFor({ timeout: 10_000 })
-    await page.getByText('企业微信已授权', { exact: true }).waitFor({ timeout: 10_000 })
-    await section.getByText('已绑定机器人：bot-e2e-1', { exact: true }).waitFor({ timeout: 10_000 })
+    await section.getByText('Ask the agent to use WeCom directly in a conversation.', { exact: true }).waitFor({ timeout: 10_000 })
+    await page.getByText('WeCom authorized', { exact: true }).waitFor({ timeout: 10_000 })
+    await section.getByText('Bound bot: bot-e2e-1', { exact: true }).waitFor({ timeout: 10_000 })
 
     // Changing the bot asks first, then runs the same QR-code binding; the stand-in reports the next bot afterwards.
     await rm(join(binDir, 'qr-visited'))
-    await section.getByRole('button', { name: '更换机器人', exact: true }).click()
-    await page.getByRole('dialog', { name: '更换机器人？' }).getByRole('button', { name: '更换机器人', exact: true }).click()
-    await section.getByText('已绑定机器人：bot-e2e-2', { exact: true }).waitFor({ timeout: 20_000 })
+    await section.getByRole('button', { name: 'Change bot', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Change the bot?' }).getByRole('button', { name: 'Change bot', exact: true }).click()
+    await section.getByText('Bound bot: bot-e2e-2', { exact: true }).waitFor({ timeout: 20_000 })
     expect(await section.getAttribute('data-connector-account')).toBe('connected')
     expect(opened.map(popup => popup.url())).toEqual([qrUrl(1), qrUrl(2), qrUrl(3)])
     expect(tripwire.pageErrors).toEqual([])

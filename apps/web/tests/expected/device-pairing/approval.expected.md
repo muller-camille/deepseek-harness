@@ -1,10 +1,10 @@
-- region "配对申请":
-  - heading "配对申请" [level=3]
-  - paragraph: 在另一台设备上打开此应用并申请配对，核对两端配对码后再批准
+- region "Pairing requests":
+  - heading "Pairing requests" [level=3]
+  - paragraph: Open this app on the other device and request pairing. Compare the codes before approving.
   - note:
-    - paragraph: 批准后，该浏览器将获得此应用的完整访问权限，也可以批准其他设备
-  - text: 配对码
+    - paragraph: Approval gives that browser full access to this app, including approving other devices.
+  - text: Pairing code
   - code: {{pairing-code}}
-  - paragraph: 来源 IP 127.0.0.1
-  - button "批准"
-  - button "拒绝"
+  - paragraph: Source IP 127.0.0.1
+  - button "Approve"
+  - button "Deny"

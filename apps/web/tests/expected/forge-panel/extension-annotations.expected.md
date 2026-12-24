@@ -1,121 +1,121 @@
-- img "变更请求状态：需要处理"
+- 'img "Change request state: Needs attention"'
 - text: "Add the pull request panel #7"
-- button "状态"
-- button "查看的提交：全部提交": 全部提交
-- button "提交评审"
-- button "在 GitHub 中打开"
-- radiogroup "分层透镜":
-  - radio "全部 6" [checked]
-  - radio "接口 1"
-  - radio "实现 2"
-  - radio "测试 3"
-- button "全部 6 个文件"
-- switch "隐藏测试文件"
-- button "筛选透镜": 透镜
-- button "笔记 2" [pressed]
-- progressbar "已审阅的文件": 已审阅 0 / 6
+- button "Status"
+- 'button "Commits shown: All commits"': All commits
+- button "Submit review"
+- button "Open on GitHub"
+- radiogroup "Review layer":
+  - radio "All 6" [checked]
+  - radio "Interface 1"
+  - radio "Implementation 2"
+  - radio "Tests 3"
+- button "All 6 files"
+- switch "Hide test files"
+- button "Filter lens": Lens
+- button "Notes 2" [pressed]
+- progressbar "Viewed files": 0 / 6 viewed
 - text: +8 −2
-- button "刷新变更"
-- button "全部折叠"
-- button "左右对比" [pressed]
-- button "自动换行" [pressed]
-- button "将文件树移到右侧" [expanded]
-- region "全部 6 个文件":
-  - button "收起 panel.md" [expanded]
-  - text: docs/panel.md 新文件 +2 −0
-  - checkbox "将 panel.md 标记为已审阅"
-  - button "panel.md 的更多操作"
-  - strong: 笔记
-  - text: 已看过此文件
-  - button "移除"
-  - button "选择第 R1 行": "1"
+- button "Refresh changes"
+- button "Collapse all files"
+- button "Side by side" [pressed]
+- button "Wrap lines" [pressed]
+- button "Move file tree to the right" [expanded]
+- region "All 6 files":
+  - button "Collapse panel.md" [expanded]
+  - text: docs/panel.md New file +2 −0
+  - checkbox "Mark panel.md as viewed"
+  - button "More actions for panel.md"
+  - strong: Note
+  - text: Looked at this file
+  - button "Remove"
+  - button "Select line R1": "1"
   - text: "+ # Panel"
-  - button "选择第 R2 行": "2"
+  - button "Select line R2": "2"
   - text: + Shows the change requests of a Session.
-  - button "收起 schema.json" [expanded]
-  - text: docs/schema.json 新文件 +1 −0
-  - checkbox "将 schema.json 标记为已审阅"
-  - button "schema.json 的更多操作"
-  - button "选择第 R1 行": "1"
+  - button "Collapse schema.json" [expanded]
+  - text: docs/schema.json New file +1 −0
+  - checkbox "Mark schema.json as viewed"
+  - button "More actions for schema.json"
+  - button "Select line R1": "1"
   - text: "+ { \"type\": \"object\" }"
-  - button "收起 zh.json" [expanded]
-  - text: locale/zh.json 新文件 +1 −0
-  - checkbox "将 zh.json 标记为已审阅"
-  - button "zh.json 的更多操作"
-  - button "选择第 R1 行": "1"
+  - button "Collapse zh.json" [expanded]
+  - text: locale/zh.json New file +1 −0
+  - checkbox "Mark zh.json as viewed"
+  - button "More actions for zh.json"
+  - button "Select line R1": "1"
   - text: "+ { \"title\": \"面板\" }"
-  - button "收起 panel.spec.ts" [expanded]
-  - text: src/panel.spec.ts 新文件 +1 −0
-  - checkbox "将 panel.spec.ts 标记为已审阅"
-  - button "panel.spec.ts 的更多操作"
-  - button "选择第 R1 行": "1"
+  - button "Collapse panel.spec.ts" [expanded]
+  - text: src/panel.spec.ts New file +1 −0
+  - checkbox "Mark panel.spec.ts as viewed"
+  - button "More actions for panel.spec.ts"
+  - button "Select line R1": "1"
   - text: "+ it('shows the panel', () => {})"
-  - button "收起 panel.ts" [expanded]
+  - button "Collapse panel.ts" [expanded]
   - text: src/panel.ts +2 −2
-  - checkbox "将 panel.ts 标记为已审阅"
-  - button "panel.ts 的更多操作"
-  - button "选择第 L1 行": "1"
+  - checkbox "Mark panel.ts as viewed"
+  - button "More actions for panel.ts"
+  - button "Select line L1": "1"
   - text: export const n1 = 1
-  - button "选择第 R1 行": "1"
+  - button "Select line R1": "1"
   - text: export const n1 = 1
-  - button "选择第 L2 行": "2"
+  - button "Select line L2": "2"
   - text: export const n2 = 2
-  - button "选择第 R2 行": "2"
+  - button "Select line R2": "2"
   - text: export const n2 = 'two'
-  - strong: 笔记
+  - strong: Note
   - text: Check the quoted value
-  - button "移除"
-  - button "选择第 L3 行": "3"
+  - button "Remove"
+  - button "Select line L3": "3"
   - text: export const n3 = 3
-  - button "选择第 R3 行": "3"
+  - button "Select line R3": "3"
   - text: export const n3 = 3
-  - button "选择第 L4 行": "4"
+  - button "Select line L4": "4"
   - text: export const n4 = 4
-  - button "选择第 R4 行": "4"
+  - button "Select line R4": "4"
   - text: export const n4 = 4
-  - button "选择第 L5 行": "5"
+  - button "Select line L5": "5"
   - text: export const n5 = 5
-  - button "选择第 R5 行": "5"
+  - button "Select line R5": "5"
   - text: export const n5 = 5
-  - button "6 行未变更"
-  - button "选择第 L12 行": "12"
+  - button "6 unchanged lines"
+  - button "Select line L12": "12"
   - text: export const n12 = 12
-  - button "选择第 R12 行": "12"
+  - button "Select line R12": "12"
   - text: export const n12 = 12
-  - button "选择第 L13 行": "13"
+  - button "Select line L13": "13"
   - text: export const n13 = 13
-  - button "选择第 R13 行": "13"
+  - button "Select line R13": "13"
   - text: export const n13 = 13
-  - button "选择第 L14 行": "14"
+  - button "Select line L14": "14"
   - text: export const n14 = 14
-  - button "选择第 R14 行": "14"
+  - button "Select line R14": "14"
   - text: export const n14 = 14
-  - button "选择第 L15 行": "15"
+  - button "Select line L15": "15"
   - text: export const n15 = 15
-  - button "选择第 R15 行": "15"
+  - button "Select line R15": "15"
   - text: export const n15 = 'fifteen'
-  - button "选择第 L16 行": "16"
+  - button "Select line L16": "16"
   - text: export const n16 = 16
-  - button "选择第 R16 行": "16"
+  - button "Select line R16": "16"
   - text: export const n16 = 16
-  - button "选择第 L17 行": "17"
+  - button "Select line L17": "17"
   - text: export const n17 = 17
-  - button "选择第 R17 行": "17"
+  - button "Select line R17": "17"
   - text: export const n17 = 17
-  - button "选择第 L18 行": "18"
+  - button "Select line L18": "18"
   - text: export const n18 = 18
-  - button "选择第 R18 行": "18"
+  - button "Select line R18": "18"
   - text: export const n18 = 18
-  - button "其余未变更的行"
-  - button "收起 package.json" [expanded]
-  - text: package.json 新文件 +1 −0
-  - checkbox "将 package.json 标记为已审阅"
-  - button "package.json 的更多操作"
-  - button "选择第 R1 行": "1"
+  - button "Remaining unchanged lines"
+  - button "Collapse package.json" [expanded]
+  - text: package.json New file +1 −0
+  - checkbox "Mark package.json as viewed"
+  - button "More actions for package.json"
+  - button "Select line R1": "1"
   - text: "+ { \"name\": \"demo\" }"
-- separator "调整文件树宽度"
-- navigation "全部 6 个文件":
-  - textbox "筛选文件…"
+- separator "Resize file tree"
+- navigation "All 6 files":
+  - textbox "Filter files…"
   - button "docs" [expanded]
   - button "docs/panel.md": panel.md +2 −0
   - button "docs/schema.json": schema.json +1 −0

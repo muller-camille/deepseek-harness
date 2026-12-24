@@ -9,7 +9,7 @@ import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode,
 } from './scaffold.ts'
 import { launchRemoteConnectionFixture } from './remote-connection-fixture.ts'
-import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
+import { openSettings } from './support.ts'
 
 const spoofedSourceIp = '198.51.100.42'
 const spoofedSourceHeaders = {
@@ -20,7 +20,7 @@ const spoofedSourceHeaders = {
 
 async function expectObservedSource(requests: Locator, authority: string): Promise<void> {
   const content = await requests.innerText()
-  expect(content).toContain('来源 IP')
+  expect(content).toContain('Source IP')
   expect(content).toContain('127.0.0.1')
   expect(content).not.toContain(authority)
   expect(content).not.toContain(spoofedSourceIp)
@@ -88,8 +88,8 @@ async function decideWithDelayedList(page: Page, requests: Locator, code: string
     expect(staleRead?.response).toMatchObject({ result: {
       ok: true, value: { requests: [{ code: code.replace(' ', '') }] },
     } })
-    await requests.getByRole('button', { name: decision === 'allow' ? '批准' : '拒绝', exact: true }).click()
-    const notice = page.getByRole('alert').filter({ hasText: decision === 'allow' ? '已批准申请' : '已拒绝申请' })
+    await requests.getByRole('button', { name: decision === 'allow' ? 'Approve' : 'Deny', exact: true }).click()
+    const notice = page.getByRole('alert').filter({ hasText: decision === 'allow' ? 'Request approved' : 'Request denied' })
     await notice.waitFor()
     expect(await requests.getByText(code, { exact: true }).count()).toBe(0)
     const snapshot = (await Promise.all([requests.ariaSnapshot(), notice.ariaSnapshot()])).join('\n')
@@ -114,21 +114,21 @@ it('lets a paired mobile browser approve another device and keeps denied or canc
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
   try {
-    const owner = await browser.newPage({ locale: ZH_BROWSER_LOCALE, viewport: { width: 1440, height: 1000 } })
+    const owner = await browser.newPage({ locale: 'en-US', viewport: { width: 1440, height: 1000 } })
     await owner.goto(scaffold.authenticatedUrl)
     await owner.waitForFunction(() => '__DSH_BOOT__' in window)
     expect((await owner.context().cookies()).some(cookie => cookie.name.startsWith('dsh-auth-') && cookie.httpOnly)).toBe(true)
-    await openSettings(owner, 'zh')
-    const navigation = owner.getByRole('dialog', { name: '设置', exact: true })
-      .getByRole('button', { name: '远程连接', exact: true })
+    await openSettings(owner)
+    const navigation = owner.getByRole('dialog', { name: 'Settings', exact: true })
+      .getByRole('button', { name: 'Remote connection', exact: true })
     await expect.poll(() => navigation.count()).toBe(1)
     await navigation.click()
-    const approvals = owner.getByRole('region', { name: '远程连接', exact: true })
-      .getByRole('region', { name: '配对申请', exact: true })
+    const approvals = owner.getByRole('region', { name: 'Remote connection', exact: true })
+      .getByRole('region', { name: 'Pairing requests', exact: true })
     await approvals.waitFor()
 
     const applicant = await browser.newPage({
-      locale: ZH_BROWSER_LOCALE, viewport: { width: 390, height: 844 },
+      locale: 'en-US', viewport: { width: 390, height: 844 },
       extraHTTPHeaders: spoofedSourceHeaders,
     })
     const errors: string[] = []
@@ -148,7 +148,7 @@ it('lets a paired mobile browser approve another device and keeps denied or canc
     await expect.poll(() => countdown.innerText()).not.toBe(initialCountdown)
     const [replacementResponse] = await Promise.all([
       applicant.waitForResponse(response => new URL(response.url()).pathname.endsWith('/pairing/request')),
-      applicant.getByRole('button', { name: '重新申请', exact: true }).click(),
+      applicant.getByRole('button', { name: 'Request again', exact: true }).click(),
     ])
     await expect.poll(() => applicant.locator('#auth-pair-code').innerText()).not.toBe(previousCode)
     await applicant.locator('#auth-pair-panel[data-state="waiting"]').waitFor()
@@ -200,18 +200,18 @@ it('lets a paired mobile browser approve another device and keeps denied or canc
     expect((await applicant.reload())?.status()).toBe(200)
     await applicant.waitForFunction(() => '__DSH_BOOT__' in window)
 
-    await openSettings(applicant, 'zh')
-    await applicant.getByRole('dialog', { name: '设置', exact: true })
-      .getByRole('button', { name: '远程连接', exact: true }).click()
-    const mobileSection = applicant.getByRole('region', { name: '远程连接', exact: true })
-    const mobileApprovals = mobileSection.getByRole('region', { name: '配对申请', exact: true })
+    await openSettings(applicant)
+    await applicant.getByRole('dialog', { name: 'Settings', exact: true })
+      .getByRole('button', { name: 'Remote connection', exact: true }).click()
+    const mobileSection = applicant.getByRole('region', { name: 'Remote connection', exact: true })
+    const mobileApprovals = mobileSection.getByRole('region', { name: 'Pairing requests', exact: true })
     await mobileApprovals.waitFor()
-    expect(await mobileSection.getByRole('img', { name: '一次性登录二维码', exact: true }).count()).toBe(0)
+    expect(await mobileSection.getByRole('img', { name: 'One-time login QR code', exact: true }).count()).toBe(0)
 
-    const third = await browser.newPage({ locale: ZH_BROWSER_LOCALE, viewport: { width: 390, height: 844 } })
+    const third = await browser.newPage({ locale: 'en-US', viewport: { width: 390, height: 844 } })
     third.on('pageerror', error => errors.push(error.message))
     expect((await third.goto(scaffold.baseUrl))?.status()).toBe(401)
-    await third.getByRole('button', { name: '申请配对', exact: true }).click()
+    await third.getByRole('button', { name: 'Request to pair', exact: true }).click()
     await third.locator('#auth-pair-code').waitFor()
     const thirdCode = await third.locator('#auth-pair-code').innerText()
     await mobileApprovals.getByText(thirdCode, { exact: true }).waitFor()
@@ -229,7 +229,7 @@ it('lets a paired mobile browser approve another device and keeps denied or canc
       await applicant.screenshot({ path: join(screenshotDirectory, 'pairing-dark.png'), fullPage: true })
       await applicant.emulateMedia({ colorScheme: null })
     }
-    await mobileApprovals.getByRole('button', { name: '批准', exact: true }).click()
+    await mobileApprovals.getByRole('button', { name: 'Approve', exact: true }).click()
     await third.waitForFunction(() => '__DSH_BOOT__' in window)
     expect(third.url()).toBe(scaffold.baseUrl)
     expect((await third.context().cookies()).some(cookie => cookie.name.startsWith('dsh-remote-') && cookie.httpOnly)).toBe(true)
@@ -239,7 +239,7 @@ it('lets a paired mobile browser approve another device and keeps denied or canc
     expect(await third.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     expect(errors).toEqual([])
 
-    const denied = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const denied = await browser.newPage({ locale: 'en-US' })
     expect((await denied.goto(scaffold.baseUrl))?.status()).toBe(401)
     await denied.locator('#auth-pair-request').click()
     await denied.locator('#auth-pair-code').waitFor()
@@ -254,23 +254,23 @@ it('lets a paired mobile browser approve another device and keeps denied or canc
     expect(await denied.evaluate(() => '__DSH_BOOT__' in window)).toBe(false)
     expect((await denied.context().cookies()).filter(cookie => /^dsh-(?:auth|remote)-/u.test(cookie.name))).toEqual([])
 
-    await denied.getByRole('button', { name: '重新申请', exact: true }).click()
+    await denied.getByRole('button', { name: 'Request again', exact: true }).click()
     await denied.locator('#auth-pair-panel[data-state="waiting"]').waitFor()
     const cancelledCode = await denied.locator('#auth-pair-code').innerText()
     await approvals.getByText(cancelledCode, { exact: true }).waitFor()
     await denied.locator('#auth-pair-cancel').click()
-    await denied.getByRole('button', { name: '申请配对', exact: true }).waitFor()
+    await denied.getByRole('button', { name: 'Request to pair', exact: true }).waitFor()
     expect(await denied.locator('#auth-pair-panel').isHidden()).toBe(true)
     await approvals.getByText(cancelledCode, { exact: true }).waitFor({ state: 'detached' })
     expect((await denied.context().cookies()).filter(cookie => /^dsh-(?:auth|remote)-/u.test(cookie.name))).toEqual([])
     expect((await denied.reload())?.status()).toBe(401)
 
     for (const decision of ['allow', 'deny'] as const) {
-      const unconfirmed = await browser.newPage({ locale: ZH_BROWSER_LOCALE, viewport: { width: 390, height: 844 } })
+      const unconfirmed = await browser.newPage({ locale: 'en-US', viewport: { width: 390, height: 844 } })
       unconfirmed.on('pageerror', error => errors.push(error.message))
       expect((await unconfirmed.goto(scaffold.baseUrl))?.status()).toBe(401)
       const creation = unconfirmed.waitForResponse(response => new URL(response.url()).pathname.endsWith('/pairing/request') && response.status() === 200)
-      await unconfirmed.getByRole('button', { name: '申请配对', exact: true }).click()
+      await unconfirmed.getByRole('button', { name: 'Request to pair', exact: true }).click()
       await unconfirmed.locator('#auth-pair-code').waitFor()
       const unconfirmedCode = await unconfirmed.locator('#auth-pair-code').innerText()
       const created = await creation
@@ -308,13 +308,13 @@ it('lets a paired mobile browser approve another device and keeps denied or canc
         }
       })
       try {
-        await approvals.getByRole('button', { name: decision === 'allow' ? '批准' : '拒绝', exact: true }).click()
+        await approvals.getByRole('button', { name: decision === 'allow' ? 'Approve' : 'Deny', exact: true }).click()
         await decisionDropped.promise
         expect(routeErrors).toEqual([])
         expect(committedResponse).toMatchObject({ result: { ok: true, value: decision === 'allow' ? 'approved' : 'denied' } })
-        await owner.getByRole('alert').filter({ hasText: '无法确认审批结果，请刷新列表后再试' }).waitFor()
-        expect(await owner.getByRole('alert').filter({ hasText: '已批准申请' }).count()).toBe(0)
-        expect(await owner.getByRole('alert').filter({ hasText: '已拒绝申请' }).count()).toBe(0)
+        await owner.getByRole('alert').filter({ hasText: 'Could not confirm your decision. Refresh the list before trying again.' }).waitFor()
+        expect(await owner.getByRole('alert').filter({ hasText: 'Request approved' }).count()).toBe(0)
+        expect(await owner.getByRole('alert').filter({ hasText: 'Request denied' }).count()).toBe(0)
         if (decision === 'allow') {
           await unconfirmed.waitForFunction(() => '__DSH_BOOT__' in window)
           expect(unconfirmed.url()).toBe(scaffold.baseUrl)
@@ -347,31 +347,31 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
     args: ['--host-resolver-rules=MAP qr-login.test 127.0.0.1'],
   })
   try {
-    const owner = await browser.newPage({ locale: ZH_BROWSER_LOCALE, viewport: { width: 1440, height: 1000 } })
+    const owner = await browser.newPage({ locale: 'en-US', viewport: { width: 1440, height: 1000 } })
     await owner.goto(fixture.authenticatedUrl)
-    await openSettings(owner, 'zh')
-    const navigation = owner.getByRole('dialog', { name: '设置', exact: true })
-      .getByRole('button', { name: '远程连接', exact: true })
+    await openSettings(owner)
+    const navigation = owner.getByRole('dialog', { name: 'Settings', exact: true })
+      .getByRole('button', { name: 'Remote connection', exact: true })
     await expect.poll(() => navigation.count()).toBe(1)
     await navigation.click()
-    const section = owner.getByRole('region', { name: '远程连接', exact: true })
-    const loginLink = section.getByRole('region', { name: '访问地址', exact: true }).locator('code')
+    const section = owner.getByRole('region', { name: 'Remote connection', exact: true })
+    const loginLink = section.getByRole('region', { name: 'Access address', exact: true }).locator('code')
     await expect.poll(() => loginLink.innerText()).toBe(fixture.authenticatedUrl)
-    const approvals = section.getByRole('region', { name: '配对申请', exact: true })
+    const approvals = section.getByRole('region', { name: 'Pairing requests', exact: true })
     await approvals.waitFor()
     const created = owner.waitForResponse(response => new URL(response.url()).pathname === '/api/remoteConnection/create')
-    await section.getByRole('button', { name: '生成二维码', exact: true }).click()
+    await section.getByRole('button', { name: 'Create QR code', exact: true }).click()
     const invitation = await (await created).json() as { result: { ok: boolean; value: { url: string } } }
     expect(invitation.result.ok).toBe(true)
-    const qr = section.getByRole('img', { name: '一次性登录二维码', exact: true })
+    const qr = section.getByRole('img', { name: 'One-time login QR code', exact: true })
     await qr.waitFor()
     const qrMarkup = await qr.innerHTML()
 
     const applicant = await browser.newPage({
-      locale: ZH_BROWSER_LOCALE, viewport: { width: 390, height: 844 }, extraHTTPHeaders: spoofedSourceHeaders,
+      locale: 'en-US', viewport: { width: 390, height: 844 }, extraHTTPHeaders: spoofedSourceHeaders,
     })
     expect((await applicant.goto(fixture.url))?.status()).toBe(401)
-    await applicant.getByRole('button', { name: '申请配对', exact: true }).click()
+    await applicant.getByRole('button', { name: 'Request to pair', exact: true }).click()
     await applicant.locator('#auth-pair-code').waitFor()
     const previousCode = await applicant.locator('#auth-pair-code').innerText()
     await approvals.getByText(previousCode, { exact: true }).waitFor()
@@ -386,7 +386,7 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
     expect(await approvals.getByText(previousCode, { exact: true }).count()).toBe(0)
     expect(await approvals.getByRole('note').count()).toBe(0)
     expect(await approvals.getByRole('status').count()).toBe(0)
-    const retry = approvals.getByRole('button', { name: '重试', exact: true })
+    const retry = approvals.getByRole('button', { name: 'Retry', exact: true })
     expect(await retry.isEnabled()).toBe(true)
     await compareOrRefreshGolden(
       fileURLToPath(new URL('./expected/device-pairing/approval-refresh-failed.expected.md', import.meta.url)),
@@ -395,7 +395,7 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
 
     const [replacementResponse] = await Promise.all([
       applicant.waitForResponse(response => new URL(response.url()).pathname.endsWith('/pairing/request')),
-      applicant.getByRole('button', { name: '重新申请', exact: true }).click(),
+      applicant.getByRole('button', { name: 'Request again', exact: true }).click(),
     ])
     await applicant.locator('#auth-pair-panel[data-state="waiting"]').waitFor()
     await expect.poll(() => applicant.locator('#auth-pair-code').innerText()).not.toBe(previousCode)
@@ -411,17 +411,17 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
     expect(ticket).toMatchObject({ code: code.replace(' ', ''), sourceIp: '127.0.0.1', authority: new URL(fixture.url).origin })
     await expectObservedSource(approvals, new URL(fixture.url).host)
     expect(await qr.innerHTML()).toBe(qrMarkup)
-    expect(await section.getByRole('button', { name: '重新生成', exact: true }).isEnabled()).toBe(true)
-    expect(await section.getByRole('button', { name: '取消', exact: true }).isEnabled()).toBe(true)
+    expect(await section.getByRole('button', { name: 'Regenerate', exact: true }).isEnabled()).toBe(true)
+    expect(await section.getByRole('button', { name: 'Cancel', exact: true }).isEnabled()).toBe(true)
     expect(await navigation.count()).toBe(1)
-    expect(await approvals.getByRole('button').allTextContents()).toEqual(['批准', '拒绝'])
+    expect(await approvals.getByRole('button').allTextContents()).toEqual(['Approve', 'Deny'])
     for (const width of [1440, 390]) {
       await owner.setViewportSize({ width, height: 1000 })
       await approvals.scrollIntoViewIfNeeded()
       const codeBounds = (await approvals.locator('code').boundingBox())!
       const sourceIp = (await approvals.getByText('127.0.0.1', { exact: true }).boundingBox())!
-      const approve = (await approvals.getByRole('button', { name: '批准', exact: true }).boundingBox())!
-      const deny = (await approvals.getByRole('button', { name: '拒绝', exact: true }).boundingBox())!
+      const approve = (await approvals.getByRole('button', { name: 'Approve', exact: true }).boundingBox())!
+      const deny = (await approvals.getByRole('button', { name: 'Deny', exact: true }).boundingBox())!
       expect(approve.height).toBe(28)
       expect(deny.height).toBe(28)
       if (width === 1440) {
@@ -440,19 +440,19 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
     await owner.setViewportSize({ width: 1440, height: 1000 })
     await compareOrRefreshGolden(
       fileURLToPath(new URL('./expected/device-pairing/coexistence.expected.md', import.meta.url)),
-      (await captureStableAria(owner, 'section[aria-label="远程连接"]', fixture.root, {
+      (await captureStableAria(owner, 'section[aria-label="Remote connection"]', fixture.root, {
         replacements: [[fixture.authenticatedUrl, '{{access-address}}?token={{login-token}}'], [fixture.url, '{{access-address}}'], [code, '{{pairing-code}}']],
-      })).replace(/\d+ 秒后过期/gu, '{{seconds}} 秒后过期'), webSnapshotMode(),
+      })).replace(/Expires in \d+s/gu, 'Expires in {{seconds}}s'), webSnapshotMode(),
     )
 
-    await approvals.getByRole('button', { name: '批准', exact: true }).click()
+    await approvals.getByRole('button', { name: 'Approve', exact: true }).click()
     await applicant.waitForFunction(() => '__DSH_BOOT__' in window)
     expect(applicant.url()).toBe(fixture.url)
     expect((await applicant.context().cookies()).some(cookie => cookie.name.startsWith('dsh-remote-') && cookie.httpOnly)).toBe(true)
     expect(await qr.innerHTML()).toBe(qrMarkup)
     expect(await loginLink.innerText()).toBe(fixture.authenticatedUrl)
 
-    const scanning = await browser.newPage({ locale: ZH_BROWSER_LOCALE, viewport: { width: 390, height: 844 } })
+    const scanning = await browser.newPage({ locale: 'en-US', viewport: { width: 390, height: 844 } })
     const exchanged = scanning.waitForResponse(response => new URL(response.url()).pathname === '/' && new URL(response.url()).searchParams.get('login') === 'qr'
       && response.request().method() === 'POST')
     await scanning.goto(invitation.result.value.url)
@@ -460,7 +460,7 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
     await scanning.waitForFunction(() => '__DSH_BOOT__' in window)
     expect(scanning.url()).toBe(fixture.url)
     expect((await scanning.context().cookies()).some(cookie => cookie.name.startsWith('dsh-remote-') && cookie.httpOnly)).toBe(true)
-    await section.getByText('二维码已使用，请在手机上确认是否已登录', { exact: true }).waitFor()
+    await section.getByText('Code used. Check your phone to confirm sign-in.', { exact: true }).waitFor()
     expect(await navigation.count()).toBe(1)
   } finally { await browser.close() }
 })
@@ -476,19 +476,19 @@ it('shows expiry and lets the applicant start a new request without signing in',
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
   try {
-    const applicant = await browser.newPage({ locale: ZH_BROWSER_LOCALE, viewport: { width: 390, height: 844 } })
+    const applicant = await browser.newPage({ locale: 'en-US', viewport: { width: 390, height: 844 } })
     expect((await applicant.goto(scaffold.baseUrl))?.status()).toBe(401)
-    await applicant.getByRole('button', { name: '申请配对', exact: true }).click()
+    await applicant.getByRole('button', { name: 'Request to pair', exact: true }).click()
     await applicant.locator('#auth-pair-code').waitFor()
     const expiredCode = await applicant.locator('#auth-pair-code').innerText()
     await applicant.locator('#auth-pair-panel[data-state="expired"]').waitFor()
     expect(await applicant.evaluate(() => '__DSH_BOOT__' in window)).toBe(false)
     expect((await applicant.context().cookies()).filter(cookie => /^dsh-(?:auth|remote)-/u.test(cookie.name))).toEqual([])
-    await applicant.getByRole('button', { name: '重新申请', exact: true }).click()
+    await applicant.getByRole('button', { name: 'Request again', exact: true }).click()
     await applicant.locator('#auth-pair-code').waitFor()
     expect(await applicant.locator('#auth-pair-code').innerText()).not.toBe(expiredCode)
     await applicant.locator('#auth-pair-cancel').click()
-    await applicant.getByRole('button', { name: '申请配对', exact: true }).waitFor()
+    await applicant.getByRole('button', { name: 'Request to pair', exact: true }).waitFor()
     expect(await applicant.locator('#auth-pair-panel').isHidden()).toBe(true)
   } finally { await browser.close() }
 })
@@ -502,7 +502,7 @@ it('keeps Token and pairing usable on the same page after a QR exchange fails', 
     args: ['--host-resolver-rules=MAP qr-login.test 127.0.0.1'],
   })
   try {
-    const applicant = await browser.newPage({ locale: ZH_BROWSER_LOCALE, viewport: { width: 390, height: 844 } })
+    const applicant = await browser.newPage({ locale: 'en-US', viewport: { width: 390, height: 844 } })
     const errors: string[] = []
     applicant.on('pageerror', error => errors.push(error.message))
     const target = new URL(fixture.url)
@@ -512,14 +512,14 @@ it('keeps Token and pairing usable on the same page after a QR exchange fails', 
       && new URL(response.url()).pathname === '/' && new URL(response.url()).searchParams.get('login') === 'qr')
     expect((await applicant.goto(target.href))?.status()).toBe(200)
     expect((await exchanged).status()).toBe(410)
-    const failure = applicant.getByRole('alert').filter({ hasText: '二维码' })
+    const failure = applicant.getByRole('alert').filter({ hasText: 'QR code' })
     await failure.waitFor()
     expect(new URL(applicant.url()).hash).toBe('')
     expect(await applicant.evaluate(() => '__DSH_BOOT__' in window)).toBe(false)
     const token = applicant.locator('#token')
     expect(await token.isEnabled()).toBe(true)
     expect(await applicant.locator('#token-submit').isEnabled()).toBe(true)
-    expect(await applicant.getByRole('button', { name: '申请配对', exact: true }).isEnabled()).toBe(true)
+    expect(await applicant.getByRole('button', { name: 'Request to pair', exact: true }).isEnabled()).toBe(true)
     const screenshotDirectory = process.env.DSH_PAIRING_SCREENSHOT_DIR
     if (screenshotDirectory !== undefined) await mkdir(screenshotDirectory, { recursive: true })
     for (const scene of [
@@ -564,7 +564,7 @@ it('keeps Token and pairing usable on the same page after a QR exchange fails', 
       }
     }
     await applicant.setViewportSize({ width: 390, height: 844 })
-    await applicant.getByRole('button', { name: '申请配对', exact: true }).click()
+    await applicant.getByRole('button', { name: 'Request to pair', exact: true }).click()
     await applicant.locator('#auth-pair-code').waitFor()
     expect(await applicant.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     if (screenshotDirectory !== undefined) {

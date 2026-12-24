@@ -1,6 +1,6 @@
-- dialog "配置自动电脑操作":
-  - heading "配置自动电脑操作" [level=2]
-  - button "关闭"
-  - paragraph: “自动电脑操作”已开启，但暂时无法检查系统权限。请前往插件详情页查看详情并重试。
-  - button "稍后"
-  - button "前往设置"
+- dialog "Set up computer use before use":
+  - heading "Set up computer use before use" [level=2]
+  - button "Close"
+  - paragraph: Computer use is enabled, but system permissions could not be checked. Open the plugin details to view the error and try again.
+  - button "Later"
+  - button "Open settings"

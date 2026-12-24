@@ -9,7 +9,7 @@ import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, launchWebScaffold,
   seedSession, watchConsole, webSnapshotMode,
 } from './scaffold.ts'
-import { openSettings, newEnglishPage, saveFailureShot, ZH_BROWSER_LOCALE } from './support.ts'
+import { openSettings, newEnglishPage, saveFailureShot } from './support.ts'
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/plugins/fixture-live-client', import.meta.url))
 const EXPECTED = fileURLToPath(new URL('./expected/client-plugin-live', import.meta.url))
@@ -20,20 +20,20 @@ const SESSION_TITLE = 'Session action extension'
 /** Load the page on the Plugins page, which reports this page's client synchronization. */
 async function openPlugins(page: Page, url: string) {
   await page.goto(url, { waitUntil: 'load' })
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
   await page.locator('[data-plugin-body]').waitFor({ timeout: 10_000 })
 }
 
 /** Open the Models settings page's add-provider card and return its API key field, a page-local draft. */
 async function openDraft(page: Page) {
-  await openSettings(page, 'zh')
-  const dialog = page.getByRole('dialog', { name: '设置' })
-  await dialog.getByRole('button', { name: '模型', exact: true }).click()
-  const add = dialog.getByRole('button', { name: '添加模型提供商', exact: true })
+  await openSettings(page)
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await dialog.getByRole('button', { name: 'Models', exact: true }).click()
+  const add = dialog.getByRole('button', { name: 'Add model provider', exact: true })
   await expect.poll(() => add.isEnabled(), { timeout: 10_000 }).toBe(true)
   await add.click()
-  await dialog.getByLabel('提供商', { exact: true }).selectOption('minimax-cn')
-  const draft = dialog.getByRole('textbox', { name: 'API 密钥', exact: true })
+  await dialog.getByLabel('Provider', { exact: true }).selectOption('minimax-cn')
+  const draft = dialog.getByRole('textbox', { name: 'API key', exact: true })
   await draft.waitFor({ timeout: 10_000 })
   return draft
 }
@@ -270,8 +270,8 @@ it('synchronizes two pages, disposes effects and restores an offline page from t
   const host = scaffold.ctx.loader.ctx.fiber.uid
   const browser = await chromium.launch()
   try {
-    const context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
-    const otherContext = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+    const context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: 'en-US' })
+    const otherContext = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: 'en-US' })
     const page = await context.newPage()
     const other = await otherContext.newPage()
     const consoles = [watchConsole(page), watchConsole(other)]
@@ -344,7 +344,7 @@ it('keeps a failed client download local and retries without changing Host enabl
   const scaffold = await launchWebScaffold({ extraInstallAnchors: [join(FIXTURE, 'package.json')] })
   const browser = await chromium.launch()
   try {
-    const page = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const page = await browser.newPage({ locale: 'en-US' })
     onTestFailed(() => saveFailureShot(page, 'web-e2e-client-live-retry'))
     await openPlugins(page, scaffold.authenticatedUrl)
     const bundle = (url: URL) => url.pathname.startsWith('/plugins/') && url.search.includes('@fixture/live-client/client.js')
@@ -352,7 +352,7 @@ it('keeps a failed client download local and retries without changing Host enabl
     const entryId = await scaffold.ctx.loader.create({ name: '@fixture/live-client' })
     const failure = page.locator('[data-client-sync-failure]')
     await failure.waitFor()
-    const summary = failure.getByRole('button', { name: '部分插件未同步', exact: true })
+    const summary = failure.getByRole('button', { name: 'Some plugins didn’t sync', exact: true })
     expect(await summary.getAttribute('aria-expanded')).toBe('false')
     await summary.click()
     await failure.getByText('@fixture/live-client', { exact: true }).waitFor()
@@ -360,7 +360,7 @@ it('keeps a failed client download local and retries without changing Host enabl
     expect(await page.locator('[data-live-client]').count()).toBe(0)
     expect(scaffold.ctx.clientModules.graph().entries.some(row => row.id === '@fixture/live-client')).toBe(true)
     await page.unroute(bundle)
-    await failure.getByRole('button', { name: '重试本页面同步' }).click()
+    await failure.getByRole('button', { name: 'Retry this page' }).click()
     await page.locator('[data-live-client]').waitFor()
     await expect.poll(() => failure.count()).toBe(0)
     expect(scaffold.ctx.loader.resolve(entryId).fiber?.state).toBe(2)
@@ -427,7 +427,7 @@ it('recovers an uncreated client entry with rebuilt factory code without navigat
   const host = scaffold.ctx.loader.ctx.fiber.uid
   const browser = await chromium.launch()
   try {
-    const page = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const page = await browser.newPage({ locale: 'en-US' })
     onTestFailed(() => saveFailureShot(page, 'web-e2e-client-factory-rebuild'))
     await openPlugins(page, scaffold.authenticatedUrl)
     const draft = await openDraft(page)
@@ -437,10 +437,10 @@ it('recovers an uncreated client entry with rebuilt factory code without navigat
     const entryId = await scaffold.ctx.loader.create({ name: '@fixture/live-client' })
     const failure = page.locator('[data-client-sync-failure]')
     await failure.getByText(/fixture r0 factory failed/).waitFor({ state: 'attached' })
-    const rebuilt = source.replace('动态插件已启用', '动态插件 r1 已启用').replace('Live plugin enabled', 'Live plugin r1 enabled')
+    const rebuilt = source.replace('Live plugin enabled', 'Live plugin r1 enabled')
     await writeFile(file, rebuilt)
     scaffold.ctx.clientModules.rebuilt('@fixture/live-client')
-    await page.getByText('动态插件 r1 已启用', { exact: true }).waitFor()
+    await page.getByText('Live plugin r1 enabled', { exact: true }).waitFor()
     await expect.poll(() => failure.count()).toBe(0)
     await compareOrRefreshGolden(join(EXPECTED, 'recovered.expected.md'), await captureStableAria(page, '[data-live-client]', scaffold.workspaceCwd), webSnapshotMode())
     expect(await draft.inputValue()).toBe('unfinished-draft')
@@ -460,7 +460,7 @@ it('reports bootstrap rebuilds without remounting the settings page or navigatin
   const host = scaffold.ctx.loader.ctx.fiber.uid
   const browser = await chromium.launch()
   try {
-    const page = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const page = await browser.newPage({ locale: 'en-US' })
     const console = watchConsole(page)
     onTestFailed(() => saveFailureShot(page, 'web-e2e-client-bootstrap-rebuild'))
     await openPlugins(page, scaffold.authenticatedUrl)
@@ -477,7 +477,7 @@ it('reports bootstrap rebuilds without remounting the settings page or navigatin
     const failure = page.locator('[data-client-sync-failure]')
     await failure.getByText(/replacing bootstrap module .* requires a page reload/).waitFor({ state: 'attached' })
     // The Settings dialog holding the draft covers the Plugins page, so the retry is dispatched to its button.
-    await failure.getByRole('button', { name: '重试本页面同步' }).dispatchEvent('click')
+    await failure.getByRole('button', { name: 'Retry this page' }).dispatchEvent('click')
     await failure.getByText(/replacing bootstrap module .* requires a page reload/).waitFor({ state: 'attached' })
     await failure.locator('button[aria-busy="false"]').waitFor()
     await compareOrRefreshGolden(join(EXPECTED, 'bootstrap-rebuild.expected.md'), await captureStableAria(page, '[data-client-sync-failure]', scaffold.workspaceCwd), webSnapshotMode())
@@ -499,7 +499,7 @@ it('removes the client UI and resources while Host cleanup is still pending', as
   const host = scaffold.ctx.loader.ctx.fiber.uid
   const browser = await chromium.launch()
   try {
-    const page = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const page = await browser.newPage({ locale: 'en-US' })
     await openPlugins(page, scaffold.authenticatedUrl)
     let navigations = 0
     page.on('framenavigated', () => { navigations++ })

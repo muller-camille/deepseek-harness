@@ -163,7 +163,7 @@ describe('web e2e: composer paste routing', () => {
     await page.locator(MAIN_INPUT).click()
     await blurAll(page)
     const before = await railImages(page)
-    await openSettings(page, 'en')
+    await openSettings(page)
     const settings = page.getByRole('dialog', { name: 'Settings' })
     await settings.waitFor()
     await pasteImage(page)

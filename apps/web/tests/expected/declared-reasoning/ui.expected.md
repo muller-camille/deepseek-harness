@@ -1,4 +1,4 @@
-- menu "模型与推理等级":
+- menu "Model and reasoning effort":
   - menuitemradio "Off" [checked]
   - menuitemradio "High"
   - menuitemradio "Max"

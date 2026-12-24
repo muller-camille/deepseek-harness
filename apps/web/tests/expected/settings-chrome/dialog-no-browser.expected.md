@@ -11,8 +11,6 @@
   - heading "General" [level=2]
   - region "Preferences":
     - heading "Preferences" [level=3]
-    - text: Language
-    - button "English"
     - text: Appearance
     - button "Light"
     - button "Dark"

@@ -92,7 +92,7 @@ it.skipIf(webSnapshotMode() === 'record')('edits task models in Plugins and keep
   expect(await (await open('timeline', 'timeline-report')).getAttribute('value')).toBe('auxiliary')
   expect(await (await open('experimental-cot-translation-bundle', 'translation')).getAttribute('value')).toBe('auxiliary')
 
-  await openSettings(page, 'en')
+  await openSettings(page)
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   await dialog.getByRole('button', { name: 'Models', exact: true }).click()
   const section = dialog.getByRole('region', { name: 'Auxiliary models' })

@@ -215,16 +215,11 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
     expect(await accessibility.getByRole('button', { name: 'Request permission', exact: true }).count()).toBe(1)
     expect(await panel.getByRole('button', { name: 'Retry', exact: true }).count()).toBe(0)
   }
-  // The bundle loads Application cast and Computer use animations by default; their rows decide whether the page offers those preferences.
+  // The bundle loads Computer use animations by default; its row decides whether the page offers that preference.
   const preferences = panel.getByRole('region', { name: 'Preferences', exact: true })
-  const previewSwitch = preferences.getByRole('switch', { name: 'Show live previews', exact: true })
   const animationsSwitch = preferences.getByRole('switch', { name: 'Show operation animations', exact: true })
-  expect(scaffold.ctx.cuaAccess.previewAvailable()).toBe(true)
   expect(scaffold.ctx.cuaAccess.animationsAvailable()).toBe(true)
   expect(await animationsSwitch.getAttribute('aria-checked')).toBe('true')
-  expect(await previewSwitch.count()).toBe(0)
-  expect(await preferences.getByText('Show live previews', { exact: true }).count()).toBe(0)
-  expect(scaffold.ctx.get('cuaPreviewPreference')?.blocked.get()).toBe(false)
   expect(scaffold.ctx.cuaAccess.systemInputConfiguration()).toEqual({ blocked: false, writable: true })
   for (const visible of [false, true]) {
     await animationsSwitch.click()
@@ -232,11 +227,6 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
     await expect.poll(() => scaffold.ctx.get('cuaAnimationPreference')?.blocked.get()).toBe(!visible)
     expect(scaffold.ctx.cuaAccess.systemInputConfiguration()).toEqual({ blocked: false, writable: true })
   }
-  const castRow = (await scaffold.ctx.pluginManager.listPlugins()).find(row => row.patchId === 'app-cast')!
-  await scaffold.ctx.pluginManager.setPluginEnabled(castRow.entryId, false)
-  await expect.poll(() => scaffold.ctx.cuaAccess.previewAvailable()).toBe(false)
-  await scaffold.ctx.pluginManager.setPluginEnabled(castRow.entryId, true)
-  await expect.poll(() => scaffold.ctx.cuaAccess.previewAvailable()).toBe(true)
   const animationsRow = (await scaffold.ctx.pluginManager.listPlugins()).find(row => row.patchId === 'cua-animations')!
   await scaffold.ctx.pluginManager.setPluginEnabled(animationsRow.entryId, false)
   await expect.poll(() => scaffold.ctx.cuaAccess.animationsAvailable()).toBe(false)

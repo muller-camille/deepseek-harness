@@ -55,11 +55,6 @@ const ENGLISH: Copy = {
   hosts: 'Add a folder on another machine',
   hostBrowser: host => `Select a folder on ${host}`,
 }
-const CHINESE: Copy = {
-  add: '添加工作区', browser: '选择文件夹', cancel: '取消',
-  hosts: '添加其他机器上的文件夹',
-  hostBrowser: host => `选择 ${host} 上的文件夹`,
-}
 
 /** A folder whose name is wider than the workspace control above the composer may be. */
 const LONG_FOLDER = 'a-folder-with-a-name-far-longer-than-the-row-above-the-composer-can-show'
@@ -461,37 +456,37 @@ describe('web e2e: workspaces of folders on execution hosts, alongside the adapt
   }, 120_000)
 
   // The fake OpenSSH runs the remote command in /bin/sh.
-  it.skipIf(process.platform === 'win32')('shows Chinese recovery instructions and the log when Node.js is missing from the SSH destination, and returns to the hosts', async () => {
-    const chinesePage = await browser.newPage({ locale: 'zh-CN' })
-    onTestFinished(() => chinesePage.close())
-    onTestFailed(() => saveFailureShot(chinesePage, 'web-e2e-exec-host-missing-node'))
-    const tripwire = watchConsole(chinesePage)
-    await chinesePage.goto(scaffold.authenticatedUrl)
-    await (await hostAction(chinesePage, CHINESE)).click()
-    const hosts = chinesePage.getByRole('dialog', { name: CHINESE.hosts, exact: true })
+  it.skipIf(process.platform === 'win32')('shows recovery instructions and the log when Node.js is missing from the SSH destination, and returns to the hosts', async () => {
+    const missingNodePage = await browser.newPage({ locale: 'en-US' })
+    onTestFinished(() => missingNodePage.close())
+    onTestFailed(() => saveFailureShot(missingNodePage, 'web-e2e-exec-host-missing-node'))
+    const tripwire = watchConsole(missingNodePage)
+    await missingNodePage.goto(scaffold.authenticatedUrl)
+    await (await hostAction(missingNodePage, ENGLISH)).click()
+    const hosts = missingNodePage.getByRole('dialog', { name: ENGLISH.hosts, exact: true })
     await hosts.getByRole('button', { name: SSH_EXEC_HOST, exact: true }).click()
     // The host cannot be opened, so its connection dialog says why instead of its folders.
-    const failed = chinesePage.getByRole('dialog', { name: `无法连接到 ${SSH_EXEC_HOST}`, exact: true })
+    const failed = missingNodePage.getByRole('dialog', { name: `Couldn’t connect to ${SSH_EXEC_HOST}`, exact: true })
     const notice = failed.getByRole('alert')
-    await notice.getByText(/未找到 Node\.js/u).waitFor({ timeout: 15_000 })
+    await notice.getByText(/Node\.js was not found/u).waitFor({ timeout: 15_000 })
     await compareOrRefreshGolden(FAILURE_EXPECTED, await notice.ariaSnapshot(), webSnapshotMode())
     // The failure replaces the stage and its bar; the diagnostic log stays, in the shared code card.
     expect(await failed.getByRole('progressbar').count()).toBe(0)
-    expect(await failed.textContent()).toContain('连接日志')
+    expect(await failed.textContent()).toContain('Connection log')
     expect(await failed.locator('pre').textContent()).toContain('missing-node')
-    expect(await failed.getByRole('button', { name: '复制', exact: true }).isVisible()).toBe(true)
-    expect(await chinesePage.getByRole('dialog', { name: CHINESE.hostBrowser(SSH_EXEC_HOST), exact: true }).count()).toBe(0)
+    expect(await failed.getByRole('button', { name: 'Copy', exact: true }).isVisible()).toBe(true)
+    expect(await missingNodePage.getByRole('dialog', { name: ENGLISH.hostBrowser(SSH_EXEC_HOST), exact: true }).count()).toBe(0)
     // Cancel returns to the hosts, with the focus on the host that was left and no reason above the list.
-    await failed.getByRole('button', { name: CHINESE.cancel, exact: true }).click()
+    await failed.getByRole('button', { name: ENGLISH.cancel, exact: true }).click()
     await failed.waitFor({ state: 'detached' })
     await expect.poll(() => hosts.getByRole('button', { name: SSH_EXEC_HOST, exact: true })
       .evaluate(row => row === document.activeElement), SETTLE).toBe(true)
     expect(await hosts.getByRole('alert').count()).toBe(0)
     // Another host can be chosen at once.
     await hosts.getByRole('button', { name: EXEC_HOST, exact: true }).click()
-    const dialog = chinesePage.getByRole('dialog', { name: CHINESE.hostBrowser(EXEC_HOST), exact: true })
+    const dialog = missingNodePage.getByRole('dialog', { name: ENGLISH.hostBrowser(EXEC_HOST), exact: true })
     await dialog.waitFor({ timeout: 15_000 })
-    await dialog.getByRole('button', { name: CHINESE.cancel, exact: true }).click()
+    await dialog.getByRole('button', { name: ENGLISH.cancel, exact: true }).click()
     await hosts.locator('li button').first().waitFor()
     expect(await hosts.getByRole('alert').count()).toBe(0)
     expect(tripwire.pageErrors).toEqual([])

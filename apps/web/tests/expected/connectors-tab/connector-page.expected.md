@@ -1,5 +1,5 @@
-- heading "企业微信" [level=3]
-- text: 未安装
-- paragraph: 在对话中使用企业微信的文档、日程、会议、待办和消息。
-- button "安装 企业微信": 安装插件
-- img "企业微信 功能预览"
+- heading "WeCom" [level=3]
+- text: Not installed
+- paragraph: Use WeCom docs, calendar, meetings, to-dos, and messages in conversations.
+- button "Install WeCom": Install
+- img "Preview of WeCom"

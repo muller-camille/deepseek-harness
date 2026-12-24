@@ -36,12 +36,12 @@ it('reserves bottom content height without remounting it on main-panel navigatio
       await page.goto(scaffold.authenticatedUrl)
       await page.locator('[data-shell-bottom]').waitFor({ state: 'attached' })
       const expected: string[] = []
-      const check = async (height: number, caption = 0) => {
+      const check = async (height: number) => {
         await expect.poll(async () => (await geometry(page)).bottom.height).toBe(height)
         const result = await geometry(page)
         const viewportHeight = page.viewportSize()!.height
         expect(result.bottom).toEqual({ top: viewportHeight - height, height, bottom: viewportHeight })
-        expect(result.main).toEqual({ top: caption, height: viewportHeight - caption - height, bottom: viewportHeight - height })
+        expect(result.main).toEqual({ top: 0, height: viewportHeight - height, bottom: viewportHeight - height })
         expect(result.sidebar).toEqual(page.viewportSize()!.width < 768
           ? { top: 0, height: viewportHeight, bottom: viewportHeight } : result.main)
         expect(result.rightbar).toEqual(result.main)
@@ -63,16 +63,6 @@ it('reserves bottom content height without remounting it on main-panel navigatio
       expect(await input.inputValue()).toBe('Retained across main panels')
       expect(await input.evaluate((element, previous) => element === previous, original)).toBe(true)
       await original?.dispose()
-
-      for (const platform of ['darwin', 'windows', 'browser']) {
-        await page.evaluate((value) => {
-          document.documentElement.removeAttribute('data-platform')
-          document.documentElement.toggleAttribute('data-windows-titlebar', value === 'windows')
-          if (value === 'darwin') document.documentElement.setAttribute('data-platform', value)
-          document.documentElement.style.setProperty('--dsh-windows-titlebar-height', '40px')
-        }, platform)
-        expected.push(`${platform}: ${JSON.stringify(await check(360, platform === 'windows' ? 40 : 0))}`)
-      }
       await page.setViewportSize({ width: 520, height: 600 })
       await expect.poll(() => page.locator('[data-shell-bottom]').locator('..').getAttribute('data-sidebar-collapsed')).toBe('true')
       expected.push(`narrow: ${JSON.stringify(await check(360))}`)

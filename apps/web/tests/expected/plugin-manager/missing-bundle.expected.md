@@ -1,16 +1,16 @@
 - heading "@fixture/missing-bundle" [level=3]
-- text: 未运行 未安装
+- text: Not running Not installed
 - group:
-  - status: 无法读取或解析此插件
-  - text: 查看详情
-- button "安装 @fixture/missing-bundle" [disabled]: 安装插件
+  - status: Could not read or parse this plugin
+  - text: View details
+- button "Install @fixture/missing-bundle" [disabled]: Install
 - status
-- switch "启用 @fixture/missing-bundle" [checked]: 停用插件
-- button "更多"
+- switch "Enable @fixture/missing-bundle" [checked]: Disable
+- button "More"
 - complementary:
-  - heading "版本信息" [level=4]
-  - term: 代码来源
-  - definition: 未安装
-  - term: 包名
+  - heading "Version information" [level=4]
+  - term: Code source
+  - definition: Not installed
+  - term: Package name
   - definition:
     - code: "@fixture/missing-bundle"

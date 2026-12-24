@@ -1,71 +1,70 @@
-- heading "插件" [level=1]
-- button "刷新"
-- group "添加插件":
-  - button "添加插件"
-  - button "选择添加插件方式"
-- navigation "插件导航":
-  - searchbox "搜索插件名称"
-  - heading "已安装" [level=2]
+- heading "Plugins" [level=1]
+- button "Refresh"
+- group "Add plugin":
+  - button "Add plugin"
+  - button "Choose how to add a plugin"
+- navigation "Plugin navigation":
+  - searchbox "Search plugin names"
+  - heading "Installed" [level=2]
   - button "@fixture/bundle"
   - button "dsh-web-scaffold-defaults"
-  - heading "内置" [level=2]
-  - button "子智能体"
-  - button "网页搜索与获取"
-  - button "Agent 循环"
-  - button "终端"
-  - heading "实验性" [level=2]
-  - button "语音输入"
-  - button "语音朗读"
-  - button "自定义插件索引"
-  - button "自动授权审查"
-  - button "浏览器操作（你的 Chrome）"
-  - button "压缩进度"
-  - button "变更请求与工作树"
-  - button "Kibana 日志与仪表板"
-  - button "本地 Wiki（MediaWiki）"
-  - button "Oracle 数据库（只读）"
-  - button "只读分享链接"
-  - button "技能页面"
-  - button "连接器"
-  - button "展开其余 9 项"
-- separator "调整插件侧边栏宽度"
+  - heading "Built-in" [level=2]
+  - button "Subagent"
+  - button "Web search and fetch"
+  - button "Agent loop"
+  - button "Shell"
+  - heading "Experimental" [level=2]
+  - button "Voice input"
+  - button "Read aloud"
+  - button "Custom plugin indexes"
+  - button "Auto authorization review"
+  - button "Browser use (your Chrome)"
+  - button "Compaction progress"
+  - button "Change requests & worktrees"
+  - button "Kibana logs and dashboards"
+  - button "Local wiki (MediaWiki)"
+  - button "Oracle database (read-only)"
+  - button "Read-only share links"
+  - button "Skills page"
+  - button "Connectors"
+  - button "Show 9 more"
+- separator "Resize plugin sidebar"
 - heading "@fixture/bundle" [level=3]
 - text: v0.0.1
 - paragraph: Registry description for the fixture bundle.
 - status
-- switch "启用 @fixture/bundle" [checked]: 停用插件
-- button "更多"
+- switch "Enable @fixture/bundle" [checked]: Disable
+- button "More"
 - tablist "@fixture/bundle":
-  - tab "设置" [selected]
-  - tab "概述"
-- tabpanel "设置":
-  - heading "包含的组件" [level=4]
-  - text: 共 3 个
+  - tab "Settings" [selected]
+  - tab "Overview"
+- tabpanel "Settings":
+  - heading "Components" [level=4]
+  - text: 3 total
   - list:
     - listitem:
       - text: "@fixture/bundle Registry description for the fixture bundle."
       - code: fixture-row
-      - text: 运行中
-      - switch "启用组件 @fixture/bundle" [checked]
+      - text: Running
+      - switch "Enable component @fixture/bundle" [checked]
     - listitem:
-      - text: 文件搜索 搜索工作区中的文件。
+      - text: File Search
       - code: fixture-search
       - code: "@fixture/bundle/search"
-      - text: 运行中
-      - switch "启用组件 文件搜索" [checked]
+      - text: Running
+      - switch "Enable component File Search" [checked]
     - listitem:
-      - text: 代码审查 审查工作区中的改动。
+      - text: "@fixture/bundle/review"
       - code: fixture-review
-      - code: "@fixture/bundle/review"
-      - text: 运行中
-      - switch "启用组件 代码审查" [checked]
+      - text: Running
+      - switch "Enable component @fixture/bundle/review" [checked]
 - complementary:
-  - heading "版本信息" [level=4]
-  - term: 当前版本
+  - heading "Version information" [level=4]
+  - term: Current version
   - definition: 0.0.1
-  - term: 代码来源
+  - term: Code source
   - definition:
     - code: file:{{fixtures}}/fixture-bundle
-  - term: 包名
+  - term: Package name
   - definition:
     - code: "@fixture/bundle"

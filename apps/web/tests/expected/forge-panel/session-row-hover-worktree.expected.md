@@ -1,1 +1,1 @@
-- text: dsh-{{worktree}} 工作树 · 基于 release
+- text: dsh-{{worktree}} Worktree · from release

@@ -36,10 +36,7 @@ import {
   type WebScaffold,
 } from './scaffold.ts'
 import {
-  REPO_ROOT,
-  connectFreshWorkspace,
-  conversationContextKey,
-  saveFailureShot,
+  REPO_ROOT, connectFreshWorkspace, conversationContextKey, saveFailureShot,
 } from './support.ts'
 
 declare module '@deepseek-ai/dsh-llm' {

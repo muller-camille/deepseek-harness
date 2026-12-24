@@ -1,15 +1,15 @@
-- region "远程连接":
-  - heading "远程连接" [level=2]
-  - paragraph: 通过以下方式，在其他设备上登录并使用 DeepSeek Harness。
-  - region "访问地址":
-    - heading "访问地址" [level=3]
+- region "Remote connection":
+  - heading "Remote connection" [level=2]
+  - paragraph: Use the methods below to sign in to DeepSeek Harness on another device.
+  - region "Access address":
+    - heading "Access address" [level=3]
     - code: {{access-address}}?token={{login-token}}
-    - button "复制链接"
-  - region "二维码登录":
-    - heading "二维码登录" [level=3]
-    - button "重新生成"
+    - button "Copy link"
+  - region "QR code login":
+    - heading "QR code login" [level=3]
+    - button "Regenerate"
     - status:
-      - paragraph: 二维码已过期，请生成新二维码登录
-  - region "配对申请":
-    - heading "配对申请" [level=3]
-    - paragraph: 在另一台设备上打开此应用并申请配对，核对两端配对码后再批准
+      - paragraph: This code has expired. Create a new one to sign in.
+  - region "Pairing requests":
+    - heading "Pairing requests" [level=3]
+    - paragraph: Open this app on the other device and request pairing. Compare the codes before approving.

@@ -1,9 +1,9 @@
-- heading "版本信息" [level=4]
-- term: 当前版本
+- heading "Version information" [level=4]
+- term: Current version
 - definition: 0.0.1
-- term: 代码来源
+- term: Code source
 - definition:
   - code: file:{{fixtures}}/fixture-bundle
-- term: 包名
+- term: Package name
 - definition:
   - code: "@fixture/bundle"

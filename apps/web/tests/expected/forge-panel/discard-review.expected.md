@@ -1,19 +1,19 @@
-- dialog "提交评审":
-  - heading "提交评审" [level=2]
-  - button "关闭"
-  - text: 待提交评论（1）
-  - group "丢弃评审":
-    - text: 丢弃待提交的评审及其中的 1 条评论？此操作无法撤销
-    - button "取消"
-    - button "丢弃评审"
-  - textbox "评审总结…"
+- dialog "Submit review":
+  - heading "Submit review" [level=2]
+  - button "Close"
+  - text: Pending comments (1)
+  - group "Discard review":
+    - text: Discard your pending review and its 1 comments? This cannot be undone.
+    - button "Cancel"
+    - button "Discard review"
+  - textbox "Review summary…"
   - status
-  - radio "评论" [checked]
-  - text: 评论
-  - radio "批准"
-  - text: 批准
-  - radio "请求更改"
-  - text: 请求更改
-  - button "丢弃评审" [disabled]
-  - button "取消"
-  - button "提交评审" [disabled]
+  - radio "Comment" [checked]
+  - text: Comment
+  - radio "Approve"
+  - text: Approve
+  - radio "Request changes"
+  - text: Request changes
+  - button "Discard review" [disabled]
+  - button "Cancel"
+  - button "Submit review" [disabled]

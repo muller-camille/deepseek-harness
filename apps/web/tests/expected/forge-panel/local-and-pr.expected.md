@@ -1,26 +1,26 @@
-- complementary "会话面板":
-  - region "环境":
-    - heading "环境" [level=2]:
-      - button "环境" [expanded]
+- complementary "Session panel":
+  - region "Environment":
+    - heading "Environment" [level=2]:
+      - button "Environment" [expanded]
     - text: workspace
-    - button "编辑工作区"
-    - text: workspace {{cwd}} feat 项目目录
-    - button "本地变更 · 4 个文件，新增 4 行，删除 1 行": 本地变更 · 4 个文件
+    - button "Edit workspace"
+    - text: workspace {{cwd}} feat Project directory
+    - button "Local changes · 4 files, 4 lines added, 1 lines deleted": Local changes · 4 files
     - text: +4 −1
-    - button "本地变更操作"
-  - region "变更请求":
-    - heading "变更请求" [level=2]:
-      - button "变更请求" [expanded]
+    - button "Local changes actions"
+  - region "Change requests":
+    - heading "Change requests" [level=2]:
+      - button "Change requests" [expanded]
     - text: "1"
     - list:
       - listitem:
-        - button "变更请求状态：需要处理 Add the pull request panel":
-          - img "变更请求状态：需要处理"
+        - 'button "Change request state: Needs attention Add the pull request panel"':
+          - 'img "Change request state: Needs attention"'
           - text: Add the pull request panel
         - text: "#7"
-        - button "#7 的操作"
-        - 'button "收起 #7" [expanded]'
-        - button "检查 已加载 1 项检查，仍有更多"
-        - button "评审 等待评审"
-        - text: 合并 无冲突
-        - 'button "查看 #7 的变更：新增 128 行，删除 14 行"': 变更 +128 −14 1 条未解决讨论
+        - 'button "Actions for #7"'
+        - 'button "Collapse #7" [expanded]'
+        - button "Checks 1 checks loaded; more available"
+        - button "Review Review required"
+        - text: Merge No conflicts
+        - 'button "View the changes of #7: 128 lines added, 14 lines deleted"': Changes +128 −14 1 unresolved threads

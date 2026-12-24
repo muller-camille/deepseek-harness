@@ -21,8 +21,8 @@ import {
   webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import {
-  connectFreshWorkspace, dismissSessionPanel, newEnglishPage,
-  pinBrowserClock, pinHostClock, saveFailureShot, showSessionPanel, writeComposerDraft,
+  connectFreshWorkspace, dismissSessionPanel, newEnglishPage, pinBrowserClock, pinHostClock, saveFailureShot, showSessionPanel,
+  writeComposerDraft,
 } from './support.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 

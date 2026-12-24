@@ -1,1 +1,1 @@
-- alert: 在 SSH build machine 上未找到 Node.js。请安装受支持的 Node.js 版本，或将该机器的 node 选项指向可执行文件
+- alert: Node.js was not found on SSH build machine. Install a supported Node.js version or point the machine’s node option at an executable.

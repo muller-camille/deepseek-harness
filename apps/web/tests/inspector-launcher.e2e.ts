@@ -2,9 +2,8 @@
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { afterAll, beforeAll, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { isDraggableAt } from '@deepseek-ai/dsh-client-web/src/window-drag/regions.ts'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
-import { collectWindowSurface, saveFailureShot } from './support.ts'
+import { saveFailureShot } from './support.ts'
 
 const bundle = fileURLToPath(new URL('../../../packages/experimental/inspector-profile', import.meta.url))
 const LAUNCHER = 'NodeJS inspector and Host CPU captures'
@@ -121,89 +120,6 @@ it('drags the launcher along the right edge and keeps its proportion across a re
   await page.mouse.move(1407, 350, { steps: 2 })
   await page.mouse.up()
   await expect.poll(corner).toEqual([1390, 333])
-  expect(tripwire.pageErrors).toEqual([])
-})
-
-it('stays below the Windows caption row and takes the press over a macOS window drag row', async () => {
-  const page = await browser!.newPage({ locale: 'en-US', viewport: { width: 1440, height: 900 } })
-  onTestFinished(() => page.close())
-  const tripwire = watchConsole(page)
-  onTestFailed(() => saveFailureShot(page, 'web-e2e-inspector-launcher-desktop'))
-  await page.goto(scaffold!.authenticatedUrl, { waitUntil: 'load' })
-  const launcher = page.getByRole('button', { name: LAUNCHER, exact: true })
-  await launcher.waitFor()
-  const corner = (): Promise<[number, number]> => cornerOf(launcher)
-  const drag = (x: number, y: number): Promise<void> => dragWithMouse(page, launcher, x, y)
-  /** Set or remove an attribute of the root element, as the Desktop shell does. */
-  const mark = (name: string, value: string | null): Promise<void> => page.evaluate(([attribute, next]) => {
-    if (next === null) document.documentElement.removeAttribute(attribute)
-    else document.documentElement.setAttribute(attribute, next)
-  }, [name, value] as const)
-
-  // Windows: the frame, and with it the Session header, starts below the 40px caption row, also in fullscreen.
-  await mark('data-windows-titlebar', '')
-  await page.evaluate(() => { document.documentElement.style.setProperty('--dsh-windows-titlebar-height', '40px') })
-  await drag(1407, 2)
-  await expect.poll(corner).toEqual([1390, 132])
-  await mark('data-fullscreen', '')
-  expect(await corner()).toEqual([1390, 132])
-  await mark('data-fullscreen', null)
-  await mark('data-windows-titlebar', null)
-  await page.evaluate(() => { document.documentElement.style.removeProperty('--dsh-windows-titlebar-height') })
-  await expect.poll(corner).toEqual([1390, 92])
-
-  // macOS: the Plugins page head owns window drag over its own box. A window too short for the launcher's track keeps
-  // the launcher 16px above the bottom edge, which puts its top over that drag row, so the launcher's left edge decides
-  // whether a press drags the window or reaches the button.
-  await mark('data-platform', 'darwin')
-  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
-  const pluginPanel = page.locator('[data-plugin-panel]')
-  await pluginPanel.waitFor()
-  const pageHead = pluginPanel.locator('[data-plugin-bar] > header')
-  await pageHead.waitFor()
-  // Electron collects the window drag boxes again only when a computed region changes. The launcher withdraws its
-  // box for the time of a window resize and declares it again where the resize left it.
-  await launcher.evaluate((node) => {
-    const regions: string[] = []
-    Reflect.set(window, '__launcherRegions', regions)
-    new MutationObserver(() => { regions.push(getComputedStyle(node).getPropertyValue('-webkit-app-region')) })
-      .observe(node, { attributes: true, attributeFilter: ['data-resizing'] })
-  })
-  /** Resize the viewport and wait until the launcher has withdrawn and declared its box again. */
-  const resize = async (width: number, height: number): Promise<void> => {
-    await page.evaluate(() => { (Reflect.get(window, '__launcherRegions') as string[]).length = 0 })
-    await page.setViewportSize({ width, height })
-    await expect.poll(() => page.evaluate((): unknown => Reflect.get(window, '__launcherRegions'))).toEqual(['none', 'no-drag'])
-  }
-  await resize(900, 900)
-  expect(await corner()).toEqual([850, 92])
-  await drag(867, 117)
-  await expect.poll(corner).toEqual([850, 100])
-  // At 50px high the track has no travel: the launcher starts at the viewport's top edge, over the page head.
-  await resize(900, 50)
-  const headBox = (await pageHead.boundingBox())!
-  const launcherBox = (await launcher.boundingBox())!
-  const probeY = Math.round(headBox.y + 4)
-  expect(probeY).toBeGreaterThanOrEqual(Math.ceil(launcherBox.y))
-  expect(probeY).toBeLessThan(Math.floor(launcherBox.y + launcherBox.height))
-  /** Whether a press at the page head's top inset would drag the window. */
-  const dragsWindow = async (x: number): Promise<boolean> => isDraggableAt((await collectWindowSurface(page)).regions, x, probeY)
-  expect(await dragsWindow(840)).toBe(true)
-  expect(await dragsWindow(855)).toBe(false)
-  // A press withdraws the launcher's box as well, and the release declares it again.
-  await page.mouse.move(855, probeY)
-  await page.mouse.down()
-  expect(await dragsWindow(855)).toBe(true)
-  await page.mouse.up()
-  expect(await dragsWindow(855)).toBe(false)
-  await page.keyboard.press('Escape')
-  await page.getByRole('menu').waitFor({ state: 'detached' })
-  // A resize that changes only the height moves the launcher and no drag row, while the launcher still takes the press
-  // over the row.
-  await resize(900, 52)
-  expect(await corner()).toEqual([850, 2])
-  expect(await dragsWindow(840)).toBe(true)
-  expect(await dragsWindow(855)).toBe(false)
   expect(tripwire.pageErrors).toEqual([])
 })
 

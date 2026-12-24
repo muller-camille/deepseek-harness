@@ -1,1 +1,1 @@
-- button "持久终端"
+- button "Persistent terminals"

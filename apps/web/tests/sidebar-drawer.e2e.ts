@@ -21,65 +21,6 @@ async function assertCompactRail(sidebar: Locator): Promise<void> {
   })).toEqual({ fits: true, animations: [] })
 }
 
-it.each(['light', 'dark'] as const)('keeps the macOS drawer opaque and excludes inert content from window drag regions in %s mode', async (colorScheme) => {
-  const scaffold = await launchWebScaffold({
-    extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
-  })
-  try {
-    const browser = await chromium.launch()
-    try {
-      const page = await browser.newPage({ viewport: { width: 520, height: 680 }, colorScheme, locale: 'en-US' })
-      await page.goto(scaffold.authenticatedUrl)
-      const opener = page.getByRole('button', { name: 'Open sidebar', exact: true })
-      await opener.waitFor()
-      await page.evaluate(() => { document.documentElement.dataset.platform = 'darwin' })
-      await opener.click()
-      const drawer = page.getByRole('dialog', { name: 'Navigation', exact: true })
-      await drawer.waitFor()
-      const column = page.locator('[data-slot="sidebar"]').locator('..')
-      const background = await column.evaluate((el) => {
-        const style = getComputedStyle(el)
-        return { color: style.backgroundColor, image: style.backgroundImage }
-      })
-      expect(background.image).toBe('none')
-      expect(background.color).toMatch(/^rgb\(/)
-      expect(await drawer.getByRole('button', { name: 'New session', exact: true }).last().evaluate((el) => {
-        const actual = getComputedStyle(el).backgroundColor
-        const root = document.documentElement
-        const platform = root.dataset.platform
-        delete root.dataset.platform
-        try {
-          return actual === getComputedStyle(el).backgroundColor
-        } finally {
-          root.dataset.platform = platform
-        }
-      })).toBe(true)
-      const inactiveContent = page.locator('[inert], [inert] *')
-      expect(await inactiveContent.count()).toBeGreaterThan(0)
-      expect(await inactiveContent.evaluateAll(elements => elements
-        .filter(el => getComputedStyle(el).getPropertyValue('app-region') !== 'none')
-        .map(el => `${el.tagName}.${el.getAttribute('class')}: ${getComputedStyle(el).getPropertyValue('app-region')}`)))
-        .toEqual([])
-      expect(await drawer.locator('[data-window-drag]').first().evaluate(el => getComputedStyle(el).getPropertyValue('app-region')))
-        .toBe('drag')
-      const collapse = drawer.getByRole('button', { name: 'Collapse sidebar', exact: true })
-      await collapse.click()
-      await drawer.waitFor({ state: 'hidden' })
-      await page.setViewportSize({ width: 1200, height: 800 })
-      const sidebar = page.locator('[data-slot="sidebar"]').locator('..')
-      await expect.poll(() => sidebar.evaluate(el => getComputedStyle(el).backgroundImage)).not.toBe('none')
-      const activeDragRows = page.locator('[data-window-drag]:not([inert] [data-window-drag])')
-      expect(await activeDragRows.count()).toBeGreaterThan(0)
-      expect(await activeDragRows.evaluateAll(rows => rows.every(row => getComputedStyle(row).getPropertyValue('app-region') === 'drag')))
-        .toBe(true)
-    } finally {
-      await browser.close()
-    }
-  } finally {
-    await scaffold.close()
-  }
-})
-
 it('hides a collapsed rail immediately when it becomes a drawer', async () => {
   const scaffold = await launchWebScaffold({
     extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
@@ -299,21 +240,6 @@ it('overlays the conversation and closes after navigation without losing its sid
         return label.getBoundingClientRect().left - tab.closest('header')!.getBoundingClientRect().left
       })
       expect(await tabInset()).toBeCloseTo(20, 1)
-      // Restore CSS-probe markers in the same synchronous task, before rendering.
-      const desktopInsets = await chatTab.evaluate((tab) => {
-        const root = document.documentElement
-        try {
-          return ['darwin', 'win32'].map((platform) => {
-            root.dataset.platform = platform
-            const label = document.createRange()
-            label.selectNodeContents(tab)
-            return label.getBoundingClientRect().left - tab.closest('header')!.getBoundingClientRect().left
-          })
-        } finally {
-          delete root.dataset.platform
-        }
-      })
-      for (const inset of desktopInsets) expect(inset).toBeCloseTo(28, 1)
       await page.setViewportSize({ width: 768, height: 844 })
       await frame.waitFor({ state: 'detached' })
       expect(await tabInset()).toBeCloseTo(28, 1)
@@ -404,9 +330,6 @@ it('overlays the conversation and closes after navigation without losing its sid
       await page.emulateMedia({ reducedMotion: 'no-preference' })
       await expect.poll(async () => Math.round((await main.boundingBox())!.width)).toBe(767)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(767)
-      await page.evaluate(() => { document.documentElement.dataset.platform = 'darwin' })
-      await expect.poll(() => main.evaluate(el => getComputedStyle(el).paddingTop)).toBe('0px')
-      await page.evaluate(() => { delete document.documentElement.dataset.platform })
       await expect.poll(() => main.evaluate(el => getComputedStyle(el).paddingTop)).toBe('48px')
 
       await page.setViewportSize({ width: 390, height: 844 })
@@ -601,7 +524,7 @@ it('overlays the conversation and closes after navigation without losing its sid
         '768px: 56px rail; main width 712px; drawer focus transfers to the rail toggle',
         'breakpoint motion: collapsed rail hides immediately and returns compact without crossfades; expanded sidebar and explicit toggles retain their slides',
         '767px: hidden drawer; main width 767px; no page overflow',
-        'global panels: browser top inset 48px; macOS keeps its existing clearance',
+        'global panels: top inset 48px',
         'tooltips: sidebar and workspace controls escape the drawer and fit the viewport',
         'search input: 16px on touch; 13px with a fine pointer',
         'simulated keyboard: homepage and drawer retain 844px layout height without following the 360px visual viewport; Settings stays within the viewport',
@@ -613,7 +536,7 @@ it('overlays the conversation and closes after navigation without losing its sid
         'drawer mask: opacity transitions from 0 to 1 on open and 1 to 0 on close',
         'reduced motion: drawer and mask settle without transitions',
         'Web header: only the sidebar opener remains, with 48px leading clearance',
-        'below 768px: plugin and automation pages use 20px insets; Web view tabs align at 20px, while Desktop and wider Web tabs retain 28px',
+        'below 768px: plugin and automation pages use 20px insets; Web view tabs align at 20px, while wider Web view tabs retain 28px',
         'touch selected Session: More remains visible; update time is hidden; pinned rows offer Unpin before More with Workspace action spacing',
         'touch Workspace: actions appear only while expanded, including after folding the focused row',
         'fine pointer: folded Workspace actions remain available on hover',

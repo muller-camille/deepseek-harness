@@ -1,5 +1,5 @@
-- region "配对申请":
-  - heading "配对申请" [level=3]
-  - paragraph: 在另一台设备上打开此应用并申请配对，核对两端配对码后再批准
-  - alert: 无法加载申请，请重试以刷新列表
-  - button "重试"
+- region "Pairing requests":
+  - heading "Pairing requests" [level=3]
+  - paragraph: Open this app on the other device and request pairing. Compare the codes before approving.
+  - alert: Could not load requests. Retry to refresh the list.
+  - button "Retry"

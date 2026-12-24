@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
-import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
+import { connectFreshWorkspace } from './support.ts'
 
 const BUNDLE = '@deepseek-ai/dsh-client-ui-connectors'
 const FEISHU = '@deepseek-ai/dsh-feishu'
@@ -26,7 +26,7 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
   try {
     const browser = await chromium.launch()
     try {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: ZH_BROWSER_LOCALE, reducedMotion: 'reduce' })
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', reducedMotion: 'reduce' })
       const release = Promise.withResolvers<undefined>()
       try {
         const page = await context.newPage()
@@ -49,9 +49,9 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
           }
         }, { times: 1 })
         await page.goto(scaffold.authenticatedUrl)
-        await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
-        const navigation = page.getByRole('navigation', { name: '全局面板' })
-        const plugins = navigation.getByRole('button', { name: '插件', exact: true })
+        await connectFreshWorkspace(page, scaffold.workspaceCwd)
+        const navigation = page.getByRole('navigation', { name: 'Global panels' })
+        const plugins = navigation.getByRole('button', { name: 'Plugins', exact: true })
         await plugins.click()
         const response = await fetched.promise
         expect(response.status).toBe(200)
@@ -59,7 +59,7 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
         const panel = page.locator('[data-plugin-panel]')
         const section = panel.locator('[data-mine-group="connectors"]')
         const feishu = section.locator(`[data-plugin-package="${FEISHU}"]`)
-        const button = feishu.getByRole('button', { name: '飞书', exact: true })
+        const button = feishu.getByRole('button', { name: 'Feishu', exact: true })
         const skeleton = feishu.locator('span[data-plugin-icon-skeleton]')
         await skeleton.waitFor({ state: 'visible' })
         expect(await button.isVisible()).toBe(true)
@@ -85,7 +85,7 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
         const coldRequests = requests
         expect(coldRequests).toBe(1)
         const originalImage = await feishu.locator('img').elementHandle()
-        await navigation.getByRole('button', { name: '自动化任务', exact: true }).click()
+        await navigation.getByRole('button', { name: 'Automation tasks', exact: true }).click()
         await panel.waitFor({ state: 'detached' })
         expect(await originalImage?.evaluate((image: HTMLImageElement) => image.isConnected)).toBe(false)
         // A cached ref may remove a committed skeleton before paint; count only visible animation-frame samples.
@@ -203,15 +203,15 @@ it('lists official connectors in the Installed workspace section, switches an in
     fs.writeFileSync('package.json', JSON.stringify({ ...manifest, dependencies: { ...manifest.dependencies, '${WECOM}': '${version}' } }))
   `)
   const browser = owned.browser = await chromium.launch()
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: ZH_BROWSER_LOCALE, reducedMotion: 'reduce' })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-US', reducedMotion: 'reduce' })
   await page.goto(scaffold.authenticatedUrl)
-  await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await connectFreshWorkspace(page, scaffold.workspaceCwd)
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
   const panel = page.locator('[data-plugin-panel]')
   const connectorsSection = panel.locator('[data-mine-group="connectors"]')
   await connectorsSection.waitFor()
   // Connectors no longer registers a separate tab; it sits inside Installed before Experimental plugins.
-  expect(await panel.getByRole('tab', { name: '连接器', exact: true }).count()).toBe(0)
+  expect(await panel.getByRole('tab', { name: 'Connectors', exact: true }).count()).toBe(0)
   const groupIds = await panel.locator('[data-mine-group]').evaluateAll(elements =>
     elements.map(element => element.getAttribute('data-mine-group')),
   )
@@ -222,9 +222,9 @@ it('lists official connectors in the Installed workspace section, switches an in
 
   const feishu = connectorsSection.locator(`[data-plugin-package="${FEISHU}"]`)
   await feishu.waitFor()
-  await feishu.getByRole('button', { name: '飞书', exact: true }).click()
+  await feishu.getByRole('button', { name: 'Feishu', exact: true }).click()
   const detail = panel.locator(`[data-plugin-detail="${FEISHU}"]`)
-  const feishuSwitch = (checked: boolean) => detail.getByRole('switch', { name: '启用 飞书', exact: true, checked })
+  const feishuSwitch = (checked: boolean) => detail.getByRole('switch', { name: 'Enable Feishu', exact: true, checked })
   await feishuSwitch(true).waitFor()
   await feishuSwitch(true).click()
   await feishuSwitch(false).waitFor()
@@ -234,18 +234,18 @@ it('lists official connectors in the Installed workspace section, switches an in
   await panel.locator('[data-package-info]').waitFor()
 
   // Selecting an uninstalled official connector shows its lightweight detail with its packed 16:9 feature preview and Install button.
-  await connectorsSection.getByRole('button', { name: '企业微信', exact: true }).click()
+  await connectorsSection.getByRole('button', { name: 'WeCom', exact: true }).click()
   const wecomDetail = panel.locator('[data-connector-detail="wecom"]')
   await wecomDetail.waitFor()
   expect(await wecomDetail.locator('[data-plugin-versions]').count()).toBe(0)
-  const preview = wecomDetail.getByRole('img', { name: '企业微信 功能预览', exact: true })
+  const preview = wecomDetail.getByRole('img', { name: 'Preview of WeCom', exact: true })
   await expect.poll(() => preview.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])).toEqual([640, 360])
   await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[data-mine-group="connectors"]', scaffold.workspaceCwd), webSnapshotMode())
   await compareOrRefreshGolden(EXPECTED_PAGE, await captureStableAria(page, '[data-connector-detail="wecom"]', scaffold.workspaceCwd), webSnapshotMode())
 
   for (const width of [1920, 1440, 390]) {
     await page.setViewportSize({ width, height: 900 })
-    if (!await wecomDetail.isVisible()) await connectorsSection.getByRole('button', { name: '企业微信', exact: true }).click()
+    if (!await wecomDetail.isVisible()) await connectorsSection.getByRole('button', { name: 'WeCom', exact: true }).click()
     const geometry = await wecomDetail.evaluate((element) => {
       const detail = element.getBoundingClientRect()
       const pane = element.closest('[class*="detailPane"]')!.getBoundingClientRect()
@@ -261,11 +261,11 @@ it('lists official connectors in the Installed workspace section, switches an in
   await panel.evaluate((element) => { element.style.removeProperty('--plugin-page-content-max') })
   await page.setViewportSize({ width: 1440, height: 900 })
 
-  await wecomDetail.getByRole('button', { name: '安装 企业微信', exact: true }).click()
+  await wecomDetail.getByRole('button', { name: 'Install WeCom', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  const enableNow = dialog.getByRole('button', { name: '立即启用', exact: true })
+  const enableNow = dialog.getByRole('button', { name: 'Enable now', exact: true })
   await enableNow.waitFor({ timeout: 20_000 })
-  await dialog.getByText('企业微信', { exact: true }).waitFor()
+  await dialog.getByText('WeCom', { exact: true }).waitFor()
   expect(JSON.parse(await readFile(join(profile, '.added'), 'utf8'))).toContain(`${WECOM}@${version}`)
   await enableNow.click()
   await panel.locator(`[data-plugin-detail="${WECOM}"]`).waitFor()

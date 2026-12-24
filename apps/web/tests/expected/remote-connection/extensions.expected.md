@@ -1,42 +1,42 @@
-- region "远程连接":
-  - heading "远程连接" [level=2]
-  - paragraph: 通过以下方式，在其他设备上登录并使用 DeepSeek Harness。
-  - region "访问地址":
-    - heading "访问地址" [level=3]
+- region "Remote connection":
+  - heading "Remote connection" [level=2]
+  - paragraph: Use the methods below to sign in to DeepSeek Harness on another device.
+  - region "Access address":
+    - heading "Access address" [level=3]
     - code: {{access-address}}?token={{login-token}}
-    - button "复制链接"
-  - region "二维码登录":
-    - heading "二维码登录" [level=3]
-    - button "重新生成"
-    - button "取消"
-    - img "一次性登录二维码"
+    - button "Copy link"
+  - region "QR code login":
+    - heading "QR code login" [level=3]
+    - button "Regenerate"
+    - button "Cancel"
+    - img "One-time login QR code"
     - paragraph:
-      - timer: {{seconds}} 秒后过期
-    - paragraph: 请勿分享登录二维码
-    - paragraph: 二维码使用或过期前，持有它的人都可以登录，请勿传播
-    - paragraph: HTTP 会明文传输登录凭据，请仅在可信网络中使用
-  - region "配对申请":
-    - heading "配对申请" [level=3]
-    - paragraph: 在另一台设备上打开此应用并申请配对，核对两端配对码后再批准
-- region "设备管理":
-  - heading "设备管理" [level=3]
-  - paragraph: 已确认的当前设备排在首位，其余按最近登录时间排列，无记录的设备排在最后
-  - list "设备列表":
-    - listitem "Windows 上的 Chrome":
-      - text: Windows 上的 Chrome 在线 当前设备
-      - term: 最近登录
+      - timer: Expires in {{duration}}
+    - paragraph: Keep this code private
+    - paragraph: Anyone with this code can sign in until it is used or expires. Keep it private.
+    - paragraph: HTTP sends login credentials without encryption. Use only on a trusted network.
+  - region "Pairing requests":
+    - heading "Pairing requests" [level=3]
+    - paragraph: Open this app on the other device and request pairing. Compare the codes before approving.
+- region "Device management":
+  - heading "Device management" [level=3]
+  - paragraph: Known current device first, then by most recent sign-in. Devices with no recorded sign-in appear last.
+  - list "Devices":
+    - listitem "Chrome on Windows":
+      - text: Chrome on Windows Online This device
+      - term: Last sign-in
       - definition:
         - time: {{last-login}}
-- region "连接选项":
-  - heading "连接选项" [level=3]
-  - button "刷新连接状态"
-  - checkbox "显示邀请详情" [checked]
-  - text: 显示邀请详情
-  - paragraph: 在此浏览器查看当前邀请的状态和编号
-  - term: 邀请状态
+- region "Remote connection options":
+  - heading "Remote connection options" [level=3]
+  - button "Refresh connection status"
+  - checkbox "Show invitation details" [checked]
+  - text: Show invitation details
+  - paragraph: View the current invitation status and ID in this browser
+  - term: Invitation state
   - definition:
-    - status: 等待扫码
-  - term: 邀请编号
+    - status: Waiting for scan
+  - term: Invitation ID
   - definition:
     - code:
-      - status "附加选项中的邀请编号": {{invitation-id}}
+      - status "Invitation ID in additional options": {{invitation-id}}

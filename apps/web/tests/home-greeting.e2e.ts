@@ -9,7 +9,6 @@ import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode,
   type WebScaffold,
 } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE } from './support.ts'
 
 const PROFILE_NAME = '小鲸'
 const HEADLINE_SLOT = '[data-slot="conversation.hero.headline"]'
@@ -24,16 +23,14 @@ const EXPECTED_DIR = fileURLToPath(new URL('./expected/home-greeting', import.me
  * greets. Minutes 30 to 32 of a daytime hour pick the three daytime lines in turn.
  */
 const HOMES = [
-  [ZH_BROWSER_LOCALE, '01:30:01', true],
-  [ZH_BROWSER_LOCALE, '08:30:01', true],
-  [ZH_BROWSER_LOCALE, '14:30:01', true],
-  [ZH_BROWSER_LOCALE, '14:31:01', true],
-  [ZH_BROWSER_LOCALE, '14:32:01', true],
-  [ZH_BROWSER_LOCALE, '20:30:01', true],
-  [ZH_BROWSER_LOCALE, '08:30:05', false],
   ['en-US', '01:30:01', true],
+  ['en-US', '08:30:01', true],
   ['en-US', '14:29:01', true],
+  ['en-US', '14:30:01', true],
+  ['en-US', '14:31:01', true],
+  ['en-US', '14:32:01', true],
   ['en-US', '20:30:01', true],
+  ['en-US', '08:30:05', false],
 ] as const
 
 describe('account greeting on the blank home of the default web profile', () => {
