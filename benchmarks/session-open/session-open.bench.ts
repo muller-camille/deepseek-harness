@@ -73,8 +73,12 @@ const REOPEN_FIRST_HISTORY_BUDGET_MS = ciTimeBudget(EXPECTED_MS.reopenFirstHisto
 /** Reviewed hosted limit: floor(450 × 1.25); calibration records the original reference. */
 const FIRST_OPEN_AGENT_RESUME_BUDGET_MS = 562
 const REOPEN_AGENT_RESUME_BUDGET_MS = ciTimeBudget(EXPECTED_MS.reopenAgentResume)
-/** Standard two-CPU CI retry-heavy first-history median is 185.9 ms; 200 ms is the rounded expectation. */
-const EXPECTED_RETRY_FIRST_HISTORY_CI_MS = 200
+/**
+ * Retry-heavy first-history medians on GitHub-hosted 4-vCPU runners span 215.1–335.3 ms across the runner hardware
+ * (AMD EPYC 7763, 9V45 and 9V74; Intel Xeon Platinum 8370C, 8573C and 6975P), with a 274.2 ms median over ten
+ * attempts; 300 ms is the rounded expectation. The standard two-CPU upstream runner measured a 185.9 ms median.
+ */
+const EXPECTED_RETRY_FIRST_HISTORY_CI_MS = 300
 const RETRY_REOPEN_FIRST_HISTORY_BUDGET_MS = Math.ceil(EXPECTED_RETRY_FIRST_HISTORY_CI_MS * PERFORMANCE_BUDGET_HEADROOM)
 /** Historical-reference retained heap before variance headroom. */
 const EXPECTED_AGENT_RETAINED_HEAP_MB = 26.1
