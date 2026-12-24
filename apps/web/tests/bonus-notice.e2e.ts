@@ -39,7 +39,6 @@ function expiresAt(): string {
 interface Granted {
   readonly orderId: string
   readonly amount: string
-  readonly zh_CN: string
   readonly en_US: string
 }
 
@@ -90,21 +89,19 @@ async function mockPlatform() {
   const grant = (orderId: string, amount: string, extraCopy = ''): void => {
     const value = {
       orderId, amount,
-      zh_CN: `已赠送您 ${amount} 元 DSH 体验赠金。${extraCopy}`,
       en_US: `You received a CNY ${amount} DSH trial credit.${extraCopy}`,
     }
     unnotified.unshift(value)
     contents.set(orderId, value)
   }
-  /** @param value - granted bonus. @param locale - request language. @returns its wire fields. */
-  const wire = (value: Granted, locale: string | undefined): unknown => ({
+  /** @param value - granted bonus. @returns its wire fields in the English copy the Web app requests. */
+  const wire = (value: Granted): unknown => ({
     id: value.orderId, created_at: '2026-10-21T08:00:00Z',
     display_until: value.orderId === ORDER_FIRST ? null : expiresAt(),
-    title: value.orderId === ORDER_FIRST ? (locale === 'en_US' ? 'Platform notice' : '平台通知')
-      : locale === 'en_US' ? 'Bonus credited' : '赠金已到账',
-    body: locale === 'en_US' ? value.en_US : value.zh_CN,
+    title: value.orderId === ORDER_FIRST ? 'Platform notice' : 'Bonus credited',
+    body: value.en_US,
     actions: value.orderId === 'b1111111-1111-4111-8111-111111111111' ? [
-      { label: locale === 'en_US' ? 'View balance' : '查看余额', style: 'primary', target: { type: 'app_route', name: 'account' } },
+      { label: 'View balance', style: 'primary', target: { type: 'app_route', name: 'account' } },
       { label: 'Got it', style: 'secondary', target: { type: 'dismiss' } },
     ] : [],
   })
@@ -147,7 +144,7 @@ async function mockPlatform() {
             title: 'Unsupported action', body: 'Not supported by this client',
             actions: [{ label: 'Open', style: 'primary', target: { type: 'future' } }],
           }] : [],
-          ...unnotified.map(value => wire(value, locale)),
+          ...unnotified.map(value => wire(value)),
         ],
       } } }
       const answer = (): void => { served.push(record); reply(payload) }
@@ -160,7 +157,7 @@ async function mockPlatform() {
       contentReads.push({ id, locale })
       const value = id === null ? undefined : contents.get(id)
       if (value === undefined) { res.writeHead(404).end(); return }
-      reply({ code: 0, data: { biz_code: 0, biz_data: wire(value, locale) } })
+      reply({ code: 0, data: { biz_code: 0, biz_data: wire(value) } })
       return
     }
     if (url.pathname === '/api/v0/users/notifications/events' && req.method === 'POST') {

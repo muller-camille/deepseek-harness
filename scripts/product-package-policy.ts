@@ -16,7 +16,7 @@ export interface ProductPackagePolicy {
  * Optional integrations may be reached by an optional bundle without becoming default capabilities.
  */
 export const PRODUCT_PACKAGE_POLICY: Readonly<Record<string, ProductPackagePolicy>> = {
-  'packages/boot/remote-config': { category: 'optional', reason: 'Configuration retrieval that a profile patch selects explicitly, outside default CLI and Web profiles.' },
+  'packages/client/ui-sidebar-browser': { category: 'optional', reason: 'Right-Sidebar Browser tabs that a profile patch enables explicitly; the default Web profile leaves them off.' },
   'packages/session-query/tool-session-list': { category: 'optional', reason: 'Explicitly grants model callers read access to runtime Workspace and Session metadata.' },
   'packages/browser-use/browser-use': { category: 'optional', reason: 'Service definition used by explicitly selected browser providers.' },
   'packages/lsp/lsp': { category: 'optional', reason: 'Service definition for deployment-configured language servers.' },

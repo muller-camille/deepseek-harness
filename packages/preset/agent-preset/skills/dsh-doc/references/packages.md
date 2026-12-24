@@ -234,7 +234,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepseek-ai/dsh-browser-use-extension-bridge` | yes | Experimental browser tools that operate the user's own Chrome through the DeepSeek Harness browser extension |
+| `@deepseek-ai/dsh-browser-use-extension-bridge` | yes | Experimental browser tools that operate the user's own Chrome through the Harness browser extension |
 | `@deepseek-ai/dsh-client-ui-connectors` | no | Plugins page tab that lists, installs, and opens the official connectors and manages custom MCP servers |
 | `@deepseek-ai/dsh-client-ui-exec-host` | yes | Workspaces of folders on registered execution hosts, whose Sessions run their tool calls there |
 | `@deepseek-ai/dsh-client-ui-im-connector` | no | IM bots page in the sidebar: add Feishu/Lark or QQ bots by QR code or credentials in a dialog, edit access and dispatch, check readiness |
