@@ -85,6 +85,18 @@ describe('fork CI workflows', () => {
     expect(runs.indexOf('bash scripts/prepare-ci-bubblewrap.sh')).toBeLessThan(runs.indexOf('pnpm run check:node-compat'))
   })
 
+  it('reports benchmark budget misses as warnings instead of failing the phase jobs', () => {
+    const job = workflowJobs('ci.yml')['node-24-bench']
+    if (job === undefined || !Array.isArray(job.steps)) throw new TypeError('ci.yml must define node-24-bench steps')
+    const steps = job.steps.filter(isRecord)
+    const bench = steps.find(step => step.run === 'pnpm run check:ci:bench-prebuilt')
+
+    expect(bench?.['continue-on-error']).toBe(true)
+    expect(typeof bench?.id).toBe('string')
+    const warning = steps.find(step => step.if === `steps.${String(bench?.id)}.outcome == 'failure'`)
+    expect(String(warning?.run)).toMatch(/^echo "::warning /u)
+  })
+
   it('builds and smoke-tests the portable Linux archives on pull requests and publishes them from master and release tags', () => {
     const workflow = loadWorkflow('.github/workflows/portable-linux-release.yml')
     if (!isRecord(workflow.on)) throw new TypeError('portable-linux-release.yml must define its events')

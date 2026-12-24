@@ -1388,7 +1388,9 @@ describe('web e2e: plugin manager', () => {
     onTestFinished(async () => {
       if (viewport !== null) await page.setViewportSize(viewport)
       if (!sidebarCollapsed) {
-        const openSidebar = page.getByRole('button', { name: 'Open sidebar', exact: true })
+        // The collapsed drawer keeps its own hidden toggle; the header seat holds the wide layout's toggle.
+        await page.locator('[data-sidebar-drawer]').waitFor({ state: 'detached' })
+        const openSidebar = page.locator('[data-shell-leading]').getByRole('button', { name: 'Open sidebar', exact: true })
         if (await openSidebar.count() > 0) await openSidebar.click()
       }
       await theme('Light')

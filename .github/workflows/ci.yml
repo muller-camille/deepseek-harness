@@ -555,10 +555,18 @@ jobs:
         if: matrix.phase == 'last'
         run: pnpm --filter @deepseek-ai/dsh-benchmarks exec playwright install --with-deps chromium
 
+      # Report only on this fork: GitHub-hosted runners vary between CPU generations, so a budget miss
+      # warns and leaves the measured values in the report instead of failing the job.
       - name: Run performance benchmarks
+        id: bench
+        continue-on-error: true
         env:
           DSH_GATE_VERBOSE: '1'
         run: pnpm run check:ci:bench-prebuilt
+
+      - name: Report exceeded benchmark budgets
+        if: steps.bench.outcome == 'failure'
+        run: echo "::warning title=Benchmark budgets exceeded::Phase $DSH_BENCH_PHASE missed a budget on this runner; see the benchmark report for the measured values."
 
       # The report global teardown writes results.jsonl and environment.json,
       # including after a failing budget assertion.
@@ -573,8 +581,8 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  # Bookkeeping only: renders one report from both phases. The benchmark
-  # verdict comes from node-24-bench, so this job stays out of the verdict.
+  # Bookkeeping only: renders one report from both phases. Benchmark budget
+  # misses are warnings on node-24-bench, so this job stays out of the verdict.
   node-24-bench-report:
     needs: node-24-bench
     if: ${{ !cancelled() }}
