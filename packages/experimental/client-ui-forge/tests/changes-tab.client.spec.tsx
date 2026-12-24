@@ -718,7 +718,8 @@ describe('ChangesTab local reads', () => {
     expect(m.view.getByRole('button', { name: 'All 0 files' }).hasAttribute('disabled')).toBe(true)
   })
 
-  it.each([['en', en], ['zh', en]] as const)('explains a filter configuration failure in %s and retries the comparison', async (_locale, dictionary) => {
+  it('explains a filter configuration failure and retries the comparison', async () => {
+    const dictionary = en
     const m = mount({
       translate: makeTranslate(dictionary),
       setup: (faces) => { faces.localDiff.mockResolvedValueOnce(REFUSED.filterConfig) },

@@ -89,11 +89,9 @@ describe('OpenInAppToast', () => {
     expect(screen.getByRole('alert').textContent).toBe('Opened on another device')
   })
 
-  it.each([
-    ['en', en], ['zh', en],
-  ] as const)('localizes the other-device file-location confirmation: %s', (_locale, dictionary) => {
-    mount({ kind: 'revealed', seq: 2 }, dictionary)
-    expect(screen.getByRole('alert').textContent).toBe(dictionary['path.revealed'])
+  it('confirms the other-device file location', () => {
+    mount({ kind: 'revealed', seq: 2 }, en)
+    expect(screen.getByRole('alert').textContent).toBe(en['path.revealed'])
   })
 
   it('shows the warning banner for a failed open and for a failed reveal', () => {

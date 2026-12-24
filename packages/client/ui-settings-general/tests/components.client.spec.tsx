@@ -291,12 +291,12 @@ describe('current version', () => {
 describe('Host release change confirmation', () => {
   type Release = { version: string; commit?: string }
   type Change = { page: Release | undefined; previous: Release | undefined; host: Release | undefined } | undefined
-  function prompt(change: Change, dictionary: Record<string, string> = en) {
+  function prompt(change: Change) {
     const dismissRelease = vi.fn()
     const reloadPage = vi.fn()
     const props: HostReleasePromptProps = {
       ...kit,
-      t: key => dictionary[key] ?? key,
+      t,
       useReleaseChange: select => select(change),
       dismissRelease,
       reloadPage,
@@ -338,9 +338,9 @@ describe('Host release change confirmation', () => {
     })
     expect(screen.getByRole('dialog').textContent).toContain('Serviceaaaaaaabbbbbbb' + 'Page0.2.00.2.1')
     cleanup()
-    prompt({ page: { version: '0.2.1' }, previous: { version: '0.2.1' }, host: { version: '0.2.1', commit: 'bbbbbbb' } }, en)
+    prompt({ page: { version: '0.2.1' }, previous: { version: '0.2.1' }, host: { version: '0.2.1', commit: 'bbbbbbb' } })
     expect(screen.getByRole('dialog', { name: 'Service version changed' }).textContent)
-      .toContain('服务未解析bbbbbbb页面未解析bbbbbbb')
+      .toContain('ServiceUnknownbbbbbbbPageUnknownbbbbbbb')
     cleanup()
     prompt({ page: undefined, previous: undefined, host: { version: '0.2.1' } })
     expect(screen.getByRole('dialog').textContent).toContain('ServiceUnknown0.2.1PageUnknown0.2.1')
