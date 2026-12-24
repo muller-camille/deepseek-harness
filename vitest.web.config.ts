@@ -36,6 +36,9 @@ export default defineConfig({
     // dynamic Cordis lifecycle coverage before parallelizing the remaining files.
     testTimeout: 180_000,
     hookTimeout: 120_000,
+    // Host-backed controls settle after a Host round trip, which a shared GitHub-hosted runner can take past the
+    // 1 s default; a passing poll still returns as soon as it matches.
+    expect: { poll: { timeout: 10_000 } },
     fileParallelism: false,
     // `--shard` splits CI's two web snapshot machines by file weight, not file count.
     sequence: { sequencer: WebSnapshotSequencer },
