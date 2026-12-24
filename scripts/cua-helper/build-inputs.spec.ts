@@ -4,8 +4,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSy
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
-import { loadDesktopPackageEnvironment } from '../../apps/desktop/scripts/desktop-package-environment.mjs'
-import { cuaHelperBuildKey, cuaHelperSourceDigest, cuaHelperSourceMatches, readCuaSigningSettings } from './build-inputs.ts'
+import { cuaHelperSourceDigest, cuaHelperSourceMatches } from './build-inputs.ts'
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'cua-inputs-'))
@@ -18,8 +17,8 @@ function fixture() {
     'packages/computer-use/cua-macos/native/Sources/Main.swift': 'print("one")\n',
     'packages/computer-use/cua-macos/native/Info.plist': 'application identity',
     'packages/computer-use/app-cast/native/macos/Main.swift': 'capture source',
-    'scripts/cua-helper/package.ts': 'build helper',
-    'apps/desktop/scripts/notarize-macos.mjs': 'notarize helper',
+    'scripts/cua-helper/payload.ts': 'payload helper',
+    'scripts/cua-helper/stage.ts': 'stage helper',
     '.github/workflows/cua-helper-package-macos.yml': 'build configuration',
     '.github/workflows/release-publish.yml': 'publish configuration',
     'packages/client/unrelated/src/index.ts': 'unrelated feature',
@@ -34,8 +33,7 @@ function fixture() {
 }
 
 function copyHelperScripts(root: string): void {
-  for (const file of ['scripts/cua-helper/build-inputs.ts', 'scripts/cua-helper/select-artifact.ts',
-    'apps/desktop/scripts/desktop-file-settings.mjs', 'apps/desktop/scripts/desktop-release-environment.mjs', 'scripts/release/process.ts']) {
+  for (const file of ['scripts/cua-helper/build-inputs.ts', 'scripts/cua-helper/select-artifact.ts', 'scripts/release/process.ts']) {
     mkdirSync(dirname(join(root, file)), { recursive: true })
     copyFileSync(resolve(file), join(root, file))
   }
@@ -63,7 +61,7 @@ it.each(['add', 'delete', 'rename', 'capture', 'resource', 'dependency', 'script
     if (change === 'capture') writeFileSync(join(f.root, 'packages/computer-use/app-cast/native/macos/Main.swift'), 'changed capture')
     if (change === 'resource') writeFileSync(join(f.root, 'packages/computer-use/cua-macos/native/Info.plist'), 'changed identity')
     if (change === 'dependency') writeFileSync(join(f.root, 'pnpm-lock.yaml'), 'changed dependency')
-    if (change === 'script') writeFileSync(join(f.root, 'apps/desktop/scripts/notarize-macos.mjs'), 'changed notarization')
+    if (change === 'script') writeFileSync(join(f.root, 'scripts/cua-helper/stage.ts'), 'changed staging')
     if (change === 'workflow') writeFileSync(join(f.root, '.github/workflows/cua-helper-package-macos.yml'), 'changed build configuration')
     if (change === 'package manager') writeFileSync(join(f.root, 'package.json'), JSON.stringify({ packageManager: 'pnpm@12.0.0' }))
     f.git('add', '-A')
@@ -83,43 +81,8 @@ it.skipIf(process.platform === 'win32')('includes executable mode and rejects so
 
 it('fails on missing required tracked build inputs', () => {
   const f = fixture()
-  f.git('rm', '--cached', 'scripts/cua-helper/package.ts')
+  f.git('rm', '--cached', 'scripts/cua-helper/payload.ts')
   expect(() => cuaHelperSourceDigest(f.root)).toThrow('missing tracked build input')
-})
-
-it.each(['preset', 'identity', 'team', 'certificate', 'toolchain', 'source', 'architecture'])(
-  'invalidates changed %s while credentials stay outside the build key', (change) => {
-    const f = fixture()
-    const certificate = join(f.root, 'signing.p12')
-    writeFileSync(certificate, 'fixture encrypted certificate')
-    const environment: NodeJS.ProcessEnv = { CSC_LINK: certificate, DSH_PACKAGING_PRESET: 'production',
-      DSH_DESKTOP_MACOS_SIGNING_IDENTITY: 'Fixture (ABCDEFGHIJ)', DSH_DESKTOP_MACOS_TEAM_ID: 'ABCDEFGHIJ',
-      APPLE_APP_SPECIFIC_PASSWORD: 'private-password' }
-    const source = cuaHelperSourceDigest(f.root)
-    const run = (_command: string, args: string[]): string => args.join(' ')
-    const before = cuaHelperBuildKey(source, environment, run)
-    environment.APPLE_APP_SPECIFIC_PASSWORD = 'new-private-password'
-    expect(cuaHelperBuildKey(source, environment, run)).toBe(before)
-    if (change === 'preset') environment.DSH_PACKAGING_PRESET = 'test'
-    if (change === 'architecture') environment.CUA_DESKTOP_ARCH = 'x64'
-    if (change === 'identity') environment.DSH_DESKTOP_MACOS_SIGNING_IDENTITY = 'Other (ABCDEFGHIJ)'
-    if (change === 'team') environment.DSH_DESKTOP_MACOS_TEAM_ID = '1234567890'
-    if (change === 'certificate') writeFileSync(certificate, 'another certificate')
-    const after = cuaHelperBuildKey(change === 'source' ? 'b'.repeat(64) : source, environment,
-      change === 'toolchain' ? () => 'another toolchain' : run)
-    expect(after).not.toBe(before)
-  },
-)
-
-it('resolves the configured signing file without installing desktop dependencies or exposing parser errors', () => {
-  const f = fixture()
-  const config = join(f.root, 'config')
-  mkdirSync(join(config, 'secrets'), { recursive: true })
-  writeFileSync(join(config, 'secrets/macos-signing.env'), 'CSC_LINK=./signing.p12\nDSH_DESKTOP_MACOS_TEAM_ID=ABCDEFGHIJ\n')
-  const environment = { DSH_PACKAGING_CONFIG_DIR: config, DSH_PACKAGING_PRESET: 'production' }
-  expect(readCuaSigningSettings(environment)).toMatchObject({ CSC_LINK: join(config, 'secrets/signing.p12'), DSH_PACKAGING_PRESET: 'production' })
-  expect(() => readCuaSigningSettings({ ...environment, DSH_PACKAGING_PRESET: 'invalid' })).toThrow('preset')
-  expect(() => readCuaSigningSettings({ ...environment, DSH_PACKAGING_CONFIG_DIR: 'relative' })).toThrow('CONFIG_DIR')
 })
 
 it('loads fingerprinting and selection under plain Node with no node_modules directory', () => {
@@ -175,7 +138,7 @@ it.each(['helper workflow', 'publish workflow', 'packaging script', 'manifest li
     const digest = cuaHelperSourceDigest(f.root)
     if (change === 'helper workflow') writeFileSync(join(f.root, '.github/workflows/cua-helper-package-macos.yml'), 'forged uploader')
     if (change === 'publish workflow') writeFileSync(join(f.root, '.github/workflows/release-publish.yml'), 'forged caller')
-    if (change === 'packaging script') writeFileSync(join(f.root, 'scripts/cua-helper/package.ts'), 'forged metadata')
+    if (change === 'packaging script') writeFileSync(join(f.root, 'scripts/cua-helper/payload.ts'), 'forged metadata')
     if (change === 'manifest lifecycle') writeFileSync(join(f.root, 'package.json'), JSON.stringify({
       version: '1.0.0', packageManager: 'pnpm@11.28.5', scripts: { postinstall: 'unexpected code' },
     }))
@@ -185,9 +148,9 @@ it.each(['helper workflow', 'publish workflow', 'packaging script', 'manifest li
       writeFileSync(join(f.root, 'patches/dependency.patch'), 'changed package code')
     }
     if (change === 'tracked dependency') {
-      mkdirSync(join(f.root, 'apps/desktop/node_modules/unexpected'), { recursive: true })
-      writeFileSync(join(f.root, 'apps/desktop/node_modules/unexpected/index.js'), 'unexpected dependency code')
-      f.git('add', '--force', 'apps/desktop/node_modules')
+      mkdirSync(join(f.root, 'apps/cli/node_modules/unexpected'), { recursive: true })
+      writeFileSync(join(f.root, 'apps/cli/node_modules/unexpected/index.js'), 'unexpected dependency code')
+      f.git('add', '--force', 'apps/cli/node_modules')
     }
     if (change === 'deleted file') rmSync(f.source)
     f.git('add', '-A')
@@ -201,24 +164,6 @@ it('stops source comparison when GitHub returns an incomplete tree', async () =>
   const previous = producerSnapshot(f.root)
   previous.response.truncated = true
   await expect(cuaHelperSourceMatches(f.root, repository, previous.commit, previous.api)).rejects.toThrow('incomplete commit tree')
-})
-
-it.each(['test', 'production'])('computes the same %s build key through selection and packaging configuration readers', (preset) => {
-  const f = fixture()
-  const config = join(f.root, 'config')
-  mkdirSync(join(config, 'presets'), { recursive: true })
-  mkdirSync(join(config, 'secrets'))
-  writeFileSync(join(config, 'presets', `${preset}.env`), `DSH_DESKTOP_AUTO_UPDATE_ENV=${preset}\n`)
-  writeFileSync(join(config, 'secrets/signing.p12'), 'fixture certificate')
-  writeFileSync(join(config, 'secrets/macos-signing.env'), [
-    'CSC_LINK=./signing.p12', 'CSC_KEY_PASSWORD=fixture-password', 'DSH_DESKTOP_MACOS_TEAM_ID=ABCDEFGHIJ',
-    'DSH_DESKTOP_MACOS_SIGNING_IDENTITY=Fixture (ABCDEFGHIJ)',
-  ].join('\n'))
-  const environment = { DSH_PACKAGING_CONFIG_DIR: config, DSH_PACKAGING_PRESET: preset }
-  const source = cuaHelperSourceDigest(f.root)
-  const run = (_command: string, args: string[]): string => args.join(' ')
-  expect(cuaHelperBuildKey(source, readCuaSigningSettings(environment), run))
-    .toBe(cuaHelperBuildKey(source, loadDesktopPackageEnvironment('darwin', environment), run))
 })
 
 // A private POSIX PATH exposes only Git, so successful CLI execution cannot depend on gh.
@@ -287,7 +232,7 @@ globalThis.fetch = async (input, options) => {
 
 it('matches Git blobs when tracked attributes require CRLF checkout bytes', async () => {
   const f = fixture()
-  const path = join(f.root, 'apps/desktop/scripts/fixture.cmd')
+  const path = join(f.root, 'scripts/cua-helper/fixture.cmd')
   writeFileSync(join(f.root, '.gitattributes'), '*.cmd text eol=crlf\n')
   writeFileSync(path, '@echo off\necho fixture\n')
   const previous = producerSnapshot(f.root)

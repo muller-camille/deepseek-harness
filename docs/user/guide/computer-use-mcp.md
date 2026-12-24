@@ -18,12 +18,8 @@ If you already use computer use directly inside DSH, see [Computer use](./comput
 <a id="install-the-dsh-command"></a>
 ## Install the `dsh` command
 
-1. Install the DSH Desktop app (or install the `dsh` npm CLI).
-2. If you use Desktop, open the app and select **Manage dsh Command…** from the **DeepSeek Harness** menu on macOS or the **Application** menu on Windows. Click **Install** and authenticate as an administrator if prompted.
-
-   ![Manage dsh Command in the macOS DeepSeek Harness menu and the Windows Application menu](computer-use-install-dsh.png)
-
-3. Open a new terminal and verify the installation:
+1. Install the `dsh` npm CLI.
+2. Open a new terminal and verify the installation:
    - **macOS** — Run `which dsh` and note the absolute path (usually `/usr/local/bin/dsh`).
    - **Windows** — Run `dsh --version` and check that it prints a version number.
 

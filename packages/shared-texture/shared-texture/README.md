@@ -27,11 +27,11 @@ Use `@deepseek-ai/dsh-shared-texture` to present or receive shared GPU-backed fr
 
 ### Host service (`@deepseek-ai/dsh-shared-texture`)
 
-A presentation host subclasses `SharedTexture`, implements `claim(): SharedTextureClaim`, and owns exclusive-claim concurrency control and native transport; Desktop Host is the provider. Consumers read `ctx.get('sharedTexture')`, which is absent in Hosts that do not present shared textures, and call `claim()` to obtain `capabilities(timeoutMs)`, `nativeSink(timeoutMs)`, `adapterLuid(timeoutMs)`, and `release()`. The Host entry's `apply` does nothing, because the Loader mounts the package only to deliver its Client half. Desktop Host provides the absolute path of the preinstalled receiver as `desktopFrameReceiver.path`.
+A presentation host subclasses `SharedTexture`, implements `claim(): SharedTextureClaim`, and owns exclusive-claim concurrency control and native transport; no presentation host in this repository provides one, so Web Hosts have no `sharedTexture` service. Consumers read `ctx.get('sharedTexture')`, which is absent in Hosts that do not present shared textures, and call `claim()` to obtain `capabilities(timeoutMs)`, `nativeSink(timeoutMs)`, `adapterLuid(timeoutMs)`, and `release()`. The Host entry's `apply` does nothing, because the Loader mounts the package only to deliver its Client half. A presentation host provides the absolute path of its frame receiver as `desktopFrameReceiver.path`.
 
 ### Client plugin (`@deepseek-ai/dsh-shared-texture/client`)
 
-web-app mounts the Client plugin in every Web document. Where Desktop's product preload exposes `dshDesktop.textures`, the plugin provides that bridge as `ctx.sharedTexture` until it unloads; other documents get no service. Client plugins inject the service or read `ctx.get('sharedTexture')` and register their single `onFrame` consumer instead of reading host globals.
+web-app mounts the Client plugin in every Web document. Where a document's preload exposes `dshDesktop.textures`, the plugin provides that bridge as `ctx.sharedTexture` until it unloads; documents without it, including every browser document, get no service. Client plugins inject the service or read `ctx.get('sharedTexture')` and register their single `onFrame` consumer instead of reading host globals.
 
 ### Renderer types (`@deepseek-ai/dsh-shared-texture/types`)
 
@@ -65,7 +65,6 @@ The plugin accepts no configuration.
 ## Further Exploration
 
 - [Shared textures subsystem](../../../docs/subsystems/shared-texture.md) — generated Host Cordis API reference and lifecycle rules.
-- [Desktop application](../../../apps/desktop/README.md) — Electron main/preload transport and native hop/ingress addons.
 
 -----
 

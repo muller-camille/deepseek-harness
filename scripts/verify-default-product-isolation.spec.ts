@@ -215,9 +215,9 @@ describe('default product isolation', () => {
 
   it('follows private application intermediaries and terminates cycles', () => {
     const root = fixture()
-    write(root, 'apps/desktop/package.json', { name: '@fixture/desktop', private: true,
+    write(root, 'apps/launcher/package.json', { name: '@fixture/launcher', private: true,
       dependencies: { [core]: '*', [experimental]: '*' } })
-    manifest(root, 'packages/core/core/package.json', { peerDependencies: { '@fixture/desktop': '*' } })
+    manifest(root, 'packages/core/core/package.json', { peerDependencies: { '@fixture/launcher': '*' } })
 
     expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain(experimental)
   })
@@ -394,11 +394,11 @@ describe('default product isolation', () => {
     expect(verifyDefaultProductIsolation(root).failures).toEqual([])
   })
 
-  it('checks desktop configuration reached through a source URL', () => {
+  it('checks application configuration reached through a source URL', () => {
     const root = fixture()
-    write(root, 'apps/desktop-host/package.json', { name: '@fixture/desktop-host', private: true })
-    write(root, 'apps/desktop-host/src/index.ts', "new URL('../config/desktop.cordis.patch.yml', import.meta.url)")
-    write(root, 'apps/desktop-host/config/desktop.cordis.patch.yml', [{ insert: [{ name: experimental }] }])
+    write(root, 'apps/host/package.json', { name: '@fixture/host', private: true })
+    write(root, 'apps/host/src/index.ts', "new URL('../config/host.cordis.patch.yml', import.meta.url)")
+    write(root, 'apps/host/config/host.cordis.patch.yml', [{ insert: [{ name: experimental }] }])
 
     expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain(experimental)
   })

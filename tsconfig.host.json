@@ -17,12 +17,6 @@
     "apps/web/stress-tests/reasoning-chunks.stress.ts",
     "apps/cli/tests/**/*.ts",
     "apps/plugin-market-generator/tests/**/*.ts",
-    "apps/desktop/scripts/**/*.ts",
-    "apps/desktop-publisher/src/**/*.ts",
-    "apps/desktop-publisher/tests/**/*.ts",
-    "apps/desktop/native/**/*.ts",
-    "apps/desktop/tests/**/*.ts",
-    "apps/desktop-host/tests/**/*.ts",
     "benchmarks/**/*.ts",
     "packages/*/*/tests/**/*.ts",
     // Vendor suites run under vitest, which never type-checks: these type tests
@@ -44,7 +38,6 @@
   // `tsconfig.client.json`), everything else to this Host aggregate. The suffixes are
   // mutually exclusive, so test globs need no per-file entry.
   "exclude": [
-    "apps/desktop/tests/keyboard.spec.ts",
     "apps/web/tests/**/*.client.*",
     "packages/client/*/src/**",
     "benchmarks/**/*.client.ts",
@@ -156,6 +149,8 @@
     { "path": "./packages/computer-use/cua-windows" },
     { "path": "./packages/client/ui-sidebar-documentpreview/tsconfig.host.json" },
     { "path": "./packages/client/ui-sidebar-browser/tsconfig.host.json" },
+    // Host-aggregate tests (ui-primitives tests, apps/web e2e) import ui-primitives Client helpers.
+    { "path": "./packages/client/ui-primitives" },
     { "path": "./packages/client/ui-settings-general/tsconfig.host.json" },
     { "path": "./packages/document/office-kit" },
     { "path": "./packages/document/tool-document" },
@@ -451,7 +446,6 @@
     { "path": "./packages/host/directory-picker-native" },
     { "path": "./packages/host/frontend-static" },
     { "path": "./packages/host/authentication-token" },
-    { "path": "./packages/host/authentication-desktop" },
     { "path": "./packages/host/authentication-ldap/tsconfig.host.json" },
     { "path": "./packages/host/open-in-app" },
     { "path": "./packages/host/plugin-inventory" },
@@ -466,8 +460,6 @@
     { "path": "./packages/lsp/tool-lsp" },
     { "path": "./apps/cli" },
     { "path": "./apps/plugin-market-generator" },
-    { "path": "./packages/shared-texture/shared-texture/tsconfig.host.json" },
-    { "path": "./apps/desktop-host" },
-    { "path": "./apps/desktop/tsconfig.host.json" }
+    { "path": "./packages/shared-texture/shared-texture/tsconfig.host.json" }
   ]
 }

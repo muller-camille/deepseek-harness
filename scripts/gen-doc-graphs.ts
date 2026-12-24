@@ -113,7 +113,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Remote configuration',
     mode: 'core',
     consumers: [],
-    note: 'Retrieves and persists validated configuration by default on Desktop; consumers own the resulting product behavior.',
+    note: 'Retrieves and persists validated configuration when a profile patch selects it; consumers own the resulting product behavior.',
   },
   {
     key: 'remoteConnection',
@@ -289,7 +289,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'client-connection',
     title: 'Connection authentication provider registry',
     mode: 'seam',
-    implementations: ['host-authentication-token', 'host-authentication-desktop'],
+    implementations: ['host-authentication-token'],
     consumers: ['client-connection'],
     note: 'Tries scope-owned credential verifiers in registration order and returns the first live Peer; transport source policy and business authorization stay with their consumers.',
   },
@@ -412,7 +412,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Shared-texture presentation',
     mode: 'seam',
     consumers: ['frame-forwarding'],
-    note: 'Desktop Host implements the exclusive Host claim that submits GPU-backed frames to Desktop; the Client half of the package provides the Desktop preload bridge as the Client service. Consumers never touch Mach ports, Win32 handles, or Electron.',
+    note: 'A presentation host implements the exclusive Host claim that submits GPU-backed frames to its document, and none ships in this repository; the Client half of the package provides a document preload bridge as the Client service. Consumers never touch Mach ports, Win32 handles, or Electron.',
   },
   {
     key: 'officeKit', pkg: 'office-kit', title: 'Office rendering, conversion, and recalculation',
@@ -1825,8 +1825,6 @@ function renderEventRelations(pkgs: Pkg[], events: readonly EventEntry[]): strin
   const lines = generatedHeader('Event Producer And Consumer Matrix', 'pnpm run gen-doc-graphs --print event-producer-consumer')
   lines.push(
     'This matrix shows which packages dispatch each harness-owned event and which packages listen to it. Events are many-to-many, so the dense relation data is presented as a table rather than one large graph. Receiver and event-name types also cover contained dispatch sites that deliberately bypass `ctx.emit`, such as subagent lifecycle containment.',
-    '',
-    'Application listeners are outside this package matrix. Desktop Host subscribes to `plugin-manager/operation` through [`installOperationDiagnostics`](../apps/desktop-host/src/operation-diagnostics.ts) and forwards bounded records to the shell.',
     '',
   )
   const rows = ['| Event | Mode | Declared in | Dispatchers | Listeners |', '| --- | --- | --- | --- | --- |']

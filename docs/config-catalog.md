@@ -2662,23 +2662,6 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-hooks-codex -->
 
-<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-desktop -->
-<a id="deepseek-aidsh-host-authentication-desktop"></a>
-
-## `@deepseek-ai/dsh-host-authentication-desktop`
-
-- `inject`: `connection` · `connection:authentication`
-- `source`: [`packages/host/authentication-desktop/src/index.ts`](../packages/host/authentication-desktop/src/index.ts)
-
-```ts config-catalog
-/** In-memory startup input supplied by the Desktop process owner. */
-export interface Config {
-  /** Read the credential already validated on the private parent IPC channel. */
-  readSecret: () => string
-}
-```
-<!-- END GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-desktop -->
-
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-ldap -->
 <a id="deepseek-aidsh-host-authentication-ldap"></a>
 

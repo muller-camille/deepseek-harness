@@ -50,14 +50,14 @@ We recommend **PTC mode** so the agent can operate apps and call other tools in 
 
 On the **Computer use** plugin page, **Preferences** lets you adjust three switches:
 
-- **Show live previews** (on by default in Desktop) — shows live window previews of controlled apps inside DSH.
+- **Show live previews** — shows live window previews of controlled apps inside DSH. The Web UI cannot present these previews.
 - **Show operation animations** (on by default) — draws a border and virtual pointer on operated windows. Turn it off if a task needs precise timing, rapid input, or lower overhead.
 - **Allow requests to use the system mouse and keyboard** (on by default). The agent tries to click and type in the background. If an app requires direct control of your mouse or keyboard, the agent asks for your approval for the current session. Turn this off to block these requests.
 
 <a id="building-from-source-permissions-and-security"></a>
 ## Building from source: permissions and security
 
-If you build DSH from source, read this section to avoid macOS permission issues and Windows Smart App Control blocks. The DSH Desktop app already ships a signed helper.
+If you build DSH from source, read this section to avoid macOS permission issues and Windows Smart App Control blocks.
 
 ### macOS
 
@@ -73,30 +73,15 @@ You still grant both permissions manually the first time. The skill stores the k
 
 ### Windows
 
-If Smart App Control blocks the locally compiled helper, you have three options:
+If Smart App Control blocks the locally compiled helper, you have two options:
 
 1. **Sign the helper.** Use a valid code signing certificate from a [trusted provider](https://learn.microsoft.com/windows/apps/develop/smart-app-control/code-signing-for-smart-app-control). A self-signed certificate is insufficient.
 2. **Turn off Smart App Control and restart DSH.** In [Windows Security](https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app), open **App & browser control → Smart App Control settings** and select **Off**. This disables the protection for all apps on the device.
-3. **Reuse the signed helper from the Desktop app.** This works with any mode and lets you keep Smart App Control turned on.
-
-#### Use the signed Desktop helper
-
-1. Install the Windows x64 DSH Desktop app and locate `dsh-cua-windows.exe` under `resources\app.asar.unpacked` in the installation directory. Leave it in place alongside its runtime files.
-2. Open `$DSH_HOME/profiles/<profile>/cordis.patch.yml` (`DSH_HOME` defaults to `~/.dsh`). Replace `<profile>` with the profile where you enabled computer use, such as `desktop` or `web`.
-3. Set `helperPath` to the executable's absolute path. If you already have a `cua-windows` entry, add only `helperPath` to its `config` and keep the other settings. Otherwise, add this entry with your actual path:
-
-   ```yaml
-   - id: cua-windows
-     config:
-       helperPath: 'C:\DSH\resources\app.asar.unpacked\dsh\node_modules\@deepseek-ai\dsh-cua-windows\native\bin\win-x64\dsh-cua-windows.exe'
-   ```
-
-4. Restart DSH. It uses the helper at `helperPath` and skips local compilation.
 
 <a id="limitations"></a>
 ## Limitations
 
-- Computer use supports macOS 14 or later and Windows 11 x64. Packaged Desktop and npm installations ship the Windows x64 helper; Windows ARM64 requires building the helper and setting `helperPath` (see the [Windows provider guide](../../../packages/computer-use/cua-windows/README.md#setup)). WSL is not supported.
+- Computer use supports macOS 14 or later and Windows 11 x64. Packaged npm installations ship the Windows x64 helper; Windows ARM64 requires building the helper and setting `helperPath` (see the [Windows provider guide](../../../packages/computer-use/cua-windows/README.md#setup)). WSL is not supported.
 - Some system apps on macOS and Windows do not support computer use. On Windows, apps running with elevated privileges (such as administrator) cannot be controlled from a standard user session.
 - A locked screen on macOS or Windows, or a User Account Control (UAC) prompt on Windows, blocks the agent. Unlock your computer or respond to the prompt to continue.
 

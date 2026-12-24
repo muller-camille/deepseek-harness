@@ -1,8 +1,7 @@
 """Opt-in native CUA check against an isolated Electron/Chromium application.
 
-Pass --electron /absolute/path/to/Electron.app/Contents/MacOS/Electron, or use
-an existing apps/desktop/node_modules/electron/dist installation. This check
-never downloads a runtime. It requires Accessibility and Screen Recording.
+Pass --electron /absolute/path/to/Electron.app/Contents/MacOS/Electron. This
+check never downloads a runtime. It requires Accessibility and Screen Recording.
 """
 import argparse
 import base64
@@ -19,12 +18,11 @@ from native_test_support import ROOT, NativeHelper, line, run_cleanup, stop_grou
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--helper", type=Path, help="Existing native helper executable for this run")
-    parser.add_argument('--electron', type=Path, help='Existing Electron executable; no download is attempted')
+    parser.add_argument('--electron', type=Path, required=True, help='Existing Electron executable; no download is attempted')
     parser.add_argument('--artifacts', type=Path, help='Save fixture-only PNG and private protocol transcript')
     parser.add_argument("--hover-only", action="store_true", help="Exercise hover independently of text input")
     args = parser.parse_args()
-    repo = ROOT.parents[3]
-    executable = args.electron or repo / 'apps/desktop/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron'
+    executable = args.electron
     if os.uname().sysname != 'Darwin':
         raise RuntimeError('this opt-in check requires macOS')
     if not executable.is_file() or not os.access(executable, os.X_OK):

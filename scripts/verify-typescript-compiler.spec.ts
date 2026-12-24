@@ -356,11 +356,11 @@ describe('repository scan', () => {
       '.github/workflows/release.yml': 'jobs:\n  pack:\n    steps:\n      - run: pnpm exec tsc -b\n',
       'scripts/gate.sh': 'node node_modules/typescript/bin/tsc -p tsconfig.host.json\n',
       'scripts/doc-typecheck.ts': "execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-b'])\n",
-      'apps/desktop/scripts/dev.mjs': "spawn('tsc', ['-b'])\n",
+      'apps/web/scripts/dev.mjs': "spawn('tsc', ['-b'])\n",
     })
     expect(scanRepository(root, files).map(violation => violation.file).sort()).toEqual([
       '.github/workflows/release.yml',
-      'apps/desktop/scripts/dev.mjs',
+      'apps/web/scripts/dev.mjs',
       'packages/util/brand/package.json',
       'scripts/doc-typecheck.ts',
       'scripts/gate.sh',

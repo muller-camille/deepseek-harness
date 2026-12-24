@@ -26,8 +26,7 @@ const artifactGraph = {
   'host-typert': [],
   'host-src': ['native', 'host-typert'],
   'host-bundle': ['host-src'],
-  'desktop-bundle': ['host-bundle'],
-  'client-src': ['desktop-bundle'],
+  'client-src': ['host-bundle'],
   'client-bundle': ['client-src'],
   'web': ['client-bundle'],
 }
@@ -176,7 +175,7 @@ describe('repository build steps', () => {
       .toContain(compilerDisplayCommand(compiler, '-b <tsconfig.host.json references>'))
   })
 
-  it('finishes Host and Desktop readers before Client compilation rewrites shared outputs', () => {
+  it('finishes Host readers before Client compilation rewrites shared outputs', () => {
     expect(graph(buildGates(root, 'artifacts', compiler))).toEqual(artifactGraph)
   })
 

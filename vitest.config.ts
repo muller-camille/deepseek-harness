@@ -465,7 +465,7 @@ export default defineConfig({
         // worktree-opt-in.e2e.ts exercises the built entry, while source tests cover mountWorktreeUi.
         'packages/experimental/client-ui-worktree/src/client/index.ts',
         // The Office preview entry imports its generated Remote contribution, which exists only in lib;
-        // the built Desktop Client loads it, while source tests cover mountOfficePreview.
+        // the optional Office frame-forwarding bundle loads the built entry, while source tests cover mountOfficePreview.
         'packages/experimental/client-ui-office-frame-forwarding/src/client/index.ts',
         // The frame-forwarding entry imports its generated Remote contribution the same way; source tests cover mountFrameForwarding.
         'packages/shared-texture/frame-forwarding/src/client/index.ts',

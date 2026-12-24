@@ -1,5 +1,4 @@
 /** The frame-forwarding Host service exposes channels to Host plugins and drives them from the renderer through its Remote. */
-import { receiverAddon } from './desktop-receiver.ts'
 import { totalmem } from 'node:os'
 import { Context } from '@deepseek-ai/cordis'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -39,6 +38,9 @@ vi.mock('../src/host/forwarder.ts', () => ({
     snapshot = () => forwarder.snapshot
   },
 }))
+
+/** Receiver addon path that the mocked native loader receives. */
+const receiverAddon = '/fixture/frame-forwarding.node'
 
 const load = vi.hoisted(() => vi.fn(() => ({ loaded: true })))
 vi.mock('../src/host/native.ts', () => ({ loadFrameForwardingBindings: load }))

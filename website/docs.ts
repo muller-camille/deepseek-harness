@@ -155,14 +155,6 @@ const homeAndGuide = pairedPages([
     order: 5,
   },
   {
-    source: 'docs/user/guide/desktop-uninstall-cleanup.md',
-    route: 'guide/desktop-uninstall-cleanup.md',
-    label: { root: '卸载 DSH 桌面端', en: 'Uninstall DSH Desktop' },
-    sidebar: { root: 'zh-guide', en: 'en-guide' },
-    section: { root: '入门', en: 'Guide' },
-    order: 6,
-  },
-  {
     source: 'docs/user/guide/portable-linux.md',
     route: 'guide/portable-linux.md',
     label: { root: '便携式 Linux 发行版', en: 'Portable Linux release' },
