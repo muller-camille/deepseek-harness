@@ -199,6 +199,10 @@ jobs:
   node-24-lint:
     runs-on: ubuntu-24.04
     name: node 24 / lint
+    # Type-aware Oxlint over the whole workspace runs a 16 GB standard runner out of memory with two threads.
+    env:
+      DSH_OXLINT_THREADS: '1'
+      GOMEMLIMIT: 10GiB
     steps:
       - name: Use runner-owned temporary storage
         run: |

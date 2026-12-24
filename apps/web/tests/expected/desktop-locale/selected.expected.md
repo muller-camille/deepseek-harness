@@ -4,6 +4,7 @@
     - button "General"
     - button "Models"
     - button "Agent presets"
+    - button "LDAP sign-in"
   - button "Open configuration file"
   - button "Close"
   - heading "General" [level=2]

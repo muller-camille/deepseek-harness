@@ -5,6 +5,7 @@
     - button "模型"
     - button "Agent 预设"
     - button "远程连接"
+    - button "LDAP 登录"
   - button "打开配置文件"
   - button "关闭"
   - heading "模型" [level=2]
@@ -54,6 +55,7 @@
           - text: 推理等级
           - button "推理等级说明": "?"
           - switch "推理等级 1"
+        - group: 兼容性
         - button "添加模型"
       - region "高级设置":
         - button "高级设置"

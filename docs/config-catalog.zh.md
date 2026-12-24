@@ -3066,8 +3066,8 @@ export interface Config {
 ```ts config-catalog
 /** Where Kibana is, how to authenticate, and the request and output limits. */
 export interface Config {
-  /** HTTP(S) base URL of Kibana, including any base path, such as `https://host/kibana`. */
-  url: string
+  /** HTTP(S) base URL of Kibana, including any base path, such as `https://host/kibana`; without it the plugin offers no tools. */
+  url?: string
   /** Kibana space id; every API path is then prefixed with `/s/<space>`. */
   space?: string
   /** Username for HTTP Basic authentication with the password behind {@link passwordEnv}. */

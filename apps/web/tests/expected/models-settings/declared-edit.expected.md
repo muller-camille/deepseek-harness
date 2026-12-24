@@ -5,6 +5,7 @@
     - button "模型"
     - button "Agent 预设"
     - button "远程连接"
+    - button "LDAP 登录"
   - button "打开配置文件"
   - button "关闭"
   - heading "模型" [level=2]
@@ -80,6 +81,7 @@
             - text: none
           - button "删除档位 off"
           - button "添加档位"
+        - group: 兼容性
         - button "添加模型"
       - region "高级设置":
         - button "高级设置" [expanded]
@@ -97,12 +99,40 @@
           - option "OpenAI Responses"
           - option "Anthropic Messages"
           - option "Gemini API"
+        - text: 默认推理等级
+        - combobox "默认推理等级":
+          - option "未设置" [selected]
+          - option "off"
+          - option "minimal"
+          - option "low"
+          - option "medium"
+          - option "high"
+          - option "xhigh"
+          - option "max"
+        - text: 请求未选择推理等级时使用。此提供商的每个模型都必须提供该等级。 请求超时 (ms)
+        - textbox "请求超时 (ms)":
+          - /placeholder: 提供商默认值
+        - text: 流空闲超时 (ms)
+        - textbox "流空闲超时 (ms)":
+          - /placeholder: "300000"
+        - group "可接受的图片格式":
+          - text: 可接受的图片格式
+          - checkbox "PNG"
+          - text: PNG
+          - checkbox "JPEG"
+          - text: JPEG
+          - checkbox "WebP"
+          - text: WebP
+          - checkbox "GIF"
+          - text: GIF
+          - paragraph: 提供商服务器能够解码的格式。其他格式的图片会先转换；全部不勾选时发送所有格式。
         - group "重试策略":
           - text: 重试策略
           - combobox "重试策略":
             - option "默认（仅临时错误）" [selected]
             - option "仅临时错误"
             - option "所有错误"
+        - group: 兼容性
       - button "取消"
       - button "保存"
   - button "添加模型提供商"

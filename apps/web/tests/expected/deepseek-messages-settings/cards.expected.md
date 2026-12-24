@@ -5,6 +5,7 @@
     - button "模型"
     - button "Agent 预设"
     - button "远程连接"
+    - button "LDAP 登录"
   - button "打开配置文件"
   - button "关闭"
   - heading "模型" [level=2]
@@ -32,7 +33,9 @@
         - text: API 地址
         - textbox "API 地址":
           - /placeholder: https://api.deepseek.com/anthropic（默认使用环境 DEEPSEEK_BASE_URL）
-        - text: 请填写兼容 Anthropic Messages 协议的 API 地址。
+        - text: 请填写兼容 Anthropic Messages 协议的 API 地址。 流空闲超时 (ms)
+        - textbox "流空闲超时 (ms)":
+          - /placeholder: "300000"
         - group "重试策略":
           - text: 重试策略
           - combobox "重试策略":

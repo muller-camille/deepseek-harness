@@ -15,7 +15,7 @@ function setup(options: Partial<OracleClientOptions> = {}) {
   const oracle = new FakeOracle()
   const warnings: string[] = []
   const state = { password: 'secret' as string | undefined, passwordReads: 0 }
-  const client = new OracleClient(oracle, {
+  const client = new OracleClient(() => Promise.resolve(oracle), {
     database: 'hr',
     connectString: 'dbhost:1521/ORCLPDB1',
     user: 'reporter',
@@ -230,7 +230,7 @@ describe('OracleClient', () => {
     let release!: () => void
     const gate = new Promise<void>((resolve) => { release = resolve })
     const passwords = ['first', 'second']
-    const client = new OracleClient(oracle, {
+    const client = new OracleClient(() => Promise.resolve(oracle), {
       database: 'hr', connectString: '', user: 'reporter', passwordRef: 'ORACLE_PASSWORD', callTimeoutMs: 1_000, poolMax: 2, warn: () => {},
       password: () => gate.then(() => passwords.shift()),
     })
@@ -282,7 +282,7 @@ describe('OracleClient', () => {
     controller.abort()
     await expect(client.select('SELECT 1 FROM dual', { maxRows: 1 }, controller.signal)).rejects.toMatchObject({ name: 'AbortError' })
     const late = new AbortController()
-    const lateClient = new OracleClient(oracle, {
+    const lateClient = new OracleClient(() => Promise.resolve(oracle), {
       database: 'db', connectString: 'db', user: 'u', passwordRef: 'P', callTimeoutMs: 1_000, poolMax: 2, warn: () => {},
       password: () => {
         late.abort()

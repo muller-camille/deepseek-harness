@@ -479,9 +479,11 @@ describe('math among other Markdown', () => {
     openers.push('- a\n$$\nx\n\n', '- a\n\\[\nx\n\\[\n')
     openers.push('$\\frac{$ x ', '$$\\frac{$$ ', '$$\n\\frac{\n$$\n\n', '\\(\\frac{\\) ')
     for (const opener of openers) {
-      const startedAt = performance.now()
+      // The parsing thread's CPU time, unlike wall time, excludes waiting for a core while other test workers run.
+      const startedAt = process.threadCpuUsage()
       expect(formulas(opener.repeat(6_400))).toEqual([])
-      expect(performance.now() - startedAt).toBeLessThan(3_000)
+      const { user, system } = process.threadCpuUsage(startedAt)
+      expect((user + system) / 1_000).toBeLessThan(3_000)
     }
     // The bound is per opener; coverage instrumentation takes the whole loop past the default test timeout.
   }, 30_000)

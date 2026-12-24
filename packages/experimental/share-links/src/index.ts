@@ -210,10 +210,10 @@ async function conversationPage(
   }
   if (rest === 'live') {
     if (url.searchParams.get('version') === String(events.length)) return new Response(null, { status: 204, headers: fileHeaders('text/plain') })
-    const render = renderConversation(events)
+    const render = await renderConversation(events)
     return new Response(JSON.stringify(render), { headers: fileHeaders('application/json; charset=utf-8') })
   }
-  const render = renderConversation(events)
+  const render = await renderConversation(events)
   const nonce = pageNonce()
   return new Response(htmlPage({
     text, nonce, title: render.title, banner: text.sharedConversation, detail: text.liveUpdates,
@@ -258,7 +258,7 @@ async function fileResponse(
     const markdown = await new Response(file.body).text()
     const nonce = pageNonce()
     return new Response(htmlPage({
-      text, nonce, title: basename(entry.path), banner: text.sharedFile, body: renderMarkdown(markdown),
+      text, nonce, title: basename(entry.path), banner: text.sharedFile, body: await renderMarkdown(markdown),
     }), { headers: pageHeaders(nonce, false) })
   }
   const headers = fileHeaders(file.contentType)

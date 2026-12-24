@@ -7,8 +7,6 @@
  */
 
 import { randomBytes } from 'node:crypto'
-import { micromark } from 'micromark'
-import { gfm, gfmHtml } from 'micromark-extension-gfm'
 import type { PageText } from './page-text.ts'
 
 /** Sandbox flags of every share response; `allow-same-origin` is never granted. */
@@ -77,7 +75,9 @@ export function escapeHtml(text: string): string {
  * @param markdown - Markdown source.
  * @returns HTML for the page body.
  */
-export function renderMarkdown(markdown: string): string {
+export async function renderMarkdown(markdown: string): Promise<string> {
+  // Imported on the first render, so the plugin loads where micromark's entity decoder needs a DOM, such as the Web preview's worker.
+  const [{ micromark }, { gfm, gfmHtml }] = await Promise.all([import('micromark'), import('micromark-extension-gfm')])
   return micromark(markdown, { extensions: [gfm()], htmlExtensions: [gfmHtml()] })
 }
 

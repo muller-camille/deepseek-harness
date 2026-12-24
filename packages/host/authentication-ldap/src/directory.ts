@@ -3,8 +3,6 @@
  * bind as that entry with the user's password. Each check opens its own connection and unbinds it afterwards.
  */
 
-import { Client, InvalidCredentialsError } from 'ldapts'
-
 /** Directory settings one check reads. */
 export interface DirectorySettings {
   /** `ldap://host[:port]` or `ldaps://host[:port]`. */
@@ -59,6 +57,8 @@ export function userFilterFor(template: string, username: string): string {
  */
 export async function verifyCredentials(settings: DirectorySettings, username: string, password: string): Promise<DirectoryVerdict> {
   if (password === '') return { kind: 'rejected' }
+  // Loaded per check, so the plugin loads where ldapts cannot, such as the Web preview's worker without node:assert.
+  const { Client, InvalidCredentialsError } = await import('ldapts')
   const client = new Client({ url: settings.url, timeout: settings.timeoutMs, connectTimeout: settings.timeoutMs })
   try {
     if (settings.startTls) await client.startTLS()
