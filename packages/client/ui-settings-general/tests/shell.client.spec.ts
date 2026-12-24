@@ -3,13 +3,18 @@
  * Settings shell registration inside the assembled web client: the shell
  * occupies the `sidebar.settings` hole ui-sidebar declares, its ledger
  * projections read the product's real sections, its connection control is the
- * roster's Connection, and it survives a Loader rebuild of the declarer.
+ * roster's Connection, its keyboard command toggles the panel, and it survives
+ * a Loader rebuild of the declarer.
  */
-import { describe, expect, vi } from 'vitest'
+import { describe, expect, onTestFinished, vi } from 'vitest'
+import { createElement, useSyncExternalStore } from 'react'
+import { act, cleanup, render } from '@testing-library/react'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { createClientTest, type TestClient, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
 import { inject } from '../src/client/index.ts'
 import type { SettingsRootInjected } from '../src/client/shell-contract.ts'
+import type { createSettingsShellStore } from '../src/client/shell-store.ts'
 import { SettingsRoot } from '../src/client/SettingsRoot.tsx'
 
 const SELF = '@deepseek-ai/dsh-client-ui-settings-general'
@@ -131,6 +136,33 @@ describe('ui-settings-general shell', () => {
     expect(listener).toHaveBeenCalledOnce()
     off()
   })
+
+  it('toggles the settings panel with Option+Command+Comma on macOS, but not behind another dialog', async ({ start }) => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+    const other = document.createElement('div')
+    other.setAttribute('role', 'dialog')
+    other.setAttribute('aria-modal', 'true')
+    onTestFinished(() => { cleanup(); other.remove(); vi.restoreAllMocks() })
+    const c = await start()
+    await vi.waitFor(() => { expect(c.ctx.shortcuts.config.getSnapshot().status).toBe('ready') })
+    const settings = (c.ctx.slots.entries('sidebar.settings')[0]!.store as ReturnType<typeof createSettingsShellStore>).create()
+    // Stand-in for the settings panel: a foreground modal layer scoped to the settings shortcut.
+    function Panel() {
+      const open = useSyncExternalStore(listener => settings.subscribe(listener), () => settings.getSnapshot().open)
+      return createElement(Modal, { open, title: 'Settings', closeLabel: 'Close settings', shortcutModal: 'settings', onClose: settings.actions.close })
+    }
+    render(createElement(Panel))
+    const press = (): void => {
+      act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Comma', metaKey: true, altKey: true })) })
+    }
+    press()
+    expect(settings.getSnapshot().open).toBe(true)
+    press()
+    expect(settings.getSnapshot().open).toBe(false)
+    document.body.append(other)
+    press()
+    expect(settings.getSnapshot().open).toBe(false)
+  }, COLD_BOOT_TIMEOUT_MS)
 
   it('re-registers after the declarer reloads: the cascade removes the shell, the rebuilt declaration takes it back', async ({ start }) => {
     const c = await start()

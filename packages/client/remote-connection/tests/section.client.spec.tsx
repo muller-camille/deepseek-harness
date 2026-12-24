@@ -23,7 +23,15 @@ const ready: RemoteConnectionState = {
 }
 const ticket = { id: 'code-a' as RemoteLoginId, url: 'https://host.example/app/?login=qr#token=private', lifetimeMs: 120_000 }
 
-function panel(overrides: Partial<RemoteConnectionState> = {}, language: 'en' | 'zh' = 'en', linkOverrides: Partial<LoginLinkState> = {}, pairingAvailable = false) {
+/** Test-only second language: English is the only shipped dictionary, and its notices are single lines. */
+const ITALIAN = { id: 'it', label: 'Italiano', fallback: 'en' } as const
+const ITALIAN_UNREACHABLE = [
+  'Questo indirizzo non consente l’accesso da un altro dispositivo.',
+  'Sulla stessa rete locale, usa l’indirizzo IP della LAN.',
+  'Tramite VPN o rete pubblica, usa un indirizzo già configurato.',
+]
+
+function panel(overrides: Partial<RemoteConnectionState> = {}, language: 'en' | 'it' = 'en', linkOverrides: Partial<LoginLinkState> = {}, pairingAvailable = false) {
   const state = createSnapshotStore({ ...ready, ...overrides })
   const linkState = createSnapshotStore<LoginLinkState>({ pageOrigin, url: 'https://host.example/app/?token=private-login-token', phase: 'ready', copied: false, notice: null, sequence: 0, ...linkOverrides })
   const actions = { create: vi.fn(), cancel: vi.fn(), reload: vi.fn(), copyLink: vi.fn(), reloadLink: vi.fn(), dismissCopyNotice: vi.fn() }
@@ -31,6 +39,8 @@ function panel(overrides: Partial<RemoteConnectionState> = {}, language: 'en' | 
   onTestFinished(() => ctx.fiber.dispose())
   const locale = new LocaleRuntime(ctx)
   locale.register('remoteConnection', { en  })
+  locale.addLanguage(ITALIAN)
+  locale.register('remoteConnection', ITALIAN.id, { 'unreachable-host': ITALIAN_UNREACHABLE.join('\n') })
   locale.setLocale(language)
   const t = locale.bind('remoteConnection')
   const approval = new PairingApproval({ decidePairing: vi.fn() }, async () => {})
@@ -137,6 +147,16 @@ describe('Remote connection section', () => {
     expect(screen.queryByText(copy.warning)).toBeNull()
     expect(screen.queryByText(copy.linkWarning)).toBeNull()
     expect(document.body.textContent).not.toContain('private-login-token')
+  })
+
+  it('shows the later lines of a multi-line availability notice as numbered steps', () => {
+    const deployment = { ...ready.deployment!, url: 'http://127.0.0.1:5432/', availability: 'unreachable-host' as const, loginUrlAllowed: false }
+    panel({ deployment }, ITALIAN.id)
+    const notice = screen.getByRole('status')
+    const [message, ...steps] = ITALIAN_UNREACHABLE
+    expect(within(notice).getByText(message!).tagName).toBe('P')
+    expect(within(notice).getAllByRole('listitem').map(item => item.textContent)).toEqual(steps)
+    expect(within(notice).getByRole('list').tagName).toBe('OL')
   })
 
   it.each(['en'] as const)('allows HTTP code creation with a plaintext reminder in %s', (language) => {

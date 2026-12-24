@@ -219,13 +219,10 @@ export function apply(ctx: ClientContext): void {
           'web:windows': { code: 'Comma', modifiers: ['primary', 'alt'] },
         },
         regions: ['page', 'editable', 'terminal'], modals: ['settings'],
-        resolve: ({ modal }) => {
-          if (modal !== null && modal !== 'settings') return { status: 'blocked', reason: 'modal' }
-          return { status: 'handled', run: () => {
-            if (modal === 'settings') closeTopModal(document)
-            else shellInstance.actions.open()
-          } }
-        },
+        resolve: ({ modal }) => ({ status: 'handled', run: () => {
+          if (modal === 'settings') closeTopModal(document)
+          else shellInstance.actions.open()
+        } }),
       })
 
       const disposeSlot = ctx.slots.register({

@@ -16,6 +16,8 @@ import {
   conversationSnapshot,
   responsiveHooks,
   SlotTestRuntime,
+  themeHooks,
+  themeSnapshot,
   usePinnedBrowserLanguages,
 } from '../src/index.ts'
 
@@ -152,6 +154,13 @@ describe('fixture helpers', () => {
     expect(fixed.useMediaQuery('(max-width: 640px)')).toBe(false)
     expect(fixed.useDocumentPortal()).toBe(portal)
     expect(fixed.useDocumentViewport()).toBe(viewport)
+  })
+
+  it('answers useTheme from one fixed light or dark snapshot for hand-built props', () => {
+    expect(themeHooks().useTheme(snapshot => snapshot)).toEqual(themeSnapshot())
+    const dark = themeHooks({ colorScheme: 'dark' })
+    expect(dark.useTheme(snapshot => snapshot.active.colorScheme)).toBe('dark')
+    expect(dark.useTheme(snapshot => snapshot)).toBe(dark.useTheme(snapshot => snapshot))
   })
 
   it('keeps the document props available without the responsive service', async () => {

@@ -26,6 +26,9 @@ function translate(dictionary: typeof en): CodeViewerProps['t'] {
   return (key, params) => dictionary[key as keyof typeof en].replace(/\{(\w+)\}/g, (_match, name: string) => String(params?.[name]))
 }
 
+/** Test-only second language: English is the only shipped dictionary, so a locale switch needs other copy. */
+const ITALIAN: typeof en = { ...en, find: 'Trova', next: 'Successivo', regexp: 'Espressione regolare', matchCount: '{current} di {total}' }
+
 const withoutKeyboard: Pick<CodeViewerProps, 'registerEditor' | 'useFindShortcut' | 'useColorScheme'> = {
   registerEditor: () => () => {},
   useFindShortcut: select => select(undefined),
@@ -167,18 +170,17 @@ describe('CodeViewer', () => {
     document.body.append(externalTrigger)
     externalTrigger.focus()
     expect(document.activeElement).toBe(externalTrigger)
-    view.rerender(<CodeViewer {...initial} t={translate(en)} />)
+    view.rerender(<CodeViewer {...initial} t={translate(ITALIAN)} />)
     expect(document.activeElement).toBe(externalTrigger)
-    expect(view.getByRole('textbox', { name: 'Find' }).getAttribute('placeholder')).toBe('Find')
-    expect(view.getByRole('button', { name: 'Next' })).toBeTruthy()
-    const zhRegex = view.getByRole('button', { name: 'Regular expression', pressed: true })
-    expect(zhRegex).toBeTruthy()
-    expect(view.getByText('1 of 1')).toBeTruthy()
+    expect(view.getByRole('textbox', { name: 'Trova' }).getAttribute('placeholder')).toBe('Trova')
+    expect(view.getByRole('button', { name: 'Successivo' })).toBeTruthy()
+    const italianRegex = view.getByRole('button', { name: 'Espressione regolare', pressed: true })
+    expect(view.getByText('1 di 1')).toBeTruthy()
     expect(getSearchQuery(editor(view.container).state).search).toBe('alpha|beta')
 
     // Focus inside a find-panel control is restored to its localized counterpart across a locale switch.
-    zhRegex.focus()
-    expect(document.activeElement).toBe(zhRegex)
+    italianRegex.focus()
+    expect(document.activeElement).toBe(italianRegex)
     view.rerender(<CodeViewer {...initial} t={translate(en)} />)
     expect(document.activeElement).toBe(view.getByRole('button', { name: 'Regular expression', pressed: true }))
 

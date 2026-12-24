@@ -381,6 +381,13 @@ describe('Liveshare dialog product acceptance', () => {
     expect(document.querySelector('img')).toBeNull()
   })
 
+  it('[P1] shows no name for a verified owner the host reported without a name or subject', async () => {
+    await showDialog(200, false, () => {}, existing, undefined, { state: 'verified', relay: RELAY })
+    const reverify = await screen.findByRole('button', { name: 'Sign in again' })
+    expect(reverify.parentElement?.querySelector(`.${css.identityName}`)?.textContent).toBe('')
+    expect(screen.getByRole('button', { name: 'Create share' })).toHaveProperty('disabled', false)
+  })
+
   it('[P1] states the verified owner identity and its expiry before creating', async () => {
     await showDialog(200, false, () => {}, existing, undefined, {
       state: 'verified',

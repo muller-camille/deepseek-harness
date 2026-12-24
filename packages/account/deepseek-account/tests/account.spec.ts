@@ -1008,6 +1008,14 @@ it('overlays account cookies without changing authorization or logout routing', 
   expect(JSON.stringify(await f.account.getState())).not.toContain('private')
 })
 
+it('sends account cookies to profile and balance requests when no deployment cookie is configured', async () => {
+  const f = await fixture(undefined, {}, false, { Cookie: 'route=account' })
+  await storeAccount(f)
+  await readDetails(f.account)
+  const details = f.receivedHeaders.filter(row => ['/auth-api/v0/users/current', '/api/v0/users/get_user_summary'].includes(row.path ?? ''))
+  expect(details.map(row => row.cookie)).toEqual(['route=account', 'route=account'])
+})
+
 
 it('sends a development grant only to its configured inference origin', async () => {
   const f = await fixture(undefined, {}, false, {}, 'http://inference.example.test:8094')
