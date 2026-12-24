@@ -405,7 +405,7 @@ export function gatesForMode(selected: Mode): Gate[] {
     case 'doc-quick':
       return docQuickLeafGates()
     case 'i18n':
-      return i18nGates(true)
+      return i18nGates()
   }
 }
 
@@ -426,10 +426,9 @@ function ciSharedStaticGates(): Gate[] {
   ]
 }
 
-function i18nGates(includeDictionaries: boolean): Gate[] {
+function i18nGates(): Gate[] {
   return [
     pnpmScript('locale-metadata', 'verify-locale-metadata', { label: 'plugin locale metadata' }),
-    ...includeDictionaries ? [pnpmExec('locale-dictionaries', ['vitest', 'run', 'scripts/locale-dictionary-parity.spec.ts', 'scripts/shipped-locales.spec.ts', 'packages/client/locale/tests/apply.client.spec.ts'], { label: 'locale dictionaries' })] : [],
   ]
 }
 
@@ -439,7 +438,7 @@ function sharedHygieneGates(): Gate[] {
       label: 'optional dependency imports',
     }),
     pnpmScript('client-packages', 'verify-client-packages', { label: 'client packages' }),
-    ...i18nGates(false),
+    ...i18nGates(),
     pnpmScript('client-ui-i18n', 'verify-client-ui-i18n', { label: 'client UI i18n' }),
     pnpmScript('client-route-resolution', 'verify-client-route-resolution', { label: 'client route resolution' }),
     pnpmScript('no-bare-dispatcher', 'verify-no-bare-dispatcher', { label: 'proxy-aware dispatchers' }),

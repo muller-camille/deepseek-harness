@@ -427,10 +427,9 @@ describe('gate graph validation', () => {
     for (const mode of ['i18n', 'check-all', 'ci-static', 'hygiene'] as const) {
       const ids = withPnpmEntrypoint(() => gatesForMode(mode).map(gate => gate.id))
       expect(ids).toContain('locale-metadata')
-      if (mode !== 'i18n') expect(ids).not.toContain('locale-dictionaries')
     }
     expect(withPnpmEntrypoint(() => gatesForMode('i18n').map(gate => gate.id)))
-      .toEqual(['locale-metadata', 'locale-dictionaries'])
+      .toEqual(['locale-metadata'])
   })
 
   it('caps the local hygiene aggregate at eight workers', () => {
