@@ -15,8 +15,7 @@ function fixture(ja: unknown = { meta: { title: '名前 {name}', description: '�
   roots.push(root)
   const directory = join(root, 'packages/demo/plugin/locale')
   mkdirSync(directory, { recursive: true })
-  writeFileSync(join(directory, 'en.json'), JSON.stringify({ meta: { title: 'Name {name}' } }))
-  writeFileSync(join(directory, 'zh.json'), JSON.stringify({ meta: { title: '名称 {name}', description: '描述' } }))
+  writeFileSync(join(directory, 'en.json'), JSON.stringify({ meta: { title: 'Name {name}', description: 'Description.' } }))
   writeFileSync(join(directory, 'ja.json'), JSON.stringify(ja))
   for (const language of ['es', 'fr', 'de', 'ru', 'pt']) {
     writeFileSync(join(directory, `${language}.json`), JSON.stringify({ meta: { title: 'Name {name}', description: 'Localized description.' } }))
@@ -24,7 +23,7 @@ function fixture(ja: unknown = { meta: { title: '名前 {name}', description: '�
   return root
 }
 
-it('accepts Japanese fields from the union of English and Chinese metadata', () => {
+it('accepts Japanese fields that match the English metadata', () => {
   expect(localeMetadataProblems(fixture())).toEqual([])
 })
 
@@ -83,7 +82,7 @@ it('checks nested subpath locale resources and package-relative detail files', (
   const root = fixture()
   const directory = join(root, 'packages/demo/plugin/locale/tools')
   mkdirSync(directory)
-  for (const language of ['en', 'zh']) writeFileSync(join(directory, `${language}.json`), JSON.stringify({ meta: { title: 'Tools', detail: 'docs/TOOLS.md' } }))
+  writeFileSync(join(directory, 'en.json'), JSON.stringify({ meta: { title: 'Tools', detail: 'docs/TOOLS.md' } }))
   mkdirSync(join(root, 'packages/demo/plugin/docs'))
   writeFileSync(join(root, 'packages/demo/plugin/docs/TOOLS.md'), '# Tools\n')
   expect(localeMetadataProblems(root).join('\n')).toContain('locale/tools')
@@ -107,17 +106,6 @@ it('requires sentence punctuation for English descriptions', () => {
   expect(localeMetadataProblems(root)).toEqual([])
 })
 
-it('permits missing Chinese resources for loadable plugins', () => {
-  const root = fixture({ meta: { title: '名前 {name}' } })
-  const directory = join(root, 'packages/demo/plugin')
-  mkdirSync(join(directory, 'src'))
-  writeFileSync(join(directory, 'src/index.ts'), 'export function apply() {}')
-  writeFileSync(join(directory, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-demo' }))
-  rmSync(join(directory, 'locale/zh.json'))
-  for (const language of ['es', 'fr', 'de', 'ru', 'pt']) writeFileSync(join(directory, `locale/${language}.json`), JSON.stringify({ meta: { title: 'Name {name}' } }))
-  expect(localeMetadataProblems(root)).toEqual([])
-})
-
 it('excludes packages formally classified as test helpers', () => {
   const root = fixture()
   const directory = join(root, 'packages/test-support/llm-replay')
@@ -131,13 +119,6 @@ it.each(['es', 'fr', 'de', 'ru', 'pt'])('rejects missing %s metadata', (language
   const root = fixture()
   rmSync(join(root, `packages/demo/plugin/locale/${language}.json`))
   expect(localeMetadataProblems(root).join('\n')).toContain(`${language}.json`)
-})
-
-it.each(['es', 'fr', 'de', 'ru', 'pt'])('rejects untranslated Chinese descriptions in %s metadata', (language) => {
-  const root = fixture()
-  writeFileSync(join(root, 'packages/demo/plugin/locale/en.json'), JSON.stringify({ meta: { title: 'Name {name}', description: 'English description.' } }))
-  writeFileSync(join(root, `packages/demo/plugin/locale/${language}.json`), JSON.stringify({ meta: { title: 'Name {name}', description: '描述' } }))
-  expect(localeMetadataProblems(root).join('\n')).toContain(`${language}.json: meta.description contains untranslated source text`)
 })
 
 it.each(['es', 'fr', 'de', 'ru', 'pt'])('rejects copied English descriptions in %s metadata', (language) => {

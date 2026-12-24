@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-cordis"
+    "title": "ui-cordis",
+    "description": "Show dynamic plugin definitions with run and stop controls."
   }
 }

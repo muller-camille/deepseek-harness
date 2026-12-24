@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "user-questions"
+    "title": "user-questions",
+    "description": "Let the running AI ask the user a question and wait for the answer."
   }
 }

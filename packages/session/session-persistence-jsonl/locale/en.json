@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-persistence-jsonl"
+    "title": "session-persistence-jsonl",
+    "description": "Save Session logs as local JSONL files for later resuming and reading."
   }
 }

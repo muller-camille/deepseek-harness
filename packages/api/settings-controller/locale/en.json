@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "api-settings-controller"
+    "title": "api-settings-controller",
+    "description": "Let clients read and change settings."
   }
 }

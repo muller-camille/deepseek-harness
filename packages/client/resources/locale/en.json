@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "resources"
+    "title": "resources",
+    "description": "Resolve resource addresses such as files into content the interface can read."
   }
 }

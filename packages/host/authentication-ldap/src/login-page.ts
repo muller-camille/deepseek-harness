@@ -33,17 +33,6 @@ const en: LoginText = {
 
 const TEXT: ReadonlyMap<string, LoginText> = new Map(Object.entries({
   en,
-  zh: {
-    lang: 'zh',
-    title: '登录 Harness',
-    username: '用户名',
-    password: '密码',
-    submit: '登录',
-    rejected: '用户名或密码不正确，或者此账号无权使用此服务器。',
-    unavailable: '无法检查目录，暂时不能登录。请稍后重试。',
-    incomplete: '请输入用户名和密码。',
-    signedOut: '你已退出登录。',
-  },
   ja: {
     lang: 'ja',
     title: 'Harness にサインイン',

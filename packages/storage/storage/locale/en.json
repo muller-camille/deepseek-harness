@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "storage"
+    "title": "storage",
+    "description": "Manage the storage backends and data access that plugins use."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-permission-presets"
+    "title": "ui-permission-presets",
+    "description": "Set the default permissions of new Sessions and switch the current Session's permission mode."
   }
 }

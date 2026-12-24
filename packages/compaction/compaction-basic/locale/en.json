@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "compaction-basic"
+    "title": "compaction-basic",
+    "description": "Summarize earlier content with the model when the context reaches a threshold."
   }
 }

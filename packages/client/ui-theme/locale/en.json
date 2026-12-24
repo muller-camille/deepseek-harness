@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-theme"
+    "title": "ui-theme",
+    "description": "Provide light, dark, and follow-system theme settings."
   }
 }

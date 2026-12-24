@@ -7,7 +7,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { OpenInAppController } from '../src/client/controller.ts'
 import { registerSessionOpenWith } from '../src/client/session-open-with.ts'
-import { en, zh, NS } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 function bench(apps: readonly string[] | null = ['finder', 'cursor'], cwd: string | undefined = '/captured') {
@@ -15,7 +15,7 @@ function bench(apps: readonly string[] | null = ['finder', 'cursor'], cwd: strin
   onTestFinished(() => ctx.fiber.dispose())
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  locale.register(NS, { en, zh }); locale.setLocale('en')
+  locale.register(NS, { en  }); locale.setLocale('en')
   const failed = vi.fn(), report = vi.fn()
   const registry = new MenuRegistry(failed)
   onTestFinished(() => { registry.dispose() })

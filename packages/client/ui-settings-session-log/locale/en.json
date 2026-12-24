@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-settings-session-log"
+    "title": "ui-settings-session-log",
+    "description": "Choose whether Session logs upload with official DeepSeek model API requests."
   }
 }

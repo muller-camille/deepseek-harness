@@ -81,7 +81,6 @@ it('contributes the Connectors workspace section and detail slot, follows Host c
   const injected: object = detail!.inject!()
   const face = injected as ConnectorsFace
   expect(face.version).toBe(process.env.DSH_CLIENT_VERSION)
-  expect(face.hooks.locale).toBe(locale)
   const snapBefore = sectionLedger.source.getSnapshot()
   expect(sectionLedger.source.getSnapshot()).toBe(snapBefore)
   const off1 = sectionLedger.source.subscribe(() => {})

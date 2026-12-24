@@ -717,7 +717,7 @@ function PackageDetail({
     document.load(document.name, document.version, document.language, document.fromNpm)
   }, [documentKey, document.details])
   const canUseOfficialPreview = pkg.official || CONNECTOR_BUNDLES.some(bundle => bundle === pkg.name)
-  const officialPreview = canUseOfficialPreview ? officialPreviewFile(pkg.name, document.language) : undefined
+  const officialPreview = canUseOfficialPreview ? officialPreviewFile(pkg.name) : undefined
   const officialPreviewSrc = officialPreview === undefined
     ? undefined
     : document.image(pkg.name, OFFICIAL_PREVIEW_DOCUMENT, officialPreview, document.fromNpm)

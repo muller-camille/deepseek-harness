@@ -13,7 +13,7 @@ import type { AccountMenuProps } from '../src/client/AccountMenu.tsx'
 import type { AccountNoticesProps } from '../src/client/AccountNotices.tsx'
 import type { AccountNotificationsOwnerProps } from '../src/client/account-ui.ts'
 import type {} from '../src/client/index.ts'
-import { en, zh, type AccountKey } from '../src/client/locales.ts'
+import { en, type AccountKey } from '../src/client/locales.ts'
 import css from '../src/client/AccountSection.module.css'
 import type { AccountAvatarSnapshot } from '../src/client/account-avatar.ts'
 import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
@@ -47,7 +47,7 @@ function operationsOf(state: Omit<AccountView, 'links'>, details?: Partial<Accou
   }
 }
 
-function mount(state: Omit<AccountView, 'links'>, copy: typeof en | typeof zh = en, details?: Partial<AccountDetails>,
+function mount(state: Omit<AccountView, 'links'>, copy: typeof en = en, details?: Partial<AccountDetails>,
   platform?: PlatformBridge, avatar?: AccountAvatarSnapshot) {
   const pages = platform === undefined ? undefined : createPlatformPages()
   const operations = operationsOf(state, details, pages, avatar)
@@ -71,7 +71,7 @@ function SharedPlatformHost({ Globals, pages, platform, copy, refreshAccount }: 
   Globals: GlobalStandardProps
   pages: PlatformPages
   platform: PlatformBridge
-  copy: typeof en | typeof zh
+  copy: typeof en
   refreshAccount: () => Promise<void>
 }) {
   const subscribe = useMemo(() => (listener: () => void) => pages.subscribe(listener), [pages])
@@ -104,7 +104,7 @@ async function accountMenu(operations: AccountSectionInjected, snapshot: () => A
     openOnboarding={() => {}} openSettings={() => {}} t={key => en[key as AccountKey]} />
 }
 
-it.each([en, zh])('renders account cards without inventing profile or balance data', async (copy) => {
+it.each([en, en])('renders account cards without inventing profile or balance data', async (copy) => {
   mount({ status: 'credential-stored', attempt: null }, copy)
   expect(screen.getByText(copy.signedIn)).toBeTruthy()
   expect(screen.getAllByText(copy.loading)).toHaveLength(3)
@@ -125,7 +125,7 @@ it('starts sign-in and disables cancellation during persistence', async () => {
   expect(screen.queryByRole('button', { name: en.signIn })).toBeNull()
 })
 
-it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running => ({ copy, running }))))('confirms sidebar sign-out with task impact $running', async ({ copy, running }) => {
+it.each([en, en].flatMap(copy => ([false, true, 'unknown'] as const).map(running => ({ copy, running }))))('confirms sidebar sign-out with task impact $running', async ({ copy, running }) => {
   const signOut = vi.fn(() => Promise.resolve())
   const openSettings = vi.fn()
   const operations = mount({ status: 'credential-stored', attempt: null }, copy)
@@ -154,7 +154,7 @@ it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running
   expect(screen.queryByRole('menu')).toBeNull()
 })
 
-it.each([en, zh])('updates the Settings menu keycaps and accessible combination from its owner', async (copy) => {
+it.each([en, en])('updates the Settings menu keycaps and accessible combination from its owner', async (copy) => {
   const operations = mount({ status: 'signed-out', attempt: null }, copy)
   cleanup()
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
@@ -183,7 +183,7 @@ it.each([en, zh])('updates the Settings menu keycaps and accessible combination 
   expect(props.openSettings).toHaveBeenCalledOnce()
 })
 
-it.each([en, zh])('offers settings, contact and sign-in from the signed-out account menu', async (copy) => {
+it.each([en, en])('offers settings, contact and sign-in from the signed-out account menu', async (copy) => {
   const openSettings = vi.fn()
   const operations = operationsOf({ status: 'signed-out', attempt: null })
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
@@ -278,7 +278,7 @@ it('keeps the confirmation dialog open after a failed sign-out', async () => {
   expect(within(dialog).getByRole('alert').textContent).toBe(en.failed)
 })
 
-it.each([en, zh])('renders Platform profile and recharge wallet balances', async (copy) => {
+it.each([en, en])('renders Platform profile and recharge wallet balances', async (copy) => {
   mount({ status: 'credential-stored', attempt: null }, copy, {
     profile: { status: 'ready', value: { id: null, name: 'Harness Mock (TEST ONLY)', contact: '138****0000' } },
     balance: { status: 'ready', bonusWallets: [], value: [{ currency: 'CNY', balance: '1234.56000000' }, { currency: 'USD', balance: '0.00000100' }] },
@@ -290,7 +290,7 @@ it.each([en, zh])('renders Platform profile and recharge wallet balances', async
   await expect(`${screen.getByRole('region').textContent}\n`).toMatchFileSnapshot(`./expected/details-${copy === en ? 'en' : 'zh'}.txt`)
 })
 
-it.each([en, zh])('shows the signed-out settings prompt without balance or Platform links', async (copy) => {
+it.each([en, en])('shows the signed-out settings prompt without balance or Platform links', async (copy) => {
   mount({ status: 'signed-out', attempt: null }, copy)
   expect(screen.getByText(copy.settingsSignedOutTitle)).toBeTruthy()
   expect(screen.getByText(copy.settingsSignedOutDescription)).toBeTruthy()
@@ -326,17 +326,17 @@ it('keeps a return action available when the native document fails to load', asy
   const platform: PlatformBridge = {
     open: vi.fn(async () => { throw new Error('load failed') }), setBounds: vi.fn(async () => {}), close: vi.fn(async () => {}),
   }
-  mount({ status: 'credential-stored', attempt: null }, zh, undefined, platform)
-  await act(async () => { fireEvent.click(screen.getByRole('link', { name: zh.topUp })) })
+  mount({ status: 'credential-stored', attempt: null }, en, undefined, platform)
+  await act(async () => { fireEvent.click(screen.getByRole('link', { name: en.topUp })) })
   expect(platform.open).toHaveBeenCalledWith('top-up', { x: 0, y: 0, width: 0, height: 0 })
-  expect(screen.getByText(zh.platformFailed)).toBeTruthy()
-  const back = screen.getByRole('button', { name: zh.backToHarness })
+  expect(screen.getByText(en.platformFailed)).toBeTruthy()
+  const back = screen.getByRole('button', { name: en.backToHarness })
   await expect(`${back.parentElement!.parentElement!.textContent}\n`).toMatchFileSnapshot('./expected/platform-header-zh.txt')
   await act(async () => { fireEvent.click(back) })
   expect(platform.close).toHaveBeenCalledOnce()
 })
 
-it.each([en, zh])('retries the failed Platform destination and removes the error after loading', async (copy) => {
+it.each([en, en])('retries the failed Platform destination and removes the error after loading', async (copy) => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
   const loaded = Promise.withResolvers<undefined>()
   const open = vi.fn<PlatformBridge['open']>()
@@ -468,7 +468,7 @@ it.each(['loading', 'failed'] as const)('shows fallback until the shared avatar 
   expect(view.container.querySelector('img')).toBeNull()
 })
 
-it.each([en, zh])('renders positive bonus wallets separately from recharge balances', async (copy) => {
+it.each([en, en])('renders positive bonus wallets separately from recharge balances', async (copy) => {
   mount({ status: 'credential-stored', attempt: null }, copy, {
     balance: { status: 'ready', value: [{ currency: 'CNY', balance: '209.00' }, { currency: 'USD', balance: '20.07' }],
       bonusWallets: [{ currency: 'CNY', balance: '5.00' }, { currency: 'USD', balance: '0.000001' }] },
@@ -504,7 +504,7 @@ it('opens more account information at the configured Platform origin without inv
   expect(platform.open).not.toHaveBeenCalled()
 })
 
-it.each([en, zh])('shows a localized toast when the account credential expires', async (copy) => {
+it.each([en, en])('shows a localized toast when the account credential expires', async (copy) => {
   vi.useFakeTimers()
   onTestFinished(() => { vi.useRealTimers() })
   const operations = mount({ status: 'signed-out', attempt: null }, copy)
@@ -704,7 +704,7 @@ it('reports resize failure, ignores late native failures, and tolerates a remove
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-it.each([en, zh])('shows live model sign-in guidance without replaying it after remount', async (copy) => {
+it.each([en, en])('shows live model sign-in guidance without replaying it after remount', async (copy) => {
   vi.useFakeTimers()
   onTestFinished(() => { vi.useRealTimers() })
   const operations = operationsOf({ status: 'signed-out', attempt: null })

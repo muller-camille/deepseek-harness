@@ -17,7 +17,7 @@ import {
   WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE, WELCOME_NOTICE_VERSION,
 } from '../src/onboarding-copy.ts'
 import { ModelsSection } from '../src/client/ModelsSection.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { DeepSeekOnboardingDialog } from '../src/client/DeepSeekOnboardingDialog.tsx'
 import { WelcomeNotice } from '../src/client/WelcomeNotice.tsx'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -315,7 +315,7 @@ describe('ui-settings-models apply', () => {
     const entry = slots.entries('settings.section')[0]!
     const { controller } = (entry.inject!() as object) as import('../src/client/ModelsSection.tsx').ModelsSectionInjected
     await controller.load()
-    expect(controller.store.getSnapshot().auxiliary).toMatchObject({ error: zh.loadFailed })
+    expect(controller.store.getSnapshot().auxiliary).toMatchObject({ error: en.loadFailed })
     expect(slots.entries('plugins.item')).toHaveLength(0)
 
     const recovered: ModelCatalog = {
@@ -337,8 +337,8 @@ describe('ui-settings-models apply', () => {
     mock.remote.settings.describe.mockResolvedValueOnce({
       ok: false, error: new RemoteError('gateway/internal', 'read failed', {}),
     })
-    await expect(controller.reloadAuxiliary()).resolves.toBe(zh.auxiliarySettingsFailed)
-    expect(controller.store.getSnapshot().auxiliary).toEqual({ error: zh.auxiliarySettingsFailed })
+    await expect(controller.reloadAuxiliary()).resolves.toBe(en.auxiliarySettingsFailed)
+    expect(controller.store.getSnapshot().auxiliary).toEqual({ error: en.auxiliarySettingsFailed })
     await expect(controller.reloadAuxiliary()).resolves.toBeNull()
     expect(controller.store.getSnapshot().auxiliary).toEqual({ catalog: recovered, namespace })
     expect(slots.entries('plugins.item')).toHaveLength(1)
@@ -352,12 +352,12 @@ describe('ui-settings-models apply', () => {
     await settings.ensure()
     source.set({ value: null, status: 'error', error: 'catalog offline' })
     pending.resolve(undefined)
-    await expect(retry).resolves.toBe(zh.loadFailed)
+    await expect(retry).resolves.toBe(en.loadFailed)
     expect(refreshCatalog).toHaveBeenCalledOnce()
     mock.remote.settings.describe.mockResolvedValueOnce({
       ok: false, error: new RemoteError('gateway/internal', 'read failed', {}),
     })
-    await expect(injected.reload()).resolves.toBe(zh.auxiliarySettingsFailed)
+    await expect(injected.reload()).resolves.toBe(en.auxiliarySettingsFailed)
     source.set({ value: catalog, status: 'ready', error: null })
     await expect(injected.reload()).resolves.toBeNull()
   })

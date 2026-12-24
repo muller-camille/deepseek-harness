@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-reference"
+    "title": "session-reference",
+    "description": "Give the AI read-only content snapshots of other Sessions."
   }
 }

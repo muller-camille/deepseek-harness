@@ -18,7 +18,7 @@ export interface HintCopy {
 }
 
 /** Supported baseline locale identifiers for the window hint pill. */
-export type HintLocale = 'en' | 'zh' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt'
+export type HintLocale = 'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt'
 
 /** Default English hint copy used when no locale preference or matching system locale applies. */
 export const DEFAULT_HINT_LOCALE: HintLocale = 'en'
@@ -30,12 +30,6 @@ export const HINT_COPY: Readonly<Record<HintLocale, HintCopy>> = {
     automatingShort: 'Operating',
     paused: 'DeepSeek Harness is paused',
     pausedShort: 'Paused',
-  },
-  zh: {
-    automating: 'DeepSeek Harness 正在操作',
-    automatingShort: '操作中',
-    paused: 'DeepSeek Harness 已暂停',
-    pausedShort: '已暂停',
   },
   ja: {
     automating: 'DeepSeek Harness が操作中です',

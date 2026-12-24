@@ -32,7 +32,7 @@ export const Config = z.object({
   admins: z.array(z.string()).default([]),
   passthrough: z.array(z.string()).default(['compact']),
   resettable: z.array(z.string()).default(['dispatcher']),
-  locale: z.union(['zh', 'en']).default('zh'),
+  locale: z.union(['en']).default('en'),
   retentionMs: z.natural().min(1).default(7 * DAY_MS),
 })
 

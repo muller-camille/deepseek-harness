@@ -8,7 +8,7 @@ import { renderContextSections } from '@deepseek-ai/dsh-system-prompt'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { executableFileName } from '../src/cli.ts'
 import * as Feishu from '../src/index.ts'
-import { en, zh, type FeishuTextKey } from '../src/locales.ts'
+import { en, type FeishuTextKey } from '../src/locales.ts'
 import type { FeishuAppId, FeishuState } from '../src/types.ts'
 import { createHost, type CliReply, type FeishuHost, type FeishuPage, type ScriptedProcess } from './harness.ts'
 
@@ -24,7 +24,7 @@ const SIGNED_OUT: CliReply = { stdout: JSON.stringify({ appId: APP, identities: 
 const CHECK = { kind: 'start', operation: 'check' } as const
 
 /** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: FeishuTextKey): Partial<Record<string, string>> => ({ zh: zh[key], en: en[key] })
+const say = (key: FeishuTextKey): Partial<Record<string, string>> => ({ zh: en[key], en: en[key] })
 
 let host: FeishuHost
 let ctx: Context

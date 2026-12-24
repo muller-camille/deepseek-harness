@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { bindSnapshotSelector, makeTranslate, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
+import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SpeechCatalog, TranscriptionRequest } from '@deepseek-ai/dsh-experimental-api-speech-to-text/types'
 import type { SpeechFailureCode, SpeechPreparationState, SpeechProviderId, SpeechProviderView, Transcript } from '@deepseek-ai/dsh-experimental-speech-to-text/types'
@@ -15,12 +15,12 @@ import { VoiceSetupPrompt, type VoiceSetupPromptProps } from '../src/client/Voic
 import { offeredLanguages, providerLabel, voiceGuidance } from '../src/client/guidance.ts'
 import { Recording } from '../src/client/audio.ts'
 import type { SpeechReadiness } from '../src/client/readiness.ts'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 beforeEach(() => { vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1)); vi.stubGlobal('cancelAnimationFrame', vi.fn()) })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-const t = makeTranslate(zh, commonZh)
+const t = makeTranslate(en, commonEn)
 const CLOUD = 'deepseek-asr' as SpeechProviderId, LOCAL = 'sensevoice-local' as SpeechProviderId
 const signedOut: SpeechPreparationState = { phase: 'unavailable', reason: 'sign-in-required' }
 
@@ -75,23 +75,23 @@ function composer(initial: SpeechCatalog, options: { signIn?: boolean; navigable
 }
 
 async function record(): Promise<void> {
-  fireEvent.click(screen.getByRole('button', { name: zh.start }))
-  await screen.findByRole('button', { name: zh.stop })
+  fireEvent.click(screen.getByRole('button', { name: en.start }))
+  await screen.findByRole('button', { name: en.stop })
 }
 
 describe('composer', () => {
   it('marks cloud recognition in the tooltip and transcription status without a recording badge', async () => {
     const b = composer(catalog({ cloud: { phase: 'ready' }, local: { phase: 'unprepared' } }))
-    fireEvent.pointerEnter(screen.getByRole('button', { name: zh.start }).parentElement!)
-    expect((await screen.findByRole('tooltip')).textContent).toBe(zh.dictateCloud)
+    fireEvent.pointerEnter(screen.getByRole('button', { name: en.start }).parentElement!)
+    expect((await screen.findByRole('tooltip')).textContent).toBe(en.dictateCloud)
     await record()
-    expect(screen.getByRole('img', { name: zh.recording })).toBeTruthy()
+    expect(screen.getByRole('img', { name: en.recording })).toBeTruthy()
     expect(screen.queryByText('云端')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: zh.stop }))
-    expect(await screen.findByText(zh.transcribingCloud)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en.stop }))
+    expect(await screen.findByText(en.transcribingCloud)).toBeTruthy()
     // The status follows the provider this recording was sent to, not a selection that changed meanwhile.
     act(() => { b.readiness.set({ connected: true, error: null, catalog: catalog({ cloud: signedOut, local: { phase: 'ready' }, selected: LOCAL }) }) })
-    expect(screen.getByText(zh.transcribingCloud)).toBeTruthy()
+    expect(screen.getByText(en.transcribingCloud)).toBeTruthy()
     const [sent] = b.transcribe.mock.calls[0]!
     expect(Object.keys(sent).sort()).toEqual(['audioBase64', 'language', 'providerId'])
     expect([sent.providerId, sent.language]).toEqual([CLOUD, 'zh'])
@@ -101,7 +101,7 @@ describe('composer', () => {
 
   async function fail(b: ReturnType<typeof composer>, code: SpeechFailureCode | undefined): Promise<void> {
     await record()
-    fireEvent.click(screen.getByRole('button', { name: zh.stop }))
+    fireEvent.click(screen.getByRole('button', { name: en.stop }))
     await waitFor(() => { expect(b.transcribe).toHaveBeenCalledOnce() })
     act(() => { b.settle.resolve({ ok: false, error: new RemoteError('speech/transcription-failed', 'HTTP 503',
       code === undefined ? { reason: 'HTTP 503' } : { reason: 'HTTP 503', code }) }) })
@@ -110,17 +110,17 @@ describe('composer', () => {
   it('localizes classified failures and offers sign-in after an expired account', async () => {
     const b = composer(catalog({ cloud: { phase: 'ready' } }))
     await fail(b, 'sign-in-required')
-    expect(await screen.findByText(zh['failure.sign-in-required'])).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: zh.signIn }))
+    expect(await screen.findByText(en['failure.sign-in-required'])).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en.signIn }))
     expect(b.props.signIn).toHaveBeenCalledOnce()
-    expect(screen.queryByText(zh['failure.sign-in-required'])).toBeNull()
+    expect(screen.queryByText(en['failure.sign-in-required'])).toBeNull()
   })
 
   it('omits sign-in recovery while the account UI offers no entry and keeps unclassified messages', async () => {
     const b = composer(catalog({ cloud: { phase: 'ready' } }), { signIn: false })
     await fail(b, 'sign-in-required')
-    expect(await screen.findByText(zh['failure.sign-in-required'])).toBeTruthy()
-    expect(screen.queryByRole('button', { name: zh.signIn })).toBeNull()
+    expect(await screen.findByText(en['failure.sign-in-required'])).toBeTruthy()
+    expect(screen.queryByRole('button', { name: en.signIn })).toBeNull()
     cleanup()
     const plain = composer(catalog({ cloud: { phase: 'ready' } }))
     await fail(plain, undefined)
@@ -130,35 +130,35 @@ describe('composer', () => {
   it('reports a rejected API key without a recovery action', async () => {
     const b = composer(catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' } }))
     await fail(b, 'api-key-invalid')
-    expect(await screen.findByText(zh['failure.api-key-invalid'])).toBeTruthy()
-    expect(screen.queryByRole('button', { name: zh.signIn })).toBeNull()
-    expect(screen.queryByRole('button', { name: zh.useLocal })).toBeNull()
+    expect(await screen.findByText(en['failure.api-key-invalid'])).toBeTruthy()
+    expect(screen.queryByRole('button', { name: en.signIn })).toBeNull()
+    expect(screen.queryByRole('button', { name: en.useLocal })).toBeNull()
   })
 
   it('keeps the microphone from recording until the switch to local recognition reaches the catalog', async () => {
     const b = composer(catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' } }))
     await fail(b, 'service-unavailable')
-    fireEvent.click(await screen.findByRole('button', { name: zh.useLocal }))
+    fireEvent.click(await screen.findByRole('button', { name: en.useLocal }))
     await waitFor(() => { expect(b.props.configure).toHaveBeenCalledWith({ providerId: LOCAL }) })
-    expect(screen.queryByRole('button', { name: zh.start })).toBeNull()
-    expect(screen.getByRole('button', { name: zh['setupPrompt.trigger'] })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: en.start })).toBeNull()
+    expect(screen.getByRole('button', { name: en['setupPrompt.trigger'] })).toBeTruthy()
     act(() => { b.readiness.set({ connected: true, error: null, catalog: catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' }, mode: 'explicit', selected: LOCAL }) }) })
-    expect(await screen.findByRole('button', { name: zh.start })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: en.start })).toBeTruthy()
   })
 
   it('switches to local recognition after a cloud outage and opens setup for an unprepared model', async () => {
     const b = composer(catalog({ cloud: { phase: 'ready' }, local: { phase: 'unprepared' } }))
     await fail(b, 'service-unavailable')
-    expect(await screen.findByText(zh['failure.service-unavailable'])).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: zh.useLocal }))
+    expect(await screen.findByText(en['failure.service-unavailable'])).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en.useLocal }))
     await waitFor(() => { expect(b.props.openSettings).toHaveBeenCalledOnce() })
     expect(b.props.configure).toHaveBeenCalledWith({ providerId: LOCAL })
   })
 
   it('switches to a prepared local model without leaving the composer', async () => {
     const b = composer(catalog({ cloud: signedOut, local: { phase: 'standby' }, mode: 'explicit' }))
-    fireEvent.click(screen.getByRole('button', { name: zh['setupPrompt.trigger'] }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: zh.useLocal }))
+    fireEvent.click(screen.getByRole('button', { name: en['setupPrompt.trigger'] }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: en.useLocal }))
     await waitFor(() => { expect(b.props.configure).toHaveBeenCalledWith({ providerId: LOCAL }) })
     expect(b.props.openSettings).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -167,34 +167,34 @@ describe('composer', () => {
   it('offers local recognition once the daily cloud allowance is used up', async () => {
     const b = composer(catalog({ cloud: { phase: 'ready' }, local: { phase: 'standby' } }))
     await fail(b, 'quota-exceeded')
-    expect(await screen.findByText(zh['failure.quota-exceeded'])).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: zh.useLocal }))
+    expect(await screen.findByText(en['failure.quota-exceeded'])).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en.useLocal }))
     await waitFor(() => { expect(b.props.configure).toHaveBeenCalledWith({ providerId: LOCAL }) })
     expect(b.props.openSettings).not.toHaveBeenCalled()
     cleanup()
     const cloudOnly = composer(catalog({ cloud: { phase: 'ready' } }))
     await fail(cloudOnly, 'quota-exceeded')
-    expect(await screen.findByText(zh['failure.quota-exceeded'])).toBeTruthy()
-    expect(screen.queryByRole('button', { name: zh.useLocal })).toBeNull()
+    expect(await screen.findByText(en['failure.quota-exceeded'])).toBeTruthy()
+    expect(screen.queryByRole('button', { name: en.useLocal })).toBeNull()
   })
 
   it('reports a failed switch to local recognition in the toolbar', async () => {
     const b = composer(catalog({ cloud: signedOut, local: { phase: 'ready' }, mode: 'explicit' }))
     vi.mocked(b.props.configure).mockRejectedValueOnce(new Error('settings are read-only'))
-    fireEvent.click(screen.getByRole('button', { name: zh['setupPrompt.trigger'] }))
-    const dialog = screen.getByRole('dialog', { name: zh['signInPrompt.title'] })
-    fireEvent.click(within(dialog).getByRole('button', { name: zh.useLocal }))
+    fireEvent.click(screen.getByRole('button', { name: en['setupPrompt.trigger'] }))
+    const dialog = screen.getByRole('dialog', { name: en['signInPrompt.title'] })
+    fireEvent.click(within(dialog).getByRole('button', { name: en.useLocal }))
     expect(await screen.findByText('语音识别失败：settings are read-only')).toBeTruthy()
     expect(b.props.openSettings).not.toHaveBeenCalled()
   })
 
   it('asks a signed-out user of explicit cloud recognition to sign in before recording', () => {
     const b = composer(catalog({ cloud: signedOut, local: { phase: 'ready' }, mode: 'explicit' }))
-    fireEvent.click(screen.getByRole('button', { name: zh['setupPrompt.trigger'] }))
-    const dialog = screen.getByRole('dialog', { name: zh['signInPrompt.title'] })
-    expect(within(dialog).getByText(zh['signInPrompt.body'])).toBeTruthy()
-    expect(within(dialog).getByRole('button', { name: zh.useLocal })).toBeTruthy()
-    fireEvent.click(within(dialog).getByRole('button', { name: zh.signIn }))
+    fireEvent.click(screen.getByRole('button', { name: en['setupPrompt.trigger'] }))
+    const dialog = screen.getByRole('dialog', { name: en['signInPrompt.title'] })
+    expect(within(dialog).getByText(en['signInPrompt.body'])).toBeTruthy()
+    expect(within(dialog).getByRole('button', { name: en.useLocal })).toBeTruthy()
+    fireEvent.click(within(dialog).getByRole('button', { name: en.signIn }))
     expect(b.props.signIn).toHaveBeenCalledOnce()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(b.transcribe).not.toHaveBeenCalled()
@@ -202,16 +202,16 @@ describe('composer', () => {
 
   it('omits the sign-in button without a sign-in entry and offers both paths for automatic selection', () => {
     composer(catalog({ cloud: signedOut, mode: 'explicit' }), { signIn: false })
-    fireEvent.click(screen.getByRole('button', { name: zh['setupPrompt.trigger'] }))
-    let dialog = screen.getByRole('dialog', { name: zh['signInPrompt.title'] })
-    expect(within(dialog).getByText(zh['signInPrompt.body'])).toBeTruthy()
-    expect(within(dialog).queryByRole('button', { name: zh.signIn })).toBeNull()
-    fireEvent.click(within(dialog).getByRole('button', { name: zh['setupPrompt.later'] }))
+    fireEvent.click(screen.getByRole('button', { name: en['setupPrompt.trigger'] }))
+    let dialog = screen.getByRole('dialog', { name: en['signInPrompt.title'] })
+    expect(within(dialog).getByText(en['signInPrompt.body'])).toBeTruthy()
+    expect(within(dialog).queryByRole('button', { name: en.signIn })).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: en['setupPrompt.later'] }))
     cleanup()
     const b = composer(catalog({ cloud: signedOut, local: { phase: 'unprepared' }, selected: LOCAL }))
-    fireEvent.click(screen.getByRole('button', { name: zh['setupPrompt.trigger'] }))
-    dialog = screen.getByRole('dialog', { name: zh['choicePrompt.title'] })
-    fireEvent.click(within(dialog).getByRole('button', { name: zh['choicePrompt.download'] }))
+    fireEvent.click(screen.getByRole('button', { name: en['setupPrompt.trigger'] }))
+    dialog = screen.getByRole('dialog', { name: en['choicePrompt.title'] })
+    fireEvent.click(within(dialog).getByRole('button', { name: en['choicePrompt.download'] }))
     expect(b.props.openSettings).toHaveBeenCalledOnce()
   })
 })
@@ -230,20 +230,20 @@ describe('preferences', () => {
   const cardIds = (): (string | null)[] => [...document.querySelectorAll('[data-speech-provider]')].map(card => card.getAttribute('data-speech-provider'))
   it('offers the automatic preference and explains its current choice, cost, and guide', async () => {
     const b = preferences(catalog({ cloud: signedOut, local: { phase: 'unprepared' }, selected: LOCAL }))
-    const service = screen.getByLabelText<HTMLSelectElement>(zh.provider)
+    const service = screen.getByLabelText<HTMLSelectElement>(en.provider)
     expect(service.value).toBe('auto')
     expect(within(service).getAllByRole('option').map(option => option.textContent))
-      .toEqual([zh.providerAuto, 'SenseVoiceSmall (INT8) 本地识别', 'DeepSeek 云端识别'])
+      .toEqual([en.providerAuto, 'SenseVoiceSmall (INT8) 本地识别', 'DeepSeek 云端识别'])
     expect(screen.getByText('当前使用：SenseVoiceSmall (INT8) 本地识别')).toBeTruthy()
-    expect(screen.getByText(zh.cloudBilling)).toBeTruthy()
-    const guide = screen.getByRole<HTMLAnchorElement>('link', { name: zh.cloudGuide })
+    expect(screen.getByText(en.cloudBilling)).toBeTruthy()
+    const guide = screen.getByRole<HTMLAnchorElement>('link', { name: en.cloudGuide })
     expect([guide.href, guide.target, guide.rel]).toEqual(['https://api-docs.deepseek.com/zh-cn/guides/asr', '_blank', 'noopener noreferrer'])
-    expect(screen.getByText(zh['selection.autoHelp'])).toBeTruthy()
+    expect(screen.getByText(en['selection.autoHelp'])).toBeTruthy()
     expect(screen.getAllByText(/本地识别$/).length).toBeGreaterThan(0)
     // Automatic lists cloud before local regardless of which one is in use.
     expect(cardIds()).toEqual([CLOUD, LOCAL])
-    expect(screen.getByText(zh['unavailable.sign-in-required'])).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: zh.signIn }))
+    expect(screen.getByText(en['unavailable.sign-in-required'])).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en.signIn }))
     expect(b.props.signIn).toHaveBeenCalledOnce()
     fireEvent.change(service, { target: { value: CLOUD } })
     await waitFor(() => { expect(b.props.configure).toHaveBeenCalledWith({ providerId: CLOUD }) })
@@ -253,31 +253,31 @@ describe('preferences', () => {
 
   it('offers the languages some provider lists and notes that cloud recognition detects the language', async () => {
     const b = preferences(catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' }, language: 'zh' }))
-    const language = screen.getByLabelText<HTMLSelectElement>(zh.language)
+    const language = screen.getByLabelText<HTMLSelectElement>(en.language)
     expect(language.disabled).toBe(false)
     expect(language.value).toBe('zh')
     expect(within(language).getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(['auto', 'zh', 'en', 'ja', 'yue', 'ko'])
-    expect(within(language).getAllByRole('option').map(option => option.textContent).slice(0, 3)).toEqual([zh.auto, zh.zh, zh.en])
-    expect(screen.getByText(zh['languageFallback.cloud'])).toBeTruthy()
+    expect(within(language).getAllByRole('option').map(option => option.textContent).slice(0, 3)).toEqual([en.auto, en.zh, en.en])
+    expect(screen.getByText(en['languageFallback.cloud'])).toBeTruthy()
     fireEvent.change(language, { target: { value: 'en' } })
     await waitFor(() => { expect(b.props.configure).toHaveBeenCalledWith({ language: 'en' }) })
     expect(cardIds()).toEqual([CLOUD, LOCAL])
-    expect(screen.getByText(zh.cloudReady)).toBeTruthy()
+    expect(screen.getByText(en.cloudReady)).toBeTruthy()
     act(() => { b.store.set({ connected: true, error: null, catalog: catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' }, mode: 'explicit', selected: LOCAL, language: 'zh' }) }) })
-    expect(screen.queryByText(zh['languageFallback.cloud'])).toBeNull()
-    expect(screen.queryByText(zh.cloudBilling)).toBeNull()
+    expect(screen.queryByText(en['languageFallback.cloud'])).toBeNull()
+    expect(screen.queryByText(en.cloudBilling)).toBeNull()
     expect(cardIds()).toEqual([LOCAL])
     act(() => { b.store.set({ connected: true, error: null, catalog: catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' }, mode: 'explicit', selected: LOCAL, language: 'es' }) }) })
     expect(screen.getByText('本地识别不支持西班牙语，将自动识别')).toBeTruthy()
     act(() => { b.store.set({ connected: true, error: null, catalog: catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' }, mode: 'explicit', selected: CLOUD, language: 'auto' }) }) })
-    expect(screen.queryByText(zh['languageFallback.cloud'])).toBeNull()
-    expect(screen.getByText(zh.cloudBilling)).toBeTruthy()
+    expect(screen.queryByText(en['languageFallback.cloud'])).toBeNull()
+    expect(screen.getByText(en.cloudBilling)).toBeTruthy()
     expect(cardIds()).toEqual([CLOUD])
   })
 
   it('hides sign-in without an account entry', () => {
     preferences(catalog({ cloud: signedOut, mode: 'explicit' }), false)
-    expect(screen.queryByRole('button', { name: zh.signIn })).toBeNull()
+    expect(screen.queryByRole('button', { name: en.signIn })).toBeNull()
   })
 })
 
@@ -299,8 +299,8 @@ describe('activation prompt', () => {
 
   it('makes signing in the primary choice when automatic selection falls back to an unprepared model', () => {
     const b = prompt(catalog({ cloud: signedOut, local: { phase: 'unprepared' }, selected: LOCAL }))
-    const dialog = screen.getByRole('dialog', { name: zh['choicePrompt.title'] })
-    const primary = within(dialog).getByRole('button', { name: zh.signIn })
+    const dialog = screen.getByRole('dialog', { name: en['choicePrompt.title'] })
+    const primary = within(dialog).getByRole('button', { name: en.signIn })
     expect(primary.hasAttribute('data-modal-autofocus')).toBe(true)
     fireEvent.click(primary)
     expect(b.onDismiss).toHaveBeenCalled()

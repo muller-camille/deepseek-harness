@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-pwsh"
+    "title": "tool-pwsh",
+    "description": "Let the AI run PowerShell commands."
   }
 }

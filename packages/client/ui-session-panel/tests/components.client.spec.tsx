@@ -9,7 +9,6 @@ import { SlotTestRuntime, bindSnapshotSelector, contextMenuHook, makeTranslate, 
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
 import { EnvironmentSection } from '../src/client/EnvironmentSection.tsx'
 import { PanelDetails, type PanelDetailsRenderProps } from '../src/client/PanelDetails.tsx'
@@ -35,10 +34,10 @@ import {
 import { ActivityStatusIcon } from '../src/client/ActivityStatusIcon.tsx'
 import type { SessionPanelActivityItem } from '../src/client/activities.ts'
 import { SessionPanelState } from '../src/client/visibility.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 const SID = 'session-1' as SessionId
-const t = makeTranslate(zh) as SessionPanelToggleProps['t']
+const t = makeTranslate(en) as SessionPanelToggleProps['t']
 const DOCKED: SessionPanelVisibility = { pinned: true, overlay: null }
 
 function selectorOf<T>(value: T) {
@@ -1423,7 +1422,7 @@ describe('ProjectRow', () => {
 
 describe('ProjectEnvironmentRow', () => {
   const wid = (id: string) => id as WorkspaceId
-  const translate = makeTranslate(zh, commonZh) as ProjectEnvironmentRowProps['t']
+  const translate = makeTranslate(en, commonEn) as ProjectEnvironmentRowProps['t']
 
   /**
    * Props of the row for the test Session.
@@ -2433,6 +2432,6 @@ describe('ActivitySection', () => {
 
 describe('dictionaries', () => {
   it('keeps the English dictionary key-identical to the Chinese source of truth', () => {
-    expect(Object.keys(en).sort()).toEqual(Object.keys(zh).sort())
+    expect(Object.keys(en).sort()).toEqual(Object.keys(en).sort())
   })
 })

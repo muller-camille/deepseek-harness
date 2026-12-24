@@ -9,7 +9,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { PendingQuestion, createWaterfallRequest } from '@deepseek-ai/dsh-client-ui-user-questions/src/client/contract/slots.ts'
 import { CUA_FIRST_USE_ACK, CUA_FIRST_USE_MACOS_DETAIL, CUA_FIRST_USE_QUESTION, CUA_FIRST_USE_QUESTION_ID } from '../src/first-use.ts'
 import { FirstUseNotice, selectFirstUseNotice, type FirstUseNoticeProps } from '../src/client/FirstUseNotice.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 type AskUserQuestionItem = PendingQuestion['questions'][number]
 type SessionId = ConstructorParameters<typeof PendingQuestion>[0]
@@ -59,17 +59,17 @@ it('renders localized copy, opens plugin settings when offered, and acknowledges
   const view = render(<FirstUseNotice {...{
     ...noticeProps(pending),
     openDetails,
-    t: makeTranslate(zh),
+    t: makeTranslate(en),
   } as FirstUseNoticeProps} />)
-  expect(view.getByRole('heading', { name: zh['firstUse.title'] })).toBeTruthy()
-  expect(view.getByText(zh['firstUse.lead'])).toBeTruthy()
-  expect(view.getByText(zh['firstUse.approvalBody'])).toBeTruthy()
-  expect(view.getByText(zh['firstUse.backgroundBody'])).toBeTruthy()
-  expect(view.getByText(zh['firstUse.stopBody'])).toBeTruthy()
-  expect(view.getByText(zh['firstUse.settingsHint'])).toBeTruthy()
-  fireEvent.click(view.getByRole('button', { name: zh['firstUse.openSettings'] }))
+  expect(view.getByRole('heading', { name: en['firstUse.title'] })).toBeTruthy()
+  expect(view.getByText(en['firstUse.lead'])).toBeTruthy()
+  expect(view.getByText(en['firstUse.approvalBody'])).toBeTruthy()
+  expect(view.getByText(en['firstUse.backgroundBody'])).toBeTruthy()
+  expect(view.getByText(en['firstUse.stopBody'])).toBeTruthy()
+  expect(view.getByText(en['firstUse.settingsHint'])).toBeTruthy()
+  fireEvent.click(view.getByRole('button', { name: en['firstUse.openSettings'] }))
   expect(openDetails).toHaveBeenCalledOnce()
-  const button = view.getByRole('button', { name: zh['firstUse.acknowledge'] }) as HTMLButtonElement
+  const button = view.getByRole('button', { name: en['firstUse.acknowledge'] }) as HTMLButtonElement
   fireEvent.click(button)
   expect(button.disabled).toBe(true)
   expect(await request.result).toEqual({

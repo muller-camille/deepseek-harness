@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "spill-policy"
+    "title": "spill-policy",
+    "description": "Limit the length of tool results placed directly in the context and keep a path to read the full result."
   }
 }

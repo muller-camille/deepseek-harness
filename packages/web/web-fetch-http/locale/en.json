@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "web-fetch-http"
+    "title": "web-fetch-http",
+    "description": "Read HTTP or HTTPS web pages that need no sign-in."
   }
 }

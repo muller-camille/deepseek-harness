@@ -1,7 +1,7 @@
 /** User-metadata line in the DeepSeek chat application's reminder format. */
 
 /** Languages with a weekday and language-name entry, by ISO 639 language code. */
-export const REMINDER_LANGUAGES = ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const
+export const REMINDER_LANGUAGES = ['en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const
 
 /** One language the reminder can be written in. */
 export type ReminderLanguage = typeof REMINDER_LANGUAGES[number]
@@ -23,7 +23,6 @@ function week(
 }
 
 const VOCABULARY: Readonly<Record<ReminderLanguage, Vocabulary>> = {
-  zh: { name: '中文', weekdays: week('星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日') },
   en: { name: 'English', weekdays: week('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday') },
   ja: { name: '日本語', weekdays: week('月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日', '日曜日') },
   es: { name: 'español', weekdays: week('Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo') },

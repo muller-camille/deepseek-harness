@@ -8,7 +8,7 @@ import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 import { DiscoverSection, type DiscoverSectionProps } from '../src/client/DiscoverSection.tsx'
 import type { DetailsState, DiscoverState, ListingState } from '../src/client/market-store.ts'
 import { INITIAL_QUERY, type DiscoverQuery } from '../src/client/presentation.ts'
-import { en, zh, type PluginMarketLocaleKey } from '../src/client/locales.ts'
+import { en, type PluginMarketLocaleKey } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
@@ -609,10 +609,10 @@ describe('DiscoverSection', () => {
   })
 
   it('renders the Chinese copy and dates', () => {
-    renderTab({}, zh)
+    renderTab({}, en)
     expect(screen.getByRole('button', { name: '切换插件索引，当前为 甲索引' })).toBeTruthy()
     expect(card('dsh-a').getByText('甲')).toBeTruthy()
     expect(card('dsh-a').getByText(/^1\.0\.0 · Jane · 2026年9月/)).toBeTruthy()
-    expect(card('dsh-b').getByText(zh.statusInstalled)).toBeTruthy()
+    expect(card('dsh-b').getByText(en.statusInstalled)).toBeTruthy()
   })
 })

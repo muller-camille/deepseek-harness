@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-directory-picker-native"
+    "title": "ui-directory-picker-native",
+    "description": "Connect the workspace picker entry to the system directory picker dialog."
   }
 }

@@ -8,7 +8,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 import { PluginDetailSection, type PluginDetailSectionProps } from '../src/client/PluginDetailSection.tsx'
 import { detailKey, type DetailRequest, type DetailsState } from '../src/client/market-store.ts'
-import { en, zh, type PluginMarketLocaleKey } from '../src/client/locales.ts'
+import { en, type PluginMarketLocaleKey } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
@@ -49,7 +49,7 @@ it('reads the document of the request in the active language and renders its Mar
   expect(screen.getByText('guide')).toBeTruthy()
   act(() => { locale.set({ active: 'zh', locales: [], revision: 1 }) })
   expect(face.loadDetail).toHaveBeenLastCalledWith(REQUEST, 'zh')
-  view.rerender(<PluginDetailSection request={REQUEST} t={translator(zh)} {...face} />)
+  view.rerender(<PluginDetailSection request={REQUEST} t={translator(en)} {...face} />)
   expect(face.loadDetail).toHaveBeenCalledTimes(2)
   // A read the controller forgot starts again; a settled one does not.
   set(detailKey(REQUEST, 'zh'), { status: 'ready', detail: { status: 'none' } })

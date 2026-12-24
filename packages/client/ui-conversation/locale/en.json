@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-conversation"
+    "title": "ui-conversation",
+    "description": "Arrange conversation content, the input box, the message queue, and view navigation."
   }
 }

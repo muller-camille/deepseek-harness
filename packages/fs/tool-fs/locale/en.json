@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-fs"
+    "title": "tool-fs",
+    "description": "Let the AI read, create, and edit working files."
   }
 }

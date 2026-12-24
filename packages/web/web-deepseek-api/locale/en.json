@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "web-deepseek-api"
+    "title": "web-deepseek-api",
+    "description": "Search the web through the DeepSeek Search API and fetch page text through the Fetch API."
   }
 }

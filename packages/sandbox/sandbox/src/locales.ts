@@ -9,13 +9,6 @@ export const en = {
     `Allow this operation on ${host} in ${directory} with ${mode} permissions: ${justification}`,
 }
 
-/** Chinese escalation messages. */
-export const zh = {
-  escalation: (mode: string, justification: string): string => `允许本次操作使用 ${mode} 权限：${justification}`,
-  escalationIn: (mode: string, host: string, directory: string, justification: string): string =>
-    `允许本次操作在 ${host} 的 ${directory} 中使用 ${mode} 权限：${justification}`,
-} satisfies typeof en
-
 /** Japanese escalation messages. */
 export const ja = {
   escalation: (mode: string, justification: string): string => `${mode} 権限でこの操作を許可します：${justification}`,
@@ -67,9 +60,9 @@ export const pt = {
  */
 export function escalationDisplayReason(
   mode: string, justification: string, host?: EscalationHost,
-): Record<'en' | 'zh' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string> {
+): Record<'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string> {
   const text = (locale: typeof en): string => host === undefined
     ? locale.escalation(mode, justification)
     : locale.escalationIn(mode, host.name, host.directory, justification)
-  return { en: text(en), zh: text(zh), ja: text(ja), es: text(es), fr: text(fr), de: text(de), ru: text(ru), pt: text(pt) }
+  return { en: text(en), ja: text(ja), es: text(es), fr: text(fr), de: text(de), ru: text(ru), pt: text(pt) }
 }

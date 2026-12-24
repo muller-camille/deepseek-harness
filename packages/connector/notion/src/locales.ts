@@ -2,12 +2,11 @@
 import type { McpAccountCopy } from '@deepseek-ai/dsh-mcp-account'
 
 /** Every language the Web app ships. */
-type ShippedText = Readonly<Record<'zh' | 'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string>>
+type ShippedText = Readonly<Record<'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string>>
 
 /** Notion's account text in every shipped language. */
 export const COPY: McpAccountCopy<ShippedText> = {
   title: {
-    zh: 'Notion 账号',
     en: 'Notion account',
     ja: 'Notion アカウント',
     es: 'Cuenta de Notion',
@@ -17,7 +16,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
     pt: 'Conta do Notion',
   },
   connect: {
-    zh: '连接 Notion',
     en: 'Connect Notion',
     ja: 'Notion を接続',
     es: 'Conectar Notion',
@@ -28,7 +26,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   activation: {
     title: {
-      zh: '连接 Notion 账号',
       en: 'Connect your Notion account',
       ja: 'Notion アカウントを接続',
       es: 'Conecte su cuenta de Notion',
@@ -38,7 +35,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Conecte sua conta do Notion',
     },
     body: {
-      zh: 'Notion 插件已开启。连接你的 Notion 账号后，就可以在对话中使用它。',
       en: 'The Notion plugin is on. Connect your Notion account to use it in conversations.',
       ja: 'Notion プラグインがオンになりました。Notion アカウントを接続すると、会話の中で使用できます。',
       es: 'El complemento de Notion está activado. Conecte su cuenta de Notion para usarlo en las conversaciones.',
@@ -50,7 +46,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   detail: {
     disconnected: {
-      zh: '连接 Notion 账号后，可以在对话中搜索、读取和编辑你授权的页面与数据库。',
       en: 'Connect your Notion account to search, read, and edit the pages and databases you authorize, right from a conversation.',
       ja: 'Notion アカウントを接続すると、承認したページやデータベースを会話の中から直接検索、閲覧、編集できます。',
       es: 'Conecte su cuenta de Notion para buscar, leer y editar las páginas y bases de datos que autorice, directamente desde una conversación.',
@@ -60,7 +55,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Conecte sua conta do Notion para pesquisar, ler e editar as páginas e os bancos de dados que você autorizar, direto de uma conversa.',
     },
     waitingBrowser: {
-      zh: '已打开 Notion 授权页面。在 Notion 中确认后，回到这里查看结果。',
       en: 'The Notion authorization page is open. Confirm in Notion, then come back here to see the result.',
       ja: 'Notion の認可ページを開きました。Notion で確定したら、ここに戻って結果を確認してください。',
       es: 'La página de autorización de Notion está abierta. Confirme en Notion y luego vuelva aquí para ver el resultado.',
@@ -70,7 +64,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'A página de autorização do Notion está aberta. Confirme no Notion e depois volte aqui para ver o resultado.',
     },
     authorizing: {
-      zh: '正在与 Notion 完成授权。',
       en: 'Finishing authorization with Notion.',
       ja: 'Notion での認可を完了しています。',
       es: 'Completando la autorización con Notion.',
@@ -80,7 +73,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Concluindo a autorização com o Notion.',
     },
     connecting: {
-      zh: '正在连接 Notion。',
       en: 'Connecting to Notion.',
       ja: 'Notion に接続しています。',
       es: 'Conectando con Notion.',
@@ -90,7 +82,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Conectando ao Notion.',
     },
     connected: {
-      zh: '可以在对话中直接请 Agent 使用 Notion。',
       en: 'Ask the agent to use Notion directly in a conversation.',
       ja: '会話の中でエージェントに Notion の使用を直接依頼できます。',
       es: 'Pida al agente que use Notion directamente en una conversación.',
@@ -100,7 +91,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Peça ao agente que use o Notion diretamente em uma conversa.',
     },
     rejected: {
-      zh: 'Notion 不再接受当前授权，请重新连接。',
       en: 'Notion no longer accepts the current authorization. Connect again.',
       ja: 'Notion は現在の認可を受け付けなくなりました。再度接続してください。',
       es: 'Notion ya no acepta la autorización actual. Vuelva a conectar.',
@@ -110,7 +100,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'O Notion não aceita mais a autorização atual. Conecte novamente.',
     },
     scope: {
-      zh: '当前授权缺少所需权限。重新连接时，请在 Notion 中确认权限。',
       en: 'The current authorization lacks required permissions. Confirm them in Notion when you connect again.',
       ja: '現在の認可には必要な権限が不足しています。再度接続するときに、Notion で権限を確認してください。',
       es: 'A la autorización actual le faltan permisos necesarios. Confírmelos en Notion cuando vuelva a conectar.',
@@ -122,7 +111,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   signOut: {
     title: {
-      zh: '退出 Notion 登录？',
       en: 'Sign out of Notion?',
       ja: 'Notion からサインアウトしますか？',
       es: '¿Cerrar sesión en Notion?',
@@ -132,7 +120,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Sair do Notion?',
     },
     body: {
-      zh: '将删除 DSH 保存的 Notion 授权，之后对话中无法使用 Notion。如需在 Notion 一侧撤销连接，请到 Notion 的设置中处理。',
       en: 'This deletes the Notion authorization DSH saved, so conversations can no longer use Notion. To revoke the connection on Notion\'s side, use Notion\'s settings.',
       ja: 'DSH が保存した Notion の認可を削除します。以後、会話の中で Notion は使用できなくなります。Notion 側で接続を取り消すには、Notion の設定から行ってください。',
       es: 'Se eliminará la autorización de Notion que guardó DSH, por lo que las conversaciones ya no podrán usar Notion. Para revocar la conexión del lado de Notion, use la configuración de Notion.',
@@ -144,7 +131,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   notice: {
     connected: {
-      zh: 'Notion 已连接',
       en: 'Notion connected',
       ja: 'Notion を接続しました',
       es: 'Notion conectado',
@@ -154,7 +140,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Notion conectado',
     },
     signedOut: {
-      zh: '已退出 Notion 登录',
       en: 'Signed out of Notion',
       ja: 'Notion からサインアウトしました',
       es: 'Sesión de Notion cerrada',

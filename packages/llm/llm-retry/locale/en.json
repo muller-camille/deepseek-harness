@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "llm-retry"
+    "title": "llm-retry",
+    "description": "Retry failed requests according to the model provider's policy."
   }
 }

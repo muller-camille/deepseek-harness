@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "subagent-spawn-in-process"
+    "title": "subagent-spawn-in-process",
+    "description": "Create a new subagent in the current process to run a separate task."
   }
 }

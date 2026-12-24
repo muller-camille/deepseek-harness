@@ -6,7 +6,7 @@ import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import type { AccountDetails, AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { AccountSnapshot } from '../src/client/AccountSection.tsx'
 import { HeroGreeting } from '../src/client/HeroGreeting.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(() => {
   cleanup()
@@ -50,7 +50,7 @@ const SIGNED_IN = account('credential-stored', { status: 'ready', value: { id: n
  * @param copy - account dictionary of the active language.
  * @returns the rendered view and a rerender with a new account state.
  */
-function mount(snapshot: AccountSnapshot, time: Date, copy: typeof en | typeof zh = zh) {
+function mount(snapshot: AccountSnapshot, time: Date, copy: typeof en = en) {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(time)
   const element = (current: AccountSnapshot) => (
@@ -68,7 +68,7 @@ function mount(snapshot: AccountSnapshot, time: Date, copy: typeof en | typeof z
  * @param copy - account dictionary of the active language.
  * @returns everything that home's headline shows.
  */
-function headlineOf(snapshot: AccountSnapshot, time: Date, copy: typeof en | typeof zh = zh): string | null {
+function headlineOf(snapshot: AccountSnapshot, time: Date, copy: typeof en = en): string | null {
   const text = mount(snapshot, time, copy).view.container.textContent
   cleanup()
   return text

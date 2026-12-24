@@ -6,22 +6,6 @@ type Templates = McpAccountCopy<string>
 
 /** Each language's copy; `{name}` stands for the server name. */
 const TEMPLATES = {
-  zh: {
-    title: '账号',
-    connect: '连接',
-    activation: { title: '连接 {name}', body: '连接账号后，就可以在对话中使用 {name} 的工具。' },
-    detail: {
-      disconnected: '连接账号后，可以在对话中使用 {name} 的工具。',
-      waitingBrowser: '已打开 {name} 的授权页面。确认授权后，回到这里查看结果。',
-      authorizing: '正在与 {name} 完成授权。',
-      connecting: '正在连接 {name}。',
-      connected: '可以在对话中请 Agent 使用 {name} 的工具。',
-      rejected: '{name} 不再接受当前授权，请重新连接。',
-      scope: '当前授权缺少 {name} 要求的权限。重新连接时，请确认所需权限。',
-    },
-    signOut: { title: '退出 {name} 登录？', body: '将删除 DSH 保存的 {name} 授权，之后对话中无法使用它的工具。' },
-    notice: { connected: '{name} 已连接', signedOut: '已退出 {name} 登录' },
-  },
   en: {
     title: 'Account',
     connect: 'Connect',
@@ -149,7 +133,7 @@ const TEMPLATES = {
     },
     notice: { connected: '{name} conectado', signedOut: 'Você saiu de {name}' },
   },
-} satisfies Record<'zh' | 'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', Templates>
+} satisfies Record<'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', Templates>
 
 /**
  * Build the copy of one configured server's account in every language this file carries.

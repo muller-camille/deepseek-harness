@@ -2,12 +2,11 @@
 import type { McpAccountCopy } from '@deepseek-ai/dsh-mcp-account'
 
 /** Every language the Web app ships. */
-type ShippedText = Readonly<Record<'zh' | 'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string>>
+type ShippedText = Readonly<Record<'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string>>
 
 /** Tencent Docs' account text in every shipped language. */
 export const COPY: McpAccountCopy<ShippedText> = {
   title: {
-    zh: '腾讯文档账号',
     en: 'Tencent Docs account',
     ja: 'Tencent Docs アカウント',
     es: 'Cuenta de Tencent Docs',
@@ -17,7 +16,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
     pt: 'Conta do Tencent Docs',
   },
   connect: {
-    zh: '连接腾讯文档',
     en: 'Connect Tencent Docs',
     ja: 'Tencent Docs を接続',
     es: 'Conectar Tencent Docs',
@@ -28,7 +26,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   activation: {
     title: {
-      zh: '连接腾讯文档账号',
       en: 'Connect your Tencent Docs account',
       ja: 'Tencent Docs アカウントを接続',
       es: 'Conecte su cuenta de Tencent Docs',
@@ -38,7 +35,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Conecte sua conta do Tencent Docs',
     },
     body: {
-      zh: '腾讯文档插件已开启。连接你的腾讯文档账号后，就可以在对话中使用它。',
       en: 'The Tencent Docs plugin is on. Connect your Tencent Docs account to use it in conversations.',
       ja: 'Tencent Docs プラグインがオンになりました。Tencent Docs アカウントを接続すると、会話の中で使用できます。',
       es: 'El complemento de Tencent Docs está activado. Conecte su cuenta de Tencent Docs para usarlo en las conversaciones.',
@@ -50,7 +46,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   detail: {
     disconnected: {
-      zh: '连接腾讯文档账号后，可以在对话中读取和编辑你有权限的腾讯文档。',
       en: 'Connect your Tencent Docs account to read and edit the Tencent Docs you can access, right from a conversation.',
       ja: 'Tencent Docs アカウントを接続すると、アクセス権のある Tencent Docs のドキュメントを会話の中から直接閲覧、編集できます。',
       es: 'Conecte su cuenta de Tencent Docs para leer y editar los documentos de Tencent Docs a los que tiene acceso, directamente desde una conversación.',
@@ -60,7 +55,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Conecte sua conta do Tencent Docs para ler e editar os documentos do Tencent Docs aos quais você tem acesso, direto de uma conversa.',
     },
     waitingBrowser: {
-      zh: '已打开腾讯文档授权页面。在腾讯文档中确认后，回到这里查看结果。',
       en: 'The Tencent Docs authorization page is open. Confirm in Tencent Docs, then come back here to see the result.',
       ja: 'Tencent Docs の認可ページを開きました。Tencent Docs で確定したら、ここに戻って結果を確認してください。',
       es: 'La página de autorización de Tencent Docs está abierta. Confirme en Tencent Docs y luego vuelva aquí para ver el resultado.',
@@ -70,7 +64,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'A página de autorização do Tencent Docs está aberta. Confirme no Tencent Docs e depois volte aqui para ver o resultado.',
     },
     authorizing: {
-      zh: '正在与腾讯文档完成授权。',
       en: 'Finishing authorization with Tencent Docs.',
       ja: 'Tencent Docs での認可を完了しています。',
       es: 'Completando la autorización con Tencent Docs.',
@@ -80,7 +73,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Concluindo a autorização com o Tencent Docs.',
     },
     connecting: {
-      zh: '正在连接腾讯文档。',
       en: 'Connecting to Tencent Docs.',
       ja: 'Tencent Docs に接続しています。',
       es: 'Conectando con Tencent Docs.',
@@ -90,7 +82,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Conectando ao Tencent Docs.',
     },
     connected: {
-      zh: '可以在对话中直接请 Agent 使用腾讯文档。',
       en: 'Ask the agent to use Tencent Docs directly in a conversation.',
       ja: '会話の中でエージェントに Tencent Docs の使用を直接依頼できます。',
       es: 'Pida al agente que use Tencent Docs directamente en una conversación.',
@@ -100,7 +91,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Peça ao agente que use o Tencent Docs diretamente em uma conversa.',
     },
     rejected: {
-      zh: '腾讯文档不再接受当前授权，请重新连接。',
       en: 'Tencent Docs no longer accepts the current authorization. Connect again.',
       ja: 'Tencent Docs は現在の認可を受け付けなくなりました。再度接続してください。',
       es: 'Tencent Docs ya no acepta la autorización actual. Vuelva a conectar.',
@@ -110,7 +100,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'O Tencent Docs não aceita mais a autorização atual. Conecte novamente.',
     },
     scope: {
-      zh: '当前授权缺少所需权限。重新连接时，请在腾讯文档中确认权限。',
       en: 'The current authorization lacks required permissions. Confirm them in Tencent Docs when you connect again.',
       ja: '現在の認可には必要な権限が不足しています。再度接続するときに、Tencent Docs で権限を確認してください。',
       es: 'A la autorización actual le faltan permisos necesarios. Confírmelos en Tencent Docs cuando vuelva a conectar.',
@@ -122,7 +111,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   signOut: {
     title: {
-      zh: '退出腾讯文档登录？',
       en: 'Sign out of Tencent Docs?',
       ja: 'Tencent Docs からサインアウトしますか？',
       es: '¿Cerrar sesión en Tencent Docs?',
@@ -132,7 +120,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Sair do Tencent Docs?',
     },
     body: {
-      zh: '将删除 DSH 保存的腾讯文档授权，之后对话中无法使用腾讯文档。',
       en: 'This deletes the Tencent Docs authorization DSH saved, so conversations can no longer use Tencent Docs.',
       ja: 'DSH が保存した Tencent Docs の認可を削除します。以後、会話の中で Tencent Docs は使用できなくなります。',
       es: 'Se eliminará la autorización de Tencent Docs que guardó DSH, por lo que las conversaciones ya no podrán usar Tencent Docs.',
@@ -144,7 +131,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   notice: {
     connected: {
-      zh: '腾讯文档已连接',
       en: 'Tencent Docs connected',
       ja: 'Tencent Docs を接続しました',
       es: 'Tencent Docs conectado',
@@ -154,7 +140,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Tencent Docs conectado',
     },
     signedOut: {
-      zh: '已退出腾讯文档登录',
       en: 'Signed out of Tencent Docs',
       ja: 'Tencent Docs からサインアウトしました',
       es: 'Sesión de Tencent Docs cerrada',

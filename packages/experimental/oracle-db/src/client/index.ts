@@ -8,7 +8,7 @@ import { SettingsListPageForm } from '@deepseek-ai/dsh-client-ui-primitives/clie
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import { de, en, es, fr, ja, NS, pt, ru, zh, type OracleDbKey } from './locales.ts'
+import { de, en, es, fr, ja, NS, pt, ru, type OracleDbKey } from './locales.ts'
 import { OracleSettings } from './OracleSettings.tsx'
 import { ORACLE_SETTINGS } from './settings.ts'
 
@@ -32,7 +32,7 @@ const ROW = 'oracle-db'
  * @param ctx - browser context carrying slots, locale, configuration forms, and the Remote.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'oracle-db: browser dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en, ja, es, fr, de, ru, pt }), 'oracle-db: browser dictionaries')
   ctx.inject(['remote:credentials'], (scope) => {
     const page = new SettingsListPageForm(scope.configForms.get(ROW), ORACLE_SETTINGS, scope.remote.credentials)
     scope.effect(() => () => { page.dispose() }, 'oracle-db: settings page')

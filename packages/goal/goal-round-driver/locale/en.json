@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "goal-round-driver"
+    "title": "goal-round-driver",
+    "description": "Let the AI keep working toward the current Session's goal while conditions and quota allow."
   }
 }

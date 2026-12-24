@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "skill"
+    "title": "skill",
+    "description": "Collect skills from different sources for the AI to look up and use."
   }
 }

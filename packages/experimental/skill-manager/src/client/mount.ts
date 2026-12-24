@@ -8,7 +8,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-skill-manager/remote'
 import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import { de, en, es, fr, ja, NS, pt, ru, zh } from './locales.ts'
+import { de, en, es, fr, ja, NS, pt, ru } from './locales.ts'
 import { SkillsController } from './skills-store.ts'
 import { SkillsPage } from './SkillsPage.tsx'
 import { SkillsPanelIcon } from './SkillsPanelIcon.tsx'
@@ -30,7 +30,7 @@ export const inject = ['slots', 'locale', 'remote', 'remoteAccess']
  * @returns the disposer that withdraws the page and closes its stream before the Remote.
  */
 export async function mountSkillManager(ctx: ClientContext, contribution: TypertRemoteContribution): Promise<() => Promise<void>> {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'skill-manager: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en, ja, es, fr, de, ru, pt }), 'skill-manager: dictionaries')
   const t = ctx.locale.bind(NS)
   const unmountRemote = await ctx.remote.$mount(contribution)
   const page = ctx.inject(['remote:skillManager'], (scope) => {

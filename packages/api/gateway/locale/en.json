@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "api-gateway"
+    "title": "api-gateway",
+    "description": "Receive client API calls and dispatch them to the matching service."
   }
 }

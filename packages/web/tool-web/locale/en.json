@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-web"
+    "title": "tool-web",
+    "description": "Let the AI search the web and read page content."
   }
 }

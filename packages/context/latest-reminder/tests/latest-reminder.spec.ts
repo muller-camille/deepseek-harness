@@ -73,18 +73,18 @@ function userTexts(request: GenerateOptions | undefined): string[] {
 
 describe('latest-reminder', () => {
   it('appends one framed line behind the user input and records it under its own source', async () => {
-    const { adapter, agent } = await harness({ language: 'zh', timeZone: 'UTC' }, [textResponse('ok')])
+    const { adapter, agent } = await harness({ language: 'ja', timeZone: 'UTC' }, [textResponse('ok')])
 
-    await send(agent, userInput('今天几号？'))
+    await send(agent, userInput('What is the date today?'))
 
     expect(userTexts(adapter.requests[0])).toEqual([
-      '今天几号？',
-      '<system-reminder>\n2026-07-14,星期二,,Web,中文\n</system-reminder>',
+      'What is the date today?',
+      '<system-reminder>\n2026-07-14,火曜日,,Web,日本語\n</system-reminder>',
     ])
     const events = agent.session.snapshotEvents().filter(event => event.type === 'user/message')
     expect(events.map(event => event.data.source)).toEqual([
       { kind: 'user' },
-      { kind: 'latest-reminder', form: 'snapshot', sections: [{ name: 'latest-reminder', text: '2026-07-14,星期二,,Web,中文' }] },
+      { kind: 'latest-reminder', form: 'snapshot', sections: [{ name: 'latest-reminder', text: '2026-07-14,火曜日,,Web,日本語' }] },
     ])
   })
 

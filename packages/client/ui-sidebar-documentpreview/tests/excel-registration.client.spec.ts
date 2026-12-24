@@ -6,7 +6,7 @@ import { binaryDocumentPath, DocumentPreviewRegistry } from '../src/client/docum
 import { EXCEL_DEFAULTS } from '../src/defaults.ts'
 import { apply } from '../src/client/excel/index.ts'
 import { LazyExcelBody } from '../src/client/excel/LazyExcelBody.tsx'
-import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/excel/locales.ts'
+import { en, ja, es, fr, de, ru, pt } from '../src/client/excel/locales.ts'
 
 it('registers CSV/TSV reads and the Office spreadsheet fallback slot', async () => {
   const ctx = new Context()
@@ -29,7 +29,7 @@ it('registers CSV/TSV reads and the Office spreadsheet fallback slot', async () 
       expect(binaryDocumentPath(registry.getSnapshot(), path)).toBe(false)
     }
     for (const path of ['budget.xlsx', 'legacy.xls']) expect(registry.candidates(path)).toEqual([])
-    expect(registerLocale).toHaveBeenCalledWith('sidebarExcel', { zh, en, ja, es, fr, de, ru, pt })
+    expect(registerLocale).toHaveBeenCalledWith('sidebarExcel', { en, ja, es, fr, de, ru, pt })
     expect(register).toHaveBeenCalledTimes(2)
     expect(register.mock.calls[0]![1]).toBe(LazyExcelBody)
     const options = register.mock.calls[0]![0] as { inject: () => unknown }

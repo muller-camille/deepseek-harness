@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { describeReading, describeTimeLeft, ProgressText, type ProgressTextProps } from '../src/client/ProgressText.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { CompactionProgress, ServerReading } from '../src/types.ts'
 
 afterEach(() => { cleanup() })
@@ -32,7 +32,7 @@ describe('describeReading', () => {
   })
 
   it('uses the active language copy', () => {
-    const translate = makeTranslate(zh) as ProgressTextProps['t']
+    const translate = makeTranslate(en) as ProgressTextProps['t']
     const reading: ServerReading = { state: 'reading', doneTokens: 61_000, totalTokens: 118_000, tokensPerSecond: null, etaMs: 30_000 }
     expect(describeReading(reading, grouped, translate)).toBe('已读取 61,000 / 118,000 个 token，约剩 30 秒')
   })

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "api-job-controller"
+    "title": "api-job-controller",
+    "description": "Keep the client supplied with the state and output of background jobs."
   }
 }

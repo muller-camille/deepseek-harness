@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "hmr"
+    "title": "hmr",
+    "description": "Sync browser plugins and update the affected interface after the code rebuilds."
   }
 }

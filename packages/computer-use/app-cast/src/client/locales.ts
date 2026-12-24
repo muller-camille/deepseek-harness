@@ -16,18 +16,6 @@ export const en = {
 }
 /** Registered preview strings. */
 export type AppCastKey = keyof typeof en
-/** zh preview controls. */
-export const zh: Record<AppCastKey, string> = {
-  title: '应用投屏',
-  active: '操作中',
-  close: '关闭 {name}',
-  openPermissions: '打开权限设置',
-  retry: '重试',
-  failureScreenRecordingRequired: '需要允许「DSH Computer Use」录制屏幕才能显示预览',
-  failureUnavailable: '当前 Desktop 不支持实时预览',
-  failureCapture: '预览无法开始',
-  failureDisplay: '无法显示预览画面',
-}
 /** de preview controls. */
 export const de: Record<AppCastKey, string> = {
   title: 'Anwendungsansicht',

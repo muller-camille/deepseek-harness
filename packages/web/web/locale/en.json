@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "web"
+    "title": "web",
+    "description": "Manage the providers of web search and content fetching."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "web-search-deepseek"
+    "title": "web-search-deepseek",
+    "description": "Provide web search results through DeepSeek."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-todo"
+    "title": "tool-todo",
+    "description": "Let the AI create and update a task to-do list."
   }
 }

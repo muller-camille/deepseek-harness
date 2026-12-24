@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "system-prompt"
+    "title": "system-prompt",
+    "description": "Collect the system prompt content each plugin provides."
   }
 }

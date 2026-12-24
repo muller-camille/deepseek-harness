@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-projection-cache"
+    "title": "session-projection-cache",
+    "description": "Cache state derived from Session logs so that features such as the Session list read it quickly."
   }
 }

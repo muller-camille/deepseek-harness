@@ -5,7 +5,7 @@ import {
   FALLBACK_ZONES, formatAvailableAt, formatScheduleAbsolute, formatScheduleFrequency, formatScheduleNextRun, formatWeekdays, recordTimeZone,
   zoneChoices, zoneLabel, zoneName,
 } from '../src/client/schedule-format.ts'
-import { en, zh } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 
 /** Host zone pinned for every case, so menu order reads the same on any runner. */
 const SYSTEM = 'Asia/Shanghai'
@@ -211,7 +211,7 @@ describe('zone names', () => {
   })
 
   it('gets Chinese zone names from ICU rather than a product-owned lookup table', () => {
-    const t = makeTranslate(zh)
+    const t = makeTranslate(en)
     expect(zoneLabel('Asia/Shanghai', t, OFFSET_DATE)).toBe(statedZoneLabel('Asia/Shanghai', 'zh-CN'))
     expect(zoneLabel('America/New_York', t, OFFSET_DATE)).toBe(statedZoneLabel('America/New_York', 'zh-CN'))
     // A product-owned table could not follow the locale's own ICU names.

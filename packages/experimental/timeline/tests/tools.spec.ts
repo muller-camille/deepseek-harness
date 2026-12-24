@@ -512,7 +512,7 @@ describe('agent tools in the production loop', () => {
       ).toContain(
         "discussion replies in English. Follow the user's language instructions for all other work and conversation.",
       )
-      updateVolatile((f.plugin.effectiveConfig as PluginConfig).language, Config({ language: 'zh-CN' }).language)
+      updateVolatile((f.plugin.effectiveConfig as PluginConfig).language, Config({ language: 'ja' }).language)
       const text = (await prompt()).sections.find(section => section.name === 'timeline:planning')?.text
       expect(text).toContain('For Timeline task-tree content only')
       expect(text).toContain('discussion replies in 简体中文.')

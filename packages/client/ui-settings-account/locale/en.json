@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-settings-account"
+    "title": "ui-settings-account",
+    "description": "Manage the DeepSeek sign-in and open the platform billing page."
   }
 }

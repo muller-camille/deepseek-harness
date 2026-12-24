@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-chat"
+    "title": "ui-chat",
+    "description": "Render chat messages, tool content, and related details."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-commands"
+    "title": "ui-commands",
+    "description": "Provide the slash command menu and related controls in the input box."
   }
 }

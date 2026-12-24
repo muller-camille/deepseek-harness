@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "plugin-inventory"
+    "title": "plugin-inventory",
+    "description": "Provide a read-only inventory of the current plugin entries, their configured enabled state, and their run state."
   }
 }

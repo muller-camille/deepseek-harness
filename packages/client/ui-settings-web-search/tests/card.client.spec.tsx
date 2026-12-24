@@ -8,7 +8,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { SettingsFieldState, SettingsFormShell } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { WebSearchCard, type WebSearchCardProps } from '../src/client/WebSearchCard.tsx'
 import type { WebProviderOption, WebSearchCardState } from '../src/client/web-search-card-controller.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
@@ -188,9 +188,9 @@ describe('WebSearchCard billing', () => {
   it('carries the approved billing copy in both locales', () => {
     expect([en.billing, en.billingAuto, en.billingAccount, en.billingApiKey])
       .toEqual(['Billing', 'Automatic', 'Signed-in DeepSeek account', 'DeepSeek API key'])
-    expect([zh.billing, zh.billingAuto, zh.billingAccount, zh.billingApiKey])
+    expect([en.billing, en.billingAuto, en.billingAccount, en.billingApiKey])
       .toEqual(['计费方式', '自动', '已登录的 DeepSeek 账号', 'DeepSeek API Key'])
-    expect([zh.billingAutoHint, zh.billingAccountHint, zh.billingApiKeyHint, zh.billingAdvancedOverride]).toEqual([
+    expect([en.billingAutoHint, en.billingAccountHint, en.billingApiKeyHint, en.billingAdvancedOverride]).toEqual([
       '跟随当前会话的 DeepSeek 账号或 API Key；会话用其他模型时，优先用 API Key，没有则用已登录账号。',
       '需要先登录 DeepSeek 账号。',
       '使用「模型」页配置的 API Key，需要先配置。',
@@ -209,7 +209,7 @@ describe('WebSearchCard', () => {
   it('offers legacy search in both locales and renders its own settings', () => {
     const { actions } = renderPage(legacy())
     expect(searchMenu().textContent).toBe('DeepSeek server-side search')
-    expect(zh.providerLegacy).toBe('DeepSeek 服务端搜索')
+    expect(en.providerLegacy).toBe('DeepSeek 服务端搜索')
     expect(screen.queryByLabelText(en.count)).toBeNull()
     fireEvent.change(screen.getByLabelText(en.credential), { target: { value: 'new-key' } })
     fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'https://messages.test/v1' } })
@@ -236,9 +236,9 @@ describe('WebSearchCard', () => {
   it('titles the page and its two sections by the provider each one picks', () => {
     renderPage()
     expect(en.title).toBe('Web search and fetch')
-    expect(zh.title).toBe('网页搜索与获取')
+    expect(en.title).toBe('网页搜索与获取')
     expect([en.searchSection, en.fetchSection]).toEqual(['Web search provider', 'Web fetch provider'])
-    expect([zh.searchSection, zh.fetchSection]).toEqual(['网页搜索提供方', '网页获取提供方'])
+    expect([en.searchSection, en.fetchSection]).toEqual(['网页搜索提供方', '网页获取提供方'])
     expect(screen.getByRole('heading', { name: en.searchSection })).toBeTruthy()
     expect(screen.getByRole('heading', { name: en.fetchSection })).toBeTruthy()
     expect(screen.getByRole('region', { name: en.searchSection })).toBeTruthy()
@@ -363,7 +363,7 @@ describe('WebSearchCard', () => {
       },
     })
     expect(searchMenu().textContent).toBe('perplexity (not loaded)')
-    expect(zh.providerMissing).toBe('{id}（未加载）')
+    expect(en.providerMissing).toBe('{id}（未加载）')
     expect(fetchMenu().textContent).toBe('jina')
     expect(screen.getAllByText(en.pluginProviderHint)).toHaveLength(1)
     expect(screen.queryByText(en.credential)).toBeNull()

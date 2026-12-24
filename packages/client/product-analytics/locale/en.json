@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "product-analytics"
+    "title": "product-analytics",
+    "description": "Collect specified desktop interaction events and submit them to the product analytics service."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-directory-picker-browse"
+    "title": "ui-directory-picker-browse",
+    "description": "Browse, create, and choose a workspace directory inside the application."
   }
 }

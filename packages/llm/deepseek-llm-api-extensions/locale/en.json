@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "deepseek-llm-api-extensions"
+    "title": "deepseek-llm-api-extensions",
+    "description": "Let other plugins add extension fields to DeepSeek model requests."
   }
 }

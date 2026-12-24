@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "mcp-resources"
+    "title": "mcp-resources",
+    "description": "Let the AI discover and read the resources of connected MCP services."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "workspace-changes"
+    "title": "workspace-changes",
+    "description": "Record each turn's file changes for file-by-file comparison."
   }
 }

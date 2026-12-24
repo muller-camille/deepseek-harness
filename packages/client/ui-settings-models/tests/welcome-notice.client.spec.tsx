@@ -19,7 +19,7 @@ import { WelcomeNotice } from '../src/client/WelcomeNotice.tsx'
 import type { WelcomeNoticeProps } from '../src/client/WelcomeNotice.tsx'
 import { decodeWelcomeSection, WelcomeNoticeStore } from '../src/client/welcome-store.ts'
 import type { WelcomeSection } from '../src/client/welcome-store.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import {
   WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE,
   WELCOME_NOTICE_VERSION,
@@ -27,7 +27,7 @@ import {
 
 const WELCOME_NOTICE_COPY = {
   en: { title: en.welcomeTitle, body: en.welcomeBody, continueLabel: en.welcomeContinue },
-  zh: { title: zh.welcomeTitle, body: zh.welcomeBody, continueLabel: zh.welcomeContinue },
+  zh: { title: en.welcomeTitle, body: en.welcomeBody, continueLabel: en.welcomeContinue },
 }
 
 afterEach(() => {
@@ -101,7 +101,7 @@ function mount(
     ...responsiveHooks(), ...themeHooks(),
     controller,
     useWelcome: bindSnapshotSelector(controller.store),
-    t: key => zh[key],
+    t: key => en[key],
   }
   return { ...render(<WelcomeNotice {...props} />), complete, controller, mirror, mutate, appRoot }
 }
@@ -114,7 +114,7 @@ describe('WelcomeNotice', () => {
       continueLabel: 'Continue',
     })
     expect(en.welcomeBody).toBe(WELCOME_NOTICE_COPY.en.body)
-    expect(zh.welcomeBody).toBe(WELCOME_NOTICE_COPY.zh.body)
+    expect(en.welcomeBody).toBe(WELCOME_NOTICE_COPY.zh.body)
   })
 
   it('renders one blocking modal action and focuses the title', async () => {
@@ -166,7 +166,7 @@ describe('WelcomeNotice', () => {
       ok: false,
       error: new RemoteError('settings/rejected', 'read only', { ns: WELCOME_NOTICE_SETTINGS_NAMESPACE }),
     })
-    expect((await screen.findByRole('alert')).textContent).toBe(zh.welcomeError)
+    expect((await screen.findByRole('alert')).textContent).toBe(en.welcomeError)
     expect(h.complete).not.toHaveBeenCalled()
   })
 })

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "fs-observation-policy"
+    "title": "fs-observation-policy",
+    "description": "Require the AI to read a file before editing it, and to check its content again after it changes."
   }
 }

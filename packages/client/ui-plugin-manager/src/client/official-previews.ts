@@ -1,18 +1,10 @@
 /**
  * Synchronous official plugin hero-preview lookup backed by the build-time scan of
- * `<package>/docs/preview.svg` and `<package>/docs/preview.zh.svg`.
+ * `<package>/docs/preview.svg`.
  */
 
-/** Which convention preview files an official package ships under its `docs/` directory. */
-export interface OfficialPreviewEntry {
-  /** Whether `<package>/docs/preview.svg` exists. */
-  readonly default?: true
-  /** Whether `<package>/docs/preview.zh.svg` exists. */
-  readonly zh?: true
-}
-
-/** Map of official package names to their available convention preview files. */
-export type OfficialPreviewMap = Readonly<Record<string, OfficialPreviewEntry>>
+/** Official package names that ship `<package>/docs/preview.svg`. */
+export type OfficialPreviewMap = Readonly<Record<string, true>>
 
 declare const __DSH_OFFICIAL_PREVIEWS__: OfficialPreviewMap | undefined
 
@@ -28,20 +20,14 @@ export function bundledOfficialPreviews(): OfficialPreviewMap {
 }
 
 /**
- * Pick the convention preview filename for an official package in the active language.
+ * Pick the convention preview filename for an official package.
  * @param packageName - exact npm package name of an official bundle.
- * @param language - active UI language tag (e.g. `zh-CN`, `en`).
  * @param previews - official preview map; defaults to the build-time scanned index.
- * @returns `'preview.zh.svg'`, `'preview.svg'`, or `undefined` when the package ships neither.
+ * @returns `'preview.svg'`, or `undefined` when the package ships none.
  */
 export function officialPreviewFile(
   packageName: string,
-  language: string,
   previews: OfficialPreviewMap = bundledOfficialPreviews(),
-): 'preview.svg' | 'preview.zh.svg' | undefined {
-  const entry = previews[packageName]
-  if (entry === undefined) return undefined
-  if (language.toLowerCase().startsWith('zh') && entry.zh) return 'preview.zh.svg'
-  if (entry.default) return 'preview.svg'
-  return entry.zh ? 'preview.zh.svg' : undefined
+): 'preview.svg' | undefined {
+  return Object.hasOwn(previews, packageName) ? 'preview.svg' : undefined
 }

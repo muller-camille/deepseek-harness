@@ -40,42 +40,6 @@ export const en = {
 /** Stable keys of the LDAP sign-in dictionaries. */
 export type LdapKey = keyof typeof en
 
-/** Simplified-Chinese LDAP sign-in strings. */
-export const zh: Record<LdapKey, string> = {
-  'signOut': '退出登录',
-  'signedInAs': '已登录为 {username}',
-  'settings.title': 'LDAP 登录',
-  'settings.intro': '允许列出的目录用户使用用户名和密码登录 Web UI。',
-  'settings.enabled': '启用 LDAP 登录',
-  'settings.enabled.hint': '没有会话的浏览器会打开登录页面。令牌链接仍然可用。',
-  'settings.url': '目录 URL',
-  'settings.url.hint': 'ldap://host:389 或 ldaps://host:636',
-  'settings.startTls': '使用 StartTLS',
-  'settings.startTls.hint': '在发送任何密码之前加密 ldap:// 连接。',
-  'settings.bindDn': '服务账号 DN',
-  'settings.bindPassword': '服务账号密码',
-  'settings.bindPassword.hint': '以下方的名称保存在凭据存储中。留空则保留已保存的密码。',
-  'settings.bindPassword.stored': '已保存',
-  'settings.bindPassword.missing': '未保存',
-  'settings.bindPasswordEnv': '密码凭据名称',
-  'settings.bindPasswordEnv.hint': '保存和读取密码所用的名称，例如 LDAP_BIND_PASSWORD。',
-  'settings.baseDn': '搜索基准',
-  'settings.userFilter': '用户过滤器',
-  'settings.userFilter.hint': '{username} 会被替换为转义后的用户名，例如 (uid={username})。',
-  'settings.allowedUsers': '允许的用户',
-  'settings.allowedUsers.hint': '允许登录的用户名，用逗号分隔。移除用户会使其退出登录。',
-  'settings.timeoutMs': '超时（毫秒）',
-  'settings.invalid': '请输入有效的值。',
-  'settings.required': '启用 LDAP 登录时必填。',
-  'settings.overridden': '已修改',
-  'settings.reset': '重置',
-  'settings.unavailable': 'LDAP 登录设置不可用。',
-  'settings.readOnly': '这些设置为只读。',
-  'settings.saveFailed': '设置未保存。',
-  'settings.save': '保存',
-  'settings.saving': '正在保存...',
-}
-
 /** Japanese LDAP sign-in strings. */
 export const ja: Record<LdapKey, string> = {
   'signOut': 'サインアウト',

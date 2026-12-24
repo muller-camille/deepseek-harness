@@ -10,7 +10,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { ReadAloudAction, type ReadAloudActionProps } from '../src/client/ReadAloudAction.tsx'
 import { ReadAloudNotice, type ReadAloudNoticeProps } from '../src/client/ReadAloudNotice.tsx'
 import { ReadAloudSettings, type ReadAloudSettingsProps } from '../src/client/ReadAloudSettings.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { ReaderState } from '../src/client/reader.ts'
 
 afterEach(() => { cleanup(); vi.useRealTimers() })
@@ -25,7 +25,7 @@ function action(access = true) {
   const status = createSnapshotStore<ReadAloudStatus>({ state: 'ready', synthesis: SYNTHESIS }, { flush: 'sync' })
   const toggle = vi.fn()
   const props = {
-    sessionId, messageId, toggle, t: makeTranslate(zh), useAccess: () => access,
+    sessionId, messageId, toggle, t: makeTranslate(en), useAccess: () => access,
     useReader: bindSnapshotSelector(reader), useReadAloudStatus: bindSnapshotSelector(status),
   } as Partial<ReadAloudActionProps> as ReadAloudActionProps
   const view = render(<ReadAloudAction {...props} />)
@@ -78,7 +78,7 @@ function notice(initial: ReaderState = IDLE) {
   const reader = createSnapshotStore<ReaderState>(initial, { flush: 'sync' })
   const leave = vi.fn(), dismissNotice = vi.fn()
   const useReader = bindSnapshotSelector(reader)
-  const partial: Partial<ReadAloudNoticeProps> = { sessionId, leave, dismissNotice, t: makeTranslate(zh), useReader }
+  const partial: Partial<ReadAloudNoticeProps> = { sessionId, leave, dismissNotice, t: makeTranslate(en), useReader }
   const props = partial as ReadAloudNoticeProps
   const view = render(<div data-composer-card=""><ReadAloudNotice {...props} /></div>)
   return { leave, dismissNotice, view, publish: (state: ReaderState) => { act(() => { reader.set(state) }) } }
@@ -104,7 +104,7 @@ it('has a sentence for every notice kind and ends the Session reading when it le
     'quota-exceeded', 'text-rejected'] as const
   for (const [index, kind] of kinds.entries()) {
     b.publish({ ...IDLE, notice: { ...mine, seq: index + 1, kind } })
-    expect(screen.getByRole('alert').textContent).toBe(zh[`notice.${kind}`])
+    expect(screen.getByRole('alert').textContent).toBe(en[`notice.${kind}`])
   }
   expect(b.leave).not.toHaveBeenCalled()
   b.view.unmount()
@@ -118,7 +118,7 @@ function settings(initial: ReadAloudStatus, account = true) {
   let settle = Promise.withResolvers<undefined>()
   const configure = vi.fn(() => { settle = Promise.withResolvers<undefined>(); return settle.promise.then(() => {}) })
   const props: ReadAloudSettingsProps = {
-    signIn, configure, toggleSample, stopSample, dismissSampleNotice, t: makeTranslate(zh),
+    signIn, configure, toggleSample, stopSample, dismissSampleNotice, t: makeTranslate(en),
     useReadAloudStatus: bindSnapshotSelector(status), useReader: bindSnapshotSelector(reader),
     useAccountSignIn: bindSnapshotSelector(createSnapshotStore(account, { flush: 'sync' })),
   }
@@ -134,8 +134,8 @@ function settings(initial: ReadAloudStatus, account = true) {
 
 it('states the billing and the supported languages and links the speech synthesis guide when reading is available', () => {
   settings({ state: 'ready', synthesis: SYNTHESIS })
-  expect(screen.getByText(zh['settings.billing'])).toBeTruthy()
-  expect(screen.getByText(zh['settings.languages'])).toBeTruthy()
+  expect(screen.getByText(en['settings.billing'])).toBeTruthy()
+  expect(screen.getByText(en['settings.languages'])).toBeTruthy()
   const link = screen.getByRole('link', { name: '语音合成指南' })
   expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')])
     .toEqual(['https://api-docs.deepseek.com/zh-cn/guides/tts', '_blank', 'noopener noreferrer'])
@@ -144,7 +144,7 @@ it('states the billing and the supported languages and links the speech synthesi
 
 it('explains a hidden control and offers sign-in only while the account entry exists', () => {
   const signedOut = settings({ state: 'sign-in-required', synthesis: SYNTHESIS })
-  expect(screen.getByRole('status').textContent).toContain(zh['settings.signInRequired'])
+  expect(screen.getByRole('status').textContent).toContain(en['settings.signInRequired'])
   fireEvent.click(screen.getByRole('button', { name: '登录 DeepSeek' }))
   expect(signedOut.signIn).toHaveBeenCalledOnce()
   // The voice can be chosen before a credential exists; hearing it cannot.
@@ -155,7 +155,7 @@ it('explains a hidden control and offers sign-in only while the account entry ex
   expect(screen.queryByRole('button', { name: '登录 DeepSeek' })).toBeNull()
   cleanup()
   settings({ state: 'unavailable' })
-  expect(screen.getByRole('status').textContent).toBe(zh['settings.unavailable'])
+  expect(screen.getByRole('status').textContent).toBe(en['settings.unavailable'])
   expect(screen.queryByRole('button')).toBeNull()
   expect(screen.queryByRole('combobox')).toBeNull()
 })
@@ -206,11 +206,11 @@ it('reports an audition failure as a toast that names what to check and retires 
   expect(screen.queryByRole('alert')).toBeNull()
   for (const [index, kind] of (['sign-in-required', 'api-key-invalid', 'quota-exceeded'] as const).entries()) {
     b.read({ ...IDLE, sampleNotice: { seq: index + 1, kind } })
-    expect(screen.getByRole('alert').textContent).toBe(zh['sample.credential'])
+    expect(screen.getByRole('alert').textContent).toBe(en['sample.credential'])
   }
   for (const [index, kind] of (['failed', 'rate-limited', 'service-unavailable', 'timeout', 'service-error', 'text-rejected'] as const).entries()) {
     b.read({ ...IDLE, sampleNotice: { seq: index + 4, kind } })
-    expect(screen.getByRole('alert').textContent).toBe(zh['sample.unavailable'])
+    expect(screen.getByRole('alert').textContent).toBe(en['sample.unavailable'])
   }
   act(() => { vi.advanceTimersByTime(6999) })
   expect(b.dismissSampleNotice).not.toHaveBeenCalled()

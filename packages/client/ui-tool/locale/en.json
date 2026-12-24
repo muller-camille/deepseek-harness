@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-tool"
+    "title": "ui-tool",
+    "description": "Show the tool call process, nesting, and each tool's result view."
   }
 }

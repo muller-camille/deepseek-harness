@@ -16,7 +16,7 @@ import { en as browserEn } from '@deepseek-ai/dsh-client-ui-directory-picker-bro
 import {
   AddRemoteWorkspace, type AddRemoteWorkspaceFace, type AddRemoteWorkspaceProps,
 } from '../src/client/AddRemoteWorkspace.tsx'
-import { en, zh, type ExecHostLocaleKey } from '../src/client/locales.ts'
+import { en, type ExecHostLocaleKey } from '../src/client/locales.ts'
 import type { ExecHostOptionHost, ExecHostOptionListing, ExecHostOptionUnavailableReason } from '../src/types.ts'
 
 afterEach(cleanup)
@@ -201,12 +201,12 @@ it('explains the button in a tooltip while a pointer rests on it, in the page\'s
   // The tooltip asks whether the device has a pointer that can hover.
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
   try {
-    const action = renderAction({ dictionary: zh })
-    const button = action.view.getByRole('button', { name: zh.flowTitle })
+    const action = renderAction({ dictionary: en })
+    const button = action.view.getByRole('button', { name: en.flowTitle })
     fireEvent.pointerEnter(button, { pointerType: 'mouse' })
     expect(screen.queryByRole('tooltip')).toBeNull()
     act(() => { vi.advanceTimersByTime(500) })
-    expect(screen.getByRole('tooltip').textContent).toBe(zh.flowTitle)
+    expect(screen.getByRole('tooltip').textContent).toBe(en.flowTitle)
   } finally {
     vi.unstubAllGlobals()
     vi.useRealTimers()
@@ -490,15 +490,15 @@ it('reports in the list of hosts that the only host\'s folder could not be added
 
 it('names in the directory browser the folder that could not be read below the home directory, in the page\'s language', async () => {
   const action = renderAction({
-    dictionary: zh,
+    dictionary: en,
     listDirectories: async (_handle, path) => path === undefined ? { ok: true, value: HOME } : { ok: false, error: unavailable() },
   })
-  fireEvent.click(action.view.getByRole('button', { name: zh.flowTitle }))
+  fireEvent.click(action.view.getByRole('button', { name: en.flowTitle }))
   fireEvent.click(screen.getByRole('button', { name: 'Build host' }))
-  const dialog = await screen.findByRole('dialog', { name: fill(zh.browserTitle, { host: 'Build host' }) })
+  const dialog = await screen.findByRole('dialog', { name: fill(en.browserTitle, { host: 'Build host' }) })
   fireEvent.click(await screen.findByText('alpha'))
   const alert = await screen.findByRole('alert')
-  expect(alert.textContent).toBe(fill(zh.directoryReadFailed, { path: '/home/build/alpha', host: 'Build host' }))
+  expect(alert.textContent).toBe(fill(en.directoryReadFailed, { path: '/home/build/alpha', host: 'Build host' }))
   // The browser still shows the level above, so the failure stays in it.
   expect(dialog.contains(alert)).toBe(true)
 })
@@ -526,15 +526,15 @@ it.each<[string, RemoteFailure, ExecHostLocaleKey, Record<string, string>]>([
 })
 
 it('says that this machine could not create its folder, without advice about the host, in the page\'s language', async () => {
-  const action = renderAction({ dictionary: zh, createWorkspace: async () => ({ ok: false, error: workspaceFailed() }) })
-  fireEvent.click(action.view.getByRole('button', { name: zh.flowTitle }))
+  const action = renderAction({ dictionary: en, createWorkspace: async () => ({ ok: false, error: workspaceFailed() }) })
+  fireEvent.click(action.view.getByRole('button', { name: en.flowTitle }))
   fireEvent.click(screen.getByRole('button', { name: 'Build host' }))
   fireEvent.click(await confirmable())
   const alert = await screen.findByRole('alert')
-  expect(alert.textContent).toBe(fill(zh.workspaceLocalFailed, { path: '/home/build', host: 'Build host' }))
+  expect(alert.textContent).toBe(fill(en.workspaceLocalFailed, { path: '/home/build', host: 'Build host' }))
   expect(alert.textContent).toContain('本机')
-  expect(alert.textContent).not.toBe(fill(zh.workspaceFailed, { path: '/home/build', host: 'Build host' }))
-  expect(screen.getByRole('dialog', { name: zh.flowTitle }).textContent).toContain(zh.flowRetry)
+  expect(alert.textContent).not.toBe(fill(en.workspaceFailed, { path: '/home/build', host: 'Build host' }))
+  expect(screen.getByRole('dialog', { name: en.flowTitle }).textContent).toContain(en.flowRetry)
 })
 
 it('opens the host\'s folder dialog on the folder that failed, and on its home directory once that is left', async () => {
@@ -770,11 +770,11 @@ it('shows why a host could not be opened, with the log of the attempt and only i
 
 it('names in the page\'s language what a connection failed for, with a fallback when the cause is unknown', async () => {
   const failure = new RemoteError('execHostOption/unavailable', 'Node executable node was not found', { host: 'build', reason: 'nodeNotFound' })
-  const chinese = renderAction({ dictionary: zh, connect: async () => ({ ok: false, error: failure }) })
-  fireEvent.click(chinese.view.getByRole('button', { name: zh.flowTitle }))
+  const chinese = renderAction({ dictionary: en, connect: async () => ({ ok: false, error: failure }) })
+  fireEvent.click(chinese.view.getByRole('button', { name: en.flowTitle }))
   fireEvent.click(screen.getByRole('button', { name: 'Build host' }))
-  const dialog = await screen.findByRole('dialog', { name: fill(zh.connectFailedTitle, { host: 'Build host' }) })
-  expect(dialog.querySelector('[role="alert"]')?.textContent).toBe(fill(zh.nodeNotFound, { host: 'Build host' }))
+  const dialog = await screen.findByRole('dialog', { name: fill(en.connectFailedTitle, { host: 'Build host' }) })
+  expect(dialog.querySelector('[role="alert"]')?.textContent).toBe(fill(en.nodeNotFound, { host: 'Build host' }))
   cleanup()
 
   const action = renderAction({ connect: async () => ({ ok: false, error: new RemoteError('gateway/internal', 'no connection', {}) }) })

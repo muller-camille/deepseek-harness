@@ -18,10 +18,9 @@ function translator(dictionary: Record<ConnectorsLocaleKey, string>): ConnectorD
 
 type DetailState = Pick<ConnectorsState, 'status' | 'connectors'> & Partial<ConnectorsState>
 
-function renderDetail(entryId: string, state: DetailState, version: string | undefined, language = 'en') {
+function renderDetail(entryId: string, state: DetailState, version: string | undefined) {
   const full = (next: DetailState): ConnectorsState => ({ busy: [], failed: null, ...next })
   const store = createSnapshotStore<ConnectorsState>(full(state))
-  const locale = createSnapshotStore({ active: language })
   const renderSlot = vi.fn((_name: string, owner: CustomServersOwnerProps) => (
     <div data-custom-servers-slot={owner.view.kind} data-server-id={owner.view.kind === 'server' ? owner.view.id : ''} />
   ))
@@ -89,12 +88,10 @@ function renderDetail(entryId: string, state: DetailState, version: string | und
     version,
     ...actions,
     useConnectors: bindSnapshotSelector(store),
-    useLocale: bindSnapshotSelector(locale),
   } as ConnectorDetailProps
   const view = render(<ConnectorDetail {...props} />)
   const set = (next: DetailState): void => { act(() => { store.set(full(next)) }) }
-  const setLanguage = (active: string): void => { act(() => { locale.set({ active }) }) }
-  return { actions, set, setLanguage, view }
+  return { actions, set, view }
 }
 
 it('renders an uninstalled official connector through the plugins.detail.shell factory with preview and install action', () => {
@@ -113,12 +110,9 @@ it('renders an uninstalled official connector through the plugins.detail.shell f
   expect(actions.install).toHaveBeenCalledExactlyOnceWith({ spec: '@deepseek-ai/dsh-linear@1.2.3', title: 'Linear', version: '1.2.3' })
 })
 
-it('shows a connector\'s Chinese preview in Chinese and its English preview in every other language', () => {
-  const { setLanguage } = renderDetail('official:feishu', { status: 'ready', connectors: { '@deepseek-ai/dsh-feishu': 'missing' } }, '1.2.3', 'ja')
-  const preview = screen.getByRole('img', { name: 'Preview of Feishu' })
-  expect(preview.getAttribute('src')).toMatch(/previews\/feishu\.svg/)
-  setLanguage('zh')
-  expect(preview.getAttribute('src')).toMatch(/previews\/feishu\.zh\.svg/)
+it('shows the connector\'s feature preview', () => {
+  renderDetail('official:feishu', { status: 'ready', connectors: { '@deepseek-ai/dsh-feishu': 'missing' } }, '1.2.3')
+  expect(screen.getByRole('img', { name: 'Preview of Feishu' }).getAttribute('src')).toMatch(/previews\/feishu\.svg/)
 })
 
 it('omits Install when no client release version is embedded', () => {

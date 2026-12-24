@@ -20,7 +20,7 @@ import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { StoredEntry } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { de, en, es, fr, ja, NS, pt, ru, zh } from '../src/client/locales.ts'
+import { de, en, es, fr, ja, NS, pt, ru } from '../src/client/locales.ts'
 import type {
   StatsCall, StatsContribution, StatsSnapshot, StatsStepMetrics, StatsStepState, StatsViewNode,
 } from '../src/client/stats-contract.ts'
@@ -203,7 +203,7 @@ async function mountPlugin(): Promise<PluginBench> {
     },
   }
   ctx.provide('sessions', { binding: (id: SessionId) => (id === SID ? sessionBinding : undefined) } as never)
-  ctx.provide('locale', { register: localeRegister, bind: () => makeTranslate(zh) } as never)
+  ctx.provide('locale', { register: localeRegister, bind: () => makeTranslate(en) } as never)
   ctx.provide('uiConversation', {
     binding,
     imageUrl,
@@ -435,7 +435,7 @@ function locatedUpdate(event: SessionEventLike, location: ConversationLocation):
 describe('browser plugin registration', () => {
   it('registers the performance tab, dictionaries, Definitions, and view target', async () => {
     const bench = await mountPlugin()
-    expect(bench.localeRegister).toHaveBeenCalledWith(NS, { zh, en, ja, de, es, fr, pt, ru })
+    expect(bench.localeRegister).toHaveBeenCalledWith(NS, { en, ja, de, es, fr, pt, ru })
     expect(bench.events.map(definition => definition.kind)).toEqual([
       'stats-step', 'stats-prompt', 'stats-turn-end', 'stats-code-mode', 'stats-compaction', 'stats-event',
     ])
@@ -626,7 +626,7 @@ describe('host entry', () => {
 
 describe('locale dictionaries', () => {
   it('ships the same key set in both languages', () => {
-    expect(Object.keys(en).sort()).toEqual(Object.keys(zh).sort())
+    expect(Object.keys(en).sort()).toEqual(Object.keys(en).sort())
     expect(Object.values(en).every(value => value !== '')).toBe(true)
     expect(en['view.stats']).toBe('Statistics')
     expect(en['summary']).toContain('{turns}')

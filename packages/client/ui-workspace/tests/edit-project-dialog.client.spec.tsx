@@ -13,13 +13,12 @@ import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
 import type { EnvironmentId, EnvironmentView, WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { HostObservable, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { allowAllAccessPlugin, SlotTestRuntime, staticAccessPlugin } from '@deepseek-ai/dsh-client-test-runtime'
 import type { EditProjectDialogInjected } from '../src/client/contract/slots.ts'
 import { EditProjectDialog } from '../src/client/EditProjectDialog.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { DirectoryResource } from '@deepseek-ai/dsh-workspace/types'
 
 /** Directory resources of the given paths, in order. */
@@ -84,8 +83,8 @@ async function bench(options: BenchOptions = {}) {
   }
   const locale = new LocaleRuntime(runtime.ctx)
   locale.setLocale('zh')
-  locale.register('common', { zh: commonZh, en: commonEn })
-  locale.register('workspace', { zh, en })
+  locale.register('common', { zh: commonEn, en: commonEn })
+  locale.register('workspace', { en })
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
   await runtime.workspaces.update((draft) => { draft.items = [...options.projects ?? [alpha, beta]] })

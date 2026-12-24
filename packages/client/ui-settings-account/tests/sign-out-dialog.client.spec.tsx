@@ -3,15 +3,15 @@
 import { cleanup, fireEvent, render, screen, act } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SignOutDialog } from '../src/client/SignOutDialog.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
-function mount(running: boolean | 'unknown', copy: typeof en | typeof zh = en, signOut = vi.fn(async () => {})) {
+function mount(running: boolean | 'unknown', copy: typeof en = en, signOut = vi.fn(async () => {})) {
   const close = vi.fn()
   render(<SignOutDialog running={running} signOut={signOut} close={close} t={key => copy[key]} />)
   return { signOut, close }
 }
-it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running => ({ copy, running }))))(
+it.each([en, en].flatMap(copy => ([false, true, 'unknown'] as const).map(running => ({ copy, running }))))(
   'confirms sign-out with localized task impact: $running', async ({ copy, running }) => {
     const props = mount(running, copy)
     await expect(`${screen.getByRole('dialog').textContent}\n`)

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "agent-preset-registry"
+    "title": "agent-preset-registry",
+    "description": "Register Agent presets and save changes to what a preset contains."
   }
 }

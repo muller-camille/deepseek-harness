@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "permission-presets"
+    "title": "permission-presets",
+    "description": "Manage the permission mode the user chose, with its matching sandbox and approval policy."
   }
 }

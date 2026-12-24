@@ -6,13 +6,12 @@ import type { SessionStatsProjection } from '@deepseek-ai/dsh-session-stats/clie
 import type { TokenUsageProjection } from '@deepseek-ai/dsh-token-meter/client'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import { ActivityPill, UsagePill, formatDuration, type StatPillProps } from '../src/client/chat/StatsPills.tsx'
 import { formatTokensPerSecond } from '../src/client/chat/message-chrome.ts'
 import { formatCacheHitPercent, formatTokens } from '../src/client/chat/token-format.ts'
-import { de, en, es, fr, ja, pt, ru, zh } from '../src/client/locale.ts'
+import { de, en, es, fr, ja, pt, ru } from '../src/client/locale.ts'
 
-const t: StatPillProps['t'] = makeTranslate(zh, commonZh)
+const t: StatPillProps['t'] = makeTranslate(en, commonEn)
 const tEn: StatPillProps['t'] = makeTranslate(en, commonEn)
 
 /** Both composer-dock entries in their registered order, as the dock renders them. */
@@ -258,7 +257,7 @@ describe('composer stats pills', () => {
   })
 
   it.each([
-    ['zh', zh, '2 轮 3 步', '20 tok/s'],
+    ['zh', en, '2 轮 3 步', '20 tok/s'],
     ['en', en, '2 turns 3 steps', '20 tok/s'],
     ['ja', ja, '2ターン 3ステップ', '20 tok/s'],
     ['es', es, '2 turnos, 3 pasos', '20 tok/s'],

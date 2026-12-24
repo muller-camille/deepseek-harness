@@ -15,12 +15,11 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { EnvironmentId, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import { EMPTY_CONVERSATION_SNAPSHOT } from '../src/client/contract/snapshot.ts'
 import type { ConversationSnapshot } from '../src/client/contract/snapshot.ts'
 import { createConversationStore } from '../src/client/stores.ts'
 import { SessionInputShell } from '../src/client/input/facade.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { ConversationContent } from '../src/client/skeleton/ConversationContent.tsx'
 import { ConversationHeader } from '../src/client/skeleton/ConversationHeader.tsx'
 import { ConversationMainPanel } from '../src/client/skeleton/ConversationMainPanel.tsx'
@@ -101,7 +100,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', ResizeObserverStub)
 })
 
-const t: ConversationContentProps['t'] = makeTranslate(zh, commonZh)
+const t: ConversationContentProps['t'] = makeTranslate(en, commonEn)
 
 const sid = (id: string) => id as SessionId
 const wid = (id: string) => id as WorkspaceId
@@ -615,7 +614,7 @@ describe('ConversationRoot resident composer', () => {
     expect(b.slotCalls).toContain('conversation.session.header.utilities')
     expect(b.slotCalls).toContain('conversation.session.header.corner')
     expect(b.headerFactory).toHaveBeenCalledWith('contextMenu.button', expect.objectContaining({
-      target: { kind: 'sessionHeader', value: { sessionId: SID } }, label: zh['header.more'], size: 'sm',
+      target: { kind: 'sessionHeader', value: { sessionId: SID } }, label: en['header.more'], size: 'sm',
     }))
   })
 
@@ -787,7 +786,7 @@ describe('ConversationRoot resident composer', () => {
     const b = mount(sessionSnapshotOf(), undefined, undefined, { viewTabs, entryActions: true })
     act(() => { fireResize(b.view.getByRole('tablist').parentElement!, 180) })
     expect(within(b.view.getByRole('tablist')).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['chat'])
-    fireEvent.click(b.view.getByRole('button', { name: zh['session.moreViews'] }))
+    fireEvent.click(b.view.getByRole('button', { name: en['session.moreViews'] }))
     expect(b.actionsOwner().entries.map(entry => entry.id)).toEqual(['trajectory', 'timeline', 'notes'])
     act(() => { b.actionsOwner().onOpen('trajectory') })
     expect(b.view.getByRole('tab', { name: 'chat' })).toBeTruthy()
@@ -800,7 +799,7 @@ describe('ConversationRoot resident composer', () => {
     const viewTabs = ['chat', 'trajectory', 'timeline'].map(id => ({ id, label: id }))
     const b = mount(sessionSnapshotOf(), undefined, undefined, { viewTabs, entryActions: true, headerOnly: true })
     expect(within(b.view.getByRole('tablist')).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['chat', 'trajectory', 'timeline'])
-    fireEvent.click(b.view.getByRole('button', { name: zh['session.moreViews'] }))
+    fireEvent.click(b.view.getByRole('button', { name: en['session.moreViews'] }))
     expect(b.actionsOwner().entries).toEqual([])
   })
 
@@ -825,7 +824,7 @@ describe('ConversationRoot resident composer', () => {
     const b = mount(sessionSnapshotOf(), undefined, undefined, { unpinnedViews: ['trajectory'], entryActions: true })
     const tablist = b.view.getByRole('tablist')
     expect(within(tablist).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Chat'])
-    const more = b.view.getByRole('button', { name: zh['session.moreViews'] })
+    const more = b.view.getByRole('button', { name: en['session.moreViews'] })
     expect(tablist.nextElementSibling?.contains(more)).toBe(true)
     expect(more.getAttribute('aria-haspopup')).toBe('menu')
     expect(b.view.queryByRole('menu')).toBeNull()
@@ -869,12 +868,12 @@ describe('ConversationRoot resident composer', () => {
     expect(external()).toEqual(['Chat', 'Trajectory', 'Timeline', 'Inspector'])
     act(() => { fireResize(row, 480) })
     expect(external()).toEqual(['Chat', 'Trajectory', 'Timeline'])
-    fireEvent.click(b.view.getByRole('button', { name: zh['session.moreViews'] }))
+    fireEvent.click(b.view.getByRole('button', { name: en['session.moreViews'] }))
     expect(b.actionsOwner().entries.map(entry => entry.id)).toEqual(['inspector'])
     act(() => { b.actionsOwner().onOpen('inspector') })
     expect(external()).toEqual(['Chat', 'Trajectory', 'Timeline'])
     expect(b.actionsOwner().entries.find(entry => entry.id === 'inspector')?.active).toBe(true)
-    expect(b.view.getByRole('button', { name: zh['session.moreViews'] })).toBeTruthy()
+    expect(b.view.getByRole('button', { name: en['session.moreViews'] })).toBeTruthy()
     fireEvent(window, new Event('resize'))
     act(() => { b.store.actions.setView('timeline') })
     expect(external()).toEqual(['Chat', 'Trajectory', 'Timeline'])
@@ -898,7 +897,7 @@ describe('ConversationRoot resident composer', () => {
     // 287.6px rounds to 288px (two Views); do not re-read a changed DOM during delivery.
     act(() => { fireResize(row, 287.6) })
     expect(external()).toEqual(['chat', 'trajectory'])
-    fireEvent.click(b.view.getByRole('button', { name: zh['session.moreViews'] }))
+    fireEvent.click(b.view.getByRole('button', { name: en['session.moreViews'] }))
     expect(b.actionsOwner().entries.map(entry => entry.id)).toEqual(['timeline', 'inspector', 'notes'])
     expect(b.actionsOwner().entries.find(entry => entry.id === 'notes')?.active).toBe(true)
     act(() => { fireResize(row, 1000) })
@@ -919,25 +918,25 @@ describe('ConversationRoot resident composer', () => {
     act(() => { fireResize(b.view.getByRole('tablist').parentElement!, 1000) })
     expect(within(b.view.getByRole('tablist')).getAllByRole('tab').map(tab => tab.textContent))
       .toEqual(viewTabs.map(tab => tab.label))
-    fireEvent.click(b.view.getByRole('button', { name: zh['session.moreViews'] }))
+    fireEvent.click(b.view.getByRole('button', { name: en['session.moreViews'] }))
     expect(b.actionsOwner().entries).toEqual([])
   })
 
   it('omits More while the View actions list has no registrations', () => {
     const b = mount(sessionSnapshotOf())
     expect(b.view.getByRole('tablist')).toBeTruthy()
-    expect(b.view.queryByRole('button', { name: zh['session.moreViews'] })).toBeNull()
+    expect(b.view.queryByRole('button', { name: en['session.moreViews'] })).toBeNull()
   })
 
   it('omits the tab row and More while Chat is the only registered View', () => {
     const b = mount(sessionSnapshotOf(), undefined, undefined, { viewTabs: [{ id: 'chat', label: 'Chat' }], entryActions: true })
     expect(b.view.queryByRole('tablist')).toBeNull()
-    expect(b.view.queryByRole('button', { name: zh['session.moreViews'] })).toBeNull()
+    expect(b.view.queryByRole('button', { name: en['session.moreViews'] })).toBeNull()
   })
 
   it('hands the More menu the non-Chat Views with their pin state and this Session\'s selection', () => {
     const b = mount(sessionSnapshotOf(), undefined, undefined, { unpinnedViews: ['trajectory'], entryActions: true })
-    const more = b.view.getByRole('button', { name: zh['session.moreViews'] })
+    const more = b.view.getByRole('button', { name: en['session.moreViews'] })
     fireEvent.click(more)
     expect(more.getAttribute('aria-expanded')).toBe('true')
     expect(within(b.view.getByRole('menu')).getByRole('menuitem', { name: 'Header view action' })).toBeTruthy()

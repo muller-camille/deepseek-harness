@@ -9,7 +9,7 @@ import { bindSnapshotSelector, makeTranslate, stubConfigForm } from '@deepseek-a
 import { SettingsListPageForm, type SettingsListPageInjected } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { apply, inject } from '../src/client/index.ts'
-import { en, NS, zh } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 import { WIKI_SETTINGS } from '../src/client/settings.ts'
 import { WikiSettings, type WikiSettingsProps } from '../src/client/WikiSettings.tsx'
 
@@ -50,7 +50,7 @@ describe('mediawiki browser plugin', () => {
     expect(hooks.listPage.getSnapshot().list.rows.map(row => row.cells.id?.text)).toEqual(['enwiki'])
     expect(ctx.locale.bind(NS)('summary.other', { count: 2 })).toBe('2 wikis')
     ctx.locale.setLocale('zh')
-    expect(ctx.locale.bind(NS)('summary.other', { count: 2 })).toBe(zh['summary.other'].replace('{count}', '2'))
+    expect(ctx.locale.bind(NS)('summary.other', { count: 2 })).toBe(en['summary.other'].replace('{count}', '2'))
 
     await fiber.dispose()
     expect(entry()).toBeUndefined()

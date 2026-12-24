@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "terminal-bash"
+    "title": "terminal-bash",
+    "description": "Provide a shell terminal that keeps its state across calls."
   }
 }

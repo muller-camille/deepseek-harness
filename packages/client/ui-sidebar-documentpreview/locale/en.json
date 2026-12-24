@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-sidebar-documentpreview"
+    "title": "ui-sidebar-documentpreview",
+    "description": "Preview documents, spreadsheets, code, images, web pages, and other files in the right panel."
   }
 }

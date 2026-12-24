@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "typert-loader"
+    "title": "typert-loader",
+    "description": "Load the type information that plugins generate for runtime lookup and calls."
   }
 }

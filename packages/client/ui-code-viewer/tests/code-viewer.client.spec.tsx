@@ -10,7 +10,7 @@ import { SearchQuery, getSearchQuery, replaceNext, setSearchQuery } from '@codem
 import { tags } from '@lezer/highlight'
 import { CodeViewer } from '../src/client/CodeViewer.tsx'
 import type { CodeViewerProps } from '../src/client/CodeViewer.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { installCodeMirrorGeometry } from './codemirror-geometry.ts'
 
 let restoreGeometry: () => void
@@ -167,7 +167,7 @@ describe('CodeViewer', () => {
     document.body.append(externalTrigger)
     externalTrigger.focus()
     expect(document.activeElement).toBe(externalTrigger)
-    view.rerender(<CodeViewer {...initial} t={translate(zh)} />)
+    view.rerender(<CodeViewer {...initial} t={translate(en)} />)
     expect(document.activeElement).toBe(externalTrigger)
     expect(view.getByRole('textbox', { name: '查找' }).getAttribute('placeholder')).toBe('查找')
     expect(view.getByRole('button', { name: '下一处' })).toBeTruthy()

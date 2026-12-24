@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "subagent-fork-in-process"
+    "title": "subagent-fork-in-process",
+    "description": "Create a subagent from part of the parent Session's history."
   }
 }

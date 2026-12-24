@@ -9,9 +9,6 @@ export const en = {
 /** Keys of the brand copy. */
 export type BrandKey = keyof typeof en
 
-/** Simplified Chinese brand copy; the product name is not translated. */
-export const zh: Record<BrandKey, string> = { 'brand.name': 'Harness' }
-
 /** Japanese brand copy; the product name is not translated. */
 export const ja: Record<BrandKey, string> = { 'brand.name': 'Harness' }
 

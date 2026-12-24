@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "storage-domain"
+    "title": "storage-domain",
+    "description": "Validate and save key-value data against its schema and notify other plugins of changes."
   }
 }

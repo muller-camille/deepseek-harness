@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "compaction-image-offload"
+    "title": "compaction-image-offload",
+    "description": "Replace earlier images beyond the model's image budget with attachment references, then retry the request."
   }
 }

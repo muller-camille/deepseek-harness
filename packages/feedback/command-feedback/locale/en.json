@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "command-feedback"
+    "title": "command-feedback",
+    "description": "Record the user's rating of a Session through entries such as /feedback."
   }
 }

@@ -2,12 +2,11 @@
 import type { McpAccountCopy } from '@deepseek-ai/dsh-mcp-account'
 
 /** Every language the Web app ships. */
-type ShippedText = Readonly<Record<'zh' | 'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string>>
+type ShippedText = Readonly<Record<'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string>>
 
 /** Linear's account text in every shipped language. */
 export const COPY: McpAccountCopy<ShippedText> = {
   title: {
-    zh: 'Linear 账号',
     en: 'Linear account',
     ja: 'Linear アカウント',
     es: 'Cuenta de Linear',
@@ -17,7 +16,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
     pt: 'Conta do Linear',
   },
   connect: {
-    zh: '连接 Linear',
     en: 'Connect Linear',
     ja: 'Linear を接続',
     es: 'Conectar Linear',
@@ -28,7 +26,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   activation: {
     title: {
-      zh: '连接 Linear 账号',
       en: 'Connect your Linear account',
       ja: 'Linear アカウントを接続',
       es: 'Conecte su cuenta de Linear',
@@ -38,7 +35,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Conecte sua conta do Linear',
     },
     body: {
-      zh: 'Linear 插件已开启。连接你的 Linear 账号后，就可以在对话中使用它。',
       en: 'The Linear plugin is on. Connect your Linear account to use it in conversations.',
       ja: 'Linear プラグインがオンになりました。Linear アカウントを接続すると、会話の中で使用できます。',
       es: 'El complemento de Linear está activado. Conecte su cuenta de Linear para usarlo en las conversaciones.',
@@ -50,7 +46,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   detail: {
     disconnected: {
-      zh: '连接 Linear 账号后，可以在对话中查找、创建和更新议题、项目与评论。',
       en: 'Connect your Linear account to find, create, and update issues, projects, and comments right from a conversation.',
       ja: 'Linear アカウントを接続すると、会話の中から直接 Issue、プロジェクト、コメントを検索、作成、更新できます。',
       es: 'Conecte su cuenta de Linear para buscar, crear y actualizar incidencias, proyectos y comentarios directamente desde una conversación.',
@@ -60,7 +55,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Conecte sua conta do Linear para pesquisar, criar e atualizar issues, projetos e comentários, direto de uma conversa.',
     },
     waitingBrowser: {
-      zh: '已打开 Linear 授权页面。在 Linear 中确认后，回到这里查看结果。',
       en: 'The Linear authorization page is open. Confirm in Linear, then come back here to see the result.',
       ja: 'Linear の認可ページを開きました。Linear で確定したら、ここに戻って結果を確認してください。',
       es: 'La página de autorización de Linear está abierta. Confirme en Linear y luego vuelva aquí para ver el resultado.',
@@ -70,7 +64,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'A página de autorização do Linear está aberta. Confirme no Linear e depois volte aqui para ver o resultado.',
     },
     authorizing: {
-      zh: '正在与 Linear 完成授权。',
       en: 'Finishing authorization with Linear.',
       ja: 'Linear での認可を完了しています。',
       es: 'Completando la autorización con Linear.',
@@ -80,7 +73,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Concluindo a autorização com o Linear.',
     },
     connecting: {
-      zh: '正在连接 Linear。',
       en: 'Connecting to Linear.',
       ja: 'Linear に接続しています。',
       es: 'Conectando con Linear.',
@@ -90,7 +82,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Conectando ao Linear.',
     },
     connected: {
-      zh: '可以在对话中直接请 Agent 使用 Linear。',
       en: 'Ask the agent to use Linear directly in a conversation.',
       ja: '会話の中でエージェントに Linear の使用を直接依頼できます。',
       es: 'Pida al agente que use Linear directamente en una conversación.',
@@ -100,7 +91,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Peça ao agente que use o Linear diretamente em uma conversa.',
     },
     rejected: {
-      zh: 'Linear 不再接受当前授权，请重新连接。',
       en: 'Linear no longer accepts the current authorization. Connect again.',
       ja: 'Linear は現在の認可を受け付けなくなりました。再度接続してください。',
       es: 'Linear ya no acepta la autorización actual. Vuelva a conectar.',
@@ -110,7 +100,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'O Linear não aceita mais a autorização atual. Conecte novamente.',
     },
     scope: {
-      zh: '当前授权缺少所需权限。重新连接时，请在 Linear 中确认权限。',
       en: 'The current authorization lacks required permissions. Confirm them in Linear when you connect again.',
       ja: '現在の認可には必要な権限が不足しています。再度接続するときに、Linear で権限を確認してください。',
       es: 'A la autorización actual le faltan permisos necesarios. Confírmelos en Linear cuando vuelva a conectar.',
@@ -122,7 +111,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   signOut: {
     title: {
-      zh: '退出 Linear 登录？',
       en: 'Sign out of Linear?',
       ja: 'Linear からサインアウトしますか？',
       es: '¿Cerrar sesión en Linear?',
@@ -132,7 +120,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Sair do Linear?',
     },
     body: {
-      zh: '将删除 DSH 保存的 Linear 授权，之后对话中无法使用 Linear。如需在 Linear 一侧撤销连接，请到 Linear 的设置中处理。',
       en: 'This deletes the Linear authorization DSH saved, so conversations can no longer use Linear. To revoke the connection on Linear\'s side, use Linear\'s settings.',
       ja: 'DSH が保存した Linear の認可を削除します。以後、会話の中で Linear は使用できなくなります。Linear 側で接続を取り消すには、Linear の設定から行ってください。',
       es: 'Se eliminará la autorización de Linear que guardó DSH, por lo que las conversaciones ya no podrán usar Linear. Para revocar la conexión del lado de Linear, use la configuración de Linear.',
@@ -144,7 +131,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
   },
   notice: {
     connected: {
-      zh: 'Linear 已连接',
       en: 'Linear connected',
       ja: 'Linear を接続しました',
       es: 'Linear conectado',
@@ -154,7 +140,6 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Linear conectado',
     },
     signedOut: {
-      zh: '已退出 Linear 登录',
       en: 'Signed out of Linear',
       ja: 'Linear からサインアウトしました',
       es: 'Sesión de Linear cerrada',

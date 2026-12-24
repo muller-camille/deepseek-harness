@@ -8,11 +8,11 @@ import { PartialArguments } from '@deepseek-ai/dsh-util-values'
 import { CordisActionRow } from '../src/client/CordisActionRow.tsx'
 import { CordisDefineRow } from '../src/client/CordisDefineRow.tsx'
 import { CordisRunRow } from '../src/client/CordisRunRow.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
-const t = ((key: keyof typeof zh) => zh[key]) as Parameters<typeof CordisActionRow>[0]['t']
+const t = ((key: keyof typeof en) => en[key]) as Parameters<typeof CordisActionRow>[0]['t']
 
 function failed(name: string): ToolResultNode {
   return {
@@ -140,9 +140,9 @@ describe('Cordis tool failure icons', () => {
     } as Parameters<typeof CordisRunRow>[0]} />)
     const runHeader = run.container.querySelector('[data-tool="cordis_run"] [data-disclosure-row]')!
     expect(runHeader.getAttribute('role')).toBeNull()
-    expect(runHeader.textContent).toContain(zh['status.idle'])
+    expect(runHeader.textContent).toContain(en['status.idle'])
     expect(run.getAllByRole('button')).toHaveLength(1)
-    fireEvent.click(run.getByRole('button', { name: zh['action.inspect'] }))
+    fireEvent.click(run.getByRole('button', { name: en['action.inspect'] }))
     expect(inspect).toHaveBeenCalledTimes(1)
     expect(run.container.querySelector('pre')?.textContent).toBe('failed')
     run.unmount()
@@ -153,7 +153,7 @@ describe('Cordis tool failure icons', () => {
     } as Parameters<typeof CordisActionRow>[0]} />)
     expect(stop.container.querySelector('[data-tool="cordis_stop"] [data-disclosure-row]')?.getAttribute('role')).toBeNull()
     expect(stop.getAllByRole('button')).toHaveLength(1)
-    fireEvent.click(stop.getByRole('button', { name: zh['action.inspect'] }))
+    fireEvent.click(stop.getByRole('button', { name: en['action.inspect'] }))
     expect(inspect).toHaveBeenCalledTimes(2)
     expect(stop.container.querySelector('pre')?.textContent).toBe('failed')
   })

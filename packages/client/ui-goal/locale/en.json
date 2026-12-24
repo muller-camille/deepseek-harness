@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-goal"
+    "title": "ui-goal",
+    "description": "Show the current Session's goal and status above the input box."
   }
 }

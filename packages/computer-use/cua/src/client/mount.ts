@@ -24,7 +24,7 @@ import { readNativePlatforms } from './native-provider.ts'
 import { PermissionToast, type CuaPreferences } from './PermissionPanel.tsx'
 import { sessionAppsResource } from './session-apps-resource.ts'
 import { COMPUTER_USE_ACTIVITY_ID, observeSessionAppsActivity } from './app-activity.ts'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type CuaPermissionLocaleKey } from './locales.ts'
+import { en, ja, es, fr, de, ru, pt, NS, type CuaPermissionLocaleKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
@@ -50,7 +50,7 @@ function CuaActivityIcon(): ReactNode {
 export async function mountCuaPermissions(ctx: Context, contribution: TypertRemoteContribution): Promise<() => Promise<void>> {
   const transport = ctx.plugin(async (owner) => { await owner.remote.$mount(contribution) })
   const ui = ctx.inject(['remote:cuaAccess', 'remote:pluginInventory', 'slots', 'locale'], (ctx) => {
-    ctx.effect(() => ctx.locale.register(NS, { en, zh, ja, es, fr, de, ru, pt }))
+    ctx.effect(() => ctx.locale.register(NS, { en, ja, es, fr, de, ru, pt }))
     const t = ctx.locale.bind(NS)
     const controller = new PermissionController(ctx.remote.cuaAccess, () => ctx.locale.getSnapshot().active, async () => {
       const result = await readNativePlatforms(ctx.remote.pluginInventory)
@@ -111,7 +111,6 @@ export async function mountCuaPermissions(ctx: Context, contribution: TypertRemo
     }, ComputerUseSettings))
     ctx.slots.inject('plugins.item.preview', () => ctx.slots.register({
       name: 'plugins.item.preview', key: 'ui-cua', locale: NS,
-      inject: () => ({ chinese: () => ctx.locale.getSnapshot().active === 'zh' }),
     }, ComputerUsePreview))
     ctx.slots.inject('plugins.item.control', () => ctx.slots.register({
       name: 'plugins.item.control', key: 'ui-cua', locale: NS, inject: () => control,

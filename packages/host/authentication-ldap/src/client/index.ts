@@ -8,7 +8,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import { LdapSettings } from './LdapSettings.tsx'
-import { de, en, es, fr, ja, NS, pt, ru, zh, type LdapKey } from './locales.ts'
+import { de, en, es, fr, ja, NS, pt, ru, type LdapKey } from './locales.ts'
 import { LdapSettingsForm, type LdapSettings as LdapSettingsFields } from './settings-form.ts'
 import { SessionUser } from './session-user.ts'
 import { SignOut, type SignOutInjected } from './SignOut.tsx'
@@ -36,7 +36,7 @@ const SECTION = { id: 'ldap-sign-in', order: 30 } as const
  * @param ctx - browser context carrying slots, locale, configuration forms, and the Remote.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'authentication-ldap: browser dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en, ja, es, fr, de, ru, pt }), 'authentication-ldap: browser dictionaries')
   const t = ctx.locale.bind(NS)
   const user = new SessionUser()
   ctx.effect(() => {

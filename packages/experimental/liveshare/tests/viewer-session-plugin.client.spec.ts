@@ -9,7 +9,7 @@ import { apply, inject, viewerSignInHref } from '../src/client/viewer-session-pl
 import { publishViewerCapabilities, viewerCapabilities } from '../src/client/viewer-capabilities.ts'
 import { viewerContextFacts } from '../src/client/viewer-context.ts'
 import { viewerStatus, viewerStatusFacts } from '../src/client/viewer-status.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { cleanup, render } from '@testing-library/react'
 import { createElement, createRef } from 'react'
 import { DraftEditor } from '@deepseek-ai/dsh-client-ui-conversation/src/client/input/editor/DraftEditor.tsx'
@@ -245,7 +245,7 @@ describe('viewer sign-in return address', () => {
 })
 
 describe('viewer session plugin', () => {
-  for (const [language, dictionary] of [['zh', zh], ['en', en]] as const) {
+  for (const [language, dictionary] of [['zh', en], ['en', en]] as const) {
     describe(`readable viewer in ${language}`, () => {
       it('renders localized blocked-composer copy and keeps read navigation available', async () => {
         // The share grants writing but this page's snapshot holds no prompt for it, which is the state a
@@ -300,7 +300,7 @@ describe('viewer session plugin', () => {
       admitted = true
       window.dispatchEvent(new Event('focus'))
       await vi.waitFor(() => { expect(viewerStatus.getSnapshot()).toBe('ready') })
-      expect(page.blocks.get(SHARED)?.reason).toBe(zh['viewer.driveUnavailableNote'])
+      expect(page.blocks.get(SHARED)?.reason).toBe(en['viewer.driveUnavailableNote'])
       expect(document.getElementById('liveshare-viewer-status')?.style.display).toBe('none')
     } finally { await page.fiber.dispose() }
   })
@@ -424,7 +424,7 @@ describe('viewer session plugin', () => {
       publishViewerCapabilities({
         capabilities: { sessionMode: 'view', sessionModeReason: 'fork-not-implemented' },
       })
-      expect(page.blocks.get(SHARED)?.reason).toBe(zh['viewer.driveUnavailableNote'])
+      expect(page.blocks.get(SHARED)?.reason).toBe(en['viewer.driveUnavailableNote'])
     } finally {
       await page.fiber.dispose()
     }
@@ -546,7 +546,7 @@ describe('viewer session plugin', () => {
       // The snapshot withdraws that Session: its composer returns to read-only at once and states the
       // page's own read-only reason, because the snapshot carries no per-Session refusal code.
       page.access.push({ type: 'remove', resource: { kind: 'session', id: OTHER } })
-      expect(page.blocks.get(OTHER)?.reason).toBe(zh['viewer.readonlyNote'])
+      expect(page.blocks.get(OTHER)?.reason).toBe(en['viewer.readonlyNote'])
       // One withdrawn Session does not narrow what the page holds for the Session it presents.
       expect(page.blocks.get(SHARED)).toBeUndefined()
     } finally {

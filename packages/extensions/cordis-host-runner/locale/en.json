@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "cordis-host-runner"
+    "title": "cordis-host-runner",
+    "description": "Manage temporary dynamic plugin definitions and run their server part."
   }
 }

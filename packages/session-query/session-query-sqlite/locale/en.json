@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-query-sqlite"
+    "title": "session-query-sqlite",
+    "description": "Query Session records, with SQLite full-text search when the configuration enables it."
   }
 }

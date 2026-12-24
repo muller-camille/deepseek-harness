@@ -1,7 +1,5 @@
-/** Layout command labels. */
-export const zh = { toggle: '展开／收起左侧栏' }
-/** English labels for the same layout commands. */
-export const en: Record<keyof typeof zh, string> = { toggle: 'Toggle left sidebar' }
+/** English labels for the layout commands and the key-set source of truth. */
+export const en = { toggle: 'Toggle left sidebar' } satisfies Record<string, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

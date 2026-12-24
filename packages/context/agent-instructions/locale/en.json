@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "agent-instructions"
+    "title": "agent-instructions",
+    "description": "Read AGENTS.md, CLAUDE.md, and similar files to give the AI the workspace rules."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "message-feedback"
+    "title": "message-feedback",
+    "description": "Record the user's likes, dislikes, and extra comments on assistant replies."
   }
 }

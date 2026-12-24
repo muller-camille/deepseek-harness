@@ -18,7 +18,7 @@ const compactScript = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu
  * @returns the validated progress, questions, and actions.
  */
 export function parseSummary(text: string, language: OutputLanguage | undefined): Summary {
-  const compact = language === 'zh-CN' || language === 'ja'
+  const compact = language === 'ja'
   const line = z
     .string()
     .trim()

@@ -118,7 +118,7 @@ describe('independent summary queries', () => {
       createSystemMessage('Write in English.'),
       { role: 'user', content: [{ type: 'text', text: 'Check saved work.' }] },
     ]
-    input.settings.language = 'zh-CN'
+    input.settings.language = 'ja'
     const captured = structuredClone(input.request)
     await summarizeReport(ctx.llm, input, new AbortController().signal)
     const sent = input.record.mock.calls[0]?.[0]
@@ -142,11 +142,11 @@ describe('independent summary queries', () => {
   })
   it('uses the latest captured system message instead of rewriting an already updated language prefix', async () => {
     const { ctx, input } = await setup()
-    input.settings.language = 'zh-CN'
+    input.settings.language = 'ja'
     input.request.messages = [
       createSystemMessage(taskLanguageInstruction('en')),
       { role: 'user', content: [{ type: 'text', text: 'Continue the saved review.' }] },
-      createSystemMessage(taskLanguageInstruction('zh-CN')),
+      createSystemMessage(taskLanguageInstruction('ja')),
     ]
     const captured = structuredClone(input.request)
     await summarizeReport(ctx.llm, input, new AbortController().signal)

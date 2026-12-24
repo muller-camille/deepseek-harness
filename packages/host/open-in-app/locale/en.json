@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "open-in-app"
+    "title": "open-in-app",
+    "description": "Find the available local applications and open a file or workspace with the chosen one."
   }
 }

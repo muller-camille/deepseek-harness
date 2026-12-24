@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-pwsh-persistent"
+    "title": "tool-pwsh-persistent",
+    "description": "Let the AI run commands one after another in a PowerShell session that keeps its state."
   }
 }

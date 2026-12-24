@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "plugin-package-inventory-deepseek"
+    "title": "plugin-package-inventory-deepseek",
+    "description": "Send the list of active plugin bundles with official model API requests."
   }
 }

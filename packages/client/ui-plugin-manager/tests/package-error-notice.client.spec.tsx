@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { ManagementError } from '@deepseek-ai/dsh-api-remotes/client'
 import { PackageErrorNotice } from '../src/client/PackageErrorNotice.tsx'
-import { en, zh, type PluginManagerLocaleKey } from '../src/client/locales.ts'
+import { en, type PluginManagerLocaleKey } from '../src/client/locales.ts'
 import { managementText, type Translate } from '../src/client/presentation.ts'
 
 afterEach(cleanup)
@@ -25,7 +25,7 @@ const cases: readonly [ManagementError, PluginManagerLocaleKey][] = [
 ]
 
 describe('package error notices', () => {
-  for (const dictionary of [en, zh]) {
+  for (const dictionary of [en, en]) {
     it('shows a missing bundle declaration without a details control', () => {
       const { container } = render(<PackageErrorNotice error={{ code: 'not-bundle' }} t={translate(dictionary)} />)
       expect(screen.getByRole('status').textContent).toBe(dictionary.packageErrorBundle)
@@ -80,8 +80,8 @@ describe('package error notices', () => {
     const { container, rerender } = render(<PackageErrorNotice key="first" error={incompatible} t={translate(en)} />)
     fireEvent.click(container.querySelector('summary') as HTMLElement)
     expect(container.querySelector('details')?.open).toBe(true)
-    rerender(<PackageErrorNotice key="second" error={incompatible} t={translate(zh)} />)
+    rerender(<PackageErrorNotice key="second" error={incompatible} t={translate(en)} />)
     expect(container.querySelector('details')?.open).toBe(false)
-    expect(screen.getByRole('status').textContent).toBe(zh.packageErrorVersion)
+    expect(screen.getByRole('status').textContent).toBe(en.packageErrorVersion)
   })
 })

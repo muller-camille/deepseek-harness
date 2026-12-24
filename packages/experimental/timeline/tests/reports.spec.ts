@@ -511,7 +511,7 @@ describe('background summaries through a real agent loop', () => {
   it('uses the synced app language in the task prompt and zero-activity summaries', async () => {
     const adapter = new Adapter()
     adapter.calls = 0
-    const f = await running({ language: 'zh-CN' }, adapter)
+    const f = await running({ language: 'ja' }, adapter)
     const prompt = await f.ctx.systemPrompt.assemble({ scope: f.agent })
     expect(prompt.sections.find(section => section.name === 'timeline:planning')?.text).toContain(
       "discussion replies in 简体中文. Follow the user's language instructions for all other work and conversation.",
@@ -761,7 +761,7 @@ describe('background summaries through a real agent loop', () => {
     const f = await running({ rollupFactors: [2], levelPrompts: ['', 'Combine the child results.'] })
     const original = structuredClone(f.adapter.main.at(-1)?.messages)
     const references = f.plugin.effectiveConfig as PluginConfig
-    updateVolatile(references.language, Config({ language: 'zh-CN' }).language)
+    updateVolatile(references.language, Config({ language: 'ja' }).language)
     await vi.advanceTimersByTimeAsync(60000)
     await f.waitRecords('plugin:timeline/report')
     const base = f.adapter.checks[0]

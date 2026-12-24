@@ -33,35 +33,6 @@ export const en = {
 /** Stable keys of the share-links dictionaries. */
 export type ShareLinksKey = keyof typeof en
 
-/** Simplified-Chinese share-links strings. */
-export const zh: Record<ShareLinksKey, string> = {
-  'menu.share': '分享只读链接',
-  'dialog.title': '分享只读链接',
-  'dialog.listTitle': '已分享的链接',
-  'dialog.close': '关闭',
-  'dialog.done': '完成',
-  'dialog.creating': '正在创建链接...',
-  'dialog.createFailed': '无法创建链接，请重试。',
-  'dialog.revoked': '此链接已失效。',
-  'dialog.sessionDescription': '能访问此服务器且持有链接的任何人都可以阅读此对话。新消息会实时显示。',
-  'dialog.fileDescription': '能访问此服务器且持有链接的任何人都可以打开此文件。文件之后的更改在重新加载后显示。',
-  'dialog.folderDescription': '能访问此服务器且持有链接的任何人都可以浏览此文件夹并打开其中的 index.html。隐藏的文件和文件夹不会被分享。',
-  'dialog.linkLabel': '只读链接',
-  'dialog.copy': '复制链接',
-  'dialog.copied': '已复制',
-  'dialog.copyFailed': '无法写入剪贴板。',
-  'dialog.open': '打开',
-  'dialog.stop': '停止分享',
-  'dialog.stopFailed': '无法停止分享，请重试。',
-  'dialog.all': '所有已分享的链接',
-  'dialog.loading': '正在加载已分享的链接...',
-  'dialog.listFailed': '无法加载已分享的链接，请重试。',
-  'dialog.empty': '没有分享任何内容。',
-  'kind.session': '对话',
-  'kind.file': '文件',
-  'kind.folder': '文件夹',
-}
-
 /** Japanese share-links strings. */
 export const ja: Record<ShareLinksKey, string> = {
   'menu.share': '読み取り専用リンクを共有',

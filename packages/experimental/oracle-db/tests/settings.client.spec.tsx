@@ -9,7 +9,7 @@ import { bindSnapshotSelector, makeTranslate, stubConfigForm, TestRemote } from 
 import { SettingsListPageForm, type SettingsCredentialRemote, type SettingsListPageInjected } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { apply, inject } from '../src/client/index.ts'
-import { en, NS, zh } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 import { OracleSettings, type OracleSettingsProps } from '../src/client/OracleSettings.tsx'
 import { ORACLE_SETTINGS } from '../src/client/settings.ts'
 import { suggestedPasswordEnv } from '../src/settings-rules.ts'
@@ -88,7 +88,7 @@ describe('oracle-db browser plugin', () => {
     await vi.waitFor(() => { expect(b.entry()?.component).toBe(OracleSettings) })
     expect(b.ctx.locale.bind(NS)('summary.other', { count: 3 })).toBe('3 databases')
     b.ctx.locale.setLocale('zh')
-    expect(b.ctx.locale.bind(NS)('summary.other', { count: 3 })).toBe(zh['summary.other'].replace('{count}', '3'))
+    expect(b.ctx.locale.bind(NS)('summary.other', { count: 3 })).toBe(en['summary.other'].replace('{count}', '3'))
     await b.ctx.fiber.dispose()
   })
 })

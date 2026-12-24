@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek request authentication"
+    "title": "DeepSeek request authentication",
+    "description": "Choose the API key or the account sign-in for each request sent to DeepSeek and provide its request headers."
   }
 }

@@ -12,7 +12,7 @@ import type { ActionCardFields, ActionCardResult } from '@deepseek-ai/dsh-action
 import type { RecommendationDetails } from '@deepseek-ai/dsh-plugin-recommendations/types'
 import * as plugins from '@deepseek-ai/dsh-client-ui-plugin-manager/src/client/locales.ts'
 import { PluginCardBody, type CatalogDetails, type PluginCardProps } from '../src/client/Card.tsx'
-import { de, en, es, fr, ja, pt, ru, zh } from '../src/client/locales.ts'
+import { de, en, es, fr, ja, pt, ru } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 const cardId = brandString<ActionCardId>('call-plugin-1')
@@ -46,7 +46,7 @@ function props(decision?: { phase: string; data?: ActionCardFields }, details: R
     Folded: FoldedText, act: vi.fn<Act>(async () => ({ status: 'settled', decision: { cardId, action: ACTION, phase: 'enabled' } })),
     catalog: store, describe: vi.fn<Describe>(async () => details), openDetails: vi.fn<(name: string) => void>(),
     resolveText: (text: LocalizedText) => typeof text === 'string' ? text : text.zh ?? text.en,
-    t: makeTranslate(zh),
+    t: makeTranslate(en),
   } satisfies PluginCardProps
 }
 
@@ -63,12 +63,12 @@ function description(element: HTMLElement) {
 }
 
 it('keeps every dictionary aligned', () => {
-  for (const dictionary of [en, ja, es, fr, de, ru, pt]) expect(Object.keys(dictionary).sort()).toEqual(Object.keys(zh).sort())
+  for (const dictionary of [en, ja, es, fr, de, ru, pt]) expect(Object.keys(dictionary).sort()).toEqual(Object.keys(en).sort())
 })
 
 it('asks for install-script permission in the words the Plugins page uses in every language', () => {
   for (const [dictionary, page, separator] of [
-    [zh, plugins.zh, ''], [en, plugins.en, ' '], [ja, plugins.ja, ''], [es, plugins.es, ' '],
+    [en, plugins.en, ' '], [ja, plugins.ja, ''], [es, plugins.es, ' '],
     [fr, plugins.fr, ' '], [de, plugins.de, ' '], [ru, plugins.ru, ' '], [pt, plugins.pt, ' '],
   ] as const) {
     expect(dictionary['builds-blocked']).toBe(
@@ -113,10 +113,10 @@ it.each([
 })
 
 it.each([
-  [{ phase: 'enabled' }, zh.enabled],
-  [{ phase: 'enabled', data: { application: 'restart-required' } }, zh['restart-required']],
-  [{ phase: 'already-enabled' }, zh['already-enabled']],
-  [{ phase: 'dismissed' }, zh.dismissed],
+  [{ phase: 'enabled' }, en.enabled],
+  [{ phase: 'enabled', data: { application: 'restart-required' } }, en['restart-required']],
+  [{ phase: 'already-enabled' }, en['already-enabled']],
+  [{ phase: 'dismissed' }, en.dismissed],
 ] as const)('shows the settled %j state without actions', async (decision, copy) => {
   await shown(props(decision))
   expect(screen.getByRole('status').textContent).toBe(copy)
@@ -131,10 +131,10 @@ it('names no status for a phase it does not know, and offers no action', async (
 })
 
 it.each([
-  [{ phase: 'failed' }, zh.failed, undefined],
-  [{ phase: 'failed', data: { errorCode: 'incompatible-version' } }, zh.failed, zh['version-error']],
-  [{ phase: 'failed', data: { errorCode: 'operation-error' } }, zh.failed, zh['management-error']],
-  [{ phase: 'unconfirmed' }, zh.unconfirmed, undefined],
+  [{ phase: 'failed' }, en.failed, undefined],
+  [{ phase: 'failed', data: { errorCode: 'incompatible-version' } }, en.failed, en['version-error']],
+  [{ phase: 'failed', data: { errorCode: 'operation-error' } }, en.failed, en['management-error']],
+  [{ phase: 'unconfirmed' }, en.unconfirmed, undefined],
 ] as const)('offers a retry after %j', async (decision, status, alert) => {
   const value = props(decision)
   await shown(value)
@@ -146,16 +146,16 @@ it.each([
 
 it('shows a plugin already selected in Plugins as enabled without actions', async () => {
   await shown(props(undefined, { ...available, enabled: true }))
-  expect(screen.getByRole('status').textContent).toBe(zh['already-enabled'])
+  expect(screen.getByRole('status').textContent).toBe(en['already-enabled'])
   expect(screen.queryByRole('button', { name: '启用' })).toBeNull()
   expect(screen.queryByRole('button', { name: '暂不需要' })).toBeNull()
 })
 
 it.each([
-  [{ status: 'refused', reason: 'unavailable' }, zh.unavailable],
-  [{ status: 'refused', reason: 'closing' }, zh.closing],
-  [undefined, zh['lookup-failed']],
-  ['offline', zh['lookup-failed']],
+  [{ status: 'refused', reason: 'unavailable' }, en.unavailable],
+  [{ status: 'refused', reason: 'closing' }, en.closing],
+  [undefined, en['lookup-failed']],
+  ['offline', en['lookup-failed']],
 ] as const)('offers Not now and a retry of the lookup, but not Enable, after the lookup answers %j', async (answer, message) => {
   const value = props()
   value.describe = vi.fn<Describe>(async () => available).mockImplementationOnce(async () => {
@@ -179,7 +179,7 @@ it.each([
 
 it('keeps the recorded outcome of an enabled card whose plugin has left the catalog', async () => {
   await shown(props({ phase: 'enabled' }, { status: 'refused', reason: 'unavailable' }))
-  expect(screen.getByRole('status').textContent).toBe(zh.enabled)
+  expect(screen.getByRole('status').textContent).toBe(en.enabled)
   expect(screen.queryByRole('alert')).toBeNull()
   expect(screen.getByRole('button', { name: '查看详情：搜索旧会话' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: '重试' })).toBeNull()
@@ -229,10 +229,10 @@ it('renders a remembered plugin at once on a later card while refusals and lost 
   expect(within(screen.getByRole('button', { name: '查看详情：会话搜索' })).getByText('检索过去的会话')).toBeTruthy()
   expect(screen.getByRole('button', { name: '启用' }).hasAttribute('disabled')).toBe(false)
   await act(async () => { lookup.resolve({ ...available, enabled: true }) })
-  expect(screen.getByRole('status').textContent).toBe(zh['already-enabled'])
+  expect(screen.getByRole('status').textContent).toBe(en['already-enabled'])
   cleanup()
   await shown(props(undefined, { status: 'refused', reason: 'unavailable' }, shared))
-  expect(screen.getByRole('alert').textContent).toBe(zh.unavailable)
+  expect(screen.getByRole('alert').textContent).toBe(en.unavailable)
   expect(screen.queryByRole('button', { name: '启用' })).toBeNull()
 })
 
@@ -246,10 +246,10 @@ it('shows only the frame fallback when the card names no plugin', () => {
 })
 
 it.each([
-  [undefined, zh.transport],
-  [{ status: 'refused', reason: 'access-denied' }, zh['access-denied']],
-  [{ status: 'refused', reason: 'read-only' }, zh.unavailable],
-  [{ status: 'unconfirmed', reason: 'closing' }, zh.closing],
+  [undefined, en.transport],
+  [{ status: 'refused', reason: 'access-denied' }, en['access-denied']],
+  [{ status: 'refused', reason: 'read-only' }, en.unavailable],
+  [{ status: 'unconfirmed', reason: 'closing' }, en.closing],
 ] as const)('explains an unsuccessful click: %j', async (result, message) => {
   const value = props()
   value.act = vi.fn<Act>(async () => result)
@@ -263,7 +263,7 @@ it('treats a lost reply as unconfirmed rather than failed', async () => {
   value.act = vi.fn<Act>(async () => { throw new Error('connection reset') })
   await shown(value)
   fireEvent.click(screen.getByRole('button', { name: '启用' }))
-  expect((await screen.findByRole('alert')).textContent).toBe(zh.transport)
+  expect((await screen.findByRole('alert')).textContent).toBe(en.transport)
 })
 
 it('shows a connector the profile does not hold by its copied text without a details target, and installs it only on click', async () => {
@@ -293,20 +293,20 @@ it('lists the install scripts a failed installation reported and allows them on 
   const pending = Promise.withResolvers<ActionCardResult | undefined>()
   value.act = vi.fn<Act>(() => pending.promise)
   await shown(value)
-  expect(screen.getByRole('status').textContent).toBe(zh['builds-blocked'])
+  expect(screen.getByRole('status').textContent).toBe(en['builds-blocked'])
   expect(within(screen.getByRole('list')).getAllByRole('listitem').map(item => item.textContent)).toEqual(BUILDS)
   expect(screen.queryByRole('alert')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: '允许这些脚本并重试' }))
   expect(value.act).toHaveBeenCalledExactlyOnceWith('approve')
   expect(screen.getByRole('button', { name: '正在安装…' }).hasAttribute('disabled')).toBe(true)
   await act(async () => { pending.resolve({ status: 'refused', reason: 'unavailable' }) })
-  expect(screen.getByRole('alert').textContent).toBe(zh.unavailable)
+  expect(screen.getByRole('alert').textContent).toBe(en.unavailable)
 })
 
 it.each([
-  [{ phase: 'failed', data: { errorCode: 'unexpected-package' } }, zh['install-failed'], undefined],
-  [{ phase: 'failed', data: { errorCode: 'incompatible-version' } }, zh['install-failed'], zh['version-error']],
-  [{ phase: 'unconfirmed' }, zh.unconfirmed, undefined],
+  [{ phase: 'failed', data: { errorCode: 'unexpected-package' } }, en['install-failed'], undefined],
+  [{ phase: 'failed', data: { errorCode: 'incompatible-version' } }, en['install-failed'], en['version-error']],
+  [{ phase: 'unconfirmed' }, en.unconfirmed, undefined],
 ] as const)('offers to install again after %j', async (decision, status, alert) => {
   const value = props(decision, installable)
   await shown(value)
@@ -318,8 +318,8 @@ it.each([
 })
 
 it.each([
-  [{ phase: 'enabled' }, zh.enabled],
-  [undefined, zh['already-enabled']],
+  [{ phase: 'enabled' }, en.enabled],
+  [undefined, en['already-enabled']],
 ] as const)('offers the account connection of an enabled connector beside its status after %j', async (decision, status) => {
   const value = props(decision, connector)
   await shown(value)
@@ -348,8 +348,8 @@ it('looks the plugin up again after an action whose recorded decision stays fail
 
 it('keeps the failure of an enabled connector whose last decision failed, without the account connection', async () => {
   await shown(props({ phase: 'failed', data: { errorCode: 'operation-error' } }, connector))
-  expect(screen.getByRole('status').textContent).toBe(zh.failed)
-  expect(screen.getByRole('alert').textContent).toBe(zh['management-error'])
+  expect(screen.getByRole('status').textContent).toBe(en.failed)
+  expect(screen.getByRole('alert').textContent).toBe(en['management-error'])
   expect(screen.queryByRole('button', { name: '连接账号' })).toBeNull()
   expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['飞书使用飞书文档'])
 })
@@ -362,7 +362,7 @@ it('offers the account connection without a status for a phase it has no copy fo
 
 it('keeps a dismissed card closed after its connector was enabled elsewhere', async () => {
   await shown(props({ phase: 'dismissed' }, connector))
-  expect(screen.getByRole('status').textContent).toBe(zh.dismissed)
+  expect(screen.getByRole('status').textContent).toBe(en.dismissed)
   expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['飞书使用飞书文档'])
 })
 

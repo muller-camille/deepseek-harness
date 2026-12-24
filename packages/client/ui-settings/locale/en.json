@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-settings"
+    "title": "ui-settings",
+    "description": "Provide the settings page's base forms and plugin extension seats."
   }
 }

@@ -741,7 +741,7 @@ export function apply(ctx: Context): void {
   const slot = AuxiliaryModel.bindSlot(ctx, {
     id: 'auto-review', defaultModel: 'primary', defaultEffort: 'inherit', notice: 'fullAccess',
     label: {
-      en: 'Auto review', zh: '自动审查', ja: '自動レビュー', de: 'Automatische Prüfung',
+      en: 'Auto review', ja: '自動レビュー', de: 'Automatische Prüfung',
       es: 'Revisión automática', fr: 'Vérification automatique', pt: 'Revisão automática', ru: 'Автопроверка',
     },
   })

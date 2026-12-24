@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-settings-shell"
+    "title": "ui-settings-shell",
+    "description": "Configure the command timeout and the output length limit."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "api-remotes"
+    "title": "api-remotes",
+    "description": "Collect the server capabilities that the application exposes to clients."
   }
 }

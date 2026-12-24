@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "api-session-controller"
+    "title": "api-session-controller",
+    "description": "Give clients Session reading, run control, and state updates."
   }
 }

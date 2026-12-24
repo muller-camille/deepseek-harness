@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "typert-registry"
+    "title": "typert-registry",
+    "description": "Provide plugins with runtime type information and remote call definitions."
   }
 }

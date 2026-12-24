@@ -10,7 +10,6 @@ import type { Context } from '@deepseek-ai/cordis'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import {
   allowAllAccessPlugin, SlotTestRuntime, staticAccessPlugin, syncedConfig, usePinnedBrowserLanguages,
 } from '@deepseek-ai/dsh-client-test-runtime'
@@ -66,7 +65,7 @@ async function bench(options: BenchOptions = {}) {
   })
   const locale = new LocaleRuntime(runtime.ctx)
   // The locale plugin's apply registers the shared vocabulary, which names an automatically titled Workspace.
-  locale.register('common', { zh: commonZh, en: commonEn })
+  locale.register('common', { zh: commonEn, en: commonEn })
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
   runtime.ctx.provide('shortcuts', { catalog: createSnapshotStore([]) })

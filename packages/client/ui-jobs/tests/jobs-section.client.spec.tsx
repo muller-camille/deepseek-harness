@@ -8,7 +8,7 @@ import {
   jobActivities, JobHoverCommand, JobOutputPanel,
   type JobHoverCommandProps, type JobOutputPanelProps,
 } from '../src/client/JobActivityViews.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(() => {
   cleanup()
@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 const SESSION = 'session' as SessionId
-const t = makeTranslate(zh) as JobOutputPanelProps['t']
+const t = makeTranslate(en) as JobOutputPanelProps['t']
 
 function job(over: Partial<JobView> = {}): JobView {
   return {
@@ -55,14 +55,14 @@ describe('jobActivities', () => {
       status: 'running',
       weight: undefined,
       action: { kind: 'expand' },
-      details: { title: zh['hover.title.bash'], statusText: zh['status.running'], usage: undefined },
+      details: { title: en['hover.title.bash'], statusText: en['status.running'], usage: undefined },
     })
     expect(rows[1]).toMatchObject({
       id: 'j1',
       status: 'running',
       weight: undefined,
       action: { kind: 'expand' },
-      details: { title: zh['hover.title.pwsh'], statusText: 'compiling', usage: undefined },
+      details: { title: en['hover.title.pwsh'], statusText: 'compiling', usage: undefined },
     })
     expect(rows[2]).toMatchObject({
       id: 'j1b',
@@ -70,14 +70,14 @@ describe('jobActivities', () => {
       weight: undefined,
       action: { kind: 'expand' },
       onStop: undefined,
-      details: { title: 'pty-send 任务', statusText: zh['status.stopping'], usage: undefined },
+      details: { title: 'pty-send 任务', statusText: en['status.stopping'], usage: undefined },
     })
     expect(rows[3]).toMatchObject({
       id: 'j1c',
       status: 'running',
       weight: undefined,
       action: { kind: 'expand' },
-      details: { title: 'deploy 任务', statusText: zh['status.running'], usage: undefined },
+      details: { title: 'deploy 任务', statusText: en['status.running'], usage: undefined },
     })
     expect(rows[4]).toMatchObject({
       id: 'j2a',
@@ -85,7 +85,7 @@ describe('jobActivities', () => {
       weight: 0,
       time: 1_700_000_003_000,
       action: { kind: 'expand' },
-      details: { title: zh['hover.title.bash'], statusText: zh['status.completed'], usage: { durationMs: 3_000 } },
+      details: { title: en['hover.title.bash'], statusText: en['status.completed'], usage: { durationMs: 3_000 } },
     })
     expect(rows[5]).toMatchObject({
       id: 'j2b',
@@ -93,7 +93,7 @@ describe('jobActivities', () => {
       weight: 0,
       time: 1_700_000_003_000,
       action: { kind: 'expand' },
-      details: { title: zh['hover.title.bash'], statusText: '退出码 2', usage: { durationMs: 3_000 } },
+      details: { title: en['hover.title.bash'], statusText: '退出码 2', usage: { durationMs: 3_000 } },
     })
     expect(rows[6]).toMatchObject({
       id: 'j2c',
@@ -101,28 +101,28 @@ describe('jobActivities', () => {
       weight: 0,
       time: 1_700_000_003_000,
       action: undefined,
-      details: { title: zh['hover.title.bash'], statusText: 'exit code: 3', usage: { durationMs: 3_000 } },
+      details: { title: en['hover.title.bash'], statusText: 'exit code: 3', usage: { durationMs: 3_000 } },
     })
     expect(rows[7]).toMatchObject({
       id: 'j3',
       status: 'canceled',
       weight: 0,
       action: undefined,
-      details: { title: zh['hover.title.bash'], statusText: 'by user', usage: { durationMs: 0 } },
+      details: { title: en['hover.title.bash'], statusText: 'by user', usage: { durationMs: 0 } },
     })
     expect(rows[8]).toMatchObject({
       id: 'j3b',
       status: 'canceled',
       weight: 0,
       action: undefined,
-      details: { title: zh['hover.title.bash'], statusText: zh['status.killed'], usage: { durationMs: 0 } },
+      details: { title: en['hover.title.bash'], statusText: en['status.killed'], usage: { durationMs: 0 } },
     })
     expect(rows[9]).toMatchObject({
       id: 'j4',
       status: 'failed',
       weight: 0,
       action: undefined,
-      details: { title: zh['hover.title.bash'], statusText: zh['status.failed'], usage: { durationMs: 0 } },
+      details: { title: en['hover.title.bash'], statusText: en['status.failed'], usage: { durationMs: 0 } },
     })
   })
 
@@ -140,7 +140,7 @@ describe('jobActivities', () => {
     expect(rows[1]).toMatchObject({
       id: 'plain',
       text: 'pnpm run test',
-      details: { title: zh['hover.title.bash'] },
+      details: { title: en['hover.title.bash'] },
     })
   })
 })
@@ -191,8 +191,8 @@ describe('JobOutputPanel', () => {
       />,
     )
     expect(observe).toHaveBeenCalledExactlyOnceWith(SESSION, active.id)
-    expect(screen.getByText(zh['output.gap'])).toBeTruthy()
-    expect(screen.getByText(zh['output.error'].replace('{error}', 'stream closed'))).toBeTruthy()
+    expect(screen.getByText(en['output.gap'])).toBeTruthy()
+    expect(screen.getByText(en['output.error'].replace('{error}', 'stream closed'))).toBeTruthy()
     expect(view.container.querySelector('[data-terminal]')).not.toBeNull()
     expect(view.container.textContent).toContain('hello world')
 

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "api-workspace-controller"
+    "title": "api-workspace-controller",
+    "description": "Give clients workspace operations and state that survives a reconnection."
   }
 }

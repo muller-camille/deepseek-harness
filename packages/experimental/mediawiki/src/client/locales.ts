@@ -42,42 +42,6 @@ export type MediaWikiKey = keyof typeof en
 
 type Dictionary = Readonly<Record<MediaWikiKey, string>>
 
-/** Simplified Chinese MediaWiki settings strings. */
-export const zh: Dictionary = {
-  'summary.none': '没有 Wiki',
-  'summary.one': '1 个 Wiki',
-  'summary.other': '{count} 个 Wiki',
-  'settings.unavailable': '此插件关闭时无法设置 Wiki。',
-  'settings.readOnly': '此部署以只读方式保存设置。',
-  'settings.saveFailed': '此部署未接受这些值，已保留以便修改。',
-  'settings.save': '保存',
-  'settings.saving': '保存中…',
-  'settings.wikis': 'Wiki',
-  'settings.wikis.hint': '工具可以搜索和阅读这里列出的每个 Wiki；模型按 ID 选择其中之一。',
-  'settings.empty': '还没有 Wiki。添加一个后即可提供 Wiki 工具。',
-  'settings.add': '添加 Wiki',
-  'settings.remove': '移除',
-  'settings.unnamed': 'Wiki {number}',
-  'settings.id': 'ID',
-  'settings.id.hint': '以字母开头，只能包含字母、数字、_ 和 -。每个 Wiki 的 ID 不能重复。',
-  'settings.id.placeholder': 'enwiki',
-  'settings.description': '说明',
-  'settings.description.hint': '可选。说明 Wiki 涵盖的内容，帮助模型选对 Wiki。',
-  'settings.apiUrl': 'API 地址',
-  'settings.apiUrl.hint': 'Wiki 的 api.php 的 http(s) 地址，不含查询参数或用户名。',
-  'settings.apiUrl.placeholder': 'http://wiki.intranet/w/api.php',
-  'settings.timeoutMs': '请求超时（毫秒）',
-  'settings.timeoutMs.hint': '每次请求 Wiki 的时间上限，取值 1000 到 120000。',
-  'settings.maxContentChars': '文章上限（字符）',
-  'settings.maxContentChars.hint': '一次阅读文章最多返回的字符数。',
-  'settings.searchLimit': '搜索结果数',
-  'settings.searchLimit.hint': '一次搜索默认且最多返回的结果数，取值 1 到 50。',
-  'settings.invalid': '请输入此字段接受的值。',
-  'settings.repeated': '另一个 wiki 已在使用此 ID。',
-  'settings.overridden': '已修改',
-  'settings.reset': '重置',
-}
-
 /** Japanese MediaWiki settings strings. */
 export const ja: Dictionary = {
   'summary.none': 'Wiki なし',

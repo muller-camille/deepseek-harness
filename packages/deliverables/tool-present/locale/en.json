@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-present"
+    "title": "tool-present",
+    "description": "Let the AI mark workspace files as this turn's deliverables."
   }
 }

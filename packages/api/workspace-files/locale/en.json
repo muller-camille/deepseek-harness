@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "api-workspace-files"
+    "title": "api-workspace-files",
+    "description": "Read workspace files, list directories, and update file information."
   }
 }

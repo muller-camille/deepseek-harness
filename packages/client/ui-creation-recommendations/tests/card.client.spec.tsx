@@ -9,19 +9,19 @@ import { FoldedText } from '@deepseek-ai/dsh-client-ui-action-cards/src/client/C
 import type { ActionCardFields, ActionCardResult } from '@deepseek-ai/dsh-action-cards/types'
 import { PageCardBody, type PageCardProps } from '../src/client/Card.tsx'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 const cardId = brandString<ActionCardId>('creation-1')
 const ACTION = 'create_personalized_page'
 type Act = (verb: string, payload?: ActionCardFields) => Promise<ActionCardResult | undefined>
 
-function props(decision?: { phase: string; data?: ActionCardFields }, chinese = true, details: ActionCardFields = { slot: 'sidebar-right' }): PageCardProps & { act: ReturnType<typeof vi.fn<Act>> } {
+function props(decision?: { phase: string; data?: ActionCardFields }, details: ActionCardFields = { slot: 'sidebar-right' }): PageCardProps & { act: ReturnType<typeof vi.fn<Act>> } {
   const proposal = { cardId, turn: 1, action: ACTION, title: 'Counter', brief: 'Keep my task count visible.', details }
   return { proposal, decision: decision === undefined ? undefined : { cardId, action: ACTION, ...decision },
     sessionId: brandString<SessionId>('session-1'), summary: <><strong>{proposal.title}</strong><p>{proposal.brief}</p></>,
     fallback: <p>frame fallback</p>, Folded: FoldedText, act: vi.fn<Act>(async () => ({ status: 'accepted' })), infoDismissed: createSnapshotStore(true),
-    t: makeTranslate(chinese ? zh : en) }
+    t: makeTranslate(en) }
 }
 
 it('starts with the recommended location, lets the user change it, and starts only on Create', async () => {
@@ -47,7 +47,7 @@ it('requires a written location, preserves its draft, and passes only the chosen
   const { rerender } = render(<PageCardBody {...value} />)
   fireEvent.click(screen.getByRole('button', { name: '添加到: 右侧栏' }))
   fireEvent.click(screen.getByRole('menuitem', { name: /自行撰写/ }))
-  const input = screen.getByRole('textbox', { name: zh.customLabel })
+  const input = screen.getByRole('textbox', { name: en.customLabel })
   expect(screen.getByRole('button', { name: '创建' }).hasAttribute('disabled')).toBe(true)
   fireEvent.change(input, { target: { value: '  左侧入口打开全屏日历  ' } })
   expect(value.act).not.toHaveBeenCalled()
@@ -65,12 +65,12 @@ it('requires a written location, preserves its draft, and passes only the chosen
 })
 
 it('shows the recorded placement once settled, not the location picked before the decision', () => {
-  const value = props(undefined, false)
+  const value = props()
   const { rerender } = render(<PageCardBody {...value} />)
   fireEvent.click(screen.getByRole('button', { name: 'Add to: Right sidebar' }))
   fireEvent.click(screen.getByRole('menuitem', { name: /Write your own/ }))
   fireEvent.change(screen.getByRole('textbox', { name: en.customLabel }), { target: { value: 'Next to the composer' } })
-  rerender(<PageCardBody {...props({ phase: 'dismissed', data: { slot: 'sidebar-right' } }, false)} />)
+  rerender(<PageCardBody {...props({ phase: 'dismissed', data: { slot: 'sidebar-right' } })} />)
   expect(screen.getByText('Add to · Right sidebar')).toBeTruthy()
   expect(screen.queryByText(/Next to the composer/)).toBeNull()
 })
@@ -89,15 +89,15 @@ it('opens the cost notice until dismissed, remembers dismissal, and allows reope
   const value = props()
   value.infoDismissed.set(false)
   const first = render(<PageCardBody {...value} />)
-  expect(screen.getByRole('note').textContent).toContain(zh.creationCost)
-  fireEvent.click(screen.getByRole('button', { name: zh.creationInfo }))
+  expect(screen.getByRole('note').textContent).toContain(en.creationCost)
+  fireEvent.click(screen.getByRole('button', { name: en.creationInfo }))
   expect(value.infoDismissed.getSnapshot()).toBe(true)
   expect(screen.queryByRole('note')).toBeNull()
   first.unmount()
   render(<PageCardBody {...value} />)
   expect(screen.queryByRole('note')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: zh.creationInfo }))
-  expect(screen.getByRole('note').textContent).toContain(zh.creationBackground)
+  fireEvent.click(screen.getByRole('button', { name: en.creationInfo }))
+  expect(screen.getByRole('note').textContent).toContain(en.creationBackground)
   expect(value.act).not.toHaveBeenCalled()
 })
 
@@ -114,8 +114,8 @@ it('disables pending decisions, labels only a pending Create as starting, and su
   expect(screen.getByRole('button', { name: '暂不需要' }).hasAttribute('disabled')).toBe(true)
   expect(screen.getByRole('button', { name: '创建' }).hasAttribute('disabled')).toBe(true)
   expect(screen.queryByRole('button', { name: '开始创建…' })).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: zh.creationInfo }))
-  expect(screen.getByRole('note').textContent).toContain(zh.creationCost)
+  fireEvent.click(screen.getByRole('button', { name: en.creationInfo }))
+  expect(screen.getByRole('note').textContent).toContain(en.creationCost)
   expect(value.act).toHaveBeenCalledWith('dismiss', { slot: 'sidebar-right' })
   await act(async () => { dismissal.resolve({ status: 'settled', decision: { cardId, action: ACTION, phase: 'dismissed' } }) })
   fireEvent.click(screen.getByRole('button', { name: '创建' }))
@@ -126,15 +126,15 @@ it('disables pending decisions, labels only a pending Create as starting, and su
 })
 
 it.each(['installing', 'dismissed'] as const)('restores %s without repeat actions', (phase) => {
-  render(<PageCardBody {...props({ phase, data: { slot: 'sidebar-left' } }, false, { slot: 'sidebar-left' })} />)
+  render(<PageCardBody {...props({ phase, data: { slot: 'sidebar-left' } }, { slot: 'sidebar-left' })} />)
   expect(screen.getByRole('status').textContent).toBe(en[phase])
   expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: en.creationInfo })])
   expect(screen.getByText('Add to · Global page')).toBeTruthy()
 })
 
-it.each([true, false])('explains cost and background creation without starting work (Chinese: %s)', (chinese) => {
-  const value = props(undefined, chinese)
-  const copy = chinese ? zh : en
+it('explains cost and background creation without starting work', () => {
+  const value = props()
+  const copy = en
   render(<PageCardBody {...value} />)
   const button = screen.getByRole('button', { name: copy.creationInfo })
   expect(screen.queryByRole('note')).toBeNull()
@@ -157,11 +157,11 @@ it('offers cancellation beside the location during generation, then waits for cl
   const pending = Promise.withResolvers<ActionCardResult | undefined>()
   value.act.mockImplementation(() => pending.promise)
   const { rerender } = render(<PageCardBody {...value} />)
-  expect(screen.queryByText(zh.sourceRetained)).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: zh.creationInfo }))
-  expect(screen.getByText(zh.sourceRetained)).toBeTruthy()
+  expect(screen.queryByText(en.sourceRetained)).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: en.creationInfo }))
+  expect(screen.getByText(en.sourceRetained)).toBeTruthy()
   const cancel = screen.getByRole('button', { name: '取消创建' })
-  expect(cancel.parentElement).toBe(screen.getByText(`${zh.location} · ${zh.page}`).parentElement)
+  expect(cancel.parentElement).toBe(screen.getByText(`${en.location} · ${en.page}`).parentElement)
   fireEvent.click(cancel)
   expect(value.act).toHaveBeenCalledWith('cancel', undefined)
   expect(screen.getByRole('button', { name: '正在取消…' }).hasAttribute('disabled')).toBe(true)
@@ -170,7 +170,7 @@ it('offers cancellation beside the location during generation, then waits for cl
   rerender(<PageCardBody {...props({ phase: 'cancelled', data: { slot: 'page' } })} />)
   expect(screen.getByRole('button', { name: '重新创建' })).toBeTruthy()
   rerender(<PageCardBody {...props({ phase: 'installing', data: { slot: 'page' } })} />)
-  expect(screen.getByRole('status').textContent).toBe(zh.installing)
+  expect(screen.getByRole('status').textContent).toBe(en.installing)
   expect(screen.queryByRole('button', { name: '取消创建' })).toBeNull()
 })
 
@@ -185,16 +185,16 @@ it('offers only Undo, beside the location, on installed and earlier kept plugins
   const value = props({ phase: 'installed', data: { slot: 'page', application: 'applied' } })
   const { rerender } = render(<PageCardBody {...value} />)
   expect(screen.getAllByRole('status')).toHaveLength(1)
-  const undo = screen.getByRole('button', { name: zh.undo })
-  expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: zh.creationInfo }), undo])
-  expect(undo.parentElement).toBe(screen.getByText(`${zh.location} · ${zh.page}`).parentElement)
+  const undo = screen.getByRole('button', { name: en.undo })
+  expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: en.creationInfo }), undo])
+  expect(undo.parentElement).toBe(screen.getByText(`${en.location} · ${en.page}`).parentElement)
   fireEvent.click(undo)
   await waitFor(() => { expect(value.act).toHaveBeenCalledWith('undo', undefined) })
   const kept = props({ phase: 'kept', data: { slot: 'page', application: 'restart-required' } })
   rerender(<PageCardBody {...kept} />)
-  expect(screen.getByText(zh['restart-required'])).toBeTruthy()
-  expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: zh.creationInfo }), screen.getByRole('button', { name: zh.undo })])
-  fireEvent.click(screen.getByRole('button', { name: zh.undo }))
+  expect(screen.getByText(en['restart-required'])).toBeTruthy()
+  expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: en.creationInfo }), screen.getByRole('button', { name: en.undo })])
+  fireEvent.click(screen.getByRole('button', { name: en.undo }))
   await waitFor(() => { expect(kept.act).toHaveBeenCalledWith('undo', undefined) })
 })
 
@@ -203,30 +203,30 @@ it('offers only Restore on a removed card, labels it while pending and explains 
   const pending = Promise.withResolvers<ActionCardResult | undefined>()
   value.act.mockImplementation(() => pending.promise)
   render(<PageCardBody {...value} />)
-  expect(screen.getByRole('status').textContent).toBe(zh.removed)
-  const restore = screen.getByRole('button', { name: zh.restore })
-  expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: zh.creationInfo }), restore])
-  expect(restore.parentElement).toBe(screen.getByText(`${zh.location} · ${zh.page}`).parentElement)
+  expect(screen.getByRole('status').textContent).toBe(en.removed)
+  const restore = screen.getByRole('button', { name: en.restore })
+  expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: en.creationInfo }), restore])
+  expect(restore.parentElement).toBe(screen.getByText(`${en.location} · ${en.page}`).parentElement)
   fireEvent.click(restore)
   expect(value.act).toHaveBeenCalledExactlyOnceWith('restore', undefined)
-  expect(screen.getByRole('button', { name: zh.restoring }).hasAttribute('disabled')).toBe(true)
+  expect(screen.getByRole('button', { name: en.restoring }).hasAttribute('disabled')).toBe(true)
   await act(async () => { pending.resolve({ status: 'refused', reason: 'source-missing' }) })
-  expect(screen.getByRole('alert').textContent).toBe(zh['source-missing'])
-  expect(screen.getByRole('button', { name: zh.restore }).hasAttribute('disabled')).toBe(false)
+  expect(screen.getByRole('alert').textContent).toBe(en['source-missing'])
+  expect(screen.getByRole('button', { name: en.restore }).hasAttribute('disabled')).toBe(false)
 })
 
 it.each([
-  ['installed', 'failed', zh.applicationFailed],
-  ['kept', 'cancelled', zh.applicationCancelled],
-  ['removed', 'overridden', zh.overridden],
+  ['installed', 'failed', en.applicationFailed],
+  ['kept', 'cancelled', en.applicationCancelled],
+  ['removed', 'overridden', en.overridden],
 ] as const)('describes a %s receipt whose change ended %s with application copy, not phase copy', (phase, application, text) => {
   render(<PageCardBody {...props({ phase, data: { slot: 'page', application } })} />)
-  expect(screen.getAllByRole('status').map(status => status.textContent)).toEqual([zh[phase], text])
+  expect(screen.getAllByRole('status').map(status => status.textContent)).toEqual([en[phase], text])
 })
 
 it('leaves a failed creation to its phase line when the change also failed to apply', () => {
   render(<PageCardBody {...props({ phase: 'failed', data: { slot: 'page', application: 'failed' } })} />)
-  expect(screen.getAllByRole('status').map(status => status.textContent)).toEqual([zh.failed])
+  expect(screen.getAllByRole('status').map(status => status.textContent)).toEqual([en.failed])
 })
 
 it('keeps uncertain actions recoverable on refusal and connection loss', async () => {
@@ -236,7 +236,7 @@ it('keeps uncertain actions recoverable on refusal and connection loss', async (
     .mockResolvedValueOnce({ status: 'unconfirmed', reason: 'later-reason' })
     .mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('disconnected'))
   render(<PageCardBody {...value} />)
-  for (const text of [zh.unavailable, zh['read-only'], zh.unavailable, zh.transport, zh.transport]) {
+  for (const text of [en.unavailable, en['read-only'], en.unavailable, en.transport, en.transport]) {
     fireEvent.click(screen.getByRole('button', { name: '创建' }))
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe(text) })
   }
@@ -246,22 +246,22 @@ it('shows supplied initial content as folded data below the plan and omits it ot
   const view = render(<PageCardBody {...props()} />)
   expect(screen.queryByText('预填内容')).toBeNull()
   const items = '1. 导出成功\n2. 断网提示清楚'
-  view.rerender(<PageCardBody {...props(undefined, true, { slot: 'sidebar-right', initialContent: items })} />)
+  view.rerender(<PageCardBody {...props(undefined, { slot: 'sidebar-right', initialContent: items })} />)
   expect(screen.getByText('预填内容')).toBeTruthy()
   expect(screen.getByText(/导出成功/).textContent).toBe(items)
   expect(screen.queryByRole('button', { name: '展开内容' })).toBeNull()
-  view.rerender(<PageCardBody {...props(undefined, true, { slot: 'sidebar-right', initialContent: '条'.repeat(131) })} />)
+  view.rerender(<PageCardBody {...props(undefined, { slot: 'sidebar-right', initialContent: '条'.repeat(131) })} />)
   fireEvent.click(screen.getByRole('button', { name: '展开内容' }))
   expect(screen.getByRole('button', { name: '收起内容' }).getAttribute('aria-expanded')).toBe('true')
 })
 
 it('shows only the frame fallback for invalid fields and ignores unknown phases and invalid data', () => {
-  const invalid = render(<PageCardBody {...props(undefined, true, { slot: 'elsewhere' })} />)
+  const invalid = render(<PageCardBody {...props(undefined, { slot: 'elsewhere' })} />)
   expect(screen.getByText('frame fallback')).toBeTruthy()
   expect(screen.queryByText('Counter')).toBeNull()
   expect(screen.queryByRole('button')).toBeNull()
   invalid.unmount()
-  render(<PageCardBody {...props({ phase: 'archived', data: { slot: 'elsewhere' } }, false)} />)
+  render(<PageCardBody {...props({ phase: 'archived', data: { slot: 'elsewhere' } })} />)
   expect(screen.queryByRole('status')).toBeNull()
   expect(screen.getByText('Add to · Right sidebar')).toBeTruthy()
 })

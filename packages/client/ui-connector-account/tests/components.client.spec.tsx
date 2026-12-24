@@ -10,7 +10,7 @@ import {
   ConnectorAccountActivationEntry, ConnectorAccountBadgeEntry, ConnectorAccountFactory, ConnectorAccountSectionEntry,
   ConnectorAccountToastEntry,
 } from '../src/client/components.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { ConnectorAccountFace, ConnectorAccountsState } from '../src/client/types.ts'
 import type { ConnectorAccountDisplay, ConnectorAccountEntry, ConnectorOperationId } from '../src/types.ts'
 
@@ -20,7 +20,7 @@ const KEY = '@acme/fixture'
 const OP = 'op-1' as ConnectorOperationId
 const STARTED: RemoteResult<ConnectorOperationId> = { ok: true, value: OP }
 const REFUSED: RemoteResult<never> = { ok: false, error: new RemoteError('gateway/internal', 'offline', {}) }
-const t = makeTranslate(zh)
+const t = makeTranslate(en)
 const resolveText = (text: LocalizedText): string => typeof text === 'string' ? text : text.zh ?? text.en
 const button = (name: string) => screen.getByRole('button', { name })
 const disabled = (): boolean[] => screen.getAllByRole('button').map(element => (element as HTMLButtonElement).disabled)
@@ -93,7 +93,7 @@ it('asks before a button that changes the account outside DSH and starts it only
   fireEvent.click(button('退出登录'))
   expect(screen.getByRole('dialog', { name: '退出演示？' })).toBeTruthy()
   expect(screen.getByText('终端也会退出。')).toBeTruthy()
-  fireEvent.click(button(zh['action.cancel']))
+  fireEvent.click(button(en['action.cancel']))
   expect(screen.queryByRole('dialog')).toBeNull()
   fireEvent.click(button('退出登录'))
   await click('确认退出')
@@ -203,7 +203,7 @@ it('prompts to connect only while disconnected, waits while checking or connecti
   rerender(at('disconnected'))
   expect(screen.getByRole('dialog', { name: '连接演示' })).toBeTruthy()
   expect(screen.getByText('插件已开启。')).toBeTruthy()
-  fireEvent.click(button(zh['activation.later']))
+  fireEvent.click(button(en['activation.later']))
   expect(onDismiss).toHaveBeenCalledOnce()
   rerender(at('connected'))
   rerender(at('unavailable'))
@@ -243,7 +243,7 @@ it('shows the latest notice with the registrant text or the shared failure copy'
   rerender(toast({ seq: 1, kind: 'succeeded', text: { en: 'Connected', zh: '演示已连接' } }))
   expect(screen.getByText('演示已连接')).toBeTruthy()
   rerender(toast({ seq: 2, kind: 'action-failed' }))
-  expect(screen.getByText(zh['notice.action-failed'])).toBeTruthy()
+  expect(screen.getByText(en['notice.action-failed'])).toBeTruthy()
 })
 
 it('shows an account by key as its section or only its status line, and nothing before the Host lists it', () => {

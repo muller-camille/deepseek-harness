@@ -15,7 +15,7 @@ import {
   CatalogTree, deriveCatalogs, levelPreparer, subagentActivities,
 } from '../src/client/SubagentCatalog.tsx'
 import { SubagentReadOnlyComposer } from '../src/client/SubagentReadOnlyComposer.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 /** The renderer's portal into this test document, as a mounted Slot receives it. */
 const Portal = createDocumentPortal(document)
@@ -31,7 +31,7 @@ afterEach(() => {
 const PARENT = 'parent' as SessionId
 const CHILD = 'child' as SessionId
 const GRANDCHILD = 'grandchild' as SessionId
-const t: SubagentHeaderLineageProps['t'] = makeTranslate(zh)
+const t: SubagentHeaderLineageProps['t'] = makeTranslate(en)
 
 type HeaderCatalogProps = SubagentHeaderLineageProps & { dismissOverlay?: () => void }
 
@@ -699,8 +699,8 @@ describe('SubagentHeaderLineage', () => {
       projectionsBySession: { [PARENT]: { state, error: null, values: {} } },
     })} />)
     hoverCatalog(screen.getByRole('button', { name: '切换子智能体：worker' }))
-    expect(screen.getByText(state === 'idle' ? zh['load.idle'] : zh['loading.label'])).toBeTruthy()
-    expect(screen.queryByText(state === 'idle' ? zh['loading.label'] : zh['load.idle'])).toBeNull()
+    expect(screen.getByText(state === 'idle' ? en['load.idle'] : en['loading.label'])).toBeTruthy()
+    expect(screen.queryByText(state === 'idle' ? en['loading.label'] : en['load.idle'])).toBeNull()
     expect(input.prepareCatalog).not.toHaveBeenCalled()
   })
 

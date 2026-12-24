@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-goal"
+    "title": "tool-goal",
+    "description": "Let the AI set, view, and update the current Session's goal."
   }
 }

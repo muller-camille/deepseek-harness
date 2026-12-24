@@ -500,7 +500,7 @@ describe('IM bundle command routing', () => {
       reached.push('strategy')
       return next()
     })
-    await ctx.plugin(SessionCommands, CommandsConfig({ allow: 'all', admins: [], passthrough: ['compact'], resettable: ['dispatcher'], locale: 'zh' }))
+    await ctx.plugin(SessionCommands, CommandsConfig({ allow: 'all', admins: [], passthrough: ['compact'], resettable: ['dispatcher'], locale: 'en' }))
     const event = {
       message: {
         key: ImMessageKey('fake:bot', 'm-help'),

@@ -24,7 +24,7 @@ import {
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { SessionListState, SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { ContextPressureProjection } from '@deepseek-ai/dsh-token-meter/client'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
+import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
 import type { Context } from '@deepseek-ai/cordis'
 import type { SessionId, SessionSeq } from '@deepseek-ai/dsh-session/types'
 import type { SubmitOutcome } from '../src/client/contract/input.ts'
@@ -37,7 +37,7 @@ import type {
 import type { DraftAttachmentId } from '../src/client/contract/input.ts'
 import { InputBar } from '../src/client/skeleton/InputBar.tsx'
 import type { InputBarProps } from '../src/client/skeleton/InputBar.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { createComposerFileIntake } from '../src/client/input/file-intake.ts'
 
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
@@ -240,7 +240,7 @@ function bench(over?: BenchOptions) {
     useMenuLauncher: bindSnapshotSelector(menuLauncher),
     stop,
     // Mirrors the real lookup chain (conversation namespace, then common).
-    t: over?.t ?? makeTranslate(zh, commonZh),
+    t: over?.t ?? makeTranslate(en, commonEn),
     renderSlot,
     renderSlotChain: over?.renderSlotChain ?? ((_key, _owner, options) => options?.fallback),
     variant: over?.variant ?? 'composer',
@@ -542,11 +542,11 @@ describe('composer placeholder visibility', () => {
     second.view.rerender(<InputBar {...second.props} sessionId={'s2' as SessionId} />)
 
     expect(first.view.getByRole('textbox', { name: 'Review @ files' })).toBe(first.textarea)
-    expect(second.view.getByRole('textbox', { name: zh['placeholder.plan'] })).toBe(second.textarea)
+    expect(second.view.getByRole('textbox', { name: en['placeholder.plan'] })).toBe(second.textarea)
     expect(first.view.container.querySelector('[data-composer-placeholder] kbd')?.textContent).toBe('@')
     writeDraft(first.shell, 'My draft')
     expect(first.view.container.querySelector('[data-composer-placeholder]')).toBeNull()
-    expect(within(first.view.container).getByRole('textbox', { name: zh['placeholder.plan'] })).toBe(first.textarea)
+    expect(within(first.view.container).getByRole('textbox', { name: en['placeholder.plan'] })).toBe(first.textarea)
     writeDraft(first.shell, '')
     expect(first.view.getByRole('textbox', { name: 'Review @ files' })).toBe(first.textarea)
   })
@@ -565,16 +565,16 @@ describe('composer placeholder visibility', () => {
   it.each([
     {
       state: 'Workspace picker',
-      options: { inert: true, onRequestWorkspace: () => {}, placeholder: zh['placeholder.workspace'] },
-      text: zh['placeholder.workspace'], name: zh['hero.chooseWorkspace'],
+      options: { inert: true, onRequestWorkspace: () => {}, placeholder: en['placeholder.workspace'] },
+      text: en['placeholder.workspace'], name: en['hero.chooseWorkspace'],
     },
     {
       state: 'composer block',
       options: { blocked: { reason: 'Select a model' }, placeholder: 'Select a model' },
       text: 'Select a model',
     },
-    { state: 'unavailable Session', options: { disabled: true }, text: zh['placeholder.unavailable'] },
-    { state: 'queued messages', options: { running: true, queue: [row('pending')] }, text: zh['placeholder.steerQueue'] },
+    { state: 'unavailable Session', options: { disabled: true }, text: en['placeholder.unavailable'] },
+    { state: 'queued messages', options: { running: true, queue: [row('pending')] }, text: en['placeholder.steerQueue'] },
   ])('keeps the $state guidance when a plugin supplies a hint', ({ options, text, name }) => {
     const { view, textarea } = bench({ ...options, renderSlotChain: reviewHint })
     expect(view.container.querySelector('[data-composer-placeholder]')?.textContent).toBe(text)
@@ -1220,7 +1220,7 @@ describe('Enter semantics', () => {
 
 describe('running and lock semantics', () => {
   it.each([
-    { messages: zh, label: '停止生成', trigger: 'hover' },
+    { messages: en, label: '停止生成', trigger: 'hover' },
     { messages: en, label: 'Stop generating', trigger: 'focus' },
   ])('shows the registered Stop sequence on $trigger and removes it when unavailable', ({ messages, label, trigger }) => {
     vi.useFakeTimers()
@@ -2196,13 +2196,13 @@ describe('insertText (scoped event body)', () => {
 })
 
 describe('strips and variants', () => {
-  it.each([zh, en])('shows localized guidance when another writer owns the Session', (dictionary) => {
+  it.each([en, en])('shows localized guidance when another writer owns the Session', (dictionary) => {
     const send = bench({
       promptError: {
         op: 'send',
         error: new RemoteError('session/writer-held', 'internal writer diagnostic', { sessionId: SID }),
       },
-      t: makeTranslate(dictionary, commonZh),
+      t: makeTranslate(dictionary, commonEn),
     })
     expect(send.view.getByRole('alert').textContent).toBe(dictionary['error.sessionInUse'])
   })

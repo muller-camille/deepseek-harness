@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-call-timeout-policy"
+    "title": "tool-call-timeout-policy",
+    "description": "Send a cancellation signal at each tool's time limit and return a timeout result."
   }
 }

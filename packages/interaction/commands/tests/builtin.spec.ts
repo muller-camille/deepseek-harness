@@ -18,7 +18,7 @@ describe('builtin command resolution', () => {
       name: `renamed-${name}`, definitionId: brandString<CommandDefinitionId>(id), description: 'Renamed command',
     }
     expect(builtinCommandName(descriptor)).toBe(name)
-    for (const token of [builtinCommandTokens.en[name], builtinCommandTokens.zh[name], descriptor.name]) {
+    for (const token of [builtinCommandTokens.en[name], descriptor.name]) {
       expect(resolveCommand(token, [descriptor])).toBe(descriptor)
     }
   })

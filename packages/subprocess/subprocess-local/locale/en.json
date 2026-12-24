@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "subprocess-local"
+    "title": "subprocess-local",
+    "description": "Let other plugins start and manage local processes."
   }
 }

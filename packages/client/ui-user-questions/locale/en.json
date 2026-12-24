@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-user-questions"
+    "title": "ui-user-questions",
+    "description": "Show the AI's questions and plan review requests in a Session and collect the user's answers."
   }
 }

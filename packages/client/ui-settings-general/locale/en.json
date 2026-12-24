@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-settings-general"
+    "title": "ui-settings-general",
+    "description": "Provide general settings, settings window copy, and first-use hints."
   }
 }

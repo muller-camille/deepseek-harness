@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "skill-filesystem"
+    "title": "skill-filesystem",
+    "description": "Discover and read skills from local directories."
   }
 }

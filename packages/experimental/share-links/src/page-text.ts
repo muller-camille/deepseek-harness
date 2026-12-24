@@ -37,21 +37,6 @@ const en: PageText = {
 
 const TEXT: ReadonlyMap<string, PageText> = new Map(Object.entries({
   en,
-  zh: {
-    lang: 'zh',
-    sharedConversation: '共享的对话 · 只读',
-    sharedFolder: '共享的文件夹 · 只读',
-    sharedFile: '共享的文件 · 只读',
-    liveUpdates: '对话继续时，此页面会自动更新。',
-    revoked: '此链接已停止共享。',
-    notShared: '此链接未共享。',
-    unavailable: '暂时无法读取此对话，请稍后重试。',
-    emptyFolder: '此文件夹为空。',
-    moreEntries: '还有 {count} 个条目未显示。',
-    name: '名称',
-    size: '大小',
-    parentFolder: '上级文件夹',
-  },
   ja: {
     lang: 'ja',
     sharedConversation: '共有された会話 · 読み取り専用',

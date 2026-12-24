@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-trajectory"
+    "title": "ui-trajectory",
+    "description": "View run records such as messages, tool calls, durations, and tokens by turn."
   }
 }

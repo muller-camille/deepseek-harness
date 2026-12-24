@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "hmr"
+    "title": "hmr",
+    "description": "Reload plugin code and configuration while the application runs."
   }
 }

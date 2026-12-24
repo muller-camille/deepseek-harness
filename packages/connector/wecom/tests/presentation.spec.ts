@@ -4,7 +4,7 @@ import type { ConnectorAccountDisplay, ConnectorOperationId } from '@deepseek-ai
 import { rm } from 'node:fs/promises'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import * as Wecom from '../src/index.ts'
-import { en, zh, type WecomTextKey } from '../src/locales.ts'
+import { en, type WecomTextKey } from '../src/locales.ts'
 import type { WecomState } from '../src/types.ts'
 import { createHost, type WecomHost, type WecomPage } from './harness.ts'
 
@@ -14,7 +14,7 @@ const CHECK = { kind: 'start', operation: 'check' } as const
 const CONNECT = { kind: 'start', operation: 'connect' } as const
 
 /** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: WecomTextKey): Partial<Record<string, string>> => ({ zh: zh[key], en: en[key] })
+const say = (key: WecomTextKey): Partial<Record<string, string>> => ({ zh: en[key], en: en[key] })
 const zhOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.zh : text
 const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => zhOf(button.label))
 
@@ -56,7 +56,7 @@ it('offers the next step for each state', () => {
   })
   expect(shown.detail).toMatchObject(say('detail.authorizing'))
   expect(shown.buttons.map(button => button.command)).toEqual([{ kind: 'open' }, { kind: 'cancel' }])
-  expect(labels(shown)).toEqual([zh['action.open'], zh['action.cancel']])
+  expect(labels(shown)).toEqual([en['action.open'], en['action.cancel']])
 
   shown = presentAccount({ account: unauthorized, operation: { id: OP, kind: 'connect', phase: 'checking', cancellable: false } })
   expect(shown).toMatchObject({ status: say('step.connecting'), buttons: [] })
@@ -83,7 +83,7 @@ it('offers the next step for each state', () => {
 it('reports a failed connection with its diagnostic items, and no failure for a cancelled one', () => {
   let shown = presentAccount({ account: unauthorized, result: { id: OP, kind: 'connect', outcome: 'failed', failure: { command: 'auth-init', exitCode: 2 } } })
   expect(shown.failure).toMatchObject({ text: say('failed'), details: ['auth-init', 'exit 2'] })
-  expect(labels(shown)).toEqual([zh['action.connect']])
+  expect(labels(shown)).toEqual([en['action.connect']])
   shown = presentAccount({ account: unauthorized, result: { id: OP, kind: 'connect', outcome: 'failed' } })
   expect(shown.failure).toMatchObject({ text: say('failed') })
   expect(shown.failure).not.toHaveProperty('details')

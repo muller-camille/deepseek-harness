@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-sidebar-right"
+    "title": "ui-sidebar-right",
+    "description": "Manage the right panel's expansion state, content, and navigation."
   }
 }

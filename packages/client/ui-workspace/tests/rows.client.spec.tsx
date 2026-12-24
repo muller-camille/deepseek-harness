@@ -9,13 +9,12 @@ import { allowAllAccess, makeTranslate } from '@deepseek-ai/dsh-client-test-runt
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
 import { HoverCardGroup, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import type { RowDragProps } from '../src/client/rows/Rows.tsx'
 import {
   ProjectRowItem as ProjectRowItemComponent, SearchResultItem, SessionNodeItem as SessionNodeItemComponent,
 } from '../src/client/rows/Rows.tsx'
 import type { GroupNode, SearchResultNode, SessionNode } from '../src/client/tree.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import rowCss from '../src/client/rows/Rows.module.css'
 import { renderMenuButton } from './menu-button.tsx'
 
@@ -23,7 +22,7 @@ afterEach(cleanup)
 beforeEach(() => { vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(any-hover: hover)' })) })
 afterEach(() => { vi.unstubAllGlobals() })
 
-const t = makeTranslate(zh, commonZh) as never
+const t = makeTranslate(en, commonEn) as never
 const tEn = makeTranslate(en, commonEn) as never
 
 const sid = (id: string) => id as SessionId
@@ -319,13 +318,13 @@ describe('workspace browser rows', () => {
     const view = render(<SearchResultItem result={result} currentId={undefined}
       onOpen={vi.fn()} onUnarchive={vi.fn()} useSessionAccess={denied} t={t} />)
     expect(denied).toHaveBeenCalledWith(result.id, 'workspace/unarchiveSession')
-    expect(view.queryByRole('button', { name: zh['menu.unarchiveSession'] })).toBeNull()
+    expect(view.queryByRole('button', { name: en['menu.unarchiveSession'] })).toBeNull()
     cleanup()
     // The allowed answer renders the same verb.
     const allowed = vi.fn(() => true)
     const restored = render(<SearchResultItem result={result} currentId={undefined}
       onOpen={vi.fn()} onUnarchive={vi.fn()} useSessionAccess={allowed} t={t} />)
-    expect(restored.getByRole('button', { name: zh['menu.unarchiveSession'] })).toBeTruthy()
+    expect(restored.getByRole('button', { name: en['menu.unarchiveSession'] })).toBeTruthy()
   })
 
   it.each([

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-sidebar"
+    "title": "ui-sidebar",
+    "description": "Show the Session list with search, grouping, and status hints."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-workspace"
+    "title": "ui-workspace",
+    "description": "Choose the workspace in the sidebar and on the new Session page."
   }
 }
