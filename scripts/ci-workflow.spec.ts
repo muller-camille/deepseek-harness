@@ -12,14 +12,11 @@ const workflowNames = readdirSync(workflowDirectory).filter(name => /\.ya?ml$/u.
 describe('fork CI workflows', () => {
   it('keeps exactly the Linux workflows this fork runs', () => {
     expect(workflowNames).toEqual([
-      'build-exe-for-ssh-helper.yml',
       'ci-python.yml',
       'ci.yml',
       'expected-filenames.yml',
       'node-addon-system.yml',
       'portable-linux-release.yml',
-      'release-vendor.yml',
-      'release.yml',
       'sandbox.yml',
     ])
   })

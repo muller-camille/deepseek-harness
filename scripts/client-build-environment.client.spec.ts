@@ -30,7 +30,6 @@ const dshBuildWorkflows = [
   'ci.yml',
   'ci-python.yml',
   'portable-linux-release.yml',
-  'release.yml',
   'sandbox.yml',
 ]
 
