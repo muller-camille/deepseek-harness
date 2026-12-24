@@ -181,7 +181,9 @@ describe('forgePanel lenses over local changes', () => {
       'tracked.txt old="staged\\n" new="working\\n"',
       'tracked.txt old="initial\\n" new="staged\\n"',
     ])
-  })
+    // Five lens rounds and a commit each run several Git processes; an instrumented coverage shard sharing its
+    // runner with other subprocess-heavy files takes them past the default test timeout.
+  }, 240_000)
 
   it('reads a renamed file\'s old side at its previous path and a deleted file\'s new side as missing', async () => {
     const repo = await project()
