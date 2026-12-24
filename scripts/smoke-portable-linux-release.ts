@@ -188,7 +188,7 @@ export async function smokePortableLinuxRelease(argv: string[]): Promise<void> {
     // bubblewrap mounts the host root read-only outside the workspace.
     expectIncludes('bash tool result', log, "cannot touch '/etc/dsh-sandbox-probe': Read-only file system")
     if (await read('web-status.txt') !== '200') throw new Error(`smoke-portable-linux-release: Web UI returned HTTP ${await read('web-status.txt')}`)
-    expectIncludes('Web UI page', await read('web.html'), '<title>DeepSeek Harness</title>')
+    expectIncludes('Web UI page', await read('web.html'), '<title>Harness</title>')
     if (localOnly) {
       if (canary.hits() !== 0) throw new Error(`smoke-portable-linux-release: the DeepSeek canary received ${canary.hits()} request(s)`)
       console.log('smoke-portable-linux-release: the DeepSeek canary received no request')
