@@ -7,7 +7,7 @@ export const en = {
   title: 'Remote connection',
   qrTitle: 'QR code login',
   addressTitle: 'Access address',
-  addressDescription: 'Use the methods below to sign in to DeepSeek Harness on another device.',
+  addressDescription: 'Use the methods below to sign in to Harness on another device.',
   copyLink: 'Copy link',
   linkWarningTitle: 'Keep this login link private',
   linkWarning: 'This link contains sign-in credentials; anyone who can reach this address can use it to sign in. Send it only to your own devices; do not share it publicly. Restarting the server invalidates the link.',

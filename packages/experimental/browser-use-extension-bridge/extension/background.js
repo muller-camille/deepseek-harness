@@ -1,5 +1,5 @@
 /**
- * Service worker of the DeepSeek Harness browser bridge. The relay content script in a Web UI tab
+ * Service worker of the Harness browser bridge. The relay content script in a Web UI tab
  * forwards the server's commands over a runtime port; this worker runs them in the "DSH agent" tab
  * group and only on sites the user granted.
  */
@@ -40,7 +40,7 @@ async function requireAllowed(url) {
   if (url === undefined) throw new BridgeFailure('SITE_NOT_ALLOWED', 'The agent tab shows a site that is not allowed.')
   const parsed = new URL(url)
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new BridgeFailure('SITE_NOT_ALLOWED', `${parsed.protocol} pages are not available to browser tools.`)
-  if (isServerHost(url, await servers())) throw new BridgeFailure('SITE_NOT_ALLOWED', 'The DeepSeek Harness server itself is not available to browser tools.')
+  if (isServerHost(url, await servers())) throw new BridgeFailure('SITE_NOT_ALLOWED', 'The Harness server itself is not available to browser tools.')
   if (!await chrome.permissions.contains({ origins: [`${parsed.protocol}//${parsed.hostname}/*`] })) {
     throw new BridgeFailure('SITE_NOT_ALLOWED', `${parsed.hostname} is not allowed.`)
   }

@@ -18,8 +18,8 @@ export interface HintCopy {
 
 /** Hint copy sent to the animator, which carries no built-in copy. */
 export const HINT_COPY: HintCopy = {
-  automating: 'DeepSeek Harness is operating',
+  automating: 'Harness is operating',
   automatingShort: 'Operating',
-  paused: 'DeepSeek Harness is paused',
+  paused: 'Harness is paused',
   pausedShort: 'Paused',
 }

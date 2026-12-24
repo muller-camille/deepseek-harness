@@ -94,7 +94,7 @@ export const en = {
   installPathTemplateHint: 'Replace this with the actual path to your local plugin directory.',
   installGuideFill: 'Use example',
   installGuideFillAria: 'Use the example {example}',
-  installGuideSafety: 'Install only plugins you trust: they run with your permissions and can damage DeepSeek Harness or leak your data.',
+  installGuideSafety: 'Install only plugins you trust: they run with your permissions and can damage Harness or leak your data.',
   installUpgradeNotice: 'On-demand official plugins offer Update when their version differs from DSH. To update other plugins, uninstall and reinstall them.',
   registryToggle: 'Registry',
   registryLegend: 'The npm registry the plugin is downloaded from',

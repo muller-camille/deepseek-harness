@@ -1,5 +1,5 @@
 /**
- * Browser tools that operate the user's own Chrome through the DeepSeek Harness extension. The
+ * Browser tools that operate the user's own Chrome through the Harness extension. The
  * extension's relay, running in an authenticated Web UI tab, opens a WebSocket to this plugin's
  * upgrade route on the same origin, so the Web UI sign-in admits it and nothing listens on the
  * user's computer.

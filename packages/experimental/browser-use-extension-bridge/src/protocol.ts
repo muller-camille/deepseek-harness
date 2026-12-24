@@ -1,5 +1,5 @@
 /**
- * Wire frames between the bridge and the DeepSeek Harness Chrome extension. The extension's relay
+ * Wire frames between the bridge and the Harness Chrome extension. The extension's relay
  * opens one WebSocket from the Web UI tab to {@link BRIDGE_PATH} on the same origin and exchanges
  * JSON text frames; every inbound frame is validated by {@link parseExtensionFrame}.
  * @module

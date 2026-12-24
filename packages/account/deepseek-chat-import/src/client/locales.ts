@@ -9,7 +9,7 @@ export type DeepseekChatImportKey = keyof typeof en
 /** English dictionary and key-set source of truth. */
 export const en = {
   'settings.title': 'Import DeepSeek chats',
-  'settings.description': 'Import your chats from your DeepSeek account or from a ZIP export of the DeepSeek website, and continue them in DeepSeek Harness.',
+  'settings.description': 'Import your chats from your DeepSeek account or from a ZIP export of the DeepSeek website, and continue them in Harness.',
   'settings.action': 'Import',
   'dialog.title': 'Import DeepSeek chats',
   'dialog.drop': 'Drop a ZIP file here, or click to choose',

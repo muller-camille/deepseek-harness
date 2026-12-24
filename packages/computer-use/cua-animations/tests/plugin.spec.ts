@@ -38,7 +38,7 @@ const notes = { ...app, windowId: '42' }
 
 const configure = (id: number, reducedMotion = false) => ({
   id, method: 'configure', reducedMotion,
-  defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+  defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
 })
 
 async function fixture() {
@@ -292,7 +292,7 @@ test('the animation preference declares availability and switches the animator t
   const animator = await p.animator(0)
   expect(await animator.at(0)).toEqual({
     id: 1, method: 'configure', reducedMotion: true,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   expect(await animator.at(1)).toEqual({ id: 2, method: 'point', owner: session, window: '42', pointer, timeoutMs: 2500 })
   animator.answer(1)
@@ -303,7 +303,7 @@ test('the animation preference declares availability and switches the animator t
   notify()
   expect(await animator.at(2)).toEqual({
     id: 3, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   animator.answer(3)
   notify()
@@ -311,7 +311,7 @@ test('the animation preference declares availability and switches the animator t
   notify()
   expect(await animator.at(3)).toEqual({
     id: 4, method: 'configure', reducedMotion: true,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   animator.answer(4)
   expect(p.spawn).toHaveBeenCalledOnce()
@@ -323,7 +323,7 @@ test('the animation preference declares availability and switches the animator t
   const restarted = await p.animator(1)
   expect(await restarted.at(0)).toEqual({
     id: 5, method: 'configure', reducedMotion: true,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   expect(await restarted.at(1)).toEqual({ id: 6, method: 'point', owner: session, window: '42', pointer, timeoutMs: 2500 })
   restarted.answer(5)
@@ -334,7 +334,7 @@ test('the animation preference declares availability and switches the animator t
   await vi.waitFor(() => { expect(preference.available()).toBe(false) })
   expect(await restarted.at(2)).toEqual({
     id: 7, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   restarted.answer(7)
   await plugin.dispose()
@@ -440,7 +440,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
 
   pause('p1')
   expect(await animator.at(2)).toEqual({
-    id: 3, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 3, method: 'hint', owner: session, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   animator.answer(3)
 
@@ -466,7 +466,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // Another agent pausing uses the same unified paused message.
   pause('p3', otherAgent)
   expect(await animator.at(4)).toEqual({
-    id: 5, method: 'hint', owner: child, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 5, method: 'hint', owner: child, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   animator.answer(5)
 
@@ -478,7 +478,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   const restarted = await p.animator(1)
   expect(await restarted.at(0)).toEqual(configure(6))
   expect(await restarted.at(1)).toEqual({
-    id: 7, method: 'hint', owner: child, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 7, method: 'hint', owner: child, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   expect(await restarted.at(2)).toEqual({ id: 8, method: 'settle', owner: session, window: '42' })
   restarted.answer(6)
@@ -502,7 +502,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // Cancelled resume keeps the paused appearance until turn/end clears it (no cobalt flash during fade-out).
   pause('p4')
   expect(await third.at(2)).toEqual({
-    id: 12, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 12, method: 'hint', owner: session, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   third.answer(12)
   resume('p4', agent, true)
@@ -514,7 +514,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // If a cancelled pause is followed by another pause or a new operation without turn/end, state stays coherent.
   pause('p5')
   expect(await third.at(4)).toEqual({
-    id: 14, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 14, method: 'hint', owner: session, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   third.answer(14)
   resume('p5', agent, true)
@@ -532,7 +532,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // If the animator exits while pendingUnpause is set, the next operation starts cleanly without sending a stale unpause.
   pause('p7')
   expect(await third.at(7)).toEqual({
-    id: 17, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 17, method: 'hint', owner: session, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   third.answer(17)
   resume('p7', agent, true)

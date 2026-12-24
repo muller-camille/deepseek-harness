@@ -33,7 +33,7 @@ class OriginWebServer extends Service {
   constructor(ctx: Context) {
     super(ctx, 'webServer')
     OriginWebServer.current = this
-    this.http = createServer((_request, response) => { response.end('<title>Web UI</title><p>DeepSeek Harness</p>') })
+    this.http = createServer((_request, response) => { response.end('<title>Web UI</title><p>Harness</p>') })
     const peer = { signal: new AbortController().signal } as PeerScope
     this.http.on('upgrade', (request, socket, head) => {
       const route = this.routes.get(new URL(request.url ?? '/', 'http://x').pathname)

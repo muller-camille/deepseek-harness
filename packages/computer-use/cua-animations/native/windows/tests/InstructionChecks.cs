@@ -19,8 +19,8 @@ internal static class InstructionChecks
             == new Instruction(8, "settle", "session-1", 66052), "A settle instruction names its owner and window");
         check(Instruction.Parse("""{"id":9,"method":"clear","owner":"session-1"}""", out _) == new Instruction(9, "clear", "session-1"),
             "A clear instruction names its owner");
-        check(Instruction.Parse("""{"id":15,"method":"hint","owner":"session-1","text":"DeepSeek Harness is paused","shortText":"Paused","paused":true}""", out _)
-            == new Instruction(15, "hint", "session-1", HintText: "DeepSeek Harness is paused", HintShortText: "Paused", Paused: true),
+        check(Instruction.Parse("""{"id":15,"method":"hint","owner":"session-1","text":"Harness is paused","shortText":"Paused","paused":true}""", out _)
+            == new Instruction(15, "hint", "session-1", HintText: "Harness is paused", HintShortText: "Paused", Paused: true),
             "A hint instruction sets the owner's temporary status text and paused styling");
         check(Instruction.Parse("""{"id":16,"method":"hint","owner":"session-1","text":null,"shortText":null,"paused":false}""", out _)
             == new Instruction(16, "hint", "session-1", HintText: null, HintShortText: null, Paused: false),

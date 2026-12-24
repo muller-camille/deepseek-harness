@@ -74,7 +74,7 @@ export const en = {
   'dialog.identity.loginReplayed': 'This sign-in was already used; start again.',
   'dialog.identity.loginUnavailable': 'Cannot start sign-in: the Relay is unavailable or this address does not support it.',
   'dialog.identity.loginLink': 'Sign-in link',
-  'dialog.identity.loginManual': 'Open the link above in any browser; the result returns to DeepSeek Harness automatically.',
+  'dialog.identity.loginManual': 'Open the link above in any browser; the result returns to Harness automatically.',
   'dialog.identity.loginFailed': 'Sign-in did not finish. Try again.',
   'dialog.identity.expires': 'Valid until {time}',
   'dialog.identity.renewed': 'Renewed automatically within the granted authorization.',
