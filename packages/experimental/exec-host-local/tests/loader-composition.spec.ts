@@ -108,12 +108,23 @@ describe('local execution host through Loader', () => {
     }, { result: z.unknown() })
     const pending = hold(owner.execHosts.handle('local-test'), { node: process.execPath, file }, { signal: new AbortController().signal })
     const rejected = expect(pending).rejects.toThrow()
-    let pid = 0
-    await vi.waitFor(async () => { pid = Number(await readFile(file, 'utf8')); expect(pid).toBeGreaterThan(0) })
+    // expect.poll follows the lane's poll budget; the exec child starts through the daemon, which coverage slows.
+    const readPid = (): Promise<number> => readFile(file, 'utf8').then(Number, () => 0)
+    await expect.poll(readPid).toBeGreaterThan(0)
+    const pid = await readPid()
     try {
       await owner.fiber.dispose()
       await rejected
-      await vi.waitFor(() => { expect(() => process.kill(pid, 0)).toThrow() })
+      const alive = (): boolean => {
+        try {
+          return process.kill(pid, 0)
+        } catch (error) {
+          // ESRCH: the child has exited.
+          if ((error as NodeJS.ErrnoException).code === 'ESRCH') return false
+          throw error
+        }
+      }
+      await expect.poll(alive).toBe(false)
     } finally {
       try { process.kill(pid, 'SIGKILL') } catch (error) {
         // ESRCH: normal disposal already ended the child.
