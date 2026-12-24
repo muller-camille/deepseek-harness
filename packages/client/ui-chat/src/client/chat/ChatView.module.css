@@ -331,30 +331,21 @@
   overflow: hidden;
 }
 
-.runningWhaleAnimated {
-  display: none;
-  position: absolute;
-  inset: 0;
+.runningSpinner {
+  display: block;
 }
 
-.runningWhaleStill {
-  display: initial;
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .runningSpinner {
+    animation: spinner-turn 0.9s linear infinite;
+    /* Keep the rotation on an icon-sized composited layer. */
+    will-change: transform;
+  }
 }
 
-@supports (mask-mode: alpha) and (mask-image: url('')) {
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .runningWhaleAnimated {
-      display: block;
-      background: currentColor;
-      mask: url('../assets/running-whale@2x.png') center / 100% 100% no-repeat;
-      mask-mode: alpha;
-      /* Keep animated-mask repaints on an icon-sized composited layer. */
-      will-change: transform;
-    }
-
-    .runningWhaleStill {
-      display: none;
-    }
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
   }
 }
 

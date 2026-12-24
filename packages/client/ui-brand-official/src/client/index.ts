@@ -1,27 +1,34 @@
-/** Official DeepSeek Harness occupants: the profile-gated sidebar brand slots and the home whale frame layer. */
+/** Harness identity occupants: the profile-gated sidebar brand slots and the blank home's empty mark. */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { PixelWhale } from './home-whale/PixelWhale.tsx'
-import { OfficialBrandMark, OfficialBrandName } from './Brand.tsx'
+import { HarnessBrandMark, HarnessBrandName, NoHeroMark } from './Brand.tsx'
+import { de, en, es, fr, ja, NS, pt, ru, zh, type BrandKey } from './locales.ts'
 
-/** Required services: the UI slot registry, and `theme`, whose owner publishes the `useTheme` prop the whale reads. */
-export const inject = ['slots', 'theme']
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+  interface LocaleNamespaceMap {
+    /** Brand copy of the sidebar name. */
+    'ui-brand-official': BrandKey
+  }
+}
+
+/** Required services: the UI slot registry and the locale registry for the brand name. */
+export const inject = ['slots', 'locale']
 
 /**
- * Fill official sidebar artwork and frame the blank home with the whale decoration.
- * @param ctx - Client root context.
+ * Register the brand copy and leave the blank home without a mark; an `official` build also shows the Harness name in
+ * the expanded sidebar and the H monogram in the collapsed rail. Other builds keep the sidebar's local-build fallbacks.
+ * @param ctx - browser context carrying the slot and locale registries.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.slots.inject('conversation.hero.frame', () => ctx.slots.register({
-    name: 'conversation.hero.frame',
-    id: 'pixel-whale',
-  }, PixelWhale))
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-brand-official: browser dictionaries')
+  ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({ name: 'conversation.hero.brand.mark' }, NoHeroMark))
   if (process.env.DSH_CLIENT_BUILD_PROFILE !== 'official') return
   ctx.slots.inject('sidebar.brand.mark', () =>
     ctx.slots.inject('sidebar.brand.name', function* () {
-      yield ctx.slots.register({ name: 'sidebar.brand.mark' }, OfficialBrandMark)
-      yield ctx.slots.register({ name: 'sidebar.brand.name' }, OfficialBrandName)
+      yield ctx.slots.register({ name: 'sidebar.brand.mark' }, HarnessBrandMark)
+      yield ctx.slots.register({ name: 'sidebar.brand.name', locale: NS }, HarnessBrandName)
     }))
 }

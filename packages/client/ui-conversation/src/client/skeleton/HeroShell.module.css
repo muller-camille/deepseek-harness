@@ -84,6 +84,11 @@
   justify-content: center;
 }
 
+/* An occupant that draws no mark leaves the headline centered without the gap before it. */
+.fishHitbox:has(> [data-slot]:empty) {
+  display: none;
+}
+
 /* The swim morph's curves poke slightly past the viewBox edges, so clipping
    would slice the tail mid-wag. The hero mark stays in the same primary ink
    as its headline. */
