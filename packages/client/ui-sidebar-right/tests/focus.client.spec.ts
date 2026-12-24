@@ -477,6 +477,26 @@ describe('sidebar keyboard commands', () => {
     expect(h.layout().expanded).toBe(true)
   })
 
+  it.each(['macos', 'windows'] as const)('toggles fullscreen only for a focused pane with the %s Web binding', (platform) => {
+    const h = harness()
+    const registry = new ShortcutRegistry(platform)
+    releases.push(registerSidebarShortcuts({ register: command => registry.register(command) }, h.controller, makeTranslate(en)))
+    const gesture = { code: 'Enter', meta: platform === 'macos', control: platform === 'windows', alt: true,
+      shift: false, repeat: false, composing: false, defaultPrevented: false }
+    const context = { target: null, region: 'editable' as const, modal: null }
+    for (const input of [gesture, { ...gesture, code: 'Backslash', alt: false }]) {
+      expect(registry.dispatch(input, context, vi.fn())).toMatchObject({ status: 'blocked', reason: en['command.noFocus'] })
+    }
+    expect(h.layout().mode).toBe('push')
+    const focused = { ...context, target: h.paneElement() }
+    expect(registry.dispatch(gesture, focused, vi.fn()).status).toBe('handled')
+    expect(h.layout().mode).toBe('fullscreen')
+    registry.dispatch({ ...gesture, repeat: true }, focused, vi.fn())
+    expect(h.layout().mode).toBe('fullscreen')
+    registry.dispatch(gesture, focused, vi.fn())
+    expect(h.layout().mode).toBe('push')
+  })
+
   it('refuses commands without a current eligible pane and captured commands after Session replacement', () => {
     const h = harness()
     const commands = new Map<string, ShortcutCommand>()
@@ -566,6 +586,31 @@ describe('page close and refresh', () => {
     registry.dispatch(gesture, context, vi.fn())
     expect(closeModal).toHaveBeenCalledTimes(1)
     expect(h.layout().expanded).toBe(true)
+  })
+
+  it('refreshes the focused page with the Windows Web binding and refuses unbound or stale pages', () => {
+    const h = harness()
+    const registry = new ShortcutRegistry('windows')
+    releases.push(registerSidebarShortcuts({ register: command => registry.register(command) }, h.controller, makeTranslate(en)))
+    h.controller.openTab('files')
+    const files = h.controller.active()!.id
+    const context = { target: h.tabElement(files), region: 'page' as const, modal: null }
+    const gesture = { code: 'KeyR', meta: false, control: true, alt: true,
+      shift: false, repeat: false, composing: false, defaultPrevented: false }
+    expect(registry.dispatch(gesture, context, vi.fn())).toMatchObject({ status: 'blocked', reason: en['command.noRefresh'] })
+    const refresh = vi.fn()
+    const release = h.controller.tabDomain.occurrence(SESSION, { id: files }).tabActions.bindCommands({ refresh })
+    expect(registry.dispatch(gesture, context, vi.fn()).status).toBe('handled')
+    registry.dispatch({ ...gesture, repeat: true }, context, vi.fn())
+    expect(refresh).toHaveBeenCalledOnce()
+    expect(registry.dispatch(gesture, { ...context, target: null }, vi.fn()))
+      .toMatchObject({ status: 'blocked', reason: en['command.noRefresh'] })
+    release()
+    h.controller.close(files)
+    for (const code of ['KeyR', 'KeyW']) {
+      expect(registry.dispatch({ ...gesture, code }, context, vi.fn())).toMatchObject({ status: 'blocked', reason: en['command.stale'] })
+    }
+    expect(refresh).toHaveBeenCalledOnce()
   })
 
   it('preserves a page when cleanup fails', () => {

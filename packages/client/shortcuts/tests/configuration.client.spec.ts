@@ -44,8 +44,16 @@ describe('preference document validation and conflict resolution', () => {
   it.each(['{', 'null', '[]', '{"schemaVersion":0,"profiles":{}}', '{"schemaVersion":1,"profiles":{"alien":{}}}',
     '{"schemaVersion":1,"profiles":{"native:macos":{}}}',
     '{"schemaVersion":1,"profiles":{"web:macos":{"bad":null}}}', '{"schemaVersion":1,"profiles":{},"extra":1}',
-    '{"schemaVersion":1,"profiles":{"web:macos":{"test.one":{"code":"KeyB","modifiers":["bogus"]}}}}'])('retains invalid documents: %s', (raw) => {
+    '{"schemaVersion":1,"profiles":{"web:macos":{"test.one":{"code":"KeyB","modifiers":["bogus"]}}}}',
+    '{"schemaVersion":1,"profiles":{"web:macos":{"test.one":{"code":"KeyA","secondCode":"KeyB","modifiers":[]}}}}',
+    '{"schemaVersion":2,"profiles":{"web:macos":{"test.one":{"code":"KeyA","secondCode":"KeyA","modifiers":[]}}}}',
+    '{"schemaVersion":2,"profiles":{"web:macos":{"test.one":{"code":"KeyA","secondCode":1,"modifiers":[]}}}}'])('retains invalid documents: %s', (raw) => {
     expect(parseShortcutDocument(raw)).toBe('invalid')
+  })
+  it('reports a fixed reservation as a conflict of the editable binding that overlaps it', () => {
+    const fixed: ShortcutDefinition = { id: id('menu.dismiss'), defaults: {}, fixed: [chord('KeyB')] }
+    expect(effectiveShortcuts([...definitions, fixed], { schemaVersion: 1, profiles: {} }, 'macos')
+      .map(row => [row.id, row.conflicts])).toEqual([[id('test.one'), [id('menu.dismiss')]], [id('test.two'), []]])
   })
   it('refuses future versions without interpreting their fields', () => {
     expect(parseShortcutDocument('{"schemaVersion":3,"profiles":17}')).toBe('future')

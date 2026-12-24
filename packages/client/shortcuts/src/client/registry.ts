@@ -1,6 +1,6 @@
 /** Command registration, normalized default bindings, and synchronous dispatch. */
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindingIssue, bindingKey, effectiveShortcuts, initialShortcutConfig, isWebBindingAllowed, normalizeBinding, overlappingBindings, presentBinding, resolveShortcutDefault } from '../protocol.ts'
+import { bindingKey, effectiveShortcuts, initialShortcutConfig, isWebBindingAllowed, normalizeBinding, overlappingBindings, presentBinding, resolveShortcutDefault } from '../protocol.ts'
 import type { ShortcutCommandId, ShortcutConfigSnapshot, ShortcutDefinition, ShortcutPlatform } from '../protocol.ts'
 import type { ShortcutCatalogEntry, ShortcutCommand, ShortcutContext, ShortcutGesture,
   ShortcutFixedCommand, ShortcutFixedCatalogEntry } from './types.ts'
@@ -88,7 +88,6 @@ export class ShortcutRegistry {
       if (candidate === undefined) continue
       const binding = normalizeBinding(candidate, platform)
       if (!isWebBindingAllowed(binding, platform)) throw new Error(`Unsupported Web shortcut: ${command.id}`)
-      if (bindingIssue(binding, platform) !== null) throw new Error(`Reserved shortcut default: ${command.id}`)
       for (const existing of this.commands.values()) {
         const other = resolveShortcutDefault(existing, platform)
         if (other !== undefined && overlappingBindings(binding, normalizeBinding(other, platform))) {
@@ -139,9 +138,7 @@ export class ShortcutRegistry {
   dispatch(gesture: ShortcutGesture, context: ShortcutContext, consume: () => void): ShortcutDispatch {
     if (gesture.defaultPrevented || gesture.composing) return { status: 'pass' }
     const modifiers = (['control', 'alt', 'shift', 'meta'] as const).filter(value => gesture[value])
-    const pairKey = bindingKey({ code: gesture.code, modifiers,
-      ...(gesture.secondCode === undefined ? {} : { secondCode: gesture.secondCode }) })
-    const key = this.bindings.has(pairKey) || this.conflicts.has(pairKey) ? pairKey : bindingKey({ code: gesture.code, modifiers })
+    const key = bindingKey({ code: gesture.code, modifiers })
     const command = this.bindings.get(key) ?? this.conflicts.get(key)
     if (command === undefined || !command.regions.includes(context.region)) return { status: 'pass' }
     if (!this.bindings.has(key)) {

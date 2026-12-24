@@ -34,7 +34,7 @@ export interface ShortcutPreferences {
   /**
    * Install the active catalog and read the current document.
    * @param definitions - registered command definitions.
-   * @returns the accepted snapshot or a read diagnostic.
+   * @returns the accepted snapshot, or a snapshot carrying the read diagnostic; read failures never reject.
    */
   get(definitions: readonly ShortcutDefinition[]): Promise<ShortcutConfigSnapshot>
   /**

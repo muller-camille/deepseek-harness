@@ -121,8 +121,8 @@ EditorProps) {
     }
   }, [describeBinding, t, targetId, platform])
   useEffect(() => {
-    const element = recorder.current
-    if (element !== null) focusWithoutRing(element)
+    // The recorder is an unconditional descendant attached before this effect.
+    focusWithoutRing(recorder.current as HTMLButtonElement)
   }, [])
   const readonly = busy || stale || config.status !== 'ready'
   const review = stale && <div className={css.review}>

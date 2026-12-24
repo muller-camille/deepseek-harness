@@ -117,11 +117,7 @@ export default class ShortcutsService extends Service implements Shortcuts {
     void this.adapter.get(this.registry.definitions()).then((snapshot) => {
       this.connected = true
       if (this.active && snapshot.sequence >= this.config.getSnapshot().sequence) this.registry.configure(snapshot)
-    }, () => { this.failRead() })
-  }
-
-  private failRead(): void {
-    if (this.active) this.registry.configure({ ...this.config.getSnapshot(), status: 'unreadable', error: 'read' })
+    })
   }
 
   /**
@@ -134,7 +130,7 @@ export default class ShortcutsService extends Service implements Shortcuts {
     try {
       result = await this.adapter.edit(...args)
     } catch (error) {
-      if (this.active) console.error('Shortcut preference save failed', error)
+      console.error('Shortcut preference save failed', error)
       return { status: 'write-failed', snapshot: this.config.getSnapshot() }
     }
     if (this.active && result.snapshot.sequence >= this.config.getSnapshot().sequence) this.registry.configure(result.snapshot)

@@ -51,13 +51,10 @@ export function apply(ctx: Context): void {
         'web:linux': { code: 'Slash', modifiers: ['primary'] },
       },
       regions: ['page', 'editable', 'terminal'], modals: ['settings', 'shortcuts'],
-      resolve: ({ modal }) => {
-        if (modal !== null && modal !== 'settings' && modal !== 'shortcuts') return { status: 'blocked', reason: 'modal' }
-        return { status: 'handled', run: () => {
-          if (modal === 'shortcuts') closeTopModal(document)
-          else instance.actions.open()
-        } }
-      },
+      resolve: ({ modal }) => ({ status: 'handled', run: () => {
+        if (modal === 'shortcuts') closeTopModal(document)
+        else instance.actions.open()
+      } }),
     })
     const disposeSlot = ctx.slots.register({
       name: 'shell.overlay', id: 'shortcuts', locale: 'shortcuts', store,

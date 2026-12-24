@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
-import { describe, expect, vi } from 'vitest'
+import { describe, expect, onTestFinished, vi } from 'vitest'
+import { createElement, useSyncExternalStore } from 'react'
+import { act, cleanup, render } from '@testing-library/react'
 import { createClientTest, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
+import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { ReferenceInjected } from '../src/client/Reference.tsx'
+import type { createShortcutsStore } from '../src/client/store.ts'
 
 const it = createClientTest({ roster: webApp })
 
@@ -40,5 +44,34 @@ describe('assembled shortcut command owners', () => {
     for (const owner of ['ui-settings-general', 'ui-layout']) await client.unload(`@deepseek-ai/dsh-client-${owner}`)
     expect(ownedRows()).toEqual([])
     expect(shortcuts.fixedCatalog.getSnapshot().some(row => row.id.startsWith('fixed.'))).toBe(false)
+  }, 60_000)
+
+  it('opens the reference with Mod+/, closes it while it is in front, and yields to a foreign dialog', async ({ start }) => {
+    const foreign = document.createElement('div')
+    foreign.setAttribute('role', 'dialog')
+    foreign.setAttribute('aria-modal', 'true')
+    onTestFinished(() => { cleanup(); foreign.remove() })
+    const client = await start()
+    await vi.waitFor(() => { expect(client.ctx.shortcuts.config.getSnapshot().status).toBe('ready') })
+    const overlay = client.ctx.slots.entries('shell.overlay').find(entry => entry.options.id === 'shortcuts')!
+    const reference = (overlay.store as ReturnType<typeof createShortcutsStore>).create()
+    function Reference() {
+      const state = useSyncExternalStore(listener => reference.subscribe(listener), () => reference.getSnapshot())
+      return createElement(Modal, { open: state.open, title: 'Shortcuts', closeLabel: 'Close shortcuts',
+        shortcutModal: 'shortcuts', onClose: reference.actions.close })
+    }
+    render(createElement(Reference))
+    const press = (repeat = false): void => {
+      act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Slash', ctrlKey: true, repeat, cancelable: true })) })
+    }
+    press()
+    expect(reference.getSnapshot().open).toBe(true)
+    press(true)
+    expect(reference.getSnapshot().open).toBe(true)
+    press()
+    expect(reference.getSnapshot().open).toBe(false)
+    document.body.append(foreign)
+    press()
+    expect(reference.getSnapshot().open).toBe(false)
   }, 60_000)
 })

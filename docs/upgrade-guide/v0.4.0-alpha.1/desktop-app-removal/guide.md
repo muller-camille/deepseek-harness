@@ -13,7 +13,7 @@ The CLI no longer reserves the `desktop` profile name. `runCli()` drops the `man
 
 - `@deepseek-ai/dsh-plugin-manager/diagnostic`, `DESKTOP_ONLY_BUNDLES`, and the Desktop argument of `listedInPlugins()`.
 - The `desktopPlatform` and `embeddedPageDist` options and `getPlatformSession()` of `@deepseek-ai/dsh-deepseek-account`. `startSignIn(client, callbackOrigin)` takes no login source and always reports `web`.
-- `desktop:*` shortcut profiles and the shortcut service's `runtime`, recording, and `closeWindow` members; `ShortcutRegistry` takes only the platform.
+- `desktop:*` shortcut profiles, the shortcut service's `runtime`, recording, and `closeWindow` members, and the `secondCode` field of `ShortcutGesture`; `ShortcutRegistry` takes only the platform.
 - The Computer use `blockPreview` setting, the `cuaAccess/previewAvailable` method, and the `cuaCompanionLauncher` service.
 - `FileActions.save()` and Save as; `FileActions.download()` requests a browser download.
 - The `dshDesktop`, `__DSH_LOCALE__`, `__DSH_HOST_PATHS__`, and `__DSH_DIRECTORY_PICKER__` page bridges, `dsh-app://` media URLs, and macOS and Windows window-chrome styling.
@@ -28,6 +28,6 @@ This affects Desktop users, profiles and patches that name the removed packages 
 1. Start the product with `dsh web` (from a checkout, `pnpm run dev:web` or `make web`), or extract the portable Linux release and run its `dsh web`.
 2. Remove `@deepseek-ai/dsh-desktop-host` and the removed packages from the `dsh.profile.bundles` list of each profile `package.json` under `$DSH_HOME/profiles/`, and delete `cordis.patch.yml` rows that name them. A profile named `desktop` now boots like any other profile.
 3. In profile patches and overlays, retarget rows with `id: desktop-product-telemetry` to `id: product-telemetry`, and delete rows that target `workspace-dependencies`.
-4. In plugin code, call `startSignIn(client, callbackOrigin)`, `new ShortcutRegistry(platform)`, and `fileActions.download(source)`; drop `desktop:*` shortcut defaults and reads of the removed page bridges.
+4. In plugin code, call `startSignIn(client, callbackOrigin)`, `new ShortcutRegistry(platform)`, and `fileActions.download(source)`; drop `desktop:*` shortcut defaults, `secondCode` in `ShortcutGesture` values, and reads of the removed page bridges.
 5. Replace calls to removed root scripts and Make targets with `pnpm run start:web`, `pnpm run dev:web`, `make web`, or `make dev-web`.
 6. Confirm the migration with `dsh --profile web --dump-config`: it prints the composed tree without a missing-package error or an unmatched-target warning.
