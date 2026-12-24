@@ -11,6 +11,9 @@ import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
 import { launchWebScaffold, webSnapshotMode } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, openSettings } from './support.ts'
 
+/** The switch reflects a Host-backed setting, which a shared runner can take longer than the default poll to settle. */
+const HOST_SETTLE = { timeout: 10_000 }
+
 it.skipIf(webSnapshotMode() === 'record')('persists the upload switch and omits or resumes session logs on subsequent API requests', async () => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-upload-browser-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
@@ -41,13 +44,13 @@ it.skipIf(webSnapshotMode() === 'record')('persists the upload switch and omits 
   const setUpload = async (enabled: boolean) => {
     await openSettings(page)
     const toggle = page.getByRole('switch', { name: 'Upload session log when using the official model API' })
-    await expect.poll(() => toggle.getAttribute('aria-checked')).toBe(String(!enabled))
+    await expect.poll(() => toggle.getAttribute('aria-checked'), HOST_SETTLE).toBe(String(!enabled))
     await toggle.click()
-    await expect.poll(() => toggle.getAttribute('aria-checked')).toBe(String(enabled))
+    await expect.poll(() => toggle.getAttribute('aria-checked'), HOST_SETTLE).toBe(String(enabled))
     await expect.poll(async () => {
       const patches = parseEntryYaml(await readFile(join(scaffold.harnessHome, 'profiles/scaffold/cordis.patch.yml'), 'utf8')) as { id: string; config?: { enabled?: boolean } }[]
       return patches.find(patch => patch.id === 'session-log-deepseek')?.config?.enabled ?? true
-    }).toBe(enabled)
+    }, HOST_SETTLE).toBe(enabled)
     await page.keyboard.press('Escape')
   }
 
