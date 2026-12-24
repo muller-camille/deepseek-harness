@@ -425,15 +425,3 @@ export interface CuaApi {
    */
   getApp(selector: string): Promise<CuaApp>
 }
-
-/** Starts the bundled capture companion as a child of the application holding the Screen Recording grant. */
-export interface CuaCompanionLauncher {
-  /**
-   * Start one companion under the platform helper and hold it for the signal lifetime.
-   * @param kind - Bundled companion to start.
-   * @param socket - Listening Host socket for the companion's standard input and output.
-   * @param signal - Abandons startup or stops the running companion and releases the helper connection.
-   * @returns Completion after the child writes its startup handshake to the socket. A failed start rejects with the helper error.
-   */
-  startCompanion(kind: 'app-cast', socket: string, signal: AbortSignal): Promise<void>
-}

@@ -2,22 +2,16 @@
 import { modalSelector, observeComposition } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ShortcutContext, ShortcutFixedInput } from './types.ts'
 import type { ShortcutRegistry } from './registry.ts'
-import type { ShortcutPlatform, ShortcutRuntime } from '../protocol.ts'
+import type { ShortcutPlatform } from '../protocol.ts'
 
 /**
  * Detect the visiting device, never the server operating system.
- * @param document - product document, marked by Electron preload when present.
  * @param navigator - browser device identification.
- * @returns explicit runtime and platform for default resolution.
+ * @returns the platform for default resolution.
  */
-export function detectEnvironment(document: Document, navigator: Navigator): {
-  runtime: ShortcutRuntime
-  platform: ShortcutPlatform
-} {
-  const desktop = document.documentElement.dataset.platform
-  const device = desktop ?? navigator.platform
-  return { runtime: desktop === undefined ? 'web' : 'desktop',
-    platform: /darwin|mac|iphone|ipad/iu.test(device) ? 'macos' : /win/iu.test(device) ? 'windows' : 'linux' }
+export function detectPlatform(navigator: Navigator): ShortcutPlatform {
+  const device = navigator.platform
+  return /mac|iphone|ipad/iu.test(device) ? 'macos' : /win/iu.test(device) ? 'windows' : 'linux'
 }
 
 /**
@@ -25,11 +19,10 @@ export function detectEnvironment(document: Document, navigator: Navigator): {
  * @param window - input window owned by the client plugin.
  * @param shortcuts - command registry for this window.
  * @param fixed - optional fixed-sequence consumer after local controls.
- * @param native - native input owns configurable bindings; DOM delivery only feeds fixed actions.
  * @returns disposer releasing every listener, the modal observer, and cached nodes.
  */
-export function installKeyboard(window: Window, shortcuts: Pick<ShortcutRegistry, 'dispatch' | 'runtime' | 'platform'>,
-  fixed?: (input: ShortcutFixedInput) => void, native = false): () => void {
+export function installKeyboard(window: Window, shortcuts: Pick<ShortcutRegistry, 'dispatch' | 'platform'>,
+  fixed?: (input: ShortcutFixedInput) => void): () => void {
   const document = window.document
   const composition = observeComposition(document)
   let pending = false
@@ -78,7 +71,7 @@ export function installKeyboard(window: Window, shortcuts: Pick<ShortcutRegistry
       || event.getModifierState('AltGraph')
     const isDead = event.key === 'Dead'
     // macOS can report Option+Command+N as Dead outside input-method composition.
-    const commandDeadKey = isDead && shortcuts.runtime === 'web' && shortcuts.platform === 'macos'
+    const commandDeadKey = isDead && shortcuts.platform === 'macos'
       && event.code === 'KeyN' && event.metaKey && event.altKey && !event.ctrlKey && !event.shiftKey
     deadKey = isDead
     const gesture = { code: event.code, control: event.ctrlKey, alt: event.altKey, shift: event.shiftKey,
@@ -88,7 +81,6 @@ export function installKeyboard(window: Window, shortcuts: Pick<ShortcutRegistry
       if (commandDeadKey) deadKey = false
     }
     fixed?.({ type: 'keydown', gesture, context, consume })
-    if (native) return
     shortcuts.dispatch({ ...gesture, composing: guarded || (isDead && !commandDeadKey),
       defaultPrevented: event.defaultPrevented }, context, consume)
   }

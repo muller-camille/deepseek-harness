@@ -11,7 +11,6 @@ import {
 // Cross-plugin collaboration goes through the service, never a value import
 // (client bundle purity gate).
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
-import { parseLocaleBootstrap, type LocaleBootstrap, type LocaleBridge } from './bootstrap.ts'
 // Type-only: pulls the SlotRegistry service merge (ctx.slots).
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import {
@@ -161,15 +160,13 @@ export class LocaleRuntime {
    * listener is released through ctx.effect on dispose).
    * @param host - durable preference scope owned by the providing plugin;
    * absent compositions (standalone dictionary registries) stay process-local.
-   * @param bootstrap - native initialization; absent in ordinary browsers.
    */
-  constructor(ctx: ClientContext, host?: ConfigForm<LocaleSettings>, private readonly bootstrap?: LocaleBootstrap) {
+  constructor(ctx: ClientContext, host?: ConfigForm<LocaleSettings>) {
     this.ctx = ctx
     this.host = host
     for (const locale of BUILT_IN_LOCALES) this.catalog.set(localeKey(locale.id), locale)
     const locales = this.localeList()
-    this.provisional = resolveInitialLocale(locales, bootstrap?.languages)
-    this.preference = bootstrap?.preference ?? undefined
+    this.provisional = resolveInitialLocale(locales)
     this.snapshot = Object.freeze({ active: this.resolveActive(), locales, revision: 0 })
     if (host !== undefined) {
       ctx.effect(() => host.subscribe(() => { this.adopt(host) }), 'locale: settings scope adoption')
@@ -294,7 +291,7 @@ export class LocaleRuntime {
   private publishCatalog(): void {
     this.fallbackChains.clear()
     const locales = this.localeList()
-    this.provisional = resolveInitialLocale(locales, this.bootstrap?.languages)
+    this.provisional = resolveInitialLocale(locales)
     const active = this.resolveActive()
     this.publish(active, active !== this.snapshot.active, locales)
   }
@@ -499,8 +496,8 @@ export class LocaleRuntime {
  * The browser's own language wins over {@link FALLBACK_LOCALE}; an explicit
  * Host preference may replace this provisional value after plugin activation.
  */
-function resolveInitialLocale(locales: readonly LocaleDefinition[], languages?: readonly string[]): LocaleId {
-  return detectBrowserLocale(locales, languages) ?? FALLBACK_LOCALE
+function resolveInitialLocale(locales: readonly LocaleDefinition[]): LocaleId {
+  return detectBrowserLocale(locales) ?? FALLBACK_LOCALE
 }
 
 /**
@@ -512,17 +509,13 @@ function resolveInitialLocale(locales: readonly LocaleDefinition[], languages?: 
  * locale for non-browser runs. `navigator.language` trails the ordered
  * `languages` list and covers hosts exposing only the single tag.
  * @param locales - definitions currently available to the browser.
- * @param languages - native system language order, when supplied by a shell.
  * @returns the first matching locale id, or undefined.
  */
-function detectBrowserLocale(locales: readonly LocaleDefinition[], languages?: readonly string[]): LocaleId | undefined {
-  if (languages === undefined) {
-    if (typeof window === 'undefined') return undefined
-    // Embedders and older WebViews may omit the DOM-typed `languages` property.
-    const browserLanguages = (navigator as { readonly languages?: readonly string[] }).languages
-    languages = [...(browserLanguages ?? []), navigator.language]
-  }
-  for (const tag of languages) {
+function detectBrowserLocale(locales: readonly LocaleDefinition[]): LocaleId | undefined {
+  if (typeof window === 'undefined') return undefined
+  // Embedders and older WebViews may omit the DOM-typed `languages` property.
+  const browserLanguages = (navigator as { readonly languages?: readonly string[] }).languages
+  for (const tag of [...(browserLanguages ?? []), navigator.language]) {
     const requested = localeKey(tag)
     const exact = locales.find(locale => localeKey(locale.id) === requested)
     if (exact !== undefined) return exact.id
@@ -541,30 +534,12 @@ export const inject = ['slots', 'remote', 'configForms']
  * register the feature-owned Language preference row into the General
  * section's item slot (a feature owns its settings surface).
  * @param ctx - client cordis context.
- * @returns resolves after native language initialization and plugin registration.
  */
-export async function apply(ctx: ClientContext): Promise<void> {
-  const bridge = (globalThis as { __DSH_LOCALE__?: LocaleBridge }).__DSH_LOCALE__
-  let bootstrap: LocaleBootstrap | undefined
-  if (bridge !== undefined) {
-    let value: unknown
-    try {
-      value = await bridge.read()
-    } catch (error) {
-      if (ctx.fiber.uid === null) return
-      throw error
-    }
-    if (ctx.fiber.uid === null) return
-    bootstrap = parseLocaleBootstrap(value)
-  }
+export function apply(ctx: ClientContext): void {
   const host = ctx.configForms.get<LocaleSettings>(LOCALE_SETTINGS_NAMESPACE)
-  const locale = new LocaleRuntime(ctx, host, bootstrap)
+  const locale = new LocaleRuntime(ctx, host)
   ctx.effect(() => locale.register(COMMON_NS, { en }), 'locale: common dictionaries')
   ctx.provide('locale', locale)
-  if (bridge !== undefined) {
-    ctx.on('locale/change', (snapshot) => { bridge.onChange(snapshot.active) })
-    bridge.onChange(locale.getSnapshot().active)
-  }
   // The service IS the LocaleFace (bind + getSnapshot/subscribe): install it
   // so the render machinery can synthesize the `t` standard seat.
   ctx.slots.installLocale(locale)

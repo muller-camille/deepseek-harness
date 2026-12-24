@@ -281,31 +281,6 @@ describe('HoverCard', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('keeps previews clear of the frame top strip except below an anchor inside it', () => {
-    const prior = document.documentElement.style.getPropertyValue('--dsh-frame-top-clearance')
-    const priority = document.documentElement.style.getPropertyPriority('--dsh-frame-top-clearance')
-    document.documentElement.style.setProperty('--dsh-frame-top-clearance', '100px')
-    try {
-      const { wrapper } = mount({ variant: 'preview' })
-      wrapper.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 600, width: 600, height: 32 })
-      fireEvent.pointerEnter(wrapper)
-      act(() => { vi.advanceTimersByTime(500) })
-      const card = screen.getByText('card body').parentElement as HTMLElement
-      Object.defineProperty(card, 'offsetHeight', { configurable: true, value: 420 })
-      wrapper.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 450, width: 600, height: 32 })
-      fireEvent(window, new Event('resize'))
-      expect(card.style.top).toBe('120px')
-      expect(card.style.maxHeight).toBe('322px')
-      // An anchor inside the top strip keeps its preview directly below it.
-      wrapper.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 10, width: 600, height: 32 })
-      fireEvent(window, new Event('resize'))
-      expect(card.style.top).toBe('50px')
-    } finally {
-      if (prior === '') document.documentElement.style.removeProperty('--dsh-frame-top-clearance')
-      else document.documentElement.style.setProperty('--dsh-frame-top-clearance', prior, priority)
-    }
-  })
-
   it('pointerleave before the delay cancels the pending open', () => {
     const { wrapper } = mount()
     fireEvent.pointerEnter(wrapper)

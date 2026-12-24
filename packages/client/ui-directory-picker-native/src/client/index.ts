@@ -1,7 +1,7 @@
 /**
  * Browser half of the native directory-picker backend: registers the reusable
  * `directory.browser.native` Component Factory, a renderless driver that opens
- * the local desktop bridge or the Host's OS chooser. This package occupies no
+ * the Host's OS chooser. This package occupies no
  * slot by itself: the definition is live while the current Peer may invoke the
  * picker, and `dsh-host-directory-picker-auto`'s browser half selects it at boot.
  */
@@ -19,7 +19,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface SlotFactoryMap {
     /**
      * Native picking interaction. Renderless: each rising `open` drives one
-     * local desktop or Host OS chooser and reports exactly one outcome through
+     * Host OS chooser and reports exactly one outcome through
      * `onPicked`, `onCancel`, or `onError`. Input props are the owner
      * conversation of a directory-flow hole.
      */
@@ -42,10 +42,7 @@ export const inject = ['slots', 'uiWorkspace', 'remoteAccess']
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
-  const desktop = (globalThis as typeof globalThis & {
-    __DSH_DIRECTORY_PICKER__?: NativeFlowInjected
-  }).__DSH_DIRECTORY_PICKER__
-  const pick = desktop === undefined ? () => ctx.uiWorkspace.pickDirectory() : () => desktop.pick()
+  const pick = () => ctx.uiWorkspace.pickDirectory()
   const injected = (): NativeFlowInjected => ({ pick })
   ctx.remoteAccess.whenAccess('directoryPicker/pick', () =>
     ctx.slots.registerFactory({

@@ -15,7 +15,7 @@ afterEach(async () => {
   ctx = undefined
 })
 
-describe('desktop file-reference prompt', () => {
+describe('file-reference prompt', () => {
   it('registers final-response file-reference guidance only while mounted', async () => {
     ctx = new Context()
     await ctx.plugin(PersistedSessionDataService)

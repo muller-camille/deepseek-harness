@@ -53,7 +53,6 @@ async function fixture(fail = false) {
   const setBlocked = vi.fn(async (_field: string, _value: boolean) => true)
   const getForm = vi.fn(() => ({ ...preference, set: setBlocked }))
   ctx.provide('configForms', { get: getForm } as never)
-  ctx.provide('shortcuts', { runtime: 'desktop' } as never)
   const status = vi.fn<() => Promise<RemoteResult<CuaApplicationState>>>().mockResolvedValue({ ok: true, value })
   const systemStatus = vi.fn<() => Promise<RemoteResult<CuaSystemPermissionState>>>().mockResolvedValue({ ok: true, value: value.system })
   const applicationIcons = vi.fn<() => Promise<RemoteResult<Record<string, string>>>>()
@@ -75,7 +74,6 @@ async function fixture(fail = false) {
   ctx.provide('remote:cuaAccess', {
     systemInputConfiguration: vi.fn(async () => ({ ok: true as const, value: { blocked: false, writable: true } })),
     setSystemInputBlocked: vi.fn(),
-    previewAvailable: vi.fn(async () => ({ ok: true as const, value: true })),
     animationsAvailable: vi.fn(async () => ({ ok: true as const, value: true })),
     applications: status, systemStatus, applicationIcons, sessionAppIcon, sessionApps,
     requestPermission, openSettings, revoke, retryApproval,
@@ -188,7 +186,6 @@ it('withdraws the permission Remote and all controls with the optional plugin', 
       expect(otherActions.hooks.cuaPermissions).toBe(actions.hooks.cuaPermissions)
     }
     const settings = f.ctx.slots.entries('plugins.item')[0]!.inject!()
-    expect(settings.desktopApp).toBe(true)
     assert(typeof settings.setSystemInputBlocked === 'function')
     const setBlocked = settings.setSystemInputBlocked as (blocked: boolean) => Promise<boolean>
     expect(f.getForm).toHaveBeenCalledWith('ui-cua')
@@ -196,10 +193,6 @@ it('withdraws the permission Remote and all controls with the optional plugin', 
     expect(f.setBlocked).toHaveBeenCalledExactlyOnceWith('blockSystemInput', true)
     f.setBlocked.mockResolvedValueOnce(false)
     await expect(setBlocked(false)).resolves.toBe(false)
-    assert(typeof settings.setPreviewBlocked === 'function')
-    const setPreviewBlocked = settings.setPreviewBlocked as (blocked: boolean) => Promise<boolean>
-    await expect(setPreviewBlocked(true)).resolves.toBe(true)
-    expect(f.setBlocked).toHaveBeenLastCalledWith('blockPreview', true)
     assert(typeof settings.setAnimationsBlocked === 'function')
     const setAnimationsBlocked = settings.setAnimationsBlocked as (blocked: boolean) => Promise<boolean>
     await expect(setAnimationsBlocked(true)).resolves.toBe(true)

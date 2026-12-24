@@ -14,7 +14,7 @@ import type { ProductEvent } from './events.ts'
 
 /** Application-owned collection policy; no user settings surface. */
 export interface Config {
-  /** Live application collection policy for Web and Desktop. */
+  /** Live application collection policy. */
   enabled: Volatile<boolean>
   /** Running application release, absent when unavailable. */
   appVersion?: string
@@ -118,7 +118,7 @@ export default class ProductAnalytics extends TypertRemoteService {
         attributes: {
           ...event.attributes,
           ...metadata,
-          client_type: this.ctx.get('profileContext')?.name === 'web' ? 'web' : 'desktop',
+          client_type: 'web',
           ...missing === '' ? {} : { missing_fields: missing },
           ...identity?.deviceId === undefined ? {} : { device_id: identity.deviceId },
           ...identity?.userId === undefined ? {} : { user_id: identity.userId },

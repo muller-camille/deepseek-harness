@@ -58,10 +58,9 @@ export async function deliverBundle(cwd: string, name: string): Promise<string> 
 /**
  * Mount the plugin over a controlled Creator and profile manager.
  * @param initial - page decision recorded before the plugin loads.
- * @param profile - name of the Host's profile, which is `desktop` in the Desktop app.
  * @returns the context, the root agent, the service mocks and the card helpers.
  */
-export async function fixture(initial?: PageCardState, profile = 'web') {
+export async function fixture(initial?: PageCardState) {
   const directory = await mkdtemp(join(tmpdir(), 'dsh-creation-'))
   const ctx = new Context()
   onTestFinished(async () => { await ctx.fiber.dispose(); await rm(directory, { recursive: true, force: true }) })
@@ -98,7 +97,7 @@ export async function fixture(initial?: PageCardState, profile = 'web') {
   ctx.provide('subagents', { startActivation })
   const workspace = join(directory, 'workspace')
   await mkdir(workspace)
-  ctx.provide('profileContext', { name: profile, dir: directory, cwd: workspace })
+  ctx.provide('profileContext', { name: 'web', dir: directory, cwd: workspace })
   const agentHandle = await ctx.agents.create({ sessionId: brandString<SessionId>('creation-root'), meta: { cwd: workspace } })
   const agent = agentHandle.agent
   const events: SessionEvent[] = []

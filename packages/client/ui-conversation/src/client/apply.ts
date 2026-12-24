@@ -27,11 +27,8 @@ import type {
   ConversationSessionInjected, DraftFileUploads, UserTextInjected,
 } from './contract/slots.ts'
 import type { InputNotice } from './contract/input.ts'
-import type { ReferenceInsert } from './contract/draft-editor.ts'
 import { createConversationStore, readConversationViewPreference } from './stores.ts'
-import { formatFileMention } from '@deepseek-ai/dsh-file-reference/grammar'
-import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
-import { ConversationController, UnsupportedImageMediaTypeError, isImageMediaType } from './service.ts'
+import { ConversationController, UnsupportedImageMediaTypeError } from './service.ts'
 import type { IConversation } from './service.ts'
 import { ComposerBlockRegistry } from './input/blocks.ts'
 import type { ComposerBlock } from './contract/composer-blocks.ts'
@@ -94,21 +91,6 @@ const EMPTY_FILE_UPLOADS: DraftFileUploads = {}
 const ABSENT_FILE_UPLOADS = {
   getSnapshot: () => EMPTY_FILE_UPLOADS,
   subscribe: () => () => {},
-}
-
-/**
- * Browser-shell bridge reporting the harness-host path of a picked file. The
- * Desktop preload exposes it on the application document; a served Web page
- * has none, so every non-image file uploads there.
- */
-interface HostPathBridge {
-  /** Absolute harness-host path of one picked file, or empty when the shell has none for it. */
-  pathFor(file: File): string
-}
-
-/** The shell-installed bridge, when this document runs inside the Desktop application. */
-function hostPathBridge(): HostPathBridge | undefined {
-  return (globalThis as { __DSH_HOST_PATHS__?: HostPathBridge }).__DSH_HOST_PATHS__
 }
 
 interface WorkspaceNavigation {
@@ -513,7 +495,6 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
       const conversation = concreteConversation(ctx)
       const shell = inputHub.shell(sessionId)
       const inputTriggers = inputHub.inputTriggers(sessionId)
-      const bridge = hostPathBridge()
       return {
         registerFileIntake: fileIntake,
         keyboard: shell,
@@ -523,32 +504,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
           if (phase === 'adjudicating' || phase === 'submitting' || phase === 'sending') {
             return t('attachment.dropBlocked')
           }
-          const uploads: File[] = []
-          const references: ReferenceInsert[] = []
-          for (const file of files) {
-            const directory = directories.has(file)
-            if (bridge === undefined && directory) return t('attachment.directoryDesktopOnly')
-            const path = bridge?.pathFor(file) ?? ''
-            if (directory && path === '') return t('attachment.pathUnavailable')
-            if (path === '' || (!directory && isImageMediaType(file.type))) {
-              uploads.push(file)
-              continue
-            }
-            // The dropped path stays absolute, so the sent text names the same file after the Session's directory moves.
-            // A completed directory chip needs closed quotes; the directory grammar keeps them open for drill.
-            const mention = formatFileMention({ path: directory ? `${path}/` : path, kind: 'file' }, false)
-            if (mention === undefined) return t('attachment.pathUnsupported')
-            const label = workspaceTitleOf(path) || file.name
-            references.push({
-              source: 'reference', ref: mention, label: directory ? `${label}/` : label,
-              appearance: directory ? 'folder' : 'file', clipboardText: mention,
-            })
-          }
+          // A browser page reads file bytes only; it cannot name a dropped folder on the Host.
+          if (files.some(file => directories.has(file))) return t('attachment.directoryUnsupported')
+          const uploads = [...files]
           try {
             // The Host stages uploads for ordinary Sessions only; a subagent continuation's images travel inline.
             const ordinary = sessions.binding(sessionId)?.session.getSnapshot().subagent === null
             const drafts = conversation.createDrafts(sessionId, uploads, ordinary)
-            if (!shell.addFiles(references, drafts.map(draft => draft.id))) {
+            if (!shell.addFiles([], drafts.map(draft => draft.id))) {
               conversation.releaseDraftAttachments(drafts)
               return t('attachment.dropBlocked')
             }

@@ -211,7 +211,7 @@ export class ApplicationAccess {
   }
 
   /**
-   * Show a one-time notice before the first `getApp` call for Web/Desktop profiles without stored applications.
+   * Show a one-time notice before the first `getApp` call for Web profiles without stored applications.
    * Skips compositions without `ui-cua`, delegated subagents, and hosts without an active user-questions answerer
    * without saving. A dismissal in any Session closes the notices open in other Sessions and is saved without
    * blocking the call; a failed save is logged and the notice returns after a restart. A notice that reaches

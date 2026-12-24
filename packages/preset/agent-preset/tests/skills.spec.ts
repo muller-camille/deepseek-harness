@@ -268,7 +268,7 @@ describe('the shipped dsh-doc skill', () => {
     for (const file of markdownFiles(skill)) {
       const text = readFileSync(file, 'utf8')
       expect(text, file).not.toMatch(/do not read (DSH |package |DSH package )?sources/i)
-      // Desktop ships the skill directory inside app.asar, which only the Host process can open.
+      // Skill files are read through the Host file-read tool, not shell commands.
       expect(text, file).not.toMatch(/`(cat|cp|ls) /)
     }
   })

@@ -217,29 +217,18 @@ interface ComposedProfile {
  * @param name - the profile name.
  * @param patchFiles - `--patch` overlay paths, in argv order.
  * @param fromDefaultProfile - shipped template that replaces the named profile.
- * @param resolvedProfile - application-owned profile and installation.
  * @returns the profile and its patch layers.
  */
 async function composeProfile(
   name: string,
   patchFiles: readonly string[],
   fromDefaultProfile?: string,
-  resolvedProfile?: ResolvedProfileRuntime,
 ): Promise<ComposedProfile> {
-  const profile = resolvedProfile?.profile ?? prepareProfile(name, true, fromDefaultProfile)
-  if (resolvedProfile !== undefined) writeFileSync(join(profile.dir, PROFILE_ROOT_FILENAME), PROFILE_ROOT_CONFIG)
-  const resolutionOptions = { installAnchor: resolvedProfile?.installAnchor ?? INSTALL_ANCHOR, profile }
+  const profile = prepareProfile(name, true, fromDefaultProfile)
+  const resolutionOptions = { installAnchor: INSTALL_ANCHOR, profile }
   const resolution = await createRuntimeResolution(resolutionOptions)
   reportBundlePluginWarnings(NAME, resolution)
   return { profile, resolution, overlayPaths: patchFiles.map(file => resolve(file)) }
-}
-
-/** An application-owned profile and its independent installation fallback. */
-export interface ResolvedProfileRuntime {
-  /** Profile already loaded from the application's own directory. */
-  profile: Profile
-  /** Absolute package.json path of the application's dsh installation. */
-  installAnchor: string
 }
 
 /** Options for {@link runProfile}. */
@@ -248,8 +237,6 @@ export interface RunProfileOptions {
   environment: LaunchEnvironmentSnapshot
   /** The profile name to boot. */
   profile: string
-  /** Loaded application profile; bypasses named profile initialization when supplied. */
-  resolvedProfile?: ResolvedProfileRuntime | undefined
   /** Shipped template that replaces the named profile before boot. */
   fromDefaultProfile?: string | undefined
   /** `--patch` overlay paths, in argv order. */
@@ -301,9 +288,7 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
     if (failures.length > 1) throw new AggregateError(failures, 'dsh: profile cleanup failed')
   })()
   try {
-    const composed = await composeProfile(
-      options.profile, options.patchFiles, options.fromDefaultProfile, options.resolvedProfile,
-    )
+    const composed = await composeProfile(options.profile, options.patchFiles, options.fromDefaultProfile)
     const appReady = createAppReady()
     const shutdown = createProcessShutdown(dispose)
     const signalShutdown = new AbortController()
@@ -327,7 +312,7 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
       name: options.profile, runtimeVersion: getDshRuntimeVersion(),
       ...(options.packageManager === undefined ? {} : { packageManager: options.packageManager }),
       dir: composed.profile.dir, patchPath: composed.profile.patchPath,
-      installAnchor: options.resolvedProfile?.installAnchor ?? INSTALL_ANCHOR,
+      installAnchor: INSTALL_ANCHOR,
       startedBundles: composed.profile.layers.map(layer => layer.packageName),
       cwd: process.cwd(), home: resolveDshHome(),
       overlayPaths: composed.overlayPaths,

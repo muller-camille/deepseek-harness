@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-file-actions",
-  "description": "Original-file saving and image clipboard actions for Web and Desktop",
+  "description": "Original-file downloads and image clipboard actions for Web",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"

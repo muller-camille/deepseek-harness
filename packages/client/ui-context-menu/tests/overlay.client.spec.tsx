@@ -133,11 +133,11 @@ it('dispatches captured icon keys in rows, submenus and footers and retires rend
 })
 
 it('tracks configured shortcuts for nested and footer actions without invoking command dispatch', () => {
-  const shortcuts = new ShortcutRegistry('desktop', 'macos')
+  const shortcuts = new ShortcutRegistry('macos')
   const commandId = 'session.rename' as ShortcutCommandId
   const resolveCommand = vi.fn(() => ({ status: 'pass' as const }))
   const remove = shortcuts.register({ id: commandId, label: () => 'Rename', aliases: [],
-    defaults: { 'desktop:macos': { code: 'KeyG', modifiers: ['primary', 'alt'] } },
+    defaults: { 'web:macos': { code: 'KeyG', modifiers: ['primary', 'alt'] } },
     regions: ['page'], modals: [], resolve: resolveCommand })
   const store = createMenuStore().create()
   store.actions.open({ kind: 'session', value: { sessionId: brandString<SessionId>('captured'), displayTitle: 'Captured' } }, { x: 30, y: 40 })
@@ -154,13 +154,13 @@ it('tracks configured shortcuts for nested and footer actions without invoking c
   expect(item.getAttribute('aria-keyshortcuts')).toBe('Alt+Meta+G')
   expect(view.getByRole('menuitem', { name: 'Unknown command' }).getAttribute('aria-keyshortcuts')).toBeNull()
   act(() => { shortcuts.configure({ ...shortcuts.config.getSnapshot(), revision: 'custom' as never,
-    document: { schemaVersion: 2, profiles: { 'desktop:macos': { 'session.rename': { code: 'KeyR', modifiers: ['primary', 'shift'] } } } } }) })
+    document: { schemaVersion: 1, profiles: { 'web:macos': { 'session.rename': { code: 'KeyR', modifiers: ['primary', 'shift'] } } } } }) })
   expect(item.getAttribute('aria-keyshortcuts')).toBe('Shift+Meta+R')
   expect(view.getByRole('menuitem', { name: 'Footer' }).getAttribute('aria-keyshortcuts')).toBe('Shift+Meta+R')
   fireEvent.click(view.getByRole('menuitem', { name: 'Submenu' }))
   expect(view.getByRole('menuitem', { name: 'Nested' }).getAttribute('aria-keyshortcuts')).toBe('Shift+Meta+R')
   act(() => { shortcuts.configure({ ...shortcuts.config.getSnapshot(), revision: 'unbound' as never,
-    document: { schemaVersion: 2, profiles: { 'desktop:macos': { 'session.rename': null } } } }) })
+    document: { schemaVersion: 1, profiles: { 'web:macos': { 'session.rename': null } } } }) })
   expect(item.getAttribute('aria-keyshortcuts')).toBeNull()
   expect(item.querySelector('kbd')).toBeNull()
   act(remove)

@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { AppCastOverlaySource } from '@deepseek-ai/dsh-app-cast'
 import type { Agent, AgentPauseId } from '@deepseek-ai/dsh-agent'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { CuaOperationPrepareEvent, CuaOperationSubmitEvent } from '@deepseek-ai/dsh-cua'
@@ -341,79 +340,6 @@ test('the animation preference declares availability and switches the animator t
   restarted.answer(7)
   await plugin.dispose()
   expect(ctx.events.dispatch('parallel', ['cua/operation-prepare'])).toHaveLength(0)
-})
-
-test('cursor watches do not launch the animator, follow replacements and end independently', async () => {
-  const { ctx, p, warn } = await fixture()
-  const unregister = vi.fn(() => {})
-  const register = vi.fn<Context['appCastOverlays']['register']>(() => unregister)
-  const withdraw = ctx.provide('appCastOverlays', { register })
-  await vi.waitFor(() => { expect(register).toHaveBeenCalledOnce() })
-  const service: AppCastOverlaySource = register.mock.calls[0]![0]
-  const target = { sessionId: session, windowId: '42', documentId: '21' }
-  const changed = vi.fn()
-  const stop = service.watch(target, changed)
-  expect(p.spawn).not.toHaveBeenCalled()
-  const pending = ctx.parallel('cua/operation-prepare', input)
-  const animator = await p.animator(0)
-  expect(await animator.at(0)).toEqual({ id: 2, method: 'watch', watch: 1, owner: session, window: '42', document: '21' })
-  expect(await animator.at(1)).toEqual(configure(3))
-  expect(await animator.at(2)).toEqual({ id: 4, method: 'point', owner: session, window: '42', pointer, timeoutMs: 2500 })
-  animator.answer(2)
-  const rect = { x: 40, y: 10, width: 90, height: 100 }
-  expect(service.key).toBe('cua-pointer')
-  const motion = (sequence: number) => ({
-    sequence, startedAt: 1000, reducedMotion: false, fromX: 0, fromY: 1, x: 40, y: 30, toX: 40, toY: 30,
-    travelMs: 100, dragMs: 0, clicks: 1, holdMs: 0,
-  })
-  const announce = (watch: number, sequence: number | null) => {
-    const cursor = sequence === null ? null : motion(sequence)
-    animator.stdout.write(JSON.stringify({ event: 'cursor', watch, cursor, rect: watch === 1 ? rect : null }) + '\n')
-  }
-  announce(1, 301)
-  expect(changed).toHaveBeenCalledWith({ data: motion(301), rect })
-  animator.answer(3)
-  animator.answer(4)
-  await pending
-  expect(animator.received.map(message => message.method)).toEqual(['watch', 'configure', 'point'])
-  const failing = new Error('viewer failed')
-  const other = service.watch({ ...target, sessionId: child, documentId: '42' }, () => { throw failing })
-  expect(await animator.at(3)).toEqual({ id: 6, method: 'watch', watch: 5, owner: child, window: '42' })
-  animator.answer(6)
-  announce(5, 302)
-  expect(warn).toHaveBeenCalledWith(failing)
-  other()
-  expect(await animator.at(4)).toEqual({ id: 7, method: 'unwatch', watch: 5 })
-  animator.answer(7)
-  announce(5, 303)
-  expect(warn).toHaveBeenCalledTimes(1)
-  announce(1, null)
-  expect(changed).toHaveBeenLastCalledWith(undefined)
-  announce(1, 304)
-  animator.exit.resolve({ exitCode: 0, signal: null })
-  await vi.waitFor(() => { expect(changed).toHaveBeenLastCalledWith(undefined) })
-  const next = ctx.parallel('cua/operation-prepare', input)
-  const restarted = await p.animator(1)
-  expect(await restarted.at(0)).toMatchObject({ method: 'watch', watch: 1 })
-  expect(await restarted.at(1)).toEqual(configure(9))
-  expect(await restarted.at(2)).toMatchObject({ id: 10, method: 'point' })
-  restarted.answer(8)
-  restarted.answer(9)
-  restarted.answer(10)
-  await next
-  stop()
-  stop()
-  expect(await restarted.at(3)).toEqual({ id: 11, method: 'unwatch', watch: 1 })
-  restarted.answer(11)
-  expect(restarted.received).toHaveLength(4)
-  const leave = service.watch(target, changed)
-  expect(await restarted.at(4)).toEqual({ id: 13, method: 'watch', watch: 12, owner: session, window: '42', document: '21' })
-  restarted.answer(13)
-  restarted.exit.resolve({ exitCode: 0, signal: null })
-  await vi.waitFor(() => { expect(changed).toHaveBeenCalledTimes(5) })
-  leave()
-  withdraw()
-  await vi.waitFor(() => { expect(unregister).toHaveBeenCalledOnce() })
 })
 
 test('agent pauses show the unified paused hint while running, collapse overlapping waits, and replay on restart', async () => {

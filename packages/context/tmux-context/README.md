@@ -120,7 +120,6 @@ Append-only; newly visible content follows the reusable request prefix and does 
 
 <a id="known-limitations-and-deferred-work"></a>
 
-
 These limits define when tmux location context is a poor fit. They are current package constraints.
 
 - **First step only** — a pane moved or resized mid-turn is reflected on the next turn, not between steps.

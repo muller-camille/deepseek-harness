@@ -1,7 +1,7 @@
 /** Command registration, normalized default bindings, and synchronous dispatch. */
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { bindingIssue, bindingKey, effectiveShortcuts, initialShortcutConfig, isWebBindingAllowed, normalizeBinding, overlappingBindings, presentBinding, resolveShortcutDefault } from '../protocol.ts'
-import type { ShortcutCommandId, ShortcutConfigSnapshot, ShortcutDefinition, ShortcutPlatform, ShortcutRuntime } from '../protocol.ts'
+import type { ShortcutCommandId, ShortcutConfigSnapshot, ShortcutDefinition, ShortcutPlatform } from '../protocol.ts'
 import type { ShortcutCatalogEntry, ShortcutCommand, ShortcutContext, ShortcutGesture,
   ShortcutFixedCommand, ShortcutFixedCatalogEntry } from './types.ts'
 
@@ -24,7 +24,7 @@ export class ShortcutRegistry {
   /** Fixed local operations whose owning plugins are mounted. */
   readonly fixedCatalog = createSnapshotStore<readonly ShortcutFixedCatalogEntry[]>([])
 
-  constructor(readonly runtime: ShortcutRuntime, readonly platform: ShortcutPlatform,
+  constructor(readonly platform: ShortcutPlatform,
     config: ShortcutConfigSnapshot = { ...initialShortcutConfig(), status: 'ready' }) {
     this.state = createSnapshotStore<{ catalog: readonly ShortcutCatalogEntry[]; config: ShortcutConfigSnapshot }>({ catalog: [], config })
     this.catalog = { getSnapshot: () => this.state.getSnapshot().catalog,
@@ -77,26 +77,23 @@ export class ShortcutRegistry {
   }
 
   /**
-   * Register atomically after checking defaults for all supported platforms and shells.
+   * Register atomically after checking defaults for all supported platforms.
    * @param command - feature-owned command definition.
    * @returns idempotent disposer removing both matching and catalog entries.
    */
   register(command: ShortcutCommand): () => void {
     if (this.commands.has(command.id) || this.fixedCommands.has(command.id)) throw new Error(`Duplicate shortcut command: ${command.id}`)
-    for (const runtime of ['desktop', 'web'] as const) {
-      for (const platform of ['macos', 'windows', 'linux'] as const) {
-        const candidate = resolveShortcutDefault(command, runtime, platform)
-        if (candidate === undefined) continue
-        const binding = normalizeBinding(candidate, platform)
-        if (runtime === 'web' && !isWebBindingAllowed(binding, platform)) {
-          throw new Error(`Unsupported Web shortcut: ${command.id}`)
-        }
-        if (bindingIssue(binding, runtime, platform) !== null) throw new Error(`Reserved shortcut default: ${command.id}`)
-        for (const existing of this.commands.values()) {
-          const other = resolveShortcutDefault(existing, runtime, platform)
-          if (other !== undefined && overlappingBindings(binding, normalizeBinding(other, platform))) {
-            throw new Error(`Conflicting shortcut defaults: ${command.id} and ${existing.id} (${runtime}:${platform})`)
-          }
+    for (const platform of ['macos', 'windows', 'linux'] as const) {
+      const candidate = resolveShortcutDefault(command, platform)
+      if (candidate === undefined) continue
+      const binding = normalizeBinding(candidate, platform)
+      if (!isWebBindingAllowed(binding, platform)) throw new Error(`Unsupported Web shortcut: ${command.id}`)
+      if (bindingIssue(binding, platform) !== null) throw new Error(`Reserved shortcut default: ${command.id}`)
+      for (const existing of this.commands.values()) {
+        const other = resolveShortcutDefault(existing, platform)
+        if (other !== undefined && overlappingBindings(binding, normalizeBinding(other, platform))) {
+          throw /* plain-error: conflicting defaults are a plugin programming error at registration. */ new Error(
+            `Conflicting shortcut defaults: ${command.id} and ${existing.id} (web:${platform})`)
         }
       }
     }
@@ -116,7 +113,7 @@ export class ShortcutRegistry {
   refreshLabels(config: ShortcutConfigSnapshot = this.config.getSnapshot()): void {
     this.bindings.clear()
     this.conflicts.clear()
-    const rows = effectiveShortcuts(this.definitions(), config.document, this.runtime, this.platform)
+    const rows = effectiveShortcuts(this.definitions(), config.document, this.platform)
     const catalog = rows.map((row) => {
       const command = this.commands.get(row.id) as ShortcutCommand
       const enabled = config.status !== 'loading' && row.issue === null && row.conflicts.length === 0
@@ -133,20 +130,8 @@ export class ShortcutRegistry {
   }
 
   /**
-   * Invoke a native menu selection independently of its optional key binding.
-   * @param id - registered product command.
-   * @param context - live input owner and modal state.
-   */
-  invoke(id: ShortcutCommandId, context: ShortcutContext): void {
-    const command = this.commands.get(id)
-    if (command === undefined || (context.modal !== null && !command.modals.includes(context.modal))) return
-    const result = command.resolve({ ...context, source: 'menu' })
-    if (result.status === 'handled') result.run()
-  }
-
-  /**
-   * Windows/macOS Desktop bindings override local regions and modal controls independently of their configuration source.
-   * @param gesture - normalized DOM/native input facts.
+   * Match one gesture against the effective bindings and run the resolved command.
+   * @param gesture - normalized DOM input facts.
    * @param context - synchronous input and modal owner.
    * @param consume - adapter's preventDefault, called before business execution.
    * @returns handled, blocked with a reason, or pass for local/system input.
@@ -158,15 +143,12 @@ export class ShortcutRegistry {
       ...(gesture.secondCode === undefined ? {} : { secondCode: gesture.secondCode }) })
     const key = this.bindings.has(pairKey) || this.conflicts.has(pairKey) ? pairKey : bindingKey({ code: gesture.code, modifiers })
     const command = this.bindings.get(key) ?? this.conflicts.get(key)
-    const priority = this.runtime === 'desktop' && (this.platform === 'windows' || this.platform === 'macos')
-    if (command === undefined || (!priority && !command.regions.includes(context.region))) return { status: 'pass' }
-    if (!priority && context.region === 'terminal' && gesture.control && !gesture.meta && !gesture.alt && !gesture.shift
-      && (gesture.code === 'KeyW' || gesture.code === 'KeyR')) return { status: 'pass' }
+    if (command === undefined || !command.regions.includes(context.region)) return { status: 'pass' }
     if (!this.bindings.has(key)) {
       consume()
       return { status: 'blocked', commandId: command.id, reason: 'conflict' }
     }
-    if (!priority && context.modal !== null && !command.modals.includes(context.modal)) {
+    if (context.modal !== null && !command.modals.includes(context.modal)) {
       consume()
       return { status: 'blocked', commandId: command.id, reason: 'modal' }
     }

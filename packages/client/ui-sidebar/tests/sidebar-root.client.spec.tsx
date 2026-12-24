@@ -27,7 +27,6 @@ const t: SidebarRootComponentProps['t'] = makeTranslate({ ...commonEn, ...en })
 
 afterEach(() => {
   cleanup()
-  delete document.documentElement.dataset.platform
   vi.unstubAllEnvs()
   vi.useRealTimers()
   Reflect.deleteProperty(navigator, 'clipboard')
@@ -203,20 +202,6 @@ describe('SidebarRoot shell', () => {
     fireEvent.focus(expanded)
     expect(screen.queryByRole('tooltip')).toBeNull()
     expect(Array.from(expanded.querySelectorAll('kbd'), key => key.textContent)).toEqual(['Ctrl', 'N'])
-    cleanup()
-    document.documentElement.dataset.platform = 'darwin'
-    render(<HeaderLeadingControls toggleSidebar={vi.fn()} startSession={vi.fn()} selectPanel={vi.fn()} trackEntryClick={vi.fn()} t={t}
-      usePanelInfo={neverHook} useSessions={neverHook} useSessionStatus={neverHook}
-      useSessionRetainInfo={neverHook} useContextMenu={contextMenuHook()} useResource={useResource} useWorkspaces={neverHook}
-      {...responsiveHooks()} {...themeHooks()}
-      {...allowAllAccess}
-      usePanels={select => select([])} useEntryPins={select => select([])}
-      useEntryActions={select => select(false)} setPinned={vi.fn()} useShortcuts={select => select([shortcut])} />)
-    const button = screen.getByRole('button', { name: 'New session' })
-    expect(screen.getByRole('button', { name: 'Open sidebar' }).hasAttribute('data-sidebar-opener')).toBe(true)
-    expect(button.getAttribute('aria-keyshortcuts')).toBe('Control+N')
-    fireEvent.focus(button)
-    expect(Array.from(screen.getByRole('tooltip').querySelectorAll('kbd'), key => key.textContent)).toEqual(['Ctrl', 'N'])
   })
   it('routes New Session (capsule + wordmark) and the column toggle', () => {
     // Occupied brand slots keep New Session even when the build carries a version.
@@ -328,8 +313,7 @@ describe('SidebarRoot shell', () => {
     expect(screen.getByText(expected)).toBeTruthy()
   })
 
-  it.each([false, true])('copies the local-build version from the fallback mark and name (darwin=%s)', async (darwin) => {
-    if (darwin) document.documentElement.dataset.platform = 'darwin'
+  it('copies the local-build version from the fallback mark and name', async () => {
     vi.stubEnv('DSH_CLIENT_COMMIT_HASH', 'abcdef0')
     vi.stubEnv('DSH_CLIENT_VERSION', '1.2.3')
     const writeText = vi.fn<(text: string) => Promise<void>>()
@@ -382,11 +366,9 @@ describe('SidebarRoot shell', () => {
     expect(trackEntryClick).not.toHaveBeenCalled()
 
     // The rest of the brand button still starts and reports a session.
-    if (!darwin) {
-      fireEvent.click(screen.getAllByRole('button', { name: 'New session' })[0]!)
-      expect(startSession).toHaveBeenCalledOnce()
-      expect(trackEntryClick).toHaveBeenCalledExactlyOnceWith({ menu_name: 'new_session', position: 'sidebar' })
-    }
+    fireEvent.click(screen.getAllByRole('button', { name: 'New session' })[0]!)
+    expect(startSession).toHaveBeenCalledOnce()
+    expect(trackEntryClick).toHaveBeenCalledExactlyOnceWith({ menu_name: 'new_session', position: 'sidebar' })
   })
 
   it('retains the local-build fallback without complete build metadata', () => {
@@ -493,116 +475,28 @@ describe('SidebarRoot shell', () => {
   })
 })
 
-it('keeps the macOS sidebar toggle in its top strip', () => {
-  document.documentElement.dataset.platform = 'darwin'
-  const shell = mountShell()
-  fireEvent.click(screen.getByRole('button', { name: en['toggle.collapse'] }))
-  expect(shell.toggleSidebar).toHaveBeenCalledOnce()
-  // The brand stays part of the logo row's window-drag surface: no button
-  // role (the drag-row controls rule would subtract it); only the dedicated
-  // New Session capsule starts a session.
-  expect(screen.getAllByRole('button', { name: 'New session' })).toHaveLength(1)
-  expect(screen.getByTestId('custom-brand-mark')).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'New session' }))
-  expect(shell.trackEntryClick).toHaveBeenCalledExactlyOnceWith({ menu_name: 'new_session', position: 'sidebar' })
-  expect(document.querySelector('[data-window-drag]')?.className).toContain('topStrip')
-  cleanup()
-  mountShell({ collapsed: true, width: 0 })
-  expect(document.querySelector('[class*="topStrip"]')?.hasAttribute('data-window-drag')).toBe(false)
-})
-
-it('wires the shell.leading controls to the shared sidebar actions', () => {
-  document.documentElement.dataset.platform = 'darwin'
+it('wires the shell.leading opener to the shared sidebar toggle', () => {
   const toggleSidebar = vi.fn()
-  const startSession = vi.fn()
   const trackEntryClick = vi.fn<HeaderLeadingControlsProps['trackEntryClick']>()
-  // This occupant only consumes its actions, the global access Hook, and locale, not Session hooks.
-  const props: HeaderLeadingControlsProps = { ...makeHeaderProps(), toggleSidebar, startSession, trackEntryClick,
+  const props: HeaderLeadingControlsProps = { ...makeHeaderProps(), toggleSidebar, trackEntryClick,
     useShortcuts: select => select([{ id: 'sidebar.left.toggle' as ShortcutCommandId, label: 'Toggle sidebar', aliases: [], binding: null, modified: false, conflicts: [], issue: null, keys: ['⌘', 'B'], aria: 'Meta+B' }]),
   }
   render(<HeaderLeadingControls {...props} />)
-  fireEvent.click(screen.getByRole('button', { name: en['toggle.open'] }))
+  const opener = screen.getByRole('button', { name: en['toggle.open'] })
+  expect(opener.hasAttribute('data-sidebar-opener')).toBe(true)
+  expect(opener.getAttribute('aria-keyshortcuts')).toBe('Meta+B')
+  fireEvent.click(opener)
   expect(toggleSidebar).toHaveBeenCalledOnce()
   expect(trackEntryClick).not.toHaveBeenCalled()
-  fireEvent.click(screen.getByRole('button', { name: en['session.new.label'] }))
-  expect(startSession).toHaveBeenCalledOnce()
-  // The window-chrome New Session control reports a titlebar click before starting the Session.
-  expect(trackEntryClick).toHaveBeenCalledExactlyOnceWith({ menu_name: 'new_session', position: 'titlebar' })
-  expect(trackEntryClick.mock.invocationCallOrder[0]).toBeLessThan(startSession.mock.invocationCallOrder[0]!)
-  cleanup()
-
-  // A page whose access snapshot excludes starting a Session keeps only the sidebar toggle.
-  render(<HeaderLeadingControls {...props} useRemoteAccess={action => action !== 'session/create'} />)
-  expect(screen.getByRole('button', { name: en['toggle.open'] })).toBeTruthy()
   expect(screen.queryByRole('button', { name: en['session.new.label'] })).toBeNull()
 })
 
-it.each([undefined, 'darwin', 'win32'] as const)('shows the collapsed-header New Session control only on Desktop (%s)', (platform) => {
-  if (platform !== undefined) document.documentElement.dataset.platform = platform
-  const props = makeHeaderProps()
-  render(<HeaderLeadingControls {...props} />)
-  expect(screen.getByRole('button', { name: en['toggle.open'] })).toBeTruthy()
-  expect(screen.queryByRole('button', { name: en['session.new.label'] }) !== null).toBe(platform !== undefined)
-})
-
-describe('Windows caption New Session analytics', () => {
-  afterEach(() => { document.documentElement.removeAttribute('data-windows-titlebar') })
-
-  it('reports the collapsed caption New Session as a titlebar click', () => {
-    document.documentElement.setAttribute('data-windows-titlebar', '')
-    const b = mountShell({ collapsed: true, width: 0 })
-    fireEvent.click(screen.getByRole('button', { name: 'New session' }))
-    expect(b.startSession).toHaveBeenCalledOnce()
-    expect(b.trackEntryClick).toHaveBeenCalledExactlyOnceWith({ menu_name: 'new_session', position: 'titlebar' })
-  })
-
-  it('reports the expanded brand and New Session button as sidebar clicks', () => {
-    document.documentElement.setAttribute('data-windows-titlebar', '')
-    const b = mountShell()
-    const starters = screen.getAllByRole('button', { name: 'New session' })
-    expect(starters).toHaveLength(2)
-    for (const button of starters) fireEvent.click(button)
-    expect(b.startSession).toHaveBeenCalledTimes(2)
-    expect(b.trackEntryClick.mock.calls).toEqual([
-      [{ menu_name: 'new_session', position: 'sidebar' }],
-      [{ menu_name: 'new_session', position: 'sidebar' }],
-    ])
-  })
-})
-
-describe('Windows caption tooltips', () => {
-  afterEach(() => { document.documentElement.removeAttribute('data-windows-titlebar') })
-
-  const hover = (button: HTMLElement): void => {
-    fireEvent.pointerEnter(button)
-    act(() => { vi.advanceTimersByTime(500) })
-  }
-
-  it.each([false, true])(
-    'drops the sidebar toggle bubble below the caption (collapsed=%s)',
-    (collapsed) => {
-      vi.useFakeTimers()
-      document.documentElement.setAttribute('data-windows-titlebar', '')
-      mountShell({ collapsed, width: collapsed ? 0 : 300 })
-      hover(screen.getByRole('button', { name: collapsed ? 'Open sidebar' : 'Collapse sidebar' }))
-      expect(screen.getByRole('tooltip').getAttribute('data-side')).toBe('bottom')
-    },
-  )
-
-  it('drops the collapsed New Session bubble below the caption as well', () => {
-    vi.useFakeTimers()
-    document.documentElement.setAttribute('data-windows-titlebar', '')
-    mountShell({ collapsed: true, width: 0 })
-    hover(screen.getByRole('button', { name: 'New session' }))
-    expect(screen.getByRole('tooltip').getAttribute('data-side')).toBe('bottom')
-  })
-
-  it('keeps the ordinary Web bubble beside its anchor', () => {
-    vi.useFakeTimers()
-    mountShell({ collapsed: true, width: 0 })
-    hover(screen.getByRole('button', { name: 'Open sidebar' }))
-    expect(screen.getByRole('tooltip').getAttribute('data-side')).toBe('right')
-  })
+it('keeps the collapsed rail tooltip beside its anchor', () => {
+  vi.useFakeTimers()
+  mountShell({ collapsed: true, width: 0 })
+  fireEvent.pointerEnter(screen.getByRole('button', { name: 'Open sidebar' }))
+  act(() => { vi.advanceTimersByTime(500) })
+  expect(screen.getByRole('tooltip').getAttribute('data-side')).toBe('right')
 })
 
 it('uses the same effective sidebar binding for hover/focus hints and ARIA', () => {

@@ -1,12 +1,11 @@
 /** Command contributions and immutable catalog values. */
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { BindingIssue, NormalizedBinding, ShortcutConfigSnapshot, ShortcutEdit, ShortcutRevision, ShortcutSaveResult, ShortcutBinding, ShortcutCommandId, ShortcutPlatform, ShortcutProfile, ShortcutRuntime } from '../protocol.ts'
+import type { BindingIssue, NormalizedBinding, ShortcutConfigSnapshot, ShortcutEdit, ShortcutRevision, ShortcutSaveResult, ShortcutBinding, ShortcutCommandId, ShortcutPlatform, ShortcutProfile } from '../protocol.ts'
 
 /** Local input owner resolved before an application command. */
 export type ShortcutRegion = 'page' | 'editable' | 'terminal'
 /** Synchronous DOM context; owners capture business targets in resolve(). */
 export interface ShortcutContext {
-  readonly source?: 'keyboard' | 'menu' | 'iframe' | 'webview'
   readonly region: ShortcutRegion
   readonly modal: string | null
   /** Original input element, or null when no document target is available. */
@@ -23,10 +22,7 @@ export interface ShortcutCommand {
   readonly aliases: readonly string[]
   readonly defaults: Readonly<Partial<Record<ShortcutProfile, ShortcutBinding>>>
   readonly regions: readonly ShortcutRegion[]
-  /**
-   * Allowed modal identifiers for Web/Linux keyboard input and explicit menu actions;
-   * Windows/macOS Desktop keyboard bindings take priority.
-   */
+  /** Allowed modal identifiers for keyboard input. */
   readonly modals: readonly string[]
   resolve(context: ShortcutContext): ShortcutResolution
 }
@@ -81,7 +77,6 @@ export interface ShortcutFixedCatalogEntry {
 }
 /** Feature-facing keyboard registry. */
 export interface Shortcuts {
-  readonly runtime: ShortcutRuntime
   readonly platform: ShortcutPlatform
   readonly catalog: ObservableSnapshot<readonly ShortcutCatalogEntry[]>
   readonly config: ObservableSnapshot<ShortcutConfigSnapshot>
@@ -122,17 +117,6 @@ export interface Shortcuts {
    * @throws when publishing the accepted command catalog fails.
    */
   edit(edit: ShortcutEdit, revision: ShortcutRevision): Promise<ShortcutSaveResult>
-  /**
-   * Suppress native menu accelerators while the recording layer owns keyboard input; reject if Desktop cannot acknowledge it.
-   * @param active - whether the recording layer is mounted.
-   * @returns completion of the native interception update.
-   */
-  recording(active: boolean): Promise<void>
-  /**
-   * Request closure of the Desktop window using the currently accepted shortcut revision.
-   * @returns completion of the native request; rejects outside Desktop or when the bridge request fails.
-   */
-  closeWindow(): Promise<void>
   /**
    * Register a command; duplicate ids and overlapping default bindings throw.
    * @param command - feature-owned labels, defaults, and target resolver.

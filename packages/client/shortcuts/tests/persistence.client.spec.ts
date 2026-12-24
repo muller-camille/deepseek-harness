@@ -5,7 +5,7 @@ import type { ShortcutCommandId, ShortcutConfigSnapshot, ShortcutDefinition, Sho
 const one = 'test.one' as ShortcutCommandId
 it('rejects an unsupported Web binding without writing preferences', async () => {
   const storage = { read: () => null, write: vi.fn() }
-  const store = new ShortcutPersistence(storage, 'web', 'linux', false, () => {})
+  const store = new ShortcutPersistence(storage, 'linux', false, () => {})
   store.setDefinitions([{ id: one, defaults: {} }])
   const snapshot = await store.readCurrent()
   expect(await store.edit({ type: 'set', id: one, binding: { code: 'KeyB', modifiers: ['control'] } }, snapshot.revision))
@@ -13,16 +13,14 @@ it('rejects an unsupported Web binding without writing preferences', async () =>
   expect(storage.write).not.toHaveBeenCalled()
 })
 const two = 'test.two' as ShortcutCommandId
-const binding = { code: 'KeyJ', modifiers: ['primary'] as const }
+const binding = { code: 'KeyJ', modifiers: ['primary', 'alt'] as const }
 const definitions: readonly ShortcutDefinition[] = [{ id: one, defaults: {
-  'desktop:macos': { ...binding, code: 'KeyB' },
-  'desktop:windows': { ...binding, code: 'KeyB' },
-  'desktop:linux': { ...binding, code: 'KeyB' },
+  'web:macos': { ...binding, code: 'KeyB' },
+  'web:windows': { ...binding, code: 'KeyB' },
 } },
 { id: two, defaults: {
-  'desktop:macos': { ...binding, code: 'Comma' },
-  'desktop:windows': { ...binding, code: 'Comma' },
-  'desktop:linux': { ...binding, code: 'Comma' },
+  'web:macos': { ...binding, code: 'Comma' },
+  'web:windows': { ...binding, code: 'Comma' },
 } }]
 const edit: ShortcutEdit = { type: 'set', id: one, binding }
 
@@ -32,7 +30,7 @@ function fixture(reread = false) {
   const publish = vi.fn((snapshot: ShortcutConfigSnapshot) => { state = snapshot })
   const storage = { read: vi.fn(async () => raw),
     write: vi.fn(async (next: string) => { raw = next }) }
-  const store = new ShortcutPersistence(storage, 'desktop', 'windows', reread, publish)
+  const store = new ShortcutPersistence(storage, 'windows', reread, publish)
   store.setDefinitions(definitions)
   return { store, storage, publish, state: () => state, raw: () => raw, external: (value: string) => { raw = value } }
 }
@@ -55,7 +53,7 @@ describe('serialized preference persistence', () => {
     expect((await first).status).toBe('saved')
     expect((await second).status).toBe('stale')
     expect(f.publish).toHaveBeenCalledOnce()
-    expect(f.state().document.profiles['desktop:windows']?.[one]).toEqual(binding)
+    expect(f.state().document.profiles['web:windows']?.[one]).toEqual(binding)
   })
 
   it('keeps the previous configuration and revision on write failure, allowing the same draft to retry', async () => {
@@ -66,7 +64,7 @@ describe('serialized preference persistence', () => {
     expect(f.raw()).toBeNull()
     expect((await f.store.edit(edit, initial.revision)).status).toBe('saved')
     const stored: unknown = JSON.parse(f.raw()!)
-    expect(stored).toMatchObject({ profiles: { 'desktop:windows': { [one]: binding } } })
+    expect(stored).toMatchObject({ profiles: { 'web:windows': { [one]: binding } } })
     const restarted = fixture(); restarted.external(f.raw()!)
     expect((await restarted.store.readCurrent()).document).toEqual(f.state().document)
   })
@@ -104,10 +102,10 @@ describe('serialized preference persistence', () => {
     expect(f.state().document.profiles['web:macos']).toEqual({ 'sleeping.command': null })
   })
 
-  it('accepts Windows single keys and editing combinations but rejects explicit/default conflicts', async () => {
+  it('rejects Windows editing combinations and single keys, and explicit/default conflicts', async () => {
     const f = fixture(); await f.store.readCurrent()
-    expect((await f.store.edit({ ...edit, binding: { code: 'KeyC', modifiers: ['control'] } }, f.state().revision)).status).toBe('saved')
-    expect((await f.store.edit({ ...edit, binding: { code: 'KeyC', modifiers: [] } }, f.state().revision)).status).toBe('saved')
+    expect((await f.store.edit({ ...edit, binding: { code: 'KeyC', modifiers: ['control'] } }, f.state().revision)).issue).toBe('reserved')
+    expect((await f.store.edit({ ...edit, binding: { code: 'KeyC', modifiers: [] } }, f.state().revision)).issue).toBe('modifier-required')
     expect((await f.store.edit({ ...edit, binding: { ...binding, code: 'Comma' } }, f.state().revision)).status).toBe('conflict')
     await f.store.edit(edit, f.state().revision)
     expect((await f.store.edit({ ...edit, id: two }, f.state().revision)).conflicts).toEqual([one])

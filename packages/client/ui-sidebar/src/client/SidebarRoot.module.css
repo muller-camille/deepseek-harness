@@ -1,5 +1,5 @@
 /* Sidebar column: vertical stack, padding 8/6, sidebar
-   fill and desktop divider painted by the layout column. Collapse is a
+   fill and divider painted by the layout column. Collapse is a
    slide + crossfade, not a morph: the content holds its frozen expanded
    layout (inline width set by the component) and fades in place (.fading)
    while the sliding column (AppFrame grid tracks) clips it; the rail layout
@@ -25,98 +25,11 @@
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
-/* macOS desktop: the AppFrame column owns the translucent sidebar tint; an
-   opaque fill here would sit on top of it and block the window vibrancy. */
-:global([data-platform='darwin']) .root {
-  background: transparent;
-}
-
 /* Rail geometry (figma rail spec): 36x36 control boxes centered in the 56px
    rail (10px side padding), 12px vertical rhythm, 18px from the rail top to
    the whale's box (24px to the 24-wide whale glyph itself). */
 .root.collapsed {
   padding: 18px 10px 6px;
-}
-
-/* The brand stays in the sidebar; fixed caption controls survive zero-width collapse. */
-:global([data-windows-titlebar]) .root .logoRow {
-  height: 40px;
-  margin: 0;
-  padding: 0;
-}
-
-:global([data-windows-titlebar]) .toggle {
-  position: fixed;
-  top: calc((var(--dsh-windows-titlebar-height) - 28px) / 2);
-  left: 12px;
-  z-index: 30;
-  -webkit-app-region: no-drag;
-}
-
-:global([data-windows-titlebar]) .root.collapsed .logoRow {
-  height: 0;
-}
-
-:global([data-windows-titlebar]) .root:not(.collapsed) .brand {
-  padding-left: 8px;
-}
-
-:global([data-windows-titlebar]) .brandIdentity {
-  transform: translateY(1px);
-}
-
-:global([data-windows-titlebar]) .brandMark {
-  transform: translateX(1px);
-}
-
-:global([data-windows-titlebar]) .brandName {
-  font-weight: 400;
-}
-
-:global([data-windows-titlebar]) .root.collapsed {
-  padding: 0;
-}
-
-:global([data-windows-titlebar]) .root:not(.collapsed) .newSessionRow {
-  margin-top: 6px;
-}
-
-:global([data-windows-titlebar]) .collapsed .panelList,
-:global([data-windows-titlebar]) .collapsed .regionArea,
-:global([data-windows-titlebar]) .collapsed .footArea {
-  display: none;
-}
-
-:global(html[data-windows-titlebar]:has([data-sidebar-collapsed='true'])) {
-  --dsh-windows-menu-start: 84px;
-}
-
-:global([data-windows-titlebar]) .collapsed .newSession {
-  position: fixed;
-  top: calc((var(--dsh-windows-titlebar-height) - 28px) / 2);
-  left: 48px;
-  margin: 0;
-  padding: 0;
-  border: none;
-  z-index: 30;
-  -webkit-app-region: no-drag;
-}
-
-:global([data-windows-titlebar]) .railIn .iconButton,
-:global([data-windows-titlebar]) .railIn .newSession {
-  animation: none;
-}
-
-:global([data-windows-titlebar]) .collapsed .toggle,
-:global([data-windows-titlebar]) .collapsed .newSession {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--dsw-radius-sm);
-  color: var(--dsw-alias-label-secondary);
-}
-
-:global([data-windows-titlebar]) .collapsed .toggle .panelIcon {
-  display: inline;
 }
 
 /* Scrollbars in the column are a pointer affordance: the shell adds this
@@ -203,55 +116,10 @@
   from { opacity: 0; }
 }
 
-/* macOS hiddenInset titlebar: the strip spans the column's top edge (negative
-   margins cancel the root padding) so it clears the traffic lights at
-   (16, 18). The strip marks itself `data-window-drag` in markup (SidebarRoot), so
-   its own run is the column's draggable geometry and no frame band has to match
-   the strip's height; the toggle inside subtracts via the base.css rule. */
-.topStrip {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  height: 52px;
-  box-sizing: border-box;
-  margin: -6px calc(-1 * var(--dsh-sidebar-inline-padding)) 0;
-  /* The 2px foot centres the 28px toggle at y 25, level with the collapsed
-     seat (ui-layout .leadingSeat, top 11) and the conversation title row, so
-     collapse/expand never shifts it vertically. */
-  padding: 0 12px 2px;
-}
-
-:global(html[data-platform='darwin']:not([data-fullscreen])) .root:not(.collapsed) > .topStrip > .toggle {
-  transform: translateX(4px);
-}
-
-/* Window fullscreen hides the traffic lights (html[data-fullscreen], desktop
-   preload): the toggle takes their spot at the strip's left edge. */
-:global([data-fullscreen]) .topStrip {
-  justify-content: flex-start;
-}
-
-/* The strip's full 52px foot leaves the wordmark too low; the content column
-   tucks 12px back under it, still clear of the toggle (28px control centered
-   in the strip ends at y 40). */
-.topStrip + .logoRow {
-  margin-top: -12px;
-}
-
 /* Logo row: 8px vertical and leading padding, with no trailing padding or
    bottom margin. Expanded keeps the panel toggle at the
    right edge; the rail gives every control the same base left anchor before
-   the shared entry translation is applied. macOS hiddenInset titlebar: the row
-   is marked `data-window-drag` in markup (SidebarRoot), so ui-web base.css's
-   single darwin rule carries the drag over its own box — below the top strip
-   (40–100px: the strip's 52px foot with the row's -12px tuck). The brand rides
-   that box (SidebarRoot renders the wordmark as a plain span there, so the
-   drag-row controls rule never subtracts it; only the local-build
-   fallbacks opt out through .copyVersion); the dedicated New
-   Session button below keeps the pointer and keyboard paths. Safe as a drag
-   source: it precedes the sidebar's overlay slots in document order, so their
-   no-drag still wins. */
+   the shared entry translation is applied. */
 .logoRow {
   flex: none;
   display: flex;
@@ -290,12 +158,6 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-}
-
-/* On macOS the brand is a window-drag surface, not a New Session button;
-   a pointer cursor would promise a click that drags the window instead. */
-:global([data-platform='darwin']) .brand {
-  cursor: default;
 }
 
 /* Mark and name are independent slots; the shell owns their shared baseline,
@@ -349,12 +211,10 @@
   white-space: nowrap;
 }
 
-/* Local-build fallbacks copy the version, also on macOS, where the
-   surrounding brand is a window-drag surface. */
+/* Local-build fallbacks copy the version on click. */
 .copyVersion {
   display: inline-flex;
   cursor: pointer;
-  -webkit-app-region: no-drag;
 }
 
 .localBuildTitle {
@@ -485,24 +345,6 @@
   }
 }
 
-:global([data-platform='darwin']) :where(.root:not([role='dialog'])) .newSession {
-  transition: background-color var(--ds-transition-duration) var(--ds-ease-in-out);
-}
-
-/* macOS: the themed elevated fill reads as a foreign slab on the vibrancy
-   sidebar; a white wash sits in the glass like native macOS sidebar
-   controls; the glass tokens lower its alpha in dark mode. Window fullscreen
-   paints the opaque Web sidebar fill, so the Web control fills return. */
-:global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])) .newSession {
-  background: var(--dsw-specific-sidebar-glass-fill);
-}
-
-@media (hover: hover) {
-  :global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])) .newSession:hover {
-    background: var(--dsw-specific-sidebar-glass-hover);
-  }
-}
-
 /* The rail stacks the occupant's controls under the New session icon. */
 .collapsed .newSessionRow {
   flex-direction: column;
@@ -525,16 +367,6 @@
 @media (hover: hover) {
   .collapsed :where(:scope, *) .newSession:hover {
     background-color: var(--dsw-alias-interactive-bg-hover);
-  }
-}
-
-:global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])).collapsed .newSession {
-  background: var(--dsw-specific-sidebar-glass-collapsed-fill);
-}
-
-@media (hover: hover) {
-  :global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])).collapsed .newSession:hover {
-    background: var(--dsw-specific-sidebar-glass-collapsed-hover);
   }
 }
 
@@ -642,15 +474,6 @@
   height: 24px;
   background: linear-gradient(to bottom, transparent, var(--dsw-specific-sidebar-fill));
   pointer-events: none;
-}
-
-:global([data-platform='darwin']) .scrollFade {
-  opacity: 1;
-  transition: opacity var(--ds-transition-duration) var(--ds-ease-in-out);
-}
-
-:global([data-platform='darwin']:not([data-fullscreen])) .scrollFade {
-  opacity: 0;
 }
 
 .collapsed .scrollFade,
@@ -899,8 +722,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :global([data-platform='darwin']) :where(.root:not([role='dialog'])) .newSession,
-  :global([data-platform='darwin']) .scrollFade,
   .root[data-sidebar-animating],
   .wide,
   .fading > *,

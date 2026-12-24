@@ -147,13 +147,13 @@
 }
 
 @position-try --dsh-types-opposite {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: max(12px, calc(anchor(top) + 4px));
   align-self: end;
 }
 
 @position-try --dsh-types-wide-opposite {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: max(12px, calc(anchor(top) + 4px));
   left: 12px;
   right: 12px;
@@ -163,7 +163,7 @@
 
 @position-try --dsh-types-tall {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: 12px;
   left: max(12px, anchor(left));
   right: 12px;
@@ -174,7 +174,7 @@
 
 @position-try --dsh-types-viewport {
   position-area: none;
-  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  inset: 12px 12px 12px;
   margin: 0;
   align-self: safe start;
   justify-self: safe end;

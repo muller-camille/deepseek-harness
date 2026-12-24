@@ -13,8 +13,8 @@ function manifestAt(file: string): WorkspaceManifest {
 
 /**
  * Offer a source checkout link or an exact published package version. Source installations are
- * identified by the real CLI manifest and its unpacked workspace dependencies, including Desktop's
- * development symlink. An incomplete checkout is an error, never a registry fallback.
+ * identified by the real CLI manifest and its unpacked workspace dependencies, also when reached through a
+ * symlink. An incomplete checkout is an error, never a registry fallback.
  * @param name - Official catalog package name.
  * @param installAnchor - Running application's DSH package.json, possibly reached through a symlink.
  * @param version - Running DSH version used by its release family.

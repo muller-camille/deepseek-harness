@@ -371,9 +371,6 @@
     "1902d941e2c37ac7190e00236c042ebcc2af63a2e51b7545665eda819af38936": 1,
     "a2dbfd3b66236a0304f7d933ed00efc9b533297ebde0b6dcf595db6a9a57cd48": 1
   },
-  "packages/client/shortcuts/src/client/native.ts": {
-    "734b7f4bb1e4e667d9b3044b80bebaf0f2d683f0b10ac1be9583f3b0fdc67466": 1
-  },
   "packages/client/shortcuts/src/persistence.ts": {
     "a5099051fd9418e9464e0e3a6436f4ba89fb4c4fdb59468752abbb0357974499": 1
   },
@@ -993,30 +990,6 @@
     "c1f2465df3f6978ba4a744239c806eab072e5d7cc3c5853ec4fc383fa477013e": 1,
     "fc32a05a8c002832c6be60ceef91314a4927912b467dab63cf339632000f1123": 1
   },
-  "packages/client/ui-settings-account/src/client/DesktopOnboarding.tsx": {
-    "372f2f7e2a2eac9a41b6eed360011c083ff54d6e973efa1c77bf6fd609b767e3": 1,
-    "a0ba19b7f2ccc8c792f164bb4716bcea06b2efbf2984e27981d159a3f5738833": 1
-  },
-  "packages/client/ui-settings-account/src/client/DesktopOnboardingEntry.tsx": {
-    "6798c72b70281cf4737139ab690526fc57ee53fda3a6f8c470d879d080b25a7a": 1,
-    "768f63cc26bdf5732b19c867b34fb1cc6c02c148d16caf010c548820aca706e1": 1
-  },
-  "packages/client/ui-settings-account/src/client/onboarding-state.ts": {
-    "4a7b089eddcaf5aa67b5371956de7d997c8b7cb83702e2dbb105e5526fe0b4fc": 1,
-    "aa7b8c53471382a9f03b2ca7bc0aa264f104e92cbd57b27299bb66ce1475c191": 1,
-    "f0c4b184363d29ea26914ddd3777892cdcabafa40208efa3afef68062f7db3a8": 1
-  },
-  "packages/client/ui-settings-account/src/client/OnboardingConfirmation.tsx": {
-    "92cb12ab458eadb935a1893a8e59525454ccb31fcc3f8cf0be7275eb410a637b": 1
-  },
-  "packages/client/ui-settings-account/src/client/OnboardingProcessStep.tsx": {
-    "fcb5d38a4f79411ed81569a7fda404a7655e12e5d51480deefdbd6c070a724fe": 1
-  },
-  "packages/client/ui-settings-account/src/client/OnboardingPurposeStep.tsx": {
-    "1d84fb8a4b1ce323ec90dcedf345c52c622bf557065ec395183793e4fbe86d93": 1,
-    "caf767d3cf334e1e43c2d1846ef76e974b021e05f2efaa3b6bcae761e107a79a": 1,
-    "f8c639b8ae5f25c55f374b3e49220b9f7dd7cdbcecd684269b43af3b50d4da36": 1
-  },
   "packages/client/ui-settings-account/src/client/SignInDialog.tsx": {
     "10ba365b5c4126dbf1e837235043ed7b34fa8915b1c61d3c55ca13c19f80b755": 1,
     "1d61f699cfe416f91d49cd4c23d8f227ef2120322792d795e8b40e6e5238ce0d": 1,
@@ -1031,22 +1004,11 @@
     "630b6382c8735d2f281cc6ef9cc6b209d7a715327e32987c22c76ca6019f15a4": 1,
     "f5bfc0eadd16dcfa5c3074015f34d60a28e9ad5fdecd914735605c2057c5a1ab": 1
   },
-  "packages/client/ui-settings-account/tests/desktop-onboarding.client.spec.tsx": {
-    "8729a6925531dbead84d2537b09a80d81c86e0fd1ea6635ae9d66cb41d1f75d6": 1,
-    "9dc3975adb24e6d90ba1eab2545e8463d35d46840d148fa1970e981b0ed05338": 1
-  },
   "packages/client/ui-settings-account/tests/quota-notice.client.spec.tsx": {
     "28798599267aaad98043ca4783c8ae692d3c17c26154ce89527afbe9a563c3a3": 1
   },
   "packages/client/ui-settings-account/tests/sign-out-dialog.client.spec.tsx": {
     "c11d9b15c7ce9f30fcd097aa2faf085c33dd14b65372b92836cba9fc338194d8": 1
-  },
-  "packages/client/ui-settings-general/src/client/desktop-channel-source.ts": {
-    "3d378021957acb367f6ab984f56d4e68b627973453a1875ef0dfe604c0d06d9f": 1,
-    "61ab5346e73f24871011ca8de136cddeb13982c44d20f8f0431b470171220c22": 1
-  },
-  "packages/client/ui-settings-general/src/client/DesktopUpdateIndicator.tsx": {
-    "849065e16145028a60e3708b732124e192e646771a6b9cd052ea205e459f4b26": 1
   },
   "packages/client/ui-settings-general/src/client/SettingsRoot.tsx": {
     "252fcf1f961c836e371517b3597d1b753bc943f8ea3862c0ac248780086ef016": 1
@@ -1751,43 +1713,6 @@
   },
   "packages/experimental/client-ui-forge/tests/review.client.spec.tsx": {
     "3681951279fa912a84356ae4a5992e08f17295dc05b35e5c22fcfaf1689be72e": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/src/client/DocumentSurface.tsx": {
-    "e62ee89d61cedbeb6fe3e990509a138ab5a09d75d5ee2093f1016c57999f814b": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/src/client/progressive.ts": {
-    "09f279db258f3ccd4c078ba2601e2ac3dd2754d8b49fae0731bd0014998cc467": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/src/client/usePreviewInteraction.tsx": {
-    "ddb413d7f24c993244ca6cc994f9f68b686fce077ee4f7a1f8c71d717d6e0f48": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/src/client/View.tsx": {
-    "372f2f7e2a2eac9a41b6eed360011c083ff54d6e973efa1c77bf6fd609b767e3": 1,
-    "72b93bd24d8ac26b28ce82ee2a89c80689e6360474136ec3ced89af35d1b117e": 1,
-    "aecd056440c40db3d196972e41d35fa22163066be9bfec4fc8697f5bbe4508d8": 1,
-    "bec5673e6684b49f2bbcc4118610deed2cd9a1b7d82485f7d368bd3bc1283bac": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/src/client/zoom.ts": {
-    "3c9fb9fd10d4a1c481d1068cda373e43f35953c12cef9d86f247b4aabb3287e8": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/src/index.ts": {
-    "df95ba07be30778d0deca83c12ca9a7f9ae3eeb3f427a581cb5ddfc981c4bd5b": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/tests/connection.client.spec.ts": {
-    "66eeca32d458748a849a1af65674183a53343598032185a617591077a3e6b3a3": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/tests/helpers/office-view.client.tsx": {
-    "2d5d8be06eb66b8e5ccde3b8821e23ff2e4400eb78e0cf224832084e104ce455": 1,
-    "372f2f7e2a2eac9a41b6eed360011c083ff54d6e973efa1c77bf6fd609b767e3": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/tests/plugin.client.spec.ts": {
-    "b5bada3b28b21e60b5c4f9687072ecc44c6999ef112b624fa2293b7b41658c29": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/tests/viewport-renderer.client.spec.ts": {
-    "7963cc92819d78bff8f114b979a2e17b49e6cf37231ffd17b09c61b46b08a18f": 1
-  },
-  "packages/experimental/client-ui-office-frame-forwarding/tests/viewport-sizing.client.spec.tsx": {
-    "c81646d56dfce2a9f44a5927e722120667750f79d1b7c01862b2d8e490e47586": 1
   },
   "packages/experimental/client-ui-sidechat/src/client/views.tsx": {
     "e4388a429e389c2bbc7a982904c0b0519d2fb9e70e9c7f30d0fceb6aa084376f": 1
@@ -2596,12 +2521,6 @@
   "packages/session/session-persistence-sqlite/tests/schema.spec.ts": {
     "2d5d8be06eb66b8e5ccde3b8821e23ff2e4400eb78e0cf224832084e104ce455": 1
   },
-  "packages/shared-texture/frame-forwarding/src/client/errors.ts": {
-    "372f2f7e2a2eac9a41b6eed360011c083ff54d6e973efa1c77bf6fd609b767e3": 1
-  },
-  "packages/shared-texture/frame-forwarding/src/index.ts": {
-    "383065ea1b29647f3664ab9f1021dc8b20247fded840333006858a3d20eed197": 1
-  },
   "packages/shell/bash-local/src/index.ts": {
     "87c15f401fd0f5ca44a73e1fc866cba0c97e4012b2130bdbc50171c04d235831": 1
   },
@@ -2869,9 +2788,6 @@
   "scripts/gen-client-catalog.ts": {
     "624a852356948e5cb657fa2db081a8b2290d450791e1f0d1b1eed5339f4faa3e": 1,
     "77f612cf4afbaafd7ca45ad2d818de18da9a737c38e31c68f8ddb50036210ace": 1
-  },
-  "scripts/locale-dictionary-parity.spec.ts": {
-    "d46892b2159455bc8fe474025a40ff36c12e4108966bcf2087ba1322b36289f1": 1
   },
   "scripts/markdown.ts": {
     "222ad87db4f0d7a6ed89969f6622261033e29dfb8f48118d2144c572c4687b2d": 1

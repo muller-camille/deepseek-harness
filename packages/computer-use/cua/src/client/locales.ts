@@ -36,8 +36,6 @@ export const en = {
   allowInputTitle: 'Allow requests to use the system mouse and keyboard',
   inputNotSaved: 'The setting was not saved. Try again.',
   allowInputBody: 'Let the agent request control of your mouse and keyboard during a session. Your manual approval is still required once per session.',
-  showPreviewTitle: 'Show live previews',
-  showPreviewBody: 'Show live previews of automated app windows inside DeepSeek Harness.',
   showAnimationsTitle: 'Show operation animations',
   showAnimationsBody: 'Animate the virtual cursor during actions. Adds a brief delay to pointer actions and uses extra resources; turn off for better performance.',
   settingFailed: 'Could not update setting: {message}',

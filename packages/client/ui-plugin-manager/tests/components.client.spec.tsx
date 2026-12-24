@@ -520,7 +520,7 @@ describe('PluginManagerPage', () => {
     expect(screen.queryByRole('tabpanel')).toBeNull()
     const crumb = screen.getByRole('button', { name: en.backToPackage.replace('{name}', 'Connectors') })
     expect(crumb.textContent).toBe('Connectors')
-    expect(crumb.parentElement?.hasAttribute('data-window-drag')).toBe(true)
+    expect(crumb.parentElement?.hasAttribute('data-top-level')).toBe(true)
     expect(crumb.parentElement?.children).toHaveLength(1)
     fireEvent.click(crumb)
     expect(navigation.getSnapshot()).toMatchObject({ tab: 'connectors', view: { kind: 'list' } })
@@ -1425,24 +1425,6 @@ describe('PluginManagerPage', () => {
       '@acme/dsh-base', 'dsh-better-sidebar', '@deepseek-ai/dsh-experimental-voice-input-bundle',
     ])
     expect(document.querySelector('[data-plugin-count]')).toBeNull()
-  })
-
-  it.each([false, true])('lists enabled Office preview and opens its details only in Desktop (desktop=%s)', (desktop) => {
-    if (desktop) {
-      vi.stubGlobal('dshDesktop', {})
-      onTestFinished(() => { vi.unstubAllGlobals() })
-    }
-    const name = '@deepseek-ai/dsh-office-frame-forwarding-bundle'
-    const b = renderTab({ packages: [
-      pkg({ name, optional: true, enabled: true }),
-      pkg({ name: '@deepseek-ai/dsh-timeline', optional: true, enabled: false }),
-    ] })
-    const card = `[data-plugin-package="${name}"]`
-    expect(document.querySelector(card) !== null).toBe(desktop)
-    fireEvent.click(screen.getByRole('button', { name: en.mineExpandMore.replace('{count}', '1') }))
-    expect(document.querySelector(card) !== null).toBe(desktop)
-    act(() => { b.navigation.actions.setView({ kind: 'package', name }) })
-    expect(document.querySelector(`[data-plugin-detail="${name}"]`) !== null).toBe(desktop)
   })
 
   it.each([false, true])('offers persistent terminals after Timeline with enabled=%s', (enabled) => {
@@ -3297,7 +3279,7 @@ describe('PluginManagerPage', () => {
         {},
         [{ id: 'discover', label: 'Discover' }],
       )
-      // Desktop without scrollTo assigns rail.scrollTop directly.
+      // A wide layout without scrollTo assigns rail.scrollTop directly.
       const navigation = screen.getByRole('navigation', { name: en.mineNavigation })
       const rail = navigation.querySelector('[data-plugin-scroll-list]') as HTMLDivElement
       Object.defineProperty(rail, 'scrollTo', { value: undefined, configurable: true })

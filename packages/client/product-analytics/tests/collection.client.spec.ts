@@ -46,7 +46,7 @@ async function setup(enabled = true) {
       await vi.waitFor(() => { expect(ctx.productAnalytics.enabled).toBe(enabled) })
     } }
 }
-it('sends product events without a native preload', async () => {
+it('sends product events to the Host', async () => {
   const b = await setup()
   b.ctx.productAnalytics.track('sidebar_menu_click', { menu_name: 'new_session' }, 123)
   expect(b.report).toHaveBeenCalledExactlyOnceWith({
@@ -55,16 +55,16 @@ it('sends product events without a native preload', async () => {
 })
 it('drops disabled events and has no backfill when enabled', async () => {
   const b = await setup(false)
-  b.ctx.productAnalytics.track('auth_page_view', {})
+  b.ctx.productAnalytics.track('api_key_save_click', {})
   expect(b.report).not.toHaveBeenCalled()
   await b.policy(true)
-  b.ctx.productAnalytics.track('auth_page_click', { button_name: 'sign_in' })
-  expect(b.report).toHaveBeenCalledExactlyOnceWith({ eventName: 'auth_page_click', timestamp: expect.any(Number) as number, attributes: { button_name: 'sign_in' } })
+  b.ctx.productAnalytics.track('confirm_uninstall_plugin', { plugin_name: 'sign_in' })
+  expect(b.report).toHaveBeenCalledExactlyOnceWith({ eventName: 'confirm_uninstall_plugin', timestamp: expect.any(Number) as number, attributes: { plugin_name: 'sign_in' } })
 })
 it('does not retry or propagate transport rejection', async () => {
   const b = await setup()
   b.report.mockRejectedValueOnce(new Error('offline'))
-  b.ctx.productAnalytics.track('auth_page_view', {})
+  b.ctx.productAnalytics.track('api_key_save_click', {})
   await Promise.resolve()
   expect(b.report).toHaveBeenCalledTimes(1)
 })
@@ -72,17 +72,17 @@ it('does not retry or propagate transport rejection', async () => {
 it('does not interrupt an action when Remote access fails synchronously', async () => {
   const b = await setup()
   b.report.mockImplementationOnce(() => { throw new Error('Remote namespace detached') })
-  expect(() => { b.ctx.productAnalytics.track('auth_page_view', {}) }).not.toThrow()
+  expect(() => { b.ctx.productAnalytics.track('api_key_save_click', {}) }).not.toThrow()
   await Promise.resolve()
   expect(b.report).toHaveBeenCalledOnce()
 })
 
 it('keeps the supplied occurrence time and stops new events on policy changes', async () => {
   const b = await setup()
-  b.ctx.productAnalytics.track('auth_page_view', {}, 123)
-  expect(b.report).toHaveBeenCalledWith({ eventName: 'auth_page_view', attributes: {}, timestamp: 123 })
+  b.ctx.productAnalytics.track('api_key_save_click', {}, 123)
+  expect(b.report).toHaveBeenCalledWith({ eventName: 'api_key_save_click', attributes: {}, timestamp: 123 })
   await b.policy(false)
-  b.ctx.productAnalytics.track('auth_page_view', {})
+  b.ctx.productAnalytics.track('api_key_save_click', {})
   expect(b.report).toHaveBeenCalledOnce()
 })
 

@@ -31,15 +31,14 @@ export function nativeHostArchitecture(platform: string, architecture: string): 
 }
 
 /**
- * Locate an installed package's helper, using Electron's unpacked payload when applicable.
+ * Locate an installed package's helper.
  * @param packageRoot Directory containing the Windows provider manifest.
  * @param architecture Architecture of the process running the helper.
  * @returns Absolute payload path.
  */
 export function nativeExecutablePath(packageRoot: string, architecture: NativeArchitecture): string {
   // TODO: Installed-package paths are placeholders until the Windows package layout is finalized.
-  const root = packageRoot.replace(/([\\/])app\.asar(?=[\\/])/u, '$1app.asar.unpacked')
-  return join(root, 'native', 'bin', `win-${architecture}`, 'dsh-cua-windows.exe')
+  return join(packageRoot, 'native', 'bin', `win-${architecture}`, 'dsh-cua-windows.exe')
 }
 
 async function checkedExecutable(executable: string, signal: AbortSignal): Promise<string> {

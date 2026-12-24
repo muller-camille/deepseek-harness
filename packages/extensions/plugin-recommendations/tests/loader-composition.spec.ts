@@ -171,15 +171,12 @@ it('composes the skill\'s catalog entry from the real profile, and again after a
   expect(await entry()).toContain('; or a task needs Feishu, WeCom, DingTalk, Tencent Meeting, Notion or Tencent Docs. ')
 })
 
-it.each([
-  ['desktop', true],
-  ['web', false],
-])('catalogs from the shipped installation exactly the plugins that Plugins lists: %s', async (profileName, desktop) => {
-  const { ctx } = await bootProfile({ installAnchor: SHIPPED, profileName })
+it('catalogs from the shipped installation exactly the plugins that Plugins lists', async () => {
+  const { ctx } = await bootProfile({ installAnchor: SHIPPED, profileName: 'web' })
   const connectors: readonly string[] = CONNECTOR_BUNDLES
   const shipped = (await ctx.pluginManager.listBundles()).filter(bundle => bundle.optional)
   const skill = await ctx.skills.get('official-plugins')
   const catalog = JSON.parse(skill!.content.split('## Official plugins\n\n')[1]!) as { name: string }[]
   expect(catalog.map(entry => entry.name).filter(item => !connectors.includes(item)))
-    .toEqual(shipped.filter(bundle => listedInPlugins(bundle, desktop)).map(bundle => bundle.name))
+    .toEqual(shipped.filter(bundle => listedInPlugins(bundle)).map(bundle => bundle.name))
 })

@@ -1,10 +1,9 @@
 /** Account settings renders safe Host state and explicit login actions. */
 import { Big } from 'big.js'
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useState } from 'react'
 import { Button, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { AccountDetails, AccountView, SignInAttemptId, SignInAttemptView } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { PropsRuntime, PropsLocale, InjectFace, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { PlatformPage, PlatformPages } from './platform-pages.ts'
 import { formatBalance } from './formatBalance.ts'
 import { AccountAvatar } from './AccountAvatar.tsx'
 import type { AccountAvatarSnapshot } from './account-avatar.ts'
@@ -27,10 +26,6 @@ export interface AccountSnapshot {
   loginFailed?: boolean
   /** Model credential onboarding owns the login dialog and delays account notifications while mounted. */
   onboarding?: boolean
-  /** Desktop introduction covers the workspace during loading, saving, and exit animation.
-   * True on Desktop until shell.overlay reports visibility, false in browsers; Desktop layouts must render that slot.
-   */
-  desktopOnboardingVisible?: boolean
 }
 
 /** Host operations injected into the Cordis-free account component. */
@@ -47,8 +42,6 @@ export interface AccountSectionInjected {
    * @returns listener cleanup.
    */
   subscribeModelSignInRequired?: (listener: () => void) => () => void
-  /** Desktop-only: show one page in the account feature's shared native host; absent in ordinary browsers. */
-  openPlatformPage?: PlatformPages['open']
 
   /** Account stream owned by the Host, observed through a framework hook. */
   hooks: {
@@ -56,7 +49,7 @@ export interface AccountSectionInjected {
   }
   /**
    * Retry a failed avatar, read the profile and balances, and notify account refresh extensions. The Settings launcher
-   * calls it on each entry, and a page opener on return from top-up.
+   * calls it on each entry.
    * @returns after the account queries settle; image loading completes independently.
    */
   refreshAccount: () => Promise<void>
@@ -96,13 +89,10 @@ function AttemptActions({ attempt, busy, colorScheme, t, run, cancel }: {
     <Button variant="outline" disabled={busy || attempt.phase === 'committing'} onClick={cancelAttempt}>{t('cancel')}</Button>
   </div>
 }
-/** @param props - localized actions, account subscription, and the shared Platform page channel. @returns account settings UI. */
-export function AccountSection({ t, useAccount, useTheme, start, cancel, openPlatformPage, avatarFailed }: AccountSectionProps) {
+/** @param props - localized actions and account subscription. @returns account settings UI. */
+export function AccountSection({ t, useAccount, useTheme, start, cancel, avatarFailed }: AccountSectionProps) {
   const { view: state, details, avatar, failed: streamFailed } = useAccount(value => value)
   const colorScheme = useTheme(snapshot => snapshot.active.colorScheme)
-  // The shared host owns the native view; this page holds only its own request,
-  // and only while it is the latest owner.
-  const releasePage = useRef<(() => void) | undefined>(undefined)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const profile = details?.profile?.status === 'ready' ? details.profile.value : undefined
@@ -114,33 +104,15 @@ export function AccountSection({ t, useAccount, useTheme, start, cancel, openPla
   const active = attempt !== null && attempt !== undefined
     && ['initializing', 'waiting-browser', 'exchanging', 'committing'].includes(attempt.phase)
   const signedIn = state?.status === 'credential-stored'
-  useEffect(() => () => { releasePage.current?.(); releasePage.current = undefined }, [])
-  useEffect(() => {
-    if (signedIn) return
-    releasePage.current?.()
-    releasePage.current = undefined
-  }, [signedIn])
-  const showPage = (open: PlatformPages['open'], page: PlatformPage) => {
-    releasePage.current?.()
-    releasePage.current = open(page, () => { releasePage.current = undefined })
-  }
   const run = useCallback(async (action: () => Promise<void>): Promise<void> => {
     setBusy(true)
     setFailed(false)
     try { await action() } catch { setFailed(true) } finally { setBusy(false) }
   }, [])
-  /**
-   * @param event - click on a Platform destination link.
-   * @returns nothing; on Desktop the embedded page replaces the pending navigation.
-   */
-  const openUsage = useCallback((event: MouseEvent<HTMLAnchorElement>): void => {
-    if (openPlatformPage !== undefined && signedIn) { event.preventDefault(); showPage(openPlatformPage, 'usage') }
-  }, [openPlatformPage, signedIn])
   const openSignIn = useCallback((): void => { void run(start) }, [run, start])
   /**
-   * The Platform entry the balance rows share with the Usage action: an embedded page on
-   * Desktop, a new tab elsewhere. A wallet read that failed still reaches the same
-   * destination, so the user can inspect the balance the Harness could not load; the
+   * The Platform entry the balance rows share with the Usage action, opened in a new tab.
+   * A wallet read that failed still reaches the same destination, so the user can inspect the balance the Harness could not load; the
    * destination comes from the account links, not from the wallet response.
    * @param label - localized link copy.
    * @param className - link treatment for the row that renders it, absent when the sheet has no such rule.
@@ -148,7 +120,7 @@ export function AccountSection({ t, useAccount, useTheme, start, cancel, openPla
    */
   const platformLink = (label: string, className: string | undefined) => (
     <a className={className} href={state?.links.usageUrl} aria-disabled={state === undefined}
-      target="_blank" rel="noreferrer" onClick={openUsage}>{label}</a>
+      target="_blank" rel="noreferrer">{label}</a>
   )
   const status = failed || streamFailed || attempt?.phase === 'failed' ? t('failed')
     : attempt?.phase === 'expired' ? t('expired')
@@ -217,8 +189,7 @@ export function AccountSection({ t, useAccount, useTheme, start, cancel, openPla
           <div className={css.links}>
             {platformLink(t('usage'), css.linkButton)}
             <a className={`${css.linkButton} ${css.primary}`} href={state?.links.topUpUrl} aria-disabled={state === undefined}
-              target="_blank" rel="noreferrer"
-              onClick={(event) => { if (openPlatformPage !== undefined && signedIn) { event.preventDefault(); showPage(openPlatformPage, 'top-up') } }}>{t('topUp')}</a>
+              target="_blank" rel="noreferrer">{t('topUp')}</a>
           </div>
         </div>
       </div>

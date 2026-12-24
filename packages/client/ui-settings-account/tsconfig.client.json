@@ -34,9 +34,6 @@
       "path": "../ui-renderer"
     },
     {
-      "path": "../ui-responsive"
-    },
-    {
       "path": "../ui-slots"
     },
     {
@@ -62,9 +59,6 @@
     },
     {
       "path": "../../settings/settings"
-    },
-    {
-      "path": "../product-analytics/tsconfig.client.json"
     }
   ]
 }

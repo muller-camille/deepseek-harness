@@ -85,7 +85,7 @@ None; contributed feature actions own any subsequent model interaction.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- The shipped renderer is the shared Web Menu, including inside Desktop. Native menu rendering is not supplied.
+- Native menu rendering is not supplied.
 - Component-only legacy actions do not appear in the plain-data resolution API.
 - Menus are window-local and transient; they are not persisted in Session data.
 

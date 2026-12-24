@@ -51,10 +51,9 @@ export function logProposal(ctx: Context, agent: Agent, id = 'card-plugin-1', ar
 
 /**
  * Mount the plugin over a controlled profile manager.
- * @param profile - name of the Host's profile, which is `desktop` in the Desktop app.
  * @returns the context, the root agent, the manager mocks and the card helpers.
  */
-export async function fixture(profile = 'web') {
+export async function fixture() {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
@@ -75,7 +74,7 @@ export async function fixture(profile = 'web') {
       { application: 'applied', changed: true, stage: 'enable', target: spec, enabled: true })),
   }
   ctx.provide('pluginManager', manager)
-  ctx.provide('profileContext', { name: profile })
+  ctx.provide('profileContext', { name: 'web' })
   const fiber = await ctx.plugin(PluginRecommendations)
   const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('recommendations') })
   const agent = handle.agent

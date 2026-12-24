@@ -1,19 +1,15 @@
 /** Account settings copy, owned by the account feature. */
-import { onboardingEn } from './locales/onboarding.ts'
-
 /** English account dictionary. */
 export const en = {
   modelSignInRequired: 'Model unavailable. Please sign in and try again.',
   sessionExpired: 'You have signed out of your account, please log in again.',
-  ...onboardingEn,
   close: 'Close', addApiKey: 'Add API Key', retry: 'Sign in again',
   loginTitle: 'Get started', loginDescription: 'Sign in to your DeepSeek account or add an API Key to get started. Your projects and files are stored locally.',
   browserTitle: 'Waiting for sign in', browserPrompt: 'Page did not open automatically? ', copyLink: 'Copy sign-in link', copiedLink: 'Link copied', copyFailed: 'Copy failed',
   browserDescription: ', then open it in your browser to finish signing in.',
   timeoutTitle: 'Sign in timed out', timeoutDescription: 'Sign in again to continue.',
   failureTitle: 'Could not sign in',
-  platformFailed: 'Could not complete the operation. Try again.', platformRetry: 'Retry',
-  loading: 'Loading…', backToHarness: 'Back to DeepSeek Harness',
+  loading: 'Loading…',
   settings: 'Settings', contactUs: 'Feedback', menu: 'Account menu',
   nav: 'Account', signedIn: 'Signed in to DeepSeek', signedOut: 'Not signed in',
   signIn: 'Sign in', signOut: 'Sign out',
@@ -30,9 +26,6 @@ export const en = {
   profileUnavailable: 'Account details are not available yet.',
   balance: 'Topped-up balance', bonusBalance: 'Granted balance', balanceUnavailable: 'View on Platform', balanceSignedOut: 'Sign in to view',
   accountInfo: 'More account information', more: 'More', usage: 'View usage', topUp: 'Top up',
-  quotaTitle: 'No balance available',
-  quotaDescription: 'DeepSeek Harness cannot start a new task with this account when no balance is available. Would you like to top up? You can also top up later in Settings → Account.',
-  quotaTopUp: 'Top up',
   greetingMorning: 'Good morning, let curiosity lead the way',
   greetingCreateToday: 'What do you want to create today?',
   greetingDeepDive: 'Time for a deep dive',

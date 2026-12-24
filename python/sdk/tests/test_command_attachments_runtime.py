@@ -1,4 +1,4 @@
-"""Encoded command images retain desktop command rules through the shipped SDK profile."""
+"""Encoded command images retain Web command rules through the shipped SDK profile."""
 
 from __future__ import annotations
 

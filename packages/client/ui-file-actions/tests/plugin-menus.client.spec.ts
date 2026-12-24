@@ -27,14 +27,13 @@ it('contributes file and image operations without open-in-app and withdraws them
     stat: async () => ({ ok: true, value: { absolutePath: '/workspace/image.png' } }),
     readBytes,
   }
-  const desktopFiles = { open: vi.fn() }
-  runtime.remote.provideNamespaces({ workspaceFiles, desktopFiles })
+  runtime.remote.provideNamespaces({ workspaceFiles })
   const fiber = ctx.plugin({ apply })
   await fiber.await()
   try {
     await vi.waitFor(() => { expect(registerLocale).toHaveBeenCalledOnce() })
     expect(ctx.slots.entries('contextMenu.icon').map(entry => entry.options.key)).toEqual([
-      'file-actions.copy', 'file-actions.download', 'file-actions.save',
+      'file-actions.copy', 'file-actions.download',
     ])
     const file = registry.resolve({ kind: 'file', value: { sessionId: brandString<SessionId>('files'), path: 'image.png' } })
     await file.ready
@@ -42,15 +41,14 @@ it('contributes file and image operations without open-in-app and withdraws them
       'file-actions.file/copyImage', 'file-actions.file/download',
     ])
     expect(file.source.getSnapshot().find(action => action.id.endsWith('/download'))?.disabled).toBe(false)
-    const save = vi.spyOn(ctx.fileActions, 'save').mockImplementation(async (source: FileActionSource) => {
+    const save = vi.spyOn(ctx.fileActions, 'download').mockImplementation(async (source: FileActionSource) => {
       await source.read!(new AbortController().signal)
-      return { status: 'requested' }
     })
     const downloading = registry.resolve({ kind: 'file', value: { sessionId: brandString<SessionId>('files'), path: 'report.txt' } })
     await downloading.ready
     expect(downloading.source.getSnapshot().map(action => action.id)).toEqual(['file-actions.file/download'])
     downloading.select('file-actions.file/download')
-    await vi.waitFor(() => { expect(notify).toHaveBeenCalledWith('menu.downloadStarted', true, undefined) })
+    await vi.waitFor(() => { expect(notify).toHaveBeenCalledWith('menu.downloadStarted', true) })
     expect(save).toHaveBeenCalledOnce()
     expect(readBytes).toHaveBeenCalledWith(brandString<SessionId>('files'), 'report.txt', {}, expect.any(AbortSignal))
     save.mockRestore()

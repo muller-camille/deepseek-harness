@@ -102,13 +102,13 @@
 }
 
 @position-try --dsh-notice-opposite {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: max(12px, calc(anchor(top) + 8px));
   align-self: end;
 }
 
 @position-try --dsh-notice-wide-opposite {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: max(12px, calc(anchor(top) + 8px));
   left: 12px;
   right: 12px;
@@ -118,7 +118,7 @@
 
 @position-try --dsh-notice-tall {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: 12px;
   left: max(12px, anchor(left));
   right: 12px;
@@ -129,7 +129,7 @@
 
 @position-try --dsh-notice-viewport {
   position-area: none;
-  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  inset: 12px 12px 12px;
   margin: 0;
   align-self: safe start;
   justify-self: safe end;

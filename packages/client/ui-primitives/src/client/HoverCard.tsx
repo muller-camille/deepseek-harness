@@ -4,7 +4,6 @@ import clsx from 'clsx'
 import { createPortal } from 'react-dom'
 import { writeClipboard } from './clipboard.ts'
 import { usePointerGrace } from './pointer-grace.ts'
-import { overlayTopMargin } from './overlay-top-margin.ts'
 import { HoverCardGroupContext } from './HoverCardGroup.tsx'
 import css from './HoverCard.module.css'
 
@@ -221,7 +220,7 @@ export function HoverCard({
       if (variant === 'preview') {
         const bounds = widthAnchorRef?.current?.getBoundingClientRect() ?? r
         const width = Math.max(0, Math.min(bounds.width - PREVIEW_INSET * 2, window.innerWidth - VIEWPORT_MARGIN * 2))
-        const topMargin = overlayTopMargin(VIEWPORT_MARGIN, r, ANCHOR_GAP)
+        const topMargin = VIEWPORT_MARGIN
         const belowTop = Math.max(topMargin, r.bottom + ANCHOR_GAP)
         const above = Math.max(0, r.top - ANCHOR_GAP - topMargin)
         const below = Math.max(0, window.innerHeight - belowTop - VIEWPORT_MARGIN)
@@ -237,7 +236,7 @@ export function HoverCard({
       const height = Math.max(h, cardRef.current?.scrollHeight ?? 0)
       const maxWidth = Math.max(0, Math.min(INLINE_PREVIEW_WIDTH, window.innerWidth - VIEWPORT_MARGIN * 2))
       const width = fitContent ? Math.min(cardRef.current?.offsetWidth ?? maxWidth, maxWidth) : maxWidth
-      const topMargin = overlayTopMargin(VIEWPORT_MARGIN, r, ANCHOR_GAP)
+      const topMargin = VIEWPORT_MARGIN
       const belowTop = Math.max(topMargin, r.bottom + ANCHOR_GAP)
       const above = Math.max(0, r.top - ANCHOR_GAP - topMargin)
       const below = Math.max(0, window.innerHeight - belowTop - VIEWPORT_MARGIN)

@@ -184,7 +184,6 @@ afterEach(() => {
   try {
     cleanup()
   } finally {
-    delete document.documentElement.dataset.platform
     for (const restore of restoreProperties.splice(0).reverse()) restore()
     document.title = originalTitle
     vi.restoreAllMocks()
@@ -252,24 +251,6 @@ describe('AppFrame', () => {
     expect(getByTestId('rightbar-content')).toBeTruthy()
   })
 
-  it.each([1920, 390])('keeps Windows caption controls mounted at %ipx with a zero-width collapsed column', (width) => {
-    document.documentElement.setAttribute('data-windows-titlebar', '')
-    try {
-      const { frame, instance, sidebarOwner, getByTestId, queryByTestId } = mountFrame()
-      if (width < 1024) resize(width)
-      else act(() => { instance.actions.toggleSidebar() })
-      expect(tracks(frame)[0]).toBe(0)
-      expect(sidebarOwner()).toMatchObject({ collapsed: true, width: 0, drawer: false })
-      expect(getByTestId('sidebar-content')).toBeTruthy()
-      expect(getByTestId('sidebar-content').closest('[inert]')).toBeNull()
-      // The caption row keeps the reopen controls; the darwin-only
-      // shell.leading seat must not mount a duplicate set.
-      expect(queryByTestId('shell.leading-content')).toBeNull()
-    } finally {
-      document.documentElement.removeAttribute('data-windows-titlebar')
-    }
-  })
-
   it('keeps the closed sidebar mounted at its 56px rail without a handle', () => {
     const { frame, instance, sidebarOwner, getByTestId, queryByTestId } = mountFrame()
     act(() => { instance.actions.toggleSidebar() })
@@ -277,25 +258,9 @@ describe('AppFrame', () => {
     expect(sidebarOwner()).toEqual({ collapsed: true, width: 56, drawer: false, animating: true })
     expect(getByTestId('sidebar-content')).toBeTruthy()
     expect(frame.querySelector('[data-side="sidebar"]')).toBeNull()
-    // The rail keeps the window chrome housed: no shell.leading seat.
+    // The rail keeps its controls: no shell.leading seat.
     expect(queryByTestId('shell.leading-content')).toBeNull()
     expect(frame.querySelector('[data-shell-leading-band]')).toBeNull()
-  })
-
-  it('mounts the shell.leading seat only while the darwin collapse hides the column', () => {
-    document.documentElement.dataset.platform = 'darwin'
-    const { frame, instance, sidebarOwner, queryByTestId } = mountFrame()
-    // The frame declares no window drag of its own: every chrome row owns its
-    // run (ui-sidebar, ui-dockkit, ui-conversation, ui-plugin-manager).
-    expect(frame.querySelector('[data-shell-leading-band]')).toBeNull()
-    expect(queryByTestId('shell.leading-content')).toBeNull()
-    act(() => { instance.actions.toggleSidebar() })
-    expect(tracks(frame)).toEqual([0, 0])
-    expect(sidebarOwner()).toEqual({ collapsed: true, width: 0, drawer: false, animating: true })
-    expect(frame.querySelector('[data-shell-leading]')).not.toBeNull()
-    expect(queryByTestId('shell.leading-content')).toBeTruthy()
-    act(() => { instance.actions.toggleSidebar() })
-    expect(queryByTestId('shell.leading-content')).toBeNull()
   })
 
   it('switches only the keyed main outlet when the active panel changes', () => {

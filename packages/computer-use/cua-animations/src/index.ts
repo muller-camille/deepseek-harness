@@ -50,9 +50,6 @@ export function apply(ctx: Context, config: Config): void {
   if (!existsSync(executable)) return
   const failed = (error: unknown): void => { ctx.logger.warn(error) }
   const animator = new Animator(ctx.subprocess, executable, config.timeoutMs, failed)
-  ctx.inject(['appCastOverlays'], (scope) => {
-    scope.effect(() => scope.appCastOverlays.register({ key: 'cua-pointer', watch: animator.watch.bind(animator) }))
-  })
   let reducedMotion = false
   let locale: HintLocale = DEFAULT_HINT_LOCALE
   const pauses = new Map<SessionId, Set<AgentPauseId>>()

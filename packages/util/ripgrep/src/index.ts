@@ -7,7 +7,7 @@ let rgPathPromise: Promise<string> | undefined
 
 /**
  * Resolve the packaged executable lazily, once per process. Single-file runtimes use an existing
- * `-rg` sidecar; Electron uses the unpacked ASAR path. Resolution failures reject
+ * `-rg` sidecar. Resolution failures reject
  * this call, not package loading. No system executable or remote fallback is used.
  * @returns the packaged executable's absolute path.
  */
@@ -18,10 +18,7 @@ export function resolveRgPath(): Promise<string> {
       ? join(executable.dir, `${executable.name}-rg.exe`)
       : `${process.execPath}-rg`
     if ('pkg' in process && existsSync(executableSidecar)) return executableSidecar
-    const dependency = (await import('@vscode/ripgrep')).rgPath
-    return process.versions.electron === undefined
-      ? dependency
-      : dependency.replace(/\.asar(?=[\\/])/u, '.asar.unpacked')
+    return (await import('@vscode/ripgrep')).rgPath
   })
   return rgPathPromise
 }

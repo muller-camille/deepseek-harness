@@ -113,7 +113,7 @@ export function readProfilePatches(
   }
   if (!selection.product) {
     for (const { id } of entries) {
-      if (id === 'desktop-product-telemetry' || id === 'product-analytics') patches.push({ id, disabled: true })
+      if (id === 'product-telemetry' || id === 'product-analytics') patches.push({ id, disabled: true })
     }
   }
   return patches

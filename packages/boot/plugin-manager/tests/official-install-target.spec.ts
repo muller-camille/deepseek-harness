@@ -41,9 +41,9 @@ it('finds the package by manifest name rather than assuming its workspace direct
   expect(officialBundleInstallTarget(name, anchor, version)).toEqual({ spec: `link:${directory}`, version })
 })
 
-it('follows the CLI directory link used by an unpackaged Desktop application', () => {
+it('follows a symlink to the CLI directory', () => {
   const { root, anchor, directory } = fixture()
-  const link = join(root, 'desktop-runtime', 'node_modules', '@deepseek-ai', 'dsh')
+  const link = join(root, 'linked-runtime', 'node_modules', '@deepseek-ai', 'dsh')
   mkdirSync(dirname(link), { recursive: true })
   symlinkSync(dirname(anchor), link, process.platform === 'win32' ? 'junction' : 'dir')
   expect(officialBundleInstallTarget(name, join(link, 'package.json'), version)).toEqual({ spec: `link:${directory}`, version })

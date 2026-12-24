@@ -20,7 +20,7 @@ export interface BrowserFrameState {
   readonly sandboxEnabled: boolean | undefined
 }
 
-/** Optional iframe policy control, not an Electron process-sandbox switch. */
+/** Optional iframe embedding-sandbox control. */
 export interface BrowserSandboxControl {
   /** @param enabled - whether the provider's embedding sandbox is enforced. */
   setEnabled(enabled: boolean): void

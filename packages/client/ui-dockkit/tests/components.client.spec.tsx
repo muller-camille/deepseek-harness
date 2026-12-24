@@ -173,28 +173,6 @@ describe('DockSurface', () => {
     expect(screen.getByRole('tab', { name: /a\.txt/u }).getAttribute('aria-selected')).toBe('true')
   })
 
-  it('claims the window drag row while every pane is docked', () => {
-    const controller = seededController()
-    controller.setExpanded(true)
-    controller.splitPane()
-    renderSurface(controller, spyIntents())
-    expect(document.querySelector('[data-dockkit-strip]')?.hasAttribute('data-window-drag')).toBe(true)
-  })
-
-  it('withdraws the window drag claim while a pane floats', () => {
-    const controller = seededController()
-    controller.setExpanded(true)
-    controller.splitPane()
-    const [first] = dockPaneIds(controller.getSnapshot().state)
-    if (first === undefined) throw new Error('expected a docked pane')
-    controller.floatTab(getPane(controller.getSnapshot().state, first).tabs[0]!)
-
-    renderSurface(controller, spyIntents())
-    // A float can sort before this row in the document, where the row's drag box would
-    // override the floating pane's own subtraction.
-    expect(document.querySelector('[data-dockkit-strip]')?.hasAttribute('data-window-drag')).toBe(false)
-  })
-
   it('shows the empty-pane label when a pane holds nothing', () => {
     const controller = new DockController()
     renderSurface(controller, spyIntents())
@@ -1320,23 +1298,8 @@ describe('divider drags', () => {
 })
 
 describe('FloatLayer', () => {
-  it.each([
-    { fullscreen: false, savedY: 0, displayedY: 60 },
-    { fullscreen: true, savedY: 0, displayedY: 20 },
-    { fullscreen: false, savedY: 80, displayedY: 80 },
-    { fullscreen: true, savedY: 80, displayedY: 80 },
-  ])('starts move and resize at $displayedY for saved y=$savedY, fullscreen=$fullscreen without layout reads', ({ fullscreen, savedY, displayedY }) => {
-    const root = document.documentElement
-    const attributes = ['data-windows-titlebar', 'data-fullscreen', 'style'].map(name => [name, root.getAttribute(name)] as const)
-    onTestFinished(() => {
-      for (const [name, value] of attributes) {
-        if (value === null) root.removeAttribute(name)
-        else root.setAttribute(name, value)
-      }
-    })
-    root.setAttribute('data-windows-titlebar', '')
-    root.toggleAttribute('data-fullscreen', fullscreen)
-    root.style.setProperty('--dsh-windows-titlebar-height', '40px')
+  it.each([0, 80])('starts move and resize at saved y=%s without layout reads', (savedY) => {
+    const displayedY = savedY
     const { intents, paneId, panel } = floating(undefined, savedY)
     const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
     const computedStyle = vi.spyOn(window, 'getComputedStyle')

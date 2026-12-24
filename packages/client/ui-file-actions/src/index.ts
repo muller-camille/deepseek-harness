@@ -1,4 +1,4 @@
-/** File actions are supplied by the Client and its native adapter. */
+/** File actions are supplied by the Client. */
 
 /** Host Loader entry. */
 export function apply(): void {}

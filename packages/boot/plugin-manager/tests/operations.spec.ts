@@ -1101,7 +1101,7 @@ it('asks the registry through pnpm view in the profile directory, without pnpm\'
 
 it('uses application-owned executable arguments and environment for package operations and inspection', async () => {
   const { dir, context } = fixture()
-  const runtime = { command: '/app/electron', args: ['--expose-internals', '/app/pnpm.mjs'], env: { ELECTRON_RUN_AS_NODE: '1', PATH: '/app/bin' } }
+  const runtime = { command: '/app/node', args: ['--expose-internals', '/app/pnpm.mjs'], env: { PATH: '/app/bin' } }
   await runProfilePnpm(context, ['add', './extra'], { ...runtime, execution: 'service', outputBytes: 100, activateNewBundles: false })
   expect(command.run.mock.calls[0]).toEqual([runtime.command, [...runtime.args, 'add', resolve(context.cwd, 'extra')],
     expect.objectContaining({ env: expect.objectContaining(runtime.env) as unknown })])

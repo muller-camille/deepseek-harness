@@ -16,7 +16,6 @@ function fixture() {
     'packages/computer-use/cua-macos/native/Package.swift': '// swift package\n',
     'packages/computer-use/cua-macos/native/Sources/Main.swift': 'print("one")\n',
     'packages/computer-use/cua-macos/native/Info.plist': 'application identity',
-    'packages/computer-use/app-cast/native/macos/Main.swift': 'capture source',
     'scripts/cua-helper/payload.ts': 'payload helper',
     'scripts/cua-helper/stage.ts': 'stage helper',
     '.github/workflows/cua-helper-package-macos.yml': 'build configuration',
@@ -51,14 +50,13 @@ it('keeps identical source bytes across product versions and unrelated package e
   expect(cuaHelperSourceDigest(f.root)).not.toBe(before)
 })
 
-it.each(['add', 'delete', 'rename', 'capture', 'resource', 'dependency', 'script', 'workflow', 'package manager'])(
+it.each(['add', 'delete', 'rename', 'resource', 'dependency', 'script', 'workflow', 'package manager'])(
   'invalidates %s changes', (change) => {
     const f = fixture()
     const before = cuaHelperSourceDigest(f.root)
     if (change === 'add') writeFileSync(join(dirname(f.source), 'Added.swift'), 'new source')
     if (change === 'delete') rmSync(f.source)
     if (change === 'rename') renameSync(f.source, join(dirname(f.source), 'Renamed.swift'))
-    if (change === 'capture') writeFileSync(join(f.root, 'packages/computer-use/app-cast/native/macos/Main.swift'), 'changed capture')
     if (change === 'resource') writeFileSync(join(f.root, 'packages/computer-use/cua-macos/native/Info.plist'), 'changed identity')
     if (change === 'dependency') writeFileSync(join(f.root, 'pnpm-lock.yaml'), 'changed dependency')
     if (change === 'script') writeFileSync(join(f.root, 'scripts/cua-helper/stage.ts'), 'changed staging')

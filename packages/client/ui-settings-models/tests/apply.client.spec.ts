@@ -120,19 +120,6 @@ describe('ui-settings-models apply', () => {
     }
   })
 
-  it('leaves automatic onboarding and the welcome notice to the native shell', async () => {
-    vi.stubGlobal('dshDesktop', {})
-    const { ctx, slots } = await bench()
-    declare(slots)
-    try {
-      await ctx.plugin({ inject: [...inject], apply }, syncedConfig({ credentialOnboarding: true })).await()
-      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['deepseek-official'])
-      expect(automaticSource(slots).getSnapshot()).toBe(false)
-    } finally {
-      await ctx.fiber.dispose()
-    }
-  })
-
   it('declares the services it uses', () => {
     expect(inject).toEqual([
       'slots', 'locale', 'remote', 'remote:credentials', 'remote:llm', 'remote:settings', 'remote:models',

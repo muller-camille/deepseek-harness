@@ -11,9 +11,8 @@ it.each([
   { profile: 'web', override: undefined, disabled: true },
   { profile: 'custom-web', override: undefined, disabled: true },
   { profile: undefined, override: undefined, disabled: true },
-  { profile: 'desktop', override: undefined, disabled: false },
   { profile: 'web', override: false, disabled: false },
-  { profile: 'desktop', override: true, disabled: true },
+  { profile: 'web', override: true, disabled: true },
 ])('applies Browser availability for $profile with override $override', async ({ profile, override, disabled }) => {
   const rows = loadOverlayPatches('browser-defaults', fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
     .flatMap(patch => patch.insert ?? []).filter(row => row.id === 'ui-sidebar-browser')

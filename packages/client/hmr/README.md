@@ -109,12 +109,11 @@ None; this package neither assembles nor sends a provider request.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-
 These limits define what the reload driver does not preserve or restore. They are current package constraints, not a task backlog.
 
 - **Reload is coarse by design** — a fresh fiber and fresh components; React state inside the reloaded plugin is lost while the data layer (connection/runtime fibers, Session objects) is untouched. react-refresh-grade state preservation conflicts with re-executing the bundle and is deliberately out.
 - **No failure rollback** — after the old fiber is torn down, a failed replacement does not restore the previous bundle.
-- **The stream depends on its carrier** — it runs over Connection and the API Gateway Client face. When replacing either of them fails to import or activate, this plugin cannot activate and the page stops receiving plugin changes until it reloads. Electron installation does not use this stream; entry reconciliation itself is transport-independent.
+- **The stream depends on its carrier** — it runs over Connection and the API Gateway Client face. When replacing either of them fails to import or activate, this plugin cannot activate and the page stops receiving plugin changes until it reloads.
 
 <a id="dev-note"></a>
 ### Dev Note

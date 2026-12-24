@@ -1,6 +1,6 @@
 ---
 kind: upgrade-guide
-description: "The legacy ui-chat.transcriptView value normal, and an unset value in non-Desktop Web, now display Detailed instead of Standard."
+description: "The legacy ui-chat.transcriptView value normal, and an unset value in Web, now display Detailed instead of Standard."
 ---
 
 # Legacy `normal` work details display as Detailed
@@ -11,8 +11,7 @@ The Host setting `ui-chat.transcriptView` selects Settings → General → Work 
 
 From the next release:
 
-- A saved `normal` displays as `detailed` on Desktop and Web. The saved value on disk is not rewritten.
-- A missing, `null`, or invalid value displays as `detailed` in non-Desktop Web (the npm `dsh web` install). Desktop still uses `standard`.
+- A saved `normal` displays as `detailed` on Web. The saved value on disk is not rewritten.
 - Saved `compact`, `standard`, `detailed`, and `verbose` values are unchanged.
 
 Users who relied on the old reading see running Turns with process-group bodies expanded instead of collapsed summaries.

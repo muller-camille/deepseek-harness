@@ -37,7 +37,7 @@ async function serveFile(request: Request, fs: FileSystem, maxBytes: number): Pr
     if (info.type !== 'file') return fail(403, 'not a regular file')
     if (info.size !== undefined && info.size > maxBytes) return fail(413, 'file exceeds byte limit')
     if (params.get('v') !== info.version) {
-      // Relative to the request URL, so deployment prefixes and the Desktop scheme are kept.
+      // Relative to the request URL, so deployment prefixes are kept.
       const location = `?${new URLSearchParams({ path, v: info.version }).toString()}`
       return new Response(null, { status: 302, headers: { ...NO_STORE, Location: location } })
     }

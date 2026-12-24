@@ -47,7 +47,7 @@ export function clampWidth(px: number, min: number, max: number): number {
  * @param sidebar - sidebar width preference in px (0 = closed).
  * @param rightbar - requested right panel width in px (0 = no track).
  * @param collapsedWidth - track width of the closed sidebar; the default keeps
- *   the icon rail, 0 hides the column entirely (macOS desktop).
+ *   the icon rail, 0 hides the column entirely (unoccupied sidebar or drawer).
  * @param centeredSidebar - place an expanded sidebar's edge at the frame midpoint.
  * @returns actual widths after shrinking or removing the right track; only
  *   without that track may the center fall below its minimum, down to zero.

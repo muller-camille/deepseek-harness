@@ -11,7 +11,7 @@ import type { ChangeResult } from '@deepseek-ai/dsh-plugin-manager/types'
 import * as CreationRecommendations from '../src/index.ts'
 import { ACTION, fixture, cardId, proposal, installedBundle, recordCard, writeBundle, deliverBundle } from './fixture.ts'
 import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { DESKTOP_ONLY_BUNDLES, HIDDEN_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
+import { HIDDEN_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
 
 /** The Remote result for a recorded page decision. */
 function settled(phase: string, data: object) {
@@ -65,22 +65,19 @@ describe('interface creation', () => {
     expect(await f.act('create')).toEqual({ status: 'refused', reason: 'unavailable' })
   })
 
-  it.each([
-    ['desktop', [...DESKTOP_ONLY_BUNDLES]],
-    ['web', []],
-  ])('names in the duplicate-check catalog only the official bundles that Plugins lists: %s', async (profile, desktopOnly) => {
-    const f = await fixture(undefined, profile)
+  it('names in the duplicate-check catalog only the official bundles that Plugins lists', async () => {
+    const f = await fixture()
     const shipped = { ...installedBundle('listed'), official: true, installed: false, enabled: false }
     f.bundles.push(
       shipped,
       { ...shipped, name: 'unlisted', listedByDefault: false },
       { ...shipped, name: 'unlisted-enabled', listedByDefault: false, enabled: true },
       { ...shipped, name: 'unlisted-installed', listedByDefault: false, installed: true },
-      ...[...HIDDEN_BUNDLES, ...DESKTOP_ONLY_BUNDLES].map(name => ({ ...installedBundle(name), official: true })),
+      ...[...HIDDEN_BUNDLES].map(name => ({ ...installedBundle(name), official: true })),
     )
     const content = (await f.ctx.skills.get('personalized-pages'))!.content
     const catalog = JSON.parse(content.split('## Existing capabilities to check against this page plan\n\n')[1]!) as { name: string }[]
-    expect(catalog.map(entry => entry.name)).toEqual(['listed', 'unlisted-enabled', 'unlisted-installed', ...desktopOnly])
+    expect(catalog.map(entry => entry.name)).toEqual(['listed', 'unlisted-enabled', 'unlisted-installed'])
   })
 
   it('requires a logged proposal and explicit user creation, then reuses Creator with the chosen location', async () => {

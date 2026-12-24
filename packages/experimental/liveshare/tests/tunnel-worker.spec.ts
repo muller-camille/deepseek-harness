@@ -29,7 +29,6 @@ async function observedWorkerEnvironment(): Promise<Record<string, string | unde
         httpsProxy: process.env.HTTPS_PROXY,
         noProxy: process.env.NO_PROXY,
         emptyProxy: process.env.HTTP_PROXY,
-        nodeMode: process.env.ELECTRON_RUN_AS_NODE,
         mode: process.env.LIVESHARE_TUNNEL_MODE,
         ipc: typeof process.send,
       }))
@@ -62,7 +61,6 @@ describe('Liveshare tunnel worker transport environment', () => {
     vi.stubEnv('HTTPS_PROXY', 'http://proxy.example.test:3128')
     vi.stubEnv('NO_PROXY', 'relay.internal.example.test')
     vi.stubEnv('HTTP_PROXY', '')
-    vi.stubEnv('ELECTRON_RUN_AS_NODE', undefined)
     const environment = await observedWorkerEnvironment()
     expect(environment).toEqual({
       extraCaCerts: '/etc/liveshare/relay-ca.pem',
@@ -75,20 +73,6 @@ describe('Liveshare tunnel worker transport environment', () => {
     // An empty variable is not forwarded as an empty value: the worker keeps its own default rather
     // than reading a blank proxy as configured.
     expect(environment).not.toHaveProperty('emptyProxy')
-  })
-})
-
-describe('Liveshare tunnel worker Node mode', () => {
-  it('starts the worker in the Node mode the Host itself runs in', async () => {
-    // The worker runs process.execPath, which under the Desktop shell is Electron. Electron selects
-    // Node mode from this variable alone, so the mode has to travel with the spawn.
-    vi.stubEnv('ELECTRON_RUN_AS_NODE', '1')
-    expect(await observedWorkerEnvironment()).toHaveProperty('nodeMode', '1')
-  })
-
-  it('starts a plain Node Host worker without an Electron mode the Host never had', async () => {
-    vi.stubEnv('ELECTRON_RUN_AS_NODE', undefined)
-    expect(await observedWorkerEnvironment()).not.toHaveProperty('nodeMode')
   })
 })
 

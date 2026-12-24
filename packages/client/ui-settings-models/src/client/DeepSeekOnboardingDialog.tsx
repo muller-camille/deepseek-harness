@@ -22,7 +22,7 @@ import styles from './DeepSeekOnboardingDialog.module.css'
 
 /** Registration-side dependencies of {@link DeepSeekOnboardingDialog}. */
 export interface DeepSeekOnboardingInjected {
-  /** Desktop-only event collection. */
+  /** Product event collection, when analytics is mounted. */
   track?: TrackProductEvent
   hooks: {
     /** Shared Models-page join state, bound by the slot renderer. */

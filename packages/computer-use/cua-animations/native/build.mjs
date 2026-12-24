@@ -1,6 +1,5 @@
 /**
- * Build the platform animator into `native/bin/<platform>-<arch>/`, with the build record Desktop packaging checks
- * beside it. macOS builds the Swift package and ships the border shader source, which the
+ * Build the platform animator into `native/bin/<platform>-<arch>/`, with its build record beside it. macOS builds the Swift package and ships the border shader source, which the
  * animator reads from its own directory. Windows publishes `native/windows` with the .NET SDK. Intermediate files go
  * to a temporary directory, so a build inside an installed package writes only to `native/bin`.
  *
@@ -87,7 +86,7 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true })
 }
-// Desktop packaging compares this record with the executable before it signs it.
+// The record names the platform and the executable digest.
 const sha256 = createHash('sha256').update(readFileSync(output)).digest('hex')
 writeFileSync(resolve(bin, 'dsh-cua-animator.json'), JSON.stringify({ platform: target, sha256 }) + '\n')
 console.log('cua-animations: built ' + output)

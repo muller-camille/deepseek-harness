@@ -1,4 +1,4 @@
-/** Ordinary Web mounts Office skills over the user's Python and leaves the bundled Python environment to Desktop. */
+/** Ordinary Web mounts Office skills over the user's Python. */
 import { expect, it } from 'vitest'
 import { withDefaultWeb } from './default-web-process.ts'
 

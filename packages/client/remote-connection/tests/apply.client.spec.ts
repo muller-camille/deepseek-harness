@@ -139,16 +139,6 @@ async function bench(call: ConnectionHandle['rpc']['call'], beforeMount?: (ctx: 
 }
 
 describe('remote connection settings registration', () => {
-  it('keeps the Remote mounted without registering settings or polling in Desktop', async () => {
-    vi.stubGlobal('dshDesktop', { protocolVersion: 1 })
-    onTestFinished(() => { vi.unstubAllGlobals() })
-    const call = vi.fn<ConnectionHandle['rpc']['call']>()
-    const { ctx, slots } = await bench(call)
-    expect(slots.entries('settings.section')).toHaveLength(0)
-    expect(slots.entries('shell.overlay')).toHaveLength(0)
-    expect(call).not.toHaveBeenCalled()
-    expect(ctx.get('remote:remoteConnection')).toBeDefined()
-  })
 
   it.each([true, false])('follows Device Hub directory access across plugin activation and disposal (list allowed: %s)', async (allowed) => {
     const call = vi.fn<ConnectionHandle['rpc']['call']>(async (_channel, endpoint) => ({

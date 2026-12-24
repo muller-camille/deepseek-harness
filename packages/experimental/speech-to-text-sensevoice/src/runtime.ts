@@ -60,7 +60,7 @@ function resolveRuntime(config: Config) {
   const paths: RuntimePaths = {
     model: join(modelRoot, lock.models[config.precision].name), tokens: join(modelRoot, lock.tokens.name),
     vad: config.vadModelPath ?? join(config.dataRoot, 'models', 'silero', lock.vad.name),
-    /* v8 ignore next -- built worker resolution is exercised by real Node and Electron process smokes */
+    /* v8 ignore next -- built worker resolution is exercised by real Node process smokes */
     worker: fileURLToPath(new URL(import.meta.url.endsWith('.ts') ? './worker.ts' : './worker.js', import.meta.url)),
   }
   return { lock, modelRoot, paths }

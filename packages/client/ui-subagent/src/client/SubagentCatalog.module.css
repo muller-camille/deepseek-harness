@@ -410,7 +410,7 @@
 }
 
 @position-try --dsh-subagents-window {
-  top: max(16px, var(--dsh-frame-overlay-top, 16px));
+  top: 16px;
   bottom: 16px;
   align-self: safe start;
   justify-self: safe start;

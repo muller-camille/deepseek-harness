@@ -16,7 +16,7 @@ A Session's directory moves during its life: `enter_worktree`, `exit_worktree`, 
 
 - The `ui:deliverable-file-references` guidance asks the model for absolute Markdown link and image targets.
 - `fileAddressFor` puts the absolute path in the `dsh-resource://file/session/…` address: an absolute path is kept, and a relative path is joined to the directory the caller knows. An opened tab names one file for its lifetime.
-- A file or folder picked from the `@` list is written as an absolute mention. A file dropped or pasted in Desktop keeps the absolute path the shell reports.
+- A file or folder picked from the `@` list is written as an absolute mention.
 - A relative path that still reaches the Client resolves against the Session's current directory: one the model wrote despite the guidance, one typed by hand after `@`, or one written before this decision. Links, images, and context-menu actions share that base.
 
 ## Alternatives considered

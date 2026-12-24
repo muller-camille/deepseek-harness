@@ -185,9 +185,7 @@ export function apply(ctx: ClientContext): void {
   }, 'ui-sidebar-right: service faces')
 
   ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-sidebar-right: dictionaries')
-  ctx.effect(() => registerSidebarShortcuts(ctx.shortcuts, controller, t, () => {
-    void ctx.shortcuts.closeWindow().catch((error: unknown) => { console.error('Window close failed', error) })
-  }), 'ui-sidebar-right: shortcuts')
+  ctx.effect(() => registerSidebarShortcuts(ctx.shortcuts, controller, t), 'ui-sidebar-right: shortcuts')
   if (typeof document !== 'undefined') ctx.effect(() => observeSidebarFocus(document), 'ui-sidebar-right: focus')
 
   ctx.effect(() => {

@@ -289,10 +289,10 @@ function Event({ item, onOpenChanges, now, markdown, t }: {
 
 /**
  * The keys that send a comment, as the shortcut reference labels them: Command with Enter on Apple platforms, Control
- * with Enter elsewhere. The desktop shell names the platform on the document; a browser names it itself.
+ * with Enter elsewhere, as the browser names its platform.
  */
 function sendKeys(): readonly string[] {
-  const platform = document.documentElement.dataset['platform'] ?? navigator.platform
+  const platform = navigator.platform
   return /darwin|mac|iphone|ipad/iu.test(platform) ? ['⌘', 'Enter'] : ['Ctrl', '+', 'Enter']
 }
 

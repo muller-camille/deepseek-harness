@@ -1,4 +1,4 @@
-/** Compare autonomous goal rounds with the native Desktop command entry. */
+/** Compare autonomous goal rounds with the native Web command entry. */
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

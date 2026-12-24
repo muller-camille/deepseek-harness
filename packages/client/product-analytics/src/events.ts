@@ -4,21 +4,7 @@ import type { MessageId } from '@deepseek-ai/dsh-llm/types'
 
 /** Event names and their selected product attributes. */
 export interface ProductEventMap {
-  desktop_app_launch: Record<string, never>
-  auth_page_view: Record<string, never>
-  auth_page_click: { button_name: 'sign_in' | 'api-key' }
   api_key_save_click: Record<string, never>
-  onboarding_page_view: { page_name: OnboardingPage }
-  onboarding_page_click: {
-    page_name: OnboardingPage
-    button_name: 'next' | 'back' | 'skip' | 'charge' | 'later' | 'continue'
-    selected_content?: 'office' | 'code' | 'code_office' | 'focus_result' | 'key_detail' | 'full_process'
-  }
-  onboarding_popup_view: { popup_name: 'skip_charge' | 'skip_setting' }
-  onboarding_popup_click: { popup_name: 'skip_charge' | 'skip_setting'; button_name: 'charge' | 'know' | 'enter' | 'setting' | 'close' }
-  desktop_upgrade_click: Record<string, never>
-  desktop_upgrade_download_result: { is_success: boolean; error_reason?: string }
-  desktop_upgrade_install_restart_click: Record<string, never>
   send_button_click: {
     session_id?: SessionId
     model_name?: string
@@ -60,7 +46,7 @@ export interface ProductEventMap {
 export type SidebarAnalyticsEntry = 'new_session' | 'plugin' | 'cron' | 'more'
 
 /** Physical navigation placement, independent of the selected destination. */
-export type SidebarAnalyticsPosition = 'sidebar' | 'sidebar_more' | 'titlebar'
+export type SidebarAnalyticsPosition = 'sidebar' | 'sidebar_more'
 
 /** Entry-customization menu regions. */
 export type EntryAnalyticsRegion = 'sidebar' | 'conversation' | 'rightbar'
@@ -68,8 +54,6 @@ export type EntryAnalyticsRegion = 'sidebar' | 'conversation' | 'rightbar'
 /** Built-in presets, independent of localized names and custom preset identifiers. */
 export type AnalyticsPreset = 'creator' | 'chat' | 'ptc' | 'minimal' | 'standard'
 
-/** Public page names independent of internal onboarding state names. */
-export type OnboardingPage = 'onboarding_welcome' | 'onboarding_recharge' | 'onboarding_use_case' | 'onboarding_process'
 
 /** Correlated event name and attributes for the authenticated analytics RPC. */
 export type ProductEvent = {

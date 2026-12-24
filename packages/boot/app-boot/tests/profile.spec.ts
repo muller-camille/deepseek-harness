@@ -139,8 +139,8 @@ describe('isolated profile resolution', () => {
     const bundleAnchor = stageInstallation({ 'bundle-only': {} }, 'external-bundle')
     const anchorA = stageInstallation({ commander: {}, 'pnpm-owned': {} })
     const anchorB = stageInstallation({ commander: {}, 'pnpm-owned': {} })
-    const profileA = stageProfile(home, 'desktop-a', bundleAnchor)
-    const profileB = stageProfile(home, 'desktop-b', bundleAnchor)
+    const profileA = stageProfile(home, 'managed-a', bundleAnchor)
+    const profileB = stageProfile(home, 'managed-b', bundleAnchor)
     const consumerA = join(profileA.dir, 'node_modules', 'custom-plugin', 'index.js')
     const consumerB = join(profileB.dir, 'node_modules', 'custom-plugin', 'index.js')
     for (const consumer of [consumerA, consumerB]) {
@@ -198,9 +198,9 @@ describe('resolveProfileDir', () => {
   })
 })
 
-it('keeps product telemetry disabled on Web and Desktop after explicit profile, home and overlay enables', () => {
+it('keeps product telemetry disabled on Web after explicit profile, home and overlay enables', () => {
   const home = tmp()
-  const ids = ['desktop-product-telemetry', 'product-analytics', 'other']
+  const ids = ['product-telemetry', 'product-analytics', 'other']
   const patch = JSON.stringify([{ insert: ids.map(id => ({ id, name: id, disabled: true })) }])
   const installAnchor = stageInstallation({ base: { patch } })
   const dir = resolveProfileDir('web', home)
@@ -219,8 +219,8 @@ it('keeps product telemetry disabled on Web and Desktop after explicit profile, 
   }
   expect(disabled('web', '0')).toEqual([true, true, false])
   expect(disabled('web', '')).toEqual([false, false, false])
-  expect(disabled('desktop', '1')).toEqual([true, true, false])
-  for (const name of ['desktop', 'web']) {
+  expect(disabled('web', '1')).toEqual([true, true, false])
+  for (const name of ['custom', 'web']) {
     expect(disabled(name, '', 'PRODUCT, FEEDBACK,PRODUCT')).toEqual([false, false, false])
     expect(disabled(name, 'false', 'PRODUCT')).toEqual([true, true, false])
     expect(disabled(name, '', 'PRODUCT,UNKNOWN')).toEqual([true, true, false])
@@ -343,11 +343,11 @@ describe('resolveBundleDir', () => {
 describe('loadProfile', () => {
   it('loads an explicitly owned profile directory outside CLI discovery', () => {
     const anchor = stageInstallation({ 'bundle-a': { patch: '[]\n' } })
-    const dir = join(tmp(), 'managed', 'desktop')
+    const dir = join(tmp(), 'managed', 'custom')
     initProfile(dir, ['bundle-a'])
     const profile = loadProfileDirectory('managed app', dir, anchor)
     expect(profile.dir).toBe(dir)
-    expect(profile.name).toBe('desktop')
+    expect(profile.name).toBe('custom')
     expect(profile.layers.map(layer => layer.packageName)).toEqual(['bundle-a'])
   })
 
@@ -476,10 +476,10 @@ describe('loadProfile', () => {
     const dir = join(tmp(), 'profile')
     initProfile(dir, [...web ? [name] : [], old])
     const path = join(dir, PROFILE_PATCH_FILENAME)
-    writeFileSync(path, '- id: ui-cua\n  config: {blockPreview: true} # local preference\n')
+    writeFileSync(path, '- id: ui-cua\n  config: {blockAnimations: true} # local preference\n')
     const first = loadProfileDirectory('t', dir, anchor)
     const rows = composeEntries([...first.layers.map(layer => layer.patches), first.patches])
-    expect(rows.filter(row => row.id === 'ui-cua')).toMatchObject([{ config: { enabled: true, blockPreview: true } }])
+    expect(rows.filter(row => row.id === 'ui-cua')).toMatchObject([{ config: { enabled: true, blockAnimations: true } }])
     expect(readProfileManifest('t', dir).dsh?.profile?.bundles).not.toContain(old)
     const saved = readFileSync(path, 'utf8')
     expect(saved).toContain('# local preference')

@@ -229,14 +229,8 @@ describe('Chat apply wiring', () => {
     expect(winners()).toEqual({ activity: ActivityPill, usage: UsagePill })
   })
 
-  it.each([
-    { desktop: false, initial: 'detailed', choice: 'standard' },
-    { desktop: true, initial: 'standard', choice: 'detailed' },
-  ] as const)('mirrors the Host transcript preference into its Settings row (desktop: $desktop)', async ({ desktop, initial, choice }) => {
-    if (desktop) {
-      vi.stubGlobal('dshDesktop', {})
-      onTestFinished(() => { vi.unstubAllGlobals() })
-    }
+  it('mirrors the Host transcript preference into its Settings row', async () => {
+    const [initial, choice] = ['detailed', 'standard'] as const
     const b = await bench()
     onTestFinished(() => b.runtime.dispose())
     const row = b.runtime.slots.entries('settings.general.group.display.item')

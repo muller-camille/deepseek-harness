@@ -32,22 +32,6 @@
   display: none;
 }
 
-/* Chromium needs opaque pixels behind the page content to blur it over native
- * vibrancy. Body isolation keeps this backing above the native window and below
- * the page; CSS anchors limit it to this menu without a layout observer. */
-:global(html[data-platform='darwin']) .backing {
-  display: block;
-  position: fixed;
-  position-anchor: var(--dsh-menu-anchor);
-  top: anchor(top);
-  left: anchor(left);
-  width: anchor-size(width, 0px);
-  height: anchor-size(height, 0px);
-  z-index: -1;
-  background: var(--dsw-alias-bg-base);
-  pointer-events: none;
-}
-
 /* Opacity on the container would prevent its material from blurring the page.
  * Enter animations release their compositing layers so nested menus can blur too. */
 .surface[data-menu-phase='enter'] > *,

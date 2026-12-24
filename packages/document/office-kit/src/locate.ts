@@ -45,8 +45,7 @@ export function resolveKitModule(lookupKitEntry: KitEntryLookup): KitModuleResol
  * Anchor engine resolution to the Kit entry actually used by the consumer, not this package's installation.
  * Each returned callback retains its own Node resolver and installs no module hooks.
  * @param kitEntry - Absolute Kit entry path or file URL, normally the consumer's `import.meta.resolve('@deepseek-ai/libreoffice-kit')`.
- * @returns A callback for Kit's `resolveEnginePackage` option. Native paths map the first ASAR segment to its unpacked copy;
- * WASM and paths outside archives stay unchanged. Kit validates the returned manifest and required engine assets.
+ * @returns A callback for Kit's `resolveEnginePackage` option. Kit validates the returned manifest and required engine assets.
  * @throws Node's error if `kitEntry` cannot be used by `createRequire`.
  * On invocation, the callback preserves Node errors for absent packages and other resolution failures.
  * An installed package with an unresolvable manifest throws an incomplete-installation Error with the Node error as its cause,
@@ -67,7 +66,7 @@ export function createEnginePackageResolver(kitEntry: string | URL): EnginePacka
       }
       throw error
     }
-    return name === '@deepseek-ai/libreoffice-kit-wasm' ? manifest : unpackedPath(manifest)
+    return manifest
   }
 }
 
@@ -81,13 +80,4 @@ function lookupEntry(lookupKitEntry: KitEntryLookup): EntryLookup {
     return { kind: 'missing', error }
   }
   return { kind: 'found', entry: typeof entry === 'string' ? entry : entry.href }
-}
-
-/**
- * Map an ASAR path to its physical unpacked copy for native files read outside Electron's archive support.
- * @param path - Filesystem path, including paths with Windows separators.
- * @returns The path with its first `.asar` segment replaced by `.asar.unpacked`; already-unpacked paths stay unchanged.
- */
-function unpackedPath(path: string): string {
-  return path.replace(/\.asar(?=[\\/]|$)/, '.asar.unpacked')
 }

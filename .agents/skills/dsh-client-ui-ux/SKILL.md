@@ -102,7 +102,7 @@ Use shared scrollbar styles and a small inset; bars must stay inside containers 
 
 ### Platform window adaptation
 
-New headers/pages account for macOS and Windows chrome. Menu, Modal and overlay primitives consume `--dsh-frame-top-clearance`; fix local macOS insets with scoped `[data-platform='darwin']` overrides and stylesheet assertions, not global-variable changes. Review the total clearance + page inset.
+New headers/pages review the total top clearance + page inset.
 
 ## Check the rules together
 

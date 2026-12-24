@@ -160,7 +160,7 @@ describe('Liveshare dialog product acceptance', () => {
   async function showLoginDialog(
     initialIdentity: OwnerIdentityStatus = { state: 'unverified', relay: RELAY },
     options: {
-      /** Leave the page without a window, as the Desktop shell does. */
+      /** Leave the page without a window, as a blocking browser does. */
       readonly noWindow?: boolean
       /** Deadline the host names for the transaction. */
       readonly expiresAt?: string
@@ -252,7 +252,7 @@ describe('Liveshare dialog product acceptance', () => {
   it('opens the address directly for a page that got no window, and offers it to copy', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    // The Desktop shell denies this page a window and opens the address in the system browser instead.
+    // The browser denies this page a window, so the page opens the address once it is known.
     const { open } = await showLoginDialog(undefined, { noWindow: true })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     const field = await screen.findByRole('textbox', { name: 'Sign-in link' })

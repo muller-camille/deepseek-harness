@@ -32,12 +32,11 @@ export function apply(ctx: Context): void {
   const instance = handle.create()
   const store: typeof handle = { ...handle, create: () => instance }
   const edit: typeof ctx.shortcuts.edit = (...args) => ctx.shortcuts.edit(...args)
-  const recording = (active: boolean) => ctx.shortcuts.recording(active)
   const describeBinding: typeof ctx.shortcuts.describeBinding = binding => ctx.shortcuts.describeBinding(binding)
   for (const command of fixedCommands(t)) {
     ctx.effect(() => ctx.shortcuts.registerFixed(command), `shortcuts: ${command.id}`)
   }
-  const injected = () => ({ platform: ctx.shortcuts.platform, runtime: ctx.shortcuts.runtime, edit, recording, describeBinding,
+  const injected = () => ({ platform: ctx.shortcuts.platform, edit, describeBinding,
     hooks: { catalog: ctx.shortcuts.catalog, config: ctx.shortcuts.config, fixedCatalog: ctx.shortcuts.fixedCatalog } })
   ctx.slots.inject('settings.general.group.interaction.item', () => ctx.slots.register({
     name: 'settings.general.group.interaction.item', id: 'shortcuts', order: 20, locale: 'shortcuts', store,
@@ -47,9 +46,6 @@ export function apply(ctx: Context): void {
     const disposeCommand = ctx.shortcuts.register({
       id: 'shortcuts.open' as ShortcutCommandId, label: () => t('open'), aliases: ['shortcuts', 'keyboard shortcuts'],
       defaults: {
-        'desktop:macos': { code: 'Slash', modifiers: ['primary'] },
-        'desktop:windows': { code: 'Slash', modifiers: ['primary'] },
-        'desktop:linux': { code: 'Slash', modifiers: ['primary'] },
         'web:macos': { code: 'Slash', modifiers: ['primary'] },
         'web:windows': { code: 'Slash', modifiers: ['primary'] },
         'web:linux': { code: 'Slash', modifiers: ['primary'] },

@@ -1,4 +1,4 @@
-/** Native inference preserves language hints, bounded segments, and Electron-safe buffers. */
+/** Native inference preserves language hints, bounded segments, and copied buffers. */
 import { expect, it, vi } from 'vitest'
 import { Config } from '../src/config.ts'
 import { createTranscriber } from '../src/inference.ts'
@@ -42,7 +42,7 @@ function wave(samples = 1024, first = 0): Uint8Array {
   for (let i = 0; i < samples; i++) b.writeInt16LE(first + i, 44 + i * 2)
   return b
 }
-it('loads one model pair, carries language changes, and copies VAD buffers for Electron', () => {
+it('loads one model pair, carries language changes, and copies VAD buffers', () => {
   const transcribe = createTranscriber(Object.assign(Config({ dataRoot: '/cache' }), { model: '/model', tokens: '/tokens', vad: '/vad' }))
   const result = transcribe(wave(), 'zh')
   expect(result).toMatchObject({ text: '第一句。 第二句。', audioSeconds: 1024 / 16000 })

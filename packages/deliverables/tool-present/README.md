@@ -87,7 +87,6 @@ The tool schema is static for the mount lifetime. Delivery result text extends t
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- Metadata and Host-path checks cannot atomically prevent replacement before a desktop application opens a file.
 - Edits change what opens. Deleted or moved source files cannot be opened from their declarations.
 - Session ZIP exports contain declarations, not file contents. Persistent delivery versions and copy-on-write storage are deferred.
 

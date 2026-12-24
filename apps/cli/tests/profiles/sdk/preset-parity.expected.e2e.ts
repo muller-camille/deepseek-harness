@@ -1,5 +1,5 @@
 /**
- * Keyless comparison of the first model request of the shipped `sdk-preset` profile with the Desktop Agent of the same
+ * Keyless comparison of the first model request of the shipped `sdk-preset` profile with the Web Agent of the same
  * agent preset, for every preset the Web bundle declares: the layers and normalization of
  * fixtures/context-parity.ts. The SDK side selects a preset as a launch patch does, through the default of
  * `agent-preset-registry`. Record differences in `presetParityExceptions`; unused exceptions fail. Team, teammate
@@ -41,22 +41,22 @@ it('records accepted differences for exactly the presets the Web bundle declares
   expect(Object.keys(presetParityExceptions).sort()).toEqual([...presets].sort())
 })
 
-it.for(presets)('compares the %s preset with the Desktop Agent of that preset', async (preset, test) => {
+it.for(presets)('compares the %s preset with the Web Agent of that preset', async (preset, test) => {
   const collect = await contextFixture(test)
   const sdk = await collect('sdk', [select(preset)], { profile: 'sdk-preset' })
-  const desktop = await collect('desktop', [], { preset })
-  expect([sdk.hmr, desktop.hmr]).toEqual([true, true])
-  assertParity(runtimeLayers, contextDifferences(sdk, desktop), presetParityExceptions[preset])
+  const web = await collect('web', [], { preset })
+  expect([sdk.hmr, web.hmr]).toEqual([true, true])
+  assertParity(runtimeLayers, contextDifferences(sdk, web), presetParityExceptions[preset])
 })
 
 it('mounts the standard preset without a launch patch and detects a one-sided Host row', async (test) => {
   const collect = await contextFixture(test)
-  const desktop = await collect('desktop', [], { preset: 'standard' })
+  const web = await collect('web', [], { preset: 'standard' })
   const sdk = await collect('sdk', [], { profile: 'sdk-preset' })
-  assertParity(runtimeLayers, contextDifferences(sdk, desktop), presetParityExceptions.standard)
+  assertParity(runtimeLayers, contextDifferences(sdk, web), presetParityExceptions.standard)
   const hostTool = { insert: [{ id: 'parity-probe', name: probe }] }
   const extra = await collect('sdk', [hostTool], { profile: 'sdk-preset' })
-  expect(() => { assertParity(runtimeLayers, contextDifferences(extra, desktop), presetParityExceptions.standard) })
+  expect(() => { assertParity(runtimeLayers, contextDifferences(extra, web), presetParityExceptions.standard) })
     .toThrow('tool parity_probe (sdk only)')
   const minimal = await collect('sdk', [select('minimal'), hostTool], { profile: 'sdk-preset' })
   expect(names(minimal)).toContain('parity_probe')

@@ -1,4 +1,4 @@
-/** Compare SDK compaction with the native command entry used by Desktop. */
+/** Compare SDK compaction with the native command entry used by Web. */
 
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

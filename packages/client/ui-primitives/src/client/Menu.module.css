@@ -42,7 +42,7 @@
 
 /* Every candidate reserves layout-window margins while browser zoom moves the page. */
 .portal {
-  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  --dsh-menu-window-top: 12px;
   --dsh-menu-above-inset: max(12px, calc(anchor(top) + 4px));
   position: fixed;
   position-area: none;
@@ -144,8 +144,8 @@
 /* Tall lists scroll within the layout viewport, independently of pinch zoom.
  * Child cards use their own body portal, so a scrolling parent never clips them. */
 .scrollable {
-  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100vh - 12px - 12px);
+  max-height: calc(100dvh - 12px - 12px);
 }
 
 .viewport {
@@ -431,7 +431,7 @@
  * supplies the active row's offset within the parent card and the child card's
  * natural height. */
 .submenu {
-  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  --dsh-menu-window-top: 12px;
   position: fixed;
   position-anchor: var(--dsh-submenu-parent);
   position-visibility: always;

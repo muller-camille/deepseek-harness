@@ -25,7 +25,7 @@ The package carries browser-to-Host Remote calls, exact Fetch responses, and con
 
 The `./client` import selects the standalone `lib/client.node.js` ESM bundle in Node and the `lib/client.browser.js` loader factory in browsers. The Web Host still serves the browser export at the logical `/plugins/.../client.js` URL. Import the Client entry for a non-page Cordis tree; the separate package root is the Host entry.
 
-A static desktop page can provide `__DSH_TRANSPORT__.streamBaseUrl` for the HTTP origin of its owned Host. The Gateway uses that origin for its WebSocket while HTTP transport remains independently selected. The desktop carrier owns authentication; setting the origin alone grants no access.
+A static page can provide `__DSH_TRANSPORT__.streamBaseUrl` for the HTTP origin of its owned Host. The Gateway uses that origin for its WebSocket while HTTP transport remains independently selected. The page's carrier owns authentication; setting the origin alone grants no access.
 
 Unary RPC requests use JSON. A Host handler may return byte attachments that it has already separated from the JSON-compatible result value, with each attachment naming its result-relative path. Connection writes these values as multipart parts. The JSON `metadata` part contains the RPC response envelope with `null` placeholders and an attachment table recording each path, codec, and part identifier. Paths use string keys and numeric array indices; no business field name is reserved. The Client validates the envelope, `rpcId`, attachment table, and parts, then restores each byte value as an `ArrayBuffer`-backed view. Results without attachments, including base64 strings, and failures remain JSON. Logical RPC carriers return decoded native values directly. Connection does not discover binary fields or depend on Typert; the handler that owns a result protocol performs any type-directed or runtime projection before returning. Binary parameters, events, and streamed binary results are unsupported.
 
@@ -52,7 +52,7 @@ Each authenticated request speaks for a `PeerScope`: `principal` names the calle
 
 The Token plugin owns `GET /connect?token=...&interactions=answer|none` for API callers: it verifies the token, creates an API Peer through Connection, and returns 302 with the Mux destination and a signed API Cookie. The API connection defaults to `none`; invalid or repeated declarations return 400. HTTP may precede WebSocket establishment. Token's `webserver/upgrade` listener owns the API socket claim after route admission: duplicate attachment returns 409, closure synchronously revokes the Cookie before Peer disposal, and later HTTP using it is refused. Other Providers' Peers delegate without Token's single-Socket policy. Already-admitted unary calls retain request-level cancellation, but `invocation.peer.ctx` cannot register effects after its Peer has been disposed. API callers keep their Cookie separate from browser storage; the authority-specific Cookie name is shared.
 
-Authenticated shared HTTP requests pass through the `connection/request` waterfall before body transfer. A listener may refuse new requests or await `next()` through response completion; removing its owning fiber removes admission behavior. Desktop uses this hook to lock new API work during an approved installation without canceling already-admitted work. Client disconnection aborts the handler signal; the bridge stops socket writes and drains any remaining response chunks. WebSocket stream ownership remains with API Gateway.
+Authenticated shared HTTP requests pass through the `connection/request` waterfall before body transfer. A listener may refuse new requests or await `next()` through response completion; removing its owning fiber removes admission behavior. Client disconnection aborts the handler signal; the bridge stops socket writes and drains any remaining response chunks. WebSocket stream ownership remains with API Gateway.
 
 <a id="connection-generation"></a>
 ## Connection generation
@@ -64,7 +64,6 @@ An ended `$events` stream, a Remote stream error, a non-ready opening item, or a
 `ctx.connection.reconnect()` interrupts active work, resets the sequence, and starts retry 1 immediately. Browser `offline` aborts active work, publishes `disconnected`, and suspends automatic attempts; the next `online` transition resets the sequence and starts at the 500ms tier. With `recovery.followBrowserNetwork` set to `false`, the loop ignores these reports and an initially offline browser, for a carrier that answers without the network. Only a ready item publishes `connected`. Gateway mux owns no independent retry schedule.
 
 Set the Host Connection row's `config.recovery` to override retry caps, the growth factor, handshake warning and cancellation times, or whether browser network reports pause the loop; the [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-client-connection) lists accepted fields. `recovery` reaches the browser through the plugin's [synced Config](../modules/README.md#synced-plugin-configuration). The Host validates the values when the plugin loads. The Client reads them once when its plugin activates, validates them before providing Connection, and uses them as defaults when Gateway starts its loop; a page that receives no value uses the built-in timing above, and explicit `start()` timing overrides take precedence. The growth factor must be finite and at least one. Readiness, failure, cancellation, or a hard deadline that occurs before the warning cancels that warning. A change takes effect on the next page load or plugin reactivation.
-
 
 <a id="model-experience"></a>
 ## Model Experience
@@ -83,7 +82,6 @@ None; this package neither assembles nor sends a provider request.
 - **A plain-HTTP listener exposes the bearer cookie in transit** — such a deployment cannot mark the browser cookie `Secure`, so serving the same authority over a network can leak the session cookie; configure TLS on the Web carrier ([`dsh-host-webserver`](../../host/webserver/README.md)) to have the cookie marked `Secure` and confined to TLS.
 - **Unused API Peers may remain until Host shutdown** — no connect deadline or idle collection is imposed on lightweight records whose caller never establishes a WebSocket. Cookie expiry still rejects new requests. API callers must reconnect through `/connect` after their owning socket closes or the Host restarts.
 - **Credential revocation belongs to its Provider** — the default Token plugin's Cookie and logout limits are documented in its [README](../../host/authentication-token/README.md).
-
 
 <a id="dev-note"></a>
 ### Dev Note

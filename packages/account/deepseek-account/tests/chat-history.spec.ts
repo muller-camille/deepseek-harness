@@ -39,7 +39,7 @@ async function mount(config: ConstructorParameters<typeof DeepSeekAccount>[1]) {
   await credentials
   const authorization = ctx.plugin(AuthorizationService)
   await authorization
-  const provider = ctx.plugin(DeepSeekAccount, { requestTimeoutMs: 5_000, desktopPlatform: null, ...config })
+  const provider = ctx.plugin(DeepSeekAccount, { requestTimeoutMs: 5_000, ...config })
   await provider
   cleanups.push(async () => { await provider.dispose(); await authorization.dispose(); await credentials.dispose() })
   return {

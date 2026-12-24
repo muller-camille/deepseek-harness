@@ -29,7 +29,6 @@ Choose one provider and mount the shared registration service.
 | [macOS CUA](cua-macos/README.md) | Swift native execution and platform preparation. | `ctx.computerUse` |
 | [Windows CUA](cua-windows/README.md) | Native application and window operations through Windows UI Automation. | `ctx.computerUse` |
 | [`cua-mcp`](cua-mcp/README.md) | Computer Use as an MCP stdio server for external agent harnesses, served by the `cua-mcp` profile | — |
-| [`app-cast`](app-cast/README.md) | Preview the windows operated by a Session in Desktop | — |
 | [`cua-animations`](cua-animations/README.md) | Draw a border and pointer on the windows that Computer Use operates | — |
 
 <a id="related-documentation"></a>

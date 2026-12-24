@@ -20,9 +20,8 @@ export function registerCreationSkill(ctx: Context): void {
     })
     const bundles = await ctx.pluginManager.listBundles()
     options.signal?.throwIfAborted()
-    const desktop = ctx.profileContext.name === 'desktop'
     // The policy sends the user to Plugins, so the catalog names only bundles that have an entry there.
-    const catalog = bundles.filter(bundle => bundle.official && listedInPlugins(bundle, desktop)).map(bundleCatalogEntry)
+    const catalog = bundles.filter(bundle => bundle.official && listedInPlugins(bundle)).map(bundleCatalogEntry)
     const { rank: _rank, locator: _locator, ...summary } = candidate
     return {
       ...summary,

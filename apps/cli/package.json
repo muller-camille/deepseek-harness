@@ -123,7 +123,6 @@
     "@deepseek-ai/dsh-experimental-plugin-market-bundle": "workspace:*",
     "@deepseek-ai/dsh-experimental-forge-bundle": "workspace:*",
     "@deepseek-ai/dsh-client-ui-connectors": "workspace:*",
-    "@deepseek-ai/dsh-office-frame-forwarding-bundle": "workspace:*",
     "@deepseek-ai/dsh-session-auto-resume": "workspace:*",
     "@deepseek-ai/dsh-client-ui-exec-host": "workspace:*"
   },
@@ -187,10 +186,6 @@
     "@deepseek-ai/dsh-util-bwrap": "workspace:*"
   },
   "exports": {
-    "./profile-boot": {
-      "types": "./lib/types/profile-boot.d.ts",
-      "default": "./lib/profile-boot.js"
-    },
     "./lib/*": "./lib/*",
     "./package.json": "./package.json"
   },

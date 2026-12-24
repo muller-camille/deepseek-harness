@@ -243,7 +243,7 @@ it('keeps duplicate Session Tabs independent and preserves a body through dockin
 
 it('never detaches a retained page\'s embedded element across floating replacements, page opens, moves, and collapsing', async () => {
   const h = await mountSeat()
-  // A Desktop browser page keeps its `webview` in the DOM; detaching it would reload the guest.
+  // A retained page keeps its embedded element in the DOM; detaching it would reload the content.
   const webview = document.createElement('webview')
   await act(async () => {
     h.runtime.ctx.sidebarRightTabs.register({ id: 'test/webapp', kind: 'webapp', keepMounted: true, title: () => 'Web app' })
@@ -405,15 +405,14 @@ describe('RightbarSeat presentation', () => {
   it.each(['macos', 'windows'] as const)('keeps %s close commands on newly opened, revealed and replaced pages', async (platform) => {
     const h = await mountSeat()
     act(() => { h.registerPage('browser', true); h.registerPage('files'); h.registerPage('terminal', true) })
-    const registry = new ShortcutRegistry('desktop', platform)
-    const closeWindow = vi.fn()
-    h.runtime.ctx.effect(() => registerSidebarShortcuts({ register: command => registry.register(command),
-      runtime: 'desktop' }, h.controller, h.runtime.ctx.locale.bind('sidebarRight'), closeWindow))
+    const registry = new ShortcutRegistry(platform)
+    h.runtime.ctx.effect(() => registerSidebarShortcuts({ register: command => registry.register(command) },
+      h.controller, h.runtime.ctx.locale.bind('sidebarRight')))
     const focusedPane = () => document.activeElement?.getAttribute('data-dockkit-pane')
       ?? document.activeElement?.getAttribute('data-dockkit-float')
     const close = (): void => {
       act(() => { registry.dispatch({ code: 'KeyW', meta: platform === 'macos', control: platform === 'windows',
-        alt: false, shift: false, repeat: false, composing: false, defaultPrevented: false },
+        alt: true, shift: false, repeat: false, composing: false, defaultPrevented: false },
       { target: document.activeElement, region: 'page', modal: null }, vi.fn()) })
     }
     const composer = document.createElement('textarea')
@@ -423,7 +422,6 @@ describe('RightbarSeat presentation', () => {
     expect(focusedPane()).toBe(h.layout().activePaneId)
     close()
     expect(h.layout().expanded).toBe(false)
-    expect(closeWindow).not.toHaveBeenCalled()
     act(() => { h.controller.toggleExpanded() })
     act(() => { h.controller.openTabFromTarget('browser', h.controller.commandTarget()!) })
     expect(Object.values(h.layout().tabs).map(tab => tab.kind)).toEqual(['browser'])
@@ -452,12 +450,6 @@ describe('RightbarSeat presentation', () => {
     expect(h.controller.active()?.kind).toBe('terminal')
     close()
     expect(h.layout().tabs[files.id]).toBeDefined()
-    expect(closeWindow).not.toHaveBeenCalled()
-    const outside = document.createElement('input')
-    h.view.container.append(outside)
-    outside.focus()
-    close()
-    expect(closeWindow).toHaveBeenCalledOnce()
   })
 
   it('focuses the new pane after splitting replaces the focused pane DOM', async () => {

@@ -91,7 +91,6 @@ None; this package neither assembles nor sends a provider request.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-
 These limits define when the native interaction is unavailable or fragile. They are current package constraints, not a task backlog.
 
 - **macOS controls application activation** — Queued activation does not guarantee immediate focus. First-click directory selection with a physical mouse has been validated on macOS 26.6.2 only.
