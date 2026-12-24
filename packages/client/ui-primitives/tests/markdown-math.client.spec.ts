@@ -493,6 +493,7 @@ describe('math among other Markdown', () => {
       // the ratio cancels the runner's speed and coverage instrumentation, which an absolute bound would measure.
       expect(large / Math.max(small, 1), JSON.stringify(opener)).toBeLessThan(8)
     }
-    // Coverage instrumentation takes the whole loop past the default test timeout.
-  }, 30_000)
+    // Coverage instrumentation on a shared runner takes the whole loop past the default test timeout; the ratio, not
+    // the wall time, is the bound under test.
+  }, 120_000)
 })
