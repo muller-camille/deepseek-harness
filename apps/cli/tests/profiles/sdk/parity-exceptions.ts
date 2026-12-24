@@ -7,7 +7,7 @@ import type { ParityException } from './parity.ts'
 const modelSelection = 'Web enables subagent model selection and discovery; SDK delegation inherits the caller model by default.'
 const webSurface = 'The Web profile tells the model about the GUI that serves it; the SDK has no graphical surface.'
 const harnessSource = 'Web composes harness-dev-context to name the Harness checkout that serves its GUI; SDK embedders do not run the GUI.'
-const primaryRuntime = 'The Web application always ships the primary runtime and selects it for the web profile; the SDK uses it only when the caller provides DSH_PRIMARY_RUNTIME or downloads it, and otherwise points the Office skills at the user Python.'
+const primaryRuntime = 'The Web application points the Office skills at the user Python; the SDK loads the primary runtime and selects it only when the caller provides DSH_PRIMARY_RUNTIME or its launcher downloads it, and otherwise also uses the user Python.'
 const presetRegistry = 'Web mounts each Session agent from an agent preset selected through the registry; the SDK composes its agent rows directly, so its base row stays disabled.'
 const sdkTransport = 'The SDK serves JSON-RPC over stdio instead of a Web server; the rows contribute no model context.'
 
@@ -27,9 +27,7 @@ export const parityExceptions: readonly ParityException[] = [
     reason: 'Web gates the tool on a profile-backed Host; the SDK always boots a profile, so both expose plugin_manager.' },
   { kind: 'config', key: 'tool-plugin-market', side: 'web',
     reason: 'The Web preset declares the plugin market tools switched off; the SDK profile omits the row, so neither side exposes the tools.' },
-  { kind: 'config', key: 'workspace-dependencies:/disabled', reason: primaryRuntime },
-  { kind: 'config', key: 'workspace-dependencies:/config/source', reason: primaryRuntime },
-  { kind: 'config', key: 'workspace-dependencies:/config/root', reason: primaryRuntime },
+  { kind: 'config', key: 'workspace-dependencies', side: 'sdk', reason: primaryRuntime },
   { kind: 'config', key: 'skill-office:/config/pythonEnvironment', reason: primaryRuntime },
   { kind: 'config', key: 'hmr:/disabled',
     reason: 'The SDK disables HMR so one stdio connection never observes its server or agent dependencies replaced; plugin_manager changes report restart-required instead of applied.' },
@@ -85,7 +83,7 @@ export const presetConfigParityExceptions: readonly ParityException[] = [
   ]),
   ...webOnlyRows(browserApi, [
     'session-controller', 'job-controller', 'terminal-controller', 'workspace-files', 'settings-controller',
-    'workspace-controller', 'directory-picker', 'plugin-inventory', 'open-in-app', 'shared-texture', 'session-log-download',
+    'workspace-controller', 'directory-picker', 'plugin-inventory', 'open-in-app', 'session-log-download',
     'message-feedback', 'message-quotes', 'session-stats', 'session-turn-outline', 'workspace-changes', 'deepseek-chat-import',
   ]),
   { kind: 'config', key: 'device-hub', side: 'web',
@@ -100,9 +98,7 @@ export const presetConfigParityExceptions: readonly ParityException[] = [
   { kind: 'config', key: 'session-title-llm:/disabled',
     reason: 'The SDK has no title surface and skips the separate title request, which would add a model call to each Session; the request is outside the agent context.' },
   { kind: 'config', key: 'connection:/config', reason: 'Web passes the trusted hosts of its Web server to the client connection; the SDK has no browser transport.' },
-  { kind: 'config', key: 'workspace-dependencies:/disabled', reason: primaryRuntime },
-  { kind: 'config', key: 'workspace-dependencies:/config/source', reason: primaryRuntime },
-  { kind: 'config', key: 'workspace-dependencies:/config/root', reason: primaryRuntime },
+  { kind: 'config', key: 'workspace-dependencies', side: 'sdk', reason: primaryRuntime },
   { kind: 'config', key: 'skill-office:/config/pythonEnvironment', reason: primaryRuntime },
   ...webOnlyRows(
     'Computer use is a built-in Web setting, off by default, whose rows load the native providers and window previews; the SDK reaches Computer use through the cua-mcp profile instead.',
