@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-kibana",
   "description": "Experimental read-only tools that search logs and read dashboards and saved searches through Kibana",
-  "version": "0.4.0-alpha.1",
+  "version": "0.5.0-alpha.1",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"
