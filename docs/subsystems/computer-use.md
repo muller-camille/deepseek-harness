@@ -55,23 +55,6 @@ Tools use the normal execution pipeline and Session log. Image-capable model rou
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
-<a id="ctxappcastoverlays--appcastoverlays"></a>
-
-### `ctx.appCastOverlays` — `AppCastOverlays`
-
-Hosts independent overlay sources in registration order.
-
-```ts cordis-catalog
-/**
- * Subscribe a source to current and future preview targets. Each key has one owner.
- * @param source Provider of display data for a keyed Client overlay.
- * @returns Disposer withdrawing only this source and its subscriptions.
- */
-register(source: AppCastOverlaySource): () => void
-```
-
-Source: [`packages/computer-use/app-cast/src/index.ts`](../../packages/computer-use/app-cast/src/index.ts)
-
 <a id="ctxcomputeruse--computeruseregistry"></a>
 
 ### `ctx.computerUse` — `ComputerUseRegistry`
@@ -108,11 +91,6 @@ Browser controls for provider-owned native permission and application decisions.
  * @returns Completion after profile persistence and provider reconciliation.
  */
 @Remote async setSystemInputBlocked(blocked: boolean): Promise<void>
-
-/** Read whether a loaded plugin displays window previews.
- * @returns False hides the preference.
- */
-@Remote previewAvailable(): boolean
 
 /** Read whether a loaded plugin displays operation animations.
  * @returns False hides the preference.
@@ -200,25 +178,6 @@ Browser controls for provider-owned native permission and application decisions.
 Types: [SessionId](core.md)
 
 Source: [`packages/computer-use/cua/src/access.ts`](../../packages/computer-use/cua/src/access.ts)
-
-<a id="ctxcuacompanionlauncher--cuacompanionlauncher"></a>
-
-### `ctx.cuaCompanionLauncher` — `CuaCompanionLauncher`
-
-Starts the bundled capture companion as a child of the application holding the Screen Recording grant.
-
-```ts cordis-catalog
-/**
- * Start one companion under the platform helper and hold it for the signal lifetime.
- * @param kind - Bundled companion to start.
- * @param socket - Listening Host socket for the companion's standard input and output.
- * @param signal - Abandons startup or stops the running companion and releases the helper connection.
- * @returns Completion after the child writes its startup handshake to the socket. A failed start rejects with the helper error.
- */
-startCompanion(kind: 'app-cast', socket: string, signal: AbortSignal): Promise<void>
-```
-
-Source: [`packages/computer-use/cua/src/types.ts`](../../packages/computer-use/cua/src/types.ts)
 
 <a id="ctxcuaprograms--cuaprograms"></a>
 

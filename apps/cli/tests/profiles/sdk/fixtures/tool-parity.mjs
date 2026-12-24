@@ -63,7 +63,7 @@ export function apply(ctx, config) {
   async function collect() {
     await ctx.loader.await()
     const presets = ctx.get('agentPresets')
-    if (presets === undefined) throw new Error('Desktop context parity requires the shipped presets')
+    if (presets === undefined) throw new Error('Web context parity requires the shipped presets')
     const handle = await ctx.agents.create({
       sessionId: 'tool-parity', cwd: config.cwd,
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-pro' },
@@ -72,7 +72,7 @@ export function apply(ctx, config) {
     try {
       handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Inspect tools' }], source: { kind: 'user', ...config.clientTimeZone === undefined ? {} : { clientTimeZone: config.clientTimeZone } } }))
       await handle.agent.whenIdle()
-      if (observed === undefined) throw new Error('Desktop did not assemble a model step')
+      if (observed === undefined) throw new Error('Web did not assemble a model step')
       return observed
     } finally {
       await handle.dispose()

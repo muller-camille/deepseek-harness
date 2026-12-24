@@ -7,7 +7,7 @@ description: The SDK profile adds the cordis_inspect runtime inspection tool.
 
 ## Change
 
-The `sdk` profile now mounts `cordis-host-runner`, which provides the inspection registry and its Host providers, and `tool-cordis`, so the model receives `cordis_inspect` as the Desktop standard and Creator presets provide it. Host queries read Service, Event, Config, Runtime, and Tool data; the directory lists no Client providers because the SDK serves no browser. `sdk-minimal` is unchanged.
+Host queries read Service, Event, Config, Runtime, and Tool data; the directory lists no Client providers because the SDK serves no browser. `sdk-minimal` is unchanged.
 
 ## Migration
 

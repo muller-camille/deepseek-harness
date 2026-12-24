@@ -64,7 +64,7 @@ export function createTranscriber(config: InferenceConfig): (audio: Uint8Array, 
     let isFirstSegment = true
     const drain = (): void => {
       while (!detector.isEmpty()) {
-        // Electron's V8 memory cage requires copied native buffers, including VAD output.
+        // Segments are read as copied native buffers, including VAD output.
         const segment = detector.front(false)
         let speech = segment.samples
         if (isFirstSegment) {

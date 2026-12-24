@@ -1840,15 +1840,11 @@ describe('Task detail metrics', () => {
     const stylesheet = readFileSync(resolve(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
     const bar = /^\.createBar\s*\{([^}]*)\}/m.exec(stylesheet)?.[1] ?? ''
     const heading = /^\.pageHeading\s*\{([^}]*)\}/m.exec(stylesheet)?.[1] ?? ''
-    const darwin = (name: string): string =>
-      new RegExp(`^:global\\(\\[data-platform='darwin'\\]\\) \\.${name}\\s*\\{([^}]*)\\}`, 'm').exec(stylesheet)?.[1] ?? ''
-    // The bar takes the page heading's own top inset, macOS clearance included,
-    // so the panel title shares the page title's row; no rule runs under it.
+    // The bar takes the page heading's own top inset, so the panel title shares
+    // the page title's row; no rule runs under it.
     const inset = /padding-top:\s*([^;]+);/
     expect(inset.exec(bar)?.[1]).toBe('28px')
     expect(inset.exec(heading)?.[1]).toBe('28px')
-    expect(darwin('createBar')).toMatch(/padding-top:\s*calc\(28px \+ var\(--dsh-frame-top-clearance, 0px\)\);/)
-    expect(darwin('createBar')).toBe(darwin('pageHeading'))
     // The bar ends at the title, so the scrolling region's lead-in starts the
     // form on the page heading's own 24px step below that row.
     expect(bar).toMatch(/(?<!-)height:\s*auto;/)
@@ -1932,15 +1928,6 @@ describe('Mock detail metrics shared with the task list', () => {
     // The column's former top inset the row now carries, matching the Plugins head.
     expect(heading).toMatch(/padding-top:\s*28px;/)
     expect(heading).toMatch(/margin-bottom:\s*24px;/)
-    // The Plugins page's macOS head clearance above that same row inset, so the
-    // heading clears the hiddenInset titlebar and keeps the 76px total offset.
-    expect(stylesheet).toMatch(
-      /\[data-platform='darwin'\][^{]*\.pageHeading\s*\{[^}]*padding-top:\s*calc\(28px \+ var\(--dsh-frame-top-clearance, 0px\)\);/,
-    )
-    // The column keeps no top inset of its own, on either platform.
-    expect(stylesheet).not.toMatch(
-      /\[data-platform='darwin'\][^{]*\.pageContent\s*\{/,
-    )
     // The Plugins toolbar's Add-plugin capsule, repeated by the creation action.
     expect(rule('creationActions')).toMatch(/gap:\s*16px;/)
     // The New action and the bulk cleanup share this capsule geometry.

@@ -22,23 +22,10 @@ export function registerFileMenus(ctx: Context, actions: FileActions, t: (key: F
     if (!result.ok) throw new Error(error)
     return new Blob([new Uint8Array(result.value.data)], { type: mediaType })
   }
-  const save = async (source: FileActionSource, mode: 'download' | 'saveAs'): Promise<void> => {
-    const result = await actions.save(source, mode)
+  const download = async (source: FileActionSource): Promise<void> => {
+    await actions.download(source)
     lifetime.signal.throwIfAborted()
-    if (result.status === 'cancelled') return
-    ctx.contextMenus.notify(
-      t(result.status === 'requested' ? 'menu.downloadStarted' : mode === 'download' ? 'menu.downloaded' : 'menu.saved'),
-      true,
-      result.status !== 'saved' ? undefined : {
-        label: t(document.documentElement.dataset.platform === 'darwin' ? 'menu.finder' : 'menu.reveal'),
-        failureLabel: t('path.revealError'),
-        run: async () => {
-          lifetime.signal.throwIfAborted()
-          const opened = await ctx.remote.desktopFiles.open({ path: result.path, action: 'reveal' }, lifetime.signal)
-          if (!opened.ok) throw new Error('File location unavailable')
-        },
-      },
-    )
+    ctx.contextMenus.notify(t('menu.downloadStarted'), true)
   }
   const copy = async (source: FileActionSource): Promise<void> => {
     await actions.copyImage(source)
@@ -69,14 +56,8 @@ export function registerFileMenus(ctx: Context, actions: FileActions, t: (key: F
           { id: 'copyImage', icon: { key: 'file-actions.copy' }, separatorBefore: true, failureLabel: t('menu.copyFailed'),
             label: t('menu.copyImage'), disabled: !available, run: () => copy(source) },
         ] : [],
-        ...mediaType.startsWith('image/') || !actions.canSaveAs ? [
-          { id: 'download', icon: { key: 'file-actions.download' }, failureLabel: t('menu.saveFailed'),
-            label: t('menu.download'), disabled: !available, run: () => save(source, 'download') },
-        ] : [],
-        ...actions.canSaveAs ? [
-          { id: 'saveAs', icon: { key: 'file-actions.save' }, failureLabel: t('menu.saveFailed'), label: t('menu.saveAs'),
-            disabled: !available, run: () => save(source, 'saveAs') },
-        ] : [],
+        { id: 'download', icon: { key: 'file-actions.download' }, failureLabel: t('menu.saveFailed'),
+          label: t('menu.download'), disabled: !available, run: () => download(source) },
       ]
     },
   }), 'file actions: file menu')
@@ -96,11 +77,7 @@ export function registerFileMenus(ctx: Context, actions: FileActions, t: (key: F
       }
       return [
         { id: 'copy', icon: { key: 'file-actions.copy' }, failureLabel: t('menu.copyFailed'), label: t('menu.copyImage'), run: () => copy(source) },
-        { id: 'download', icon: { key: 'file-actions.download' }, failureLabel: t('menu.saveFailed'), label: t('menu.download'), run: () => save(source, 'download') },
-        ...actions.canSaveAs ? [
-          { id: 'saveAs', icon: { key: 'file-actions.save' }, failureLabel: t('menu.saveFailed'), label: t('menu.saveAs'),
-            run: () => save(source, 'saveAs') },
-        ] : [],
+        { id: 'download', icon: { key: 'file-actions.download' }, failureLabel: t('menu.saveFailed'), label: t('menu.download'), run: () => download(source) },
       ]
     },
   }), 'file actions: image menu')

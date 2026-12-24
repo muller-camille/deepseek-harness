@@ -102,41 +102,6 @@
   --dsh-dockkit-dock-layer: 40;
 }
 
-/* Dockkit owns its pane exclusions and marked strip rows. Electron composes
-   their boxes in DOM order: a pane subtracts its box, then a marked strip adds
-   its row back. ui-web excludes controls within that row and body portals;
-   this outer panel declares no additional region. */
-
-/* Windows keeps caption controls above fullscreen file and terminal panels. */
-:global([data-windows-titlebar]) .panel[data-sidebar-right-panel='fullscreen'] {
-  max-width: calc(100vw - var(--dsh-windows-sidebar-width));
-}
-
-:global([data-windows-titlebar]) .panel[data-sidebar-right-panel='fullscreen'] :global([data-dockkit-column='0'][data-dockkit-pane]) {
-  border-radius: var(--dsh-windows-content-radius) 0 0 0;
-  corner-shape: round;
-}
-
-/* macOS fullscreen: the panel reaches the window's top-left corner, where the
-   hiddenInset traffic lights (x 16..~68) float over the first pane's tab
-   strip. Widen that strip's start inset (dockkit publishes the variable);
-   the second Grid column sits clear of the lights and uses the ordinary inset. */
-:global([data-platform='darwin']) .panel[data-sidebar-right-panel='fullscreen'] :global([data-dockkit-host='dock'][data-dockkit-column='0']) {
-  /* Lights end near x 68; 88 leaves the same 20px of air the conversation
-     header's leading controls keep after them (ui-sidebar HeaderLeadingControls). */
-  --dsh-dockkit-strip-inline-start: 88px;
-}
-
-:global([data-platform='darwin']) .panel[data-sidebar-right-panel='fullscreen'] :global([data-dockkit-host='dock'][data-dockkit-column='1']) {
-  --dsh-dockkit-strip-inline-start: 10px;
-}
-
-/* Window fullscreen hides the traffic lights (html[data-fullscreen], desktop
-   preload); the first pane's strip keeps only the ordinary inset. */
-:global([data-platform='darwin'][data-fullscreen]) .panel[data-sidebar-right-panel='fullscreen'] :global([data-dockkit-host='dock'][data-dockkit-column='0']) {
-  --dsh-dockkit-strip-inline-start: 10px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .panel :global([data-dockkit-host='dock']),
   .panel :global([data-dockkit-empty]),

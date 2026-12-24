@@ -23,7 +23,7 @@ For an explicit interface request, a clear implied viewing or editing need, or a
 <a id="use-this-package"></a>
 ## Use this package
 
-The Web and Desktop composition ([`dsh-web-app`](../../bundle/web-app/README.md)) mounts this package with the shared [action card service](../../interaction/action-cards/README.md) and its browser half. Settings → General → Personalized recommendations turns new cards off. An explicit user location takes precedence; otherwise the Agent recommends a location by scope and interaction:
+The Web composition ([`dsh-web-app`](../../bundle/web-app/README.md)) mounts this package with the shared [action card service](../../interaction/action-cards/README.md) and its browser half. Settings → General → Personalized recommendations turns new cards off. An explicit user location takes precedence; otherwise the Agent recommends a location by scope and interaction:
 
 | Location | Use |
 |:--|:--|
@@ -105,7 +105,7 @@ The existing `skill` tool loads `personalized-pages` for an explicit interface r
 
 #### Token effect
 
-With recommendations enabled, the skill catalog contains one page-planning entry. The Creator preset excludes it. Full planning policy, handoff examples and the current official-plugin catalog load through `skill` when needed. In the Desktop app, the loaded body has about 11.0K characters: 6.5K of policy plus 4.4K of catalog text for 16 official plugins with English titles and descriptions only, growing with their number. A creation recommendation needs one skill load, and its `action-card` block ends the final answer. Only an accepted creation starts a background Creator run. The package itself completes delivery without a separate tool call. The card's information button explains potentially long generation and substantial token use; reading it starts no work.
+With recommendations enabled, the skill catalog contains one page-planning entry. The Creator preset excludes it. Full planning policy, handoff examples and the current official-plugin catalog load through `skill` when needed. A creation recommendation needs one skill load, and its `action-card` block ends the final answer. Only an accepted creation starts a background Creator run. The package itself completes delivery without a separate tool call. The card's information button explains potentially long generation and substantial token use; reading it starts no work.
 
 #### KV Cache effect
 

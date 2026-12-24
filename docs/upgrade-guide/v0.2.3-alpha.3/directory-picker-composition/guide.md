@@ -30,7 +30,7 @@ The install closure also changes: the package no longer declares `@deepseek-ai/d
          name: '@deepseek-ai/dsh-client-ui-directory-picker-browse'
    ```
 
-   The row again selects from host facts. To resolve `browse`, trust a non-loopback authority in `connection.trustedHosts`, bind non-loopback, launch over SSH, or run on Linux without a servable display or chooser binary. An attended loopback launch on a desktop host resolves `native`. If those facts cannot hold, disabling the adaptive row and composing one concrete backend row now serves only Host-only `ctx.directoryPicker`, with no browser surface.
+   The row again selects from host facts. To resolve `browse`, trust a non-loopback authority in `connection.trustedHosts`, bind non-loopback, launch over SSH, or run on Linux without a servable display or chooser binary. If those facts cannot hold, disabling the adaptive row and composing one concrete backend row now serves only Host-only `ctx.directoryPicker`, with no browser surface.
 
 2. Remove `ui-directory-picker-browse` / `ui-directory-picker-native` rows from custom browser rosters; the web-app bundle already carries them. Host-only compositions that insert only a concrete backend row to expose `ctx.directoryPicker` drop any client surface row beside it.
 

@@ -65,7 +65,7 @@ export function leaves(rows: readonly Row[], into = new Map<string, unknown>(), 
  * @returns a reader of one shipped profile's rows under extra patch rows; the dump leaves `!!js` unevaluated.
  */
 export async function configDumper(test: TestContext): Promise<(profile: string, patches?: readonly object[]) => Promise<Row[]>> {
-  const root = await mkdtemp(join(tmpdir(), 'sdk-desktop-config-'))
+  const root = await mkdtemp(join(tmpdir(), 'sdk-web-config-'))
   test.onTestFinished(() => rm(root, { recursive: true, force: true }))
   const env = profileEnvironment(root, 'http://127.0.0.1:9')
   return async (profile, patches = []) => {

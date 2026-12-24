@@ -1,4 +1,4 @@
-/** Compare plan commands and review outcomes with the native Desktop command entry. */
+/** Compare plan commands and review outcomes with the native Web command entry. */
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

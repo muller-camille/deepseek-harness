@@ -1,14 +1,12 @@
-/** Physical-key protocol shared by browser commands and desktop adapters; no DOM or runtime state. */
+/** Physical-key protocol shared by browser commands and their storage; no DOM or runtime state. */
 import type { Branded } from '@deepseek-ai/dsh-brand'
 
 /** Stable command identity owned by the registering feature. */
 export type ShortcutCommandId = Branded<'ShortcutCommandId'>
 /** Operating system of the device receiving input. */
 export type ShortcutPlatform = 'macos' | 'windows' | 'linux'
-/** Application shell selecting the default bindings. */
-export type ShortcutRuntime = 'desktop' | 'web'
-/** Runtime and operating system selecting one explicit default and preference profile. */
-export type ShortcutProfile = `${ShortcutRuntime}:${ShortcutPlatform}`
+/** Operating system selecting one explicit default and preference profile; the `web:` prefix is part of the stored key. */
+export type ShortcutProfile = `web:${ShortcutPlatform}`
 /** Logical primary expands to Meta on macOS and Control elsewhere. */
 export type ShortcutModifier = 'primary' | 'control' | 'alt' | 'shift' | 'meta'
 /** One or two distinct physical keys held together, plus an exact set of modifiers. */

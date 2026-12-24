@@ -95,7 +95,7 @@ describe('ui-layout client apply', () => {
     expect(slots.spec('shell.leading')).toEqual({ kind: 'single', scope: 'root' })
   })
 
-  it('keeps Desktop sidebar shortcuts behind a foreground modal', async () => {
+  it('keeps sidebar shortcuts behind a foreground modal', async () => {
     const { ctx, slots } = await bench()
     const shortcuts = ctx.get('shortcuts')
     if (shortcuts === undefined) throw new Error('shortcuts service is unavailable')
@@ -103,14 +103,14 @@ describe('ui-layout client apply', () => {
     await ctx.plugin({ inject: [...inject], apply }).await()
     const command = register.mock.calls.find(([entry]) => entry.id === 'sidebar.left.toggle')?.[0]
     if (command === undefined) throw new Error('sidebar shortcut was not registered')
-    const registry = new ShortcutRegistry('desktop', 'macos')
+    const registry = new ShortcutRegistry('macos')
     registry.register(command)
     const handle = slots.entries('root')[0]!.store as ReturnType<typeof createLayoutStore>
     const width = () => handle.create().getSnapshot().layoutInfo.sidebar
-    const gesture = { code: 'KeyB', meta: true, control: false, alt: false, shift: false,
+    const gesture = { code: 'KeyB', meta: true, control: false, alt: true, shift: false,
       repeat: false, composing: false, defaultPrevented: false }
     const context = { region: 'editable' as const, target: null, modal: 'settings' }
-    expect(registry.dispatch(gesture, context, vi.fn()).status).toBe('pass')
+    expect(registry.dispatch(gesture, context, vi.fn())).toMatchObject({ status: 'blocked', reason: 'modal' })
     expect(width()).toBe(280)
     expect(registry.dispatch(gesture, { ...context, modal: null }, vi.fn()).status).toBe('handled')
     expect(width()).toBe(0)

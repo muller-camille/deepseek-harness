@@ -20,14 +20,12 @@ beforeEach(() => {
   existsSync.mockReset()
   dependency.rgPath = '/node_modules/@vscode/ripgrep/bin/rg'
   Reflect.deleteProperty(process, 'pkg')
-  Reflect.deleteProperty(process.versions, 'electron')
   Reflect.defineProperty(process, 'platform', { configurable: true, enumerable: true, value: originalPlatform })
   process.execPath = originalExecPath
 })
 
 afterEach(() => {
   Reflect.deleteProperty(process, 'pkg')
-  Reflect.deleteProperty(process.versions, 'electron')
   Reflect.defineProperty(process, 'platform', { configurable: true, enumerable: true, value: originalPlatform })
   process.execPath = originalExecPath
 })
@@ -78,13 +76,4 @@ describe('ripgrep resolution', () => {
     expect(existsSync).toHaveBeenCalledWith(sidecar)
   })
 
-  it('uses the unpacked executable path for an Electron ASAR dependency', async () => {
-    Reflect.defineProperty(process.versions, 'electron', { configurable: true, value: '44.0.0' })
-    dependency.rgPath = '/Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/node_modules/@vscode/ripgrep/bin/rg'
-    const { resolveRgPath } = await import('@deepseek-ai/dsh-util-ripgrep')
-
-    await expect(resolveRgPath()).resolves.toBe(
-      '/Applications/DeepSeek Harness.app/Contents/Resources/app.asar.unpacked/dsh/node_modules/@vscode/ripgrep/bin/rg',
-    )
-  })
 })

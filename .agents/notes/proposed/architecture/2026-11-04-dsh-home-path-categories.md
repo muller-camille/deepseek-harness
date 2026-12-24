@@ -35,7 +35,7 @@ Users open, edit, and script against these entries directly, and documentation a
 | `AGENTS.md` | [agent-instructions](../../../../packages/context/agent-instructions/README.md) | config |
 | `skills/` | [skill-filesystem](../../../../packages/skill/skill-filesystem/README.md) | config |
 | `.credentials.yaml` | [credentials-local](../../../../packages/credentials/credentials-local/README.md) | data |
-| `profiles/<name>/` | [app-boot](../../../../packages/boot/app-boot/README.md), plugin-manager, Desktop (`desktop` profile and its `lock`) | data |
+| `profiles/<name>/` | [app-boot](../../../../packages/boot/app-boot/README.md), plugin-manager | data |
 | `sessions/` | session-persistence-jsonl root in the base and sdk-minimal bundles | data |
 | `cache/` | already the `cache` category | cache |
 
@@ -49,7 +49,6 @@ These entries have no user-facing convention. Each row names the category it bel
 |---|---|---|---|
 | `storages/` | `data` | storage-json root in the base bundle | Workspace, schedule, and other domain records; its `session_projcache` unit is a rebuildable cache, but storage-json has one root |
 | `attachments/v1/` | `data` | [attachment-local](../../../../packages/attachment/attachment-local/README.md) | User attachments; Session history records their absolute paths |
-| `dsh-runtimes/` | `data` | Desktop offline runtimes ([workspace-dependencies](../../../../packages/bundle/web-app/cordis.patch.yml)) | Installed software that may hold user additions |
 | `liveshare/` | `data` | [liveshare](../../../../packages/experimental/liveshare/README.md) owner state and credential | Holds management tokens |
 | `.anonymous-user-id` | `state` | [anonymous-user-id](../../../../packages/identity/anonymous-user-id/README.md) | Losing it only issues a new id |
 | `logs/` | `state` | CLI startup failure reports | Logs |
@@ -60,13 +59,11 @@ These entries have no user-facing convention. Each row names the category it bel
 
 ### Outside the home
 
-These locations are out of scope: `~/.agents` (`DSH_AGENTS_HOME`), shared with other agent tools; Electron `userData` and `logs`, managed by Electron; the Python SDK resource cache `~/.cache/deepseek-harness/resources` (`DSH_RESOURCE_CACHE`), shared across homes; spill and subprocess output directories under the operating-system temporary directory; and developer or release script state such as `~/.dsh-desktop-signing`.
-
 ## Alternatives considered
 
 **Move every entry now.** A first draft moved all entries, including the conventional ones, into category directories with no fallback. It made every existing home look empty after an upgrade, broke absolute attachment paths recorded in Sessions, and renamed files users edit by hand. The conventional entries above now stay, and the remaining moves wait for a migration plan.
 
-**Read `XDG_*` variables.** Splitting the home across `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, and similar roots would scatter one installation across several directories and break the single `DSH_HOME` override that tests, the SDK, and Desktop rely on; the [single harness home resolver](../../implemented/architecture/2026-07-24-single-harness-home-resolver.md) already rejected separate roots. The proposal borrows only the classification, inside that one root.
+The proposal borrows only the classification, inside that one root.
 
 **Add a `runtime` category.** No current owner needs one; adding it would publish an unused value.
 

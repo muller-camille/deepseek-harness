@@ -45,7 +45,6 @@ export const inject = ['slots', 'locale', 'remote', 'remoteAccess', 'resources',
  */
 export async function apply(ctx: Context): Promise<void> {
   await ctx.remote.$mount(remoteConnectionRemote)
-  if ('dshDesktop' in globalThis) return
   ctx.effect(() => ctx.locale.register('remoteConnection', { en }), 'remote-connection: dictionaries')
   let loginLink: LoginLinkController | undefined
   function checkOnFailure<Args extends unknown[], T>(call: (...args: Args) => Promise<RemoteResult<T>>) {

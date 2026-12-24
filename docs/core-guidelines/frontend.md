@@ -1,6 +1,6 @@
 # F: Frontend
 
-Rules for client packages and apps that render the Web and Desktop UI.
+Rules for client packages and apps that render the Web UI.
 
 <a id="f1"></a>
 ## F.1: Use CSS and browser mechanisms for layout and animation instead of real-time JS calibration
@@ -53,7 +53,7 @@ The component keeps only data and classes: it no longer measures, holds no size 
 
 ### Note
 
-Real-time JS calibration means reading layout results or writing styles frame by frame at runtime to decide layout, size, visibility, scroll or animation progress. It applies to client components that render the Web and Desktop UI and to their browser-side services; the Host has no layout, so it does not apply there.
+Real-time JS calibration means reading layout results or writing styles frame by frame at runtime to decide layout, size, visibility, scroll or animation progress. It applies to client components that render the Web UI and to their browser-side services; the Host has no layout, so it does not apply there.
 
 ### Enforcement
 

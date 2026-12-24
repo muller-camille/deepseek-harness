@@ -139,7 +139,7 @@ it('replaces release components and recovers an interrupted directory swap', asy
   expect((await readPrimaryRuntime(root)).desktopVersion).toBe('2.0.0')
 })
 
-it('replaces dependencies when the locked payload changes without a Desktop version change', async () => {
+it('replaces dependencies when the locked payload changes without a release version change', async () => {
   const { source, root, manifest } = await fixture()
   const first = { ...manifest, payloadDigest: 'a'.repeat(64), pythonPackages: { 'python-docx': '1.1.2' } }
   await writeFile(join(source, 'runtime.json'), JSON.stringify(first))
@@ -272,7 +272,7 @@ it('reports preparation failures with structured tool errors', async () => {
   }
 })
 
-/** Previous Desktop files carry interpreter and selected library versions under components. */
+/** Earlier runtime manifests carry interpreter and selected library versions under components. */
 function legacyManifest(manifest: PrimaryRuntimeManifest) {
   const { python, node, pnpm, ...metadata } = manifest
   return { ...metadata, components: { python, node, pnpm, numpy: '2.3.5', pandas: '3.0.1' } }

@@ -1,5 +1,5 @@
 /** Profile package management and explicit, exact-version compatibility approvals. */
-import { runPluginCommand, runProfilePnpm, setProfileVersionExemption, type PackageOperationOptions } from '@deepseek-ai/dsh-plugin-manager/operations'
+import { runPluginCommand, setProfileVersionExemption, type PackageOperationOptions } from '@deepseek-ai/dsh-plugin-manager/operations'
 import { INSTALL_ANCHOR } from './profile-boot.ts'
 import { initProfile, readProfileCompatibility, resolveProfileDir, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
 import { PROFILE_TEMPLATES, DEFAULT_PROFILE_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
@@ -7,12 +7,6 @@ import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-
-function requireDesktopProfile(dir: string): void {
-  if (!existsSync(join(dir, 'package.json'))) {
-    throw new Error('Open DeepSeek Harness Desktop once to initialize its profile, then fully quit it before running dsh plugin --profile desktop.')
-  }
-}
 
 /** Parse only DSH-owned commands; all other arguments remain pnpm's responsibility. */
 async function versionCommand(profile: string, args: readonly string[]): Promise<number | undefined> {
@@ -42,10 +36,9 @@ async function versionCommand(profile: string, args: readonly string[]): Promise
       process.stderr.write('dsh: warning: allowing incompatible plugin versions can break the application or corrupt data. Approval applies only to the exact package and DSH versions.\n')
     }
     const dir = resolveProfileDir(profile)
-    if (profile !== 'desktop') await mkdir(dir, { recursive: true })
+    await mkdir(dir, { recursive: true })
     await withFileLock(join(dir, 'package.json'), async () => {
-      if (profile === 'desktop') requireDesktopProfile(dir)
-      else if (!existsSync(join(dir, 'package.json'))) {
+      if (!existsSync(join(dir, 'package.json'))) {
         const bundles = Object.hasOwn(PROFILE_TEMPLATES, profile)
           ? PROFILE_TEMPLATES[profile as keyof typeof PROFILE_TEMPLATES].bundles
           : DEFAULT_PROFILE_BUNDLES
@@ -68,18 +61,12 @@ async function versionCommand(profile: string, args: readonly string[]): Promise
 }
 
 /** Run package management for a profile.
- * @param profile Profile name; Desktop's reserved profile must already be initialized by the application.
+ * @param profile Profile name.
  * @param args DSH exemption command or pnpm arguments relative to the invoking directory.
  * @param packageManager Installation-owned executable and environment for pnpm operations.
  * @returns Zero on success; nonzero on invalid approval or package-manager failure.
  */
 export async function runPlugin(profile: string, args: readonly string[], packageManager?: ProfileContext['packageManager']): Promise<number> {
-  if (profile === 'desktop') {
-    try { requireDesktopProfile(resolveProfileDir(profile)) } catch (error) {
-      process.stderr.write(`dsh: ${String(error)}\n`)
-      return 1
-    }
-  }
   const versionResult = await versionCommand(profile, args)
   if (versionResult !== undefined) return versionResult
   const dir = resolveProfileDir(profile)
@@ -95,12 +82,7 @@ export async function runPlugin(profile: string, args: readonly string[], packag
     lookupTimeoutMs: 120000,
     onOutput: (text, stream) => { process[stream].write(text) },
   }
-  const result = profile === 'desktop'
-    ? await withFileLock(join(dir, 'package.json'), async () => {
-      requireDesktopProfile(dir)
-      return runProfilePnpm(context, args, options)
-    }, { waitMs: 120000 })
-    : await runPluginCommand(context, args, options)
+  const result = await runPluginCommand(context, args, options)
   if (result.exitCode === 127) process.stderr.write('dsh: pnpm was not found; install pnpm and make it available on PATH.\n')
   for (const { name, version, runtimeVersion } of result.incompatible ?? []) {
     process.stderr.write(`dsh: to accept the risk, run: dsh plugin --profile ${profile} allow-version ${name}@${version} --dsh-version ${runtimeVersion} --accept-risk\n`)

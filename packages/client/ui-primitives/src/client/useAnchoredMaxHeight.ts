@@ -6,12 +6,8 @@
  */
 import { useLayoutEffect, useState } from 'react'
 import type { RefObject } from 'react'
-import { overlayTopMargin } from './overlay-top-margin.ts'
 
-/**
- * Safe distance kept between the overlay and the viewport top edge (mirrors
- * the Menu portal margin); the frame's overlay inset widens it.
- */
+/** Safe distance kept between the overlay and the viewport top edge (mirrors the Menu portal margin). */
 const MARGIN = 12
 
 /**
@@ -20,9 +16,8 @@ const MARGIN = 12
  * @param cap - design max-height in px (the clamp never exceeds it).
  * @param signal - re-measure trigger: pass the overlay's render state so anchor
  *   moves (composer growth) re-fit; resize/scroll re-fit while mounted.
- * @param margin - viewport top margin floor in px; the frame's overlay
- *   inset widens it. Callers under fixed chrome (the conversation header)
- *   raise it past their chrome's height.
+ * @param margin - viewport top margin in px. Callers under fixed chrome (the
+ *   conversation header) raise it past their chrome's height.
  * @returns the max-height to apply inline, in px.
  */
 export function useAnchoredMaxHeight(ref: RefObject<HTMLElement | null>, cap: number, signal: unknown, margin: number = MARGIN): number {
@@ -31,7 +26,7 @@ export function useAnchoredMaxHeight(ref: RefObject<HTMLElement | null>, cap: nu
     const el = ref.current
     if (el === null) return
     const fit = () => {
-      setMaxHeight(Math.min(cap, Math.max(0, el.getBoundingClientRect().bottom - overlayTopMargin(margin))))
+      setMaxHeight(Math.min(cap, Math.max(0, el.getBoundingClientRect().bottom - margin)))
     }
     fit()
     window.addEventListener('resize', fit)

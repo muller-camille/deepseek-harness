@@ -458,16 +458,16 @@ function StatusTag({ status, t }: { readonly status: PackageStatus; readonly t: 
 /**
  * The top bar a detail subpage shares: the crumb leading back, optional icon, and trailing actions.
  */
-function DetailTop({ crumbLabel, crumbText, onBack, icon, actions, drag = true }: {
+function DetailTop({ crumbLabel, crumbText, onBack, icon, actions, topLevel = true }: {
   readonly crumbLabel: string
   readonly crumbText: string
   readonly onBack: () => void
   readonly icon?: ReactNode
   readonly actions?: ReactNode
-  readonly drag?: boolean
+  readonly topLevel?: boolean
 }): ReactNode {
   return (
-    <div className={css.detailTop} data-window-drag={drag ? '' : undefined}>
+    <div className={css.detailTop} data-top-level={topLevel ? '' : undefined}>
       <button type="button" className={css.crumb} aria-label={crumbLabel} onClick={onBack}>
         <IconChevronDownOutlineRegular className={css.crumbIcon} aria-hidden="true" />
         <span>{crumbText}</span>
@@ -608,7 +608,7 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
   return (
     <div className={css.detail} data-plugin-row-detail={key}>
       <DetailTop
-        drag={false}
+        topLevel={false}
         crumbLabel={t('backToPackage', { name: title })}
         crumbText={title}
         onBack={onBack}
@@ -1756,9 +1756,8 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
   const detail = error?.code === 'operation-error' ? error.diagnostic?.trim() || undefined : undefined
   const noticeLine = state.notice === null || state.notice.kind === 'refresh-failed' ? null : noticeText(state.notice, t)
 
-  const desktop = 'dshDesktop' in globalThis
   const listed = useMemo(() => state.packages.filter(pkg =>
-    listedInPlugins({ ...pkg, enabled: pkg.enabled || rowsRunning(pkg) }, desktop)), [state.packages, desktop])
+    listedInPlugins({ ...pkg, enabled: pkg.enabled || rowsRunning(pkg) })), [state.packages])
   const listedByName = useMemo(() => new Map(listed.map(pkg => [pkg.name, pkg])), [listed])
   const ownedBySections = useMemo(
     () => new Set(sections.flatMap(section => section.snapshot.ownedPackages ?? [])),
@@ -2164,7 +2163,7 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
             className={`${css.pageBar} ${css.pageBarWorkspace}${tabs.length > 0 ? ` ${css.pageBarWithTabs}` : ''}`}
             data-plugin-bar
           >
-            <header className={css.pageHead} data-window-drag>
+            <header className={css.pageHead}>
               <div className={css.pageHeading}>
                 <h1 className={css.pageTitle} data-plugin-header-part="title">{t('title')}</h1>
               </div>

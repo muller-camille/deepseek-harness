@@ -16,7 +16,7 @@ import { fixedCommands } from '../src/client/fixed.ts'
 const describeBinding: Parameters<typeof ShortcutReference>[0]['describeBinding'] = (binding) => {
   const normalized = binding === null ? null : normalizeBinding(binding, 'macos')
   return { binding: normalized, keys: presentBinding(normalized, 'macos').keys,
-    issue: normalized === null ? null : bindingIssue(normalized, 'web', 'macos'), conflicts: [] }
+    issue: normalized === null ? null : bindingIssue(normalized, 'macos'), conflicts: [] }
 }
 afterEach(cleanup)
 it('ignores reset completion after the reference unmounts', async () => {
@@ -64,13 +64,13 @@ it.each(['macos', 'windows'] as const)('shows the reference, filters labels and 
     const normalized = binding === null ? null : normalizeBinding(binding, platform)
     return { ...describeBinding(binding), keys: presentBinding(normalized, platform).keys }
   }
-  const registry = new ShortcutRegistry('web', platform)
+  const registry = new ShortcutRegistry(platform)
   for (const command of fixedCommands(makeTranslate(en))) registry.registerFixed(command)
   registry.registerFixed({ id: 'composer.alternate' as ShortcutCommandId, label: () => 'Alternate delivery',
     keys: describe({ code: 'Enter', modifiers: ['primary'] }).keys,
     bindings: [{ code: 'Enter', modifiers: ['primary'] }], group: 'input' })
   const props = { actions: store.actions, useStore: bindSnapshotSelector(store), useCatalog: bindSnapshotSelector(catalog),
-    useConfig: bindSnapshotSelector(config), useFixedCatalog: bindSnapshotSelector(registry.fixedCatalog), runtime: 'web', edit: async () => ({ status: 'saved', snapshot: config.getSnapshot() }), recording: async () => {},
+    useConfig: bindSnapshotSelector(config), useFixedCatalog: bindSnapshotSelector(registry.fixedCatalog), edit: async () => ({ status: 'saved', snapshot: config.getSnapshot() }),
     describeBinding: describe, platform, t: makeTranslate(en) } as Parameters<typeof ShortcutReference>[0]
   render(<><ShortcutsRow {...props} /><ShortcutReference {...props} /></>)
   expect(screen.queryByRole('dialog')).toBeNull()
@@ -127,7 +127,7 @@ it('saves individual edits and disables changes when configuration cannot be rea
   const config = createSnapshotStore<ShortcutConfigSnapshot>(initialShortcutConfig())
   const edit = vi.fn(async () => ({ status: 'saved' as const, snapshot: config.getSnapshot() }))
   const props = { actions: store.actions, useStore: bindSnapshotSelector(store), useCatalog: bindSnapshotSelector(catalog),
-    useConfig: bindSnapshotSelector(config), useFixedCatalog: bindSnapshotSelector(createSnapshotStore([])), runtime: 'web', platform: 'macos', edit, recording: async () => {},
+    useConfig: bindSnapshotSelector(config), useFixedCatalog: bindSnapshotSelector(createSnapshotStore([])), platform: 'macos', edit,
     describeBinding, t: makeTranslate(en) } as Parameters<typeof ShortcutReference>[0]
   store.actions.open()
   render(<ShortcutReference {...props} />)
@@ -154,7 +154,7 @@ it('saves individual edits and disables changes when configuration cannot be rea
   expect(screen.getByRole('button', { name: 'Edit shortcut for Open shortcuts' }).hasAttribute('disabled')).toBe(true)
 })
 
-function referenceFixture({ runtime = 'web', dictionary = en }: { runtime?: 'web' | 'desktop'; dictionary?: typeof en } = {}) {
+function referenceFixture({ dictionary = en }: { dictionary?: typeof en } = {}) {
   const store = createShortcutsStore().create()
   const catalog = createSnapshotStore<readonly ShortcutCatalogEntry[]>([
     { id: 'settings.open' as ShortcutCommandId, label: 'Open settings', aliases: [],
@@ -166,14 +166,14 @@ function referenceFixture({ runtime = 'web', dictionary = en }: { runtime?: 'web
   const edit = vi.fn<Parameters<typeof ShortcutReference>[0]['edit']>(async () => ({ status: 'saved', snapshot: config.getSnapshot() }))
   store.actions.open()
   const props = { actions: store.actions, useStore: bindSnapshotSelector(store), useCatalog: bindSnapshotSelector(catalog),
-    useConfig: bindSnapshotSelector(config), useFixedCatalog: bindSnapshotSelector(fixedCatalog), runtime, platform: 'macos', edit,
-    recording: async () => {}, describeBinding, t: makeTranslate(dictionary) } as Parameters<typeof ShortcutReference>[0]
+    useConfig: bindSnapshotSelector(config), useFixedCatalog: bindSnapshotSelector(fixedCatalog), platform: 'macos', edit,
+    describeBinding, t: makeTranslate(dictionary) } as Parameters<typeof ShortcutReference>[0]
   const view = render(<ShortcutReference {...props} />)
   return { store, catalog, fixedCatalog, config, edit, view }
 }
 
 it('keeps core actions in product order across registration, remount and label changes', () => {
-  const { catalog, fixedCatalog, store } = referenceFixture({ runtime: 'desktop' })
+  const { catalog, fixedCatalog, store } = referenceFixture()
   const template = catalog.getSnapshot()[0]!
   const core = [
     ['shortcuts.open', 'Keyboard shortcuts'], ['session.new', 'New session'],
@@ -197,14 +197,11 @@ it('keeps core actions in product order across registration, remount and label c
     { ...stop, id: 'fixed.select' as ShortcutCommandId, label: 'Select', keys: ['Enter'], bindings: [{ code: 'Enter', modifiers: [] }], group: 'menus' },
     { ...stop, id: 'fixed.dismiss' as ShortcutCommandId, label: 'Dismiss', group: 'menus' },
     { ...stop, id: 'approval.accept' as ShortcutCommandId, label: 'Approve', keys: ['Enter'], bindings: [{ code: 'Enter', modifiers: [] }], group: 'approval' },
-    { ...stop, id: 'fontSize.increase' as ShortcutCommandId, label: 'Increase font size', keys: ['⌘', '='], bindings: [{ code: 'Equal', modifiers: ['meta'] }], group: 'application' },
-    { ...stop, id: 'fontSize.decrease' as ShortcutCommandId, label: 'Decrease font size', keys: ['⌘', '-'], bindings: [{ code: 'Minus', modifiers: ['meta'] }], group: 'application' },
     stop,
   ]
   const labels = (group: string) => within(screen.getByRole('region', { name: group })).getAllByRole('listitem')
     .map(row => row.querySelector(':scope > span')?.textContent)
-  const expected = [...core.flatMap(([id, label]) => id === 'settings.open'
-    ? [label, 'Increase font size', 'Decrease font size'] : [label]), 'Zulu extension', 'Alpha extension']
+  const expected = [...core.map(([, label]) => label), 'Zulu extension', 'Alpha extension']
   for (const reversed of [true, false]) {
     act(() => {
       catalog.set(reversed ? [...extensions, ...commands].reverse() : [...extensions, ...commands])
@@ -221,7 +218,7 @@ it('keeps core actions in product order across registration, remount and label c
   expect(screen.queryByRole('button', { name: 'Edit shortcut for Stop reply' })).toBeNull()
   expect(screen.queryByRole('group', { name: 'Stop reply' })).toBeNull()
   act(() => { catalog.set(extensions); fixedCatalog.set(fixed.filter(row => row.id !== stop.id)) })
-  expect(labels(en.application)).toEqual(['Increase font size', 'Decrease font size', 'Zulu extension', 'Alpha extension'])
+  expect(labels(en.application)).toEqual(['Zulu extension', 'Alpha extension'])
   act(() => { catalog.set([...extensions, ...[...commands].reverse()]); fixedCatalog.set(fixed) })
   expect(labels(en.application)).toEqual(expected)
   act(() => {
@@ -249,14 +246,13 @@ it('keeps product order for tied searches while prioritizing stronger matches', 
   expect(labels()).toEqual(['Zulu', 'Alpha', 'Extension'])
 })
 
-it.each((['web', 'desktop'] as const).flatMap(runtime => (['invalid', 'future'] as const)
-  .flatMap(error => [{ runtime, error, dictionary: en }, { runtime, error, dictionary: en }])))
-('identifies the $runtime document and preserves $error data in the selected locale', ({ runtime, error, dictionary }) => {
-  const f = referenceFixture({ runtime, dictionary })
+it.each((['invalid', 'future'] as const).map(error => ({ error, dictionary: en })))
+('identifies the browser document and preserves $error data in the selected locale', ({ error, dictionary }) => {
+  const f = referenceFixture({ dictionary })
   act(() => { f.config.set({ ...f.config.getSnapshot(), status: 'unreadable', error, usingDefaults: false,
-    document: { schemaVersion: 1, profiles: { [`${runtime}:macos`]: { 'settings.open': null } } } }) })
+    document: { schemaVersion: 1, profiles: { 'web:macos': { 'settings.open': null } } } }) })
   const text = screen.getByRole('alert').textContent
-  expect(text).toContain(runtime === 'web' ? 'dsh.keybindings.v1' : 'userData/keybindings.json')
+  expect(text).toContain('dsh.keybindings.v1')
   expect(text).toContain(error === 'future'
     ? dictionary === en ? 'Upgrade Harness' : '升级 Harness'
     : dictionary === en ? 'Back up and repair' : '先备份并修复')
@@ -412,7 +408,7 @@ it('counts current-profile overrides even when hidden by search or an unloaded c
   const restore = screen.getByRole('button', { name: en['reset-all'] })
   expect(restore.hasAttribute('disabled')).toBe(true)
   act(() => { f.config.set({ ...f.config.getSnapshot(), document: { schemaVersion: 2, profiles: {
-    'desktop:macos': { 'settings.open': null },
+    'web:windows': { 'settings.open': null },
   } } }) })
   expect(restore.hasAttribute('disabled')).toBe(true)
   act(() => {

@@ -7,7 +7,7 @@ kind: "package-bundle"
 
 ## Summary
 
-Register six experimental terminal tools globally, plus two read-only tools for the user’s own terminals. The bundle owns an isolated terminal registry whose backend opens each terminal as a sidebar tab the person can watch and take over. It ships switched off in Web and Desktop and appears under Plugins → More, immediately after Timeline.
+Register six experimental terminal tools globally, plus two read-only tools for the user’s own terminals. The bundle owns an isolated terminal registry whose backend opens each terminal as a sidebar tab the person can watch and take over. It ships switched off in Web and appears under Plugins → More, immediately after Timeline.
 
 ## Table of Contents
 
@@ -62,7 +62,7 @@ The layer adds no request content directly; the capability implementation owns c
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- Agent terminals require the Web or Desktop composition, which mounts the terminal controller; the bundle does not share another terminal registry.
+- Agent terminals require the Web composition, which mounts the terminal controller; the bundle does not share another terminal registry.
 - The [sidebar terminal backend limitations](../terminal-panel/README.md#known-limitations-and-deferred-work) apply.
 
 -----

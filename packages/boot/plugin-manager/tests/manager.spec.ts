@@ -1561,11 +1561,11 @@ it('applies watched configuration while pnpm installation is still running', asy
 it('installs and removes with the bundled pnpm when PATH contains no pnpm', async () => {
   const pnpm = fileURLToPath(new URL('../../../../node_modules/pnpm/bin/pnpm.mjs', import.meta.url))
   const { manager, dir } = await fixture('startup', false, undefined, { pnpmCommand: 'must-not-be-used' }, {
-    command: process.execPath, args: ['--expose-internals', pnpm], env: { PATH: '', ELECTRON_RUN_AS_NODE: '1' },
+    command: process.execPath, args: ['--expose-internals', pnpm], env: { PATH: '' },
   })
   const target = join(dir, 'local-bundle')
   mkdirSync(target)
-  writeFileSync(join(target, 'package.json'), JSON.stringify({ name: '@test/desktop-manager', version: '1.0.0',
+  writeFileSync(join(target, 'package.json'), JSON.stringify({ name: '@test/local-manager', version: '1.0.0',
     dsh: { bundle: { patch: './cordis.patch.yml' } } }))
   writeFileSync(join(target, 'cordis.patch.yml'), '[]\n')
   // Fixture-only packages need no registry resolution during this local install.
@@ -1575,11 +1575,11 @@ it('installs and removes with the bundled pnpm when PATH contains no pnpm', asyn
   const installed = await manager.installBundle(target)
   expect(installed.error).toBeUndefined()
   expect(installed.packageResult?.exitCode).toBe(0)
-  expect(readProfileManifest('test', dir).dependencies).toHaveProperty('@test/desktop-manager')
-  const removed = await manager.removeBundle('@test/desktop-manager')
+  expect(readProfileManifest('test', dir).dependencies).toHaveProperty('@test/local-manager')
+  const removed = await manager.removeBundle('@test/local-manager')
   expect(removed.error).toBeUndefined()
   expect(removed.packageResult?.exitCode).toBe(0)
-  expect(readProfileManifest('test', dir).dependencies ?? {}).not.toHaveProperty('@test/desktop-manager')
+  expect(readProfileManifest('test', dir).dependencies ?? {}).not.toHaveProperty('@test/local-manager')
 })
 
 const MIRROR = 'https://registry.npmmirror.com/'

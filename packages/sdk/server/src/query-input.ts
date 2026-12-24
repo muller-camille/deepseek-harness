@@ -1,4 +1,4 @@
-/** Desktop text-input recognition for the SDK; command execution stays with the native registry. */
+/** Web text-input recognition for the SDK; command execution stays with the native registry. */
 
 import type { CommandDescriptor } from '@deepseek-ai/dsh-commands/types'
 import { builtinCommandName, resolveCommand } from '@deepseek-ai/dsh-commands/builtin'

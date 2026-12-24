@@ -1,5 +1,4 @@
-/** locale apply wiring: service and common dictionary provision, native
- * initialization, and Host preference adoption. */
+/** locale apply wiring: service and common dictionary provision and Host preference adoption. */
 import { Context } from '@deepseek-ai/cordis'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
@@ -61,53 +60,6 @@ async function addItalian(ctx: Context): Promise<void> {
 }
 
 describe('locale apply', () => {
-  it.each(['resolve', 'reject'] as const)('contains a late native initialization %s after unloading', async (outcome) => {
-    const b = await bench()
-    const ready = Promise.withResolvers<unknown>()
-    const read = vi.fn(() => ready.promise)
-    const onChange = vi.fn()
-    vi.stubGlobal('__DSH_LOCALE__', { read, onChange })
-    const fiber = b.ctx.plugin({ inject: [...inject], apply })
-    try {
-      await vi.waitFor(() => { expect(read).toHaveBeenCalledOnce() })
-      const disposal = fiber.dispose()
-      if (outcome === 'resolve') ready.resolve({ languages: ['en-US'], preference: null })
-      else ready.reject(new Error('native window closed'))
-      await disposal
-      expect(b.ctx.get('locale')).toBeUndefined()
-      expect(onChange).not.toHaveBeenCalled()
-    } finally {
-      ready.resolve({ languages: ['en-US'], preference: null })
-      await b.ctx.fiber.dispose()
-    }
-  })
-
-  it('awaits native initialization and reports later changes only while mounted', async () => {
-    const b = await bench()
-    const ready = Promise.withResolvers<unknown>()
-    const onChange = vi.fn()
-    vi.stubGlobal('__DSH_LOCALE__', { read: () => ready.promise, onChange })
-    const fiber = b.ctx.plugin({ inject: [...inject], apply })
-    try {
-      expect(b.ctx.get('locale')).toBeUndefined()
-      ready.resolve({ languages: ['en-US'], preference: null })
-      await fiber.await()
-      const locale = b.ctx.get('locale') as LocaleRuntime
-      expect(locale.getSnapshot().active).toBe('en')
-      expect(onChange).toHaveBeenLastCalledWith('en')
-      await addItalian(b.ctx)
-      locale.setLocale('it')
-      expect(onChange).toHaveBeenLastCalledWith('it')
-      await fiber.dispose()
-      const calls = onChange.mock.calls.length
-      b.ctx.emit('locale/change', { active: 'en', locales: [], revision: 99 })
-      expect(onChange).toHaveBeenCalledTimes(calls)
-    } finally {
-      ready.resolve({ languages: ['en-US'], preference: null })
-      await b.ctx.fiber.dispose()
-    }
-  })
-
   it('declares the slot service', () => {
     expect(inject).toEqual(['slots', 'remote', 'configForms'])
   })

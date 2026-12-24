@@ -406,19 +406,6 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
-    key: 'appCastOverlays',
-    summary: 'Hosts independent overlay sources in registration order.',
-    description: 'Hosts independent overlay sources in registration order.',
-    methods: [
-      {
-        signature: 'register(source: AppCastOverlaySource): () => void',
-        description: 'Subscribe a source to current and future preview targets. Each key has one owner.',
-        parameters: [{ name: 'source', description: 'Provider of display data for a keyed Client overlay.' }],
-        returns: 'Disposer withdrawing only this source and its subscriptions.',
-      },
-    ],
-  },
-  {
     key: 'approval',
     summary: 'Approval service that applies session policy before answerers and logs every ask/outcome pair to the requesting session.',
     description: 'Approval service that applies session policy before answerers and logs every ask/outcome pair to the requesting session. It exposes deterministic policy changes to the model through the runtime-context snapshot and switch notices.',
@@ -1115,12 +1102,6 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'Completion after profile persistence and provider reconciliation.',
       },
       {
-        signature: '@Remote previewAvailable(): boolean',
-        description: 'Read whether a loaded plugin displays window previews.',
-        parameters: [],
-        returns: 'False hides the preference.',
-      },
-      {
         signature: '@Remote animationsAvailable(): boolean',
         description: 'Read whether a loaded plugin displays operation animations.',
         parameters: [],
@@ -1195,19 +1176,6 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
-    key: 'cuaCompanionLauncher',
-    summary: 'Starts the bundled capture companion as a child of the application holding the Screen Recording grant.',
-    description: 'Starts the bundled capture companion as a child of the application holding the Screen Recording grant.',
-    methods: [
-      {
-        signature: 'startCompanion(kind: \'app-cast\', socket: string, signal: AbortSignal): Promise<void>',
-        description: 'Start one companion under the platform helper and hold it for the signal lifetime.',
-        parameters: [{ name: 'kind', description: 'Bundled companion to start.' }, { name: 'socket', description: 'Listening Host socket for the companion\'s standard input and output.' }, { name: 'signal', description: 'Abandons startup or stops the running companion and releases the helper connection.' }],
-        returns: 'Completion after the child writes its startup handshake to the socket. A failed start rejects with the helper error.',
-      },
-    ],
-  },
-  {
     key: 'cuaPrograms',
     summary: 'Host control over the dedicated `cua_run_code` environments; registered as `ctx.cuaPrograms`.',
     description: 'Host control over the dedicated `cua_run_code` environments; registered as `ctx.cuaPrograms`.',
@@ -1246,7 +1214,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       },
       {
         signature: '@Remote async getProfile(client: AccountClientMetadata): Promise<AccountDetails[\'profile\'] | null>',
-        description: 'Query Platform profile independently of wallet balances. A ready result whose stable profile ID first becomes available or changes notifies identity-enabled watch consumers, so they re-read getPlatformSession; repeated IDs stay silent.',
+        description: 'Query Platform profile independently of wallet balances. A ready result whose stable profile ID first becomes available or changes notifies identity-enabled watch consumers, so they re-read getDeviceIdentity; repeated IDs stay silent.',
         parameters: [{ name: 'client', description: 'identity of the requesting UI for this call.' }],
         returns: 'profile outcome, or null if signed out or the grant changed during the query.',
       },
@@ -1287,21 +1255,15 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'optional device/account identifiers and the provider\'s OS version string.',
       },
       {
-        signature: 'async getPlatformSession(): Promise<PlatformSession | null>',
-        description: 'Read credentials for the configured embedded-page origin, bound to their account environment, and pair them with the account ID from the last successful profile read; no profile request is made.',
-        parameters: [],
-        returns: 'a Host-only snapshot, or null while signed out or when the credential changed during the read.',
-      },
-      {
         signature: 'async resolveRequestCredential(url: string): Promise<AccountRequestCredential | undefined>',
         description: 'Release the account credential for one request to `url` as the request carries it, together with its invalidation, which runs on the account service mounted when it is called, and the signal this service aborts when it signs out of that credential. Host-only.',
         parameters: [{ name: 'url', description: 'actual request destination or API base URL.' }],
         returns: 'the request credential, or undefined for other origins or a signed-out account.',
       },
       {
-        signature: '@Remote async startSignIn(client: AccountClientMetadata, callbackOrigin: string, loginSource: \'web\' | \'desktop\'): Promise<AccountView>',
+        signature: '@Remote async startSignIn(client: AccountClientMetadata, callbackOrigin: string): Promise<AccountView>',
         description: 'Join an active attempt or start browser authorization.',
-        parameters: [{ name: 'client', description: 'identity of the requesting UI; a new attempt captures it, and joining retains the original attempt\'s identity.' }, { name: 'callbackOrigin', description: 'browser-accessible loopback HTTP origin, including any SSH local port.' }, { name: 'loginSource', description: 'initiating UI, used to return from a failed exchange.' }],
+        parameters: [{ name: 'client', description: 'identity of the requesting UI; a new attempt captures it, and joining retains the original attempt\'s identity.' }, { name: 'callbackOrigin', description: 'browser-accessible loopback HTTP origin, including any SSH local port.' }],
         returns: 'the initial snapshot without waiting for browser approval.',
       },
       {
@@ -4130,25 +4092,6 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
-    key: 'remoteConfig',
-    summary: 'Background retrieval backed by a versioned storage domain.',
-    description: 'Background retrieval backed by a versioned storage domain.',
-    methods: [
-      {
-        signature: 'get(): RemoteConfigSnapshot',
-        description: 'Read without I/O. Later reads may return different values; existing snapshots remain immutable.',
-        parameters: [],
-        returns: 'Current immutable snapshot. For cached settings, the fetch time comes from the saved record.',
-      },
-      {
-        signature: 'subscribe(listener: (snapshot: RemoteConfigSnapshot) => void | Promise<void>): () => void',
-        description: 'Deliver the current snapshot immediately, then the first usable configuration and changes to known feature values.',
-        parameters: [{ name: 'listener', description: 'Receives an immutable snapshot. Delivery does not wait for asynchronous callbacks.' }],
-        returns: 'A disposer that stops delivery for this subscription.',
-      },
-    ],
-  },
-  {
     key: 'remoteConnection',
     summary: 'Owner-authorized browser login through QR codes, private links, or pairing requests.',
     description: 'Owner-authorized browser login through QR codes, private links, or pairing requests.',
@@ -5090,19 +5033,6 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         parameters: [{ name: 'signal', description: 'caller lifetime; abort terminates preparation or the native command.' }],
         returns: 'confirmation after the native opener accepts the document.',
         throws: ['RemoteError when no document exists, preparation fails, or opening fails.'],
-      },
-    ],
-  },
-  {
-    key: 'sharedTexture',
-    summary: 'Abstract Host shared-texture service registered as `ctx.sharedTexture`.',
-    description: 'Abstract Host shared-texture service registered as `ctx.sharedTexture`. Subclasses own exclusive-claim concurrency control and the underlying native transport.',
-    methods: [
-      {
-        signature: 'abstract claim(): SharedTextureClaim',
-        description: 'Take the only claim for the calling scope. The claim ends at `release` or when that scope is disposed, whichever comes first; afterwards its operations reject, and the frames of a connection whose SharedTextureService.nativeSink the claim took settle as invalidated.',
-        parameters: [],
-        returns: 'The texture operations until the claim ends; throws while another claim is held or when the calling scope is inactive.',
       },
     ],
   },
@@ -8006,18 +7936,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type ApiSessionAgentResult = {\n    readonly agent: Agent;\n} | {\n    readonly error: ApiSessionAgentError;\n};',
   },
   {
-    name: 'AppCastOverlayData',
-    declaration: 'export interface AppCastOverlayData {\n    readonly data: Readonly<Record<string, string | number | boolean>>;\n    readonly rect?: {\n        readonly x: number;\n        readonly y: number;\n        readonly width: number;\n        readonly height: number;\n    };\n}',
-  },
-  {
-    name: 'AppCastOverlaySource',
-    declaration: 'export interface AppCastOverlaySource {\n    readonly key: string;\n    watch(target: AppCastTarget, changed: (overlay: AppCastOverlayData | undefined) => void): () => void;\n}',
-  },
-  {
-    name: 'AppCastTarget',
-    declaration: 'export interface AppCastTarget {\n    readonly sessionId: SessionId;\n    readonly windowId: string;\n    readonly documentId: string;\n}',
-  },
-  {
     name: 'ApprovalOutcome',
     declaration: 'export type ApprovalOutcome = \'allowed-once\' | \'rejected\' | \'cancelled\' | \'unavailable\';',
   },
@@ -8536,10 +8454,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ConfigInput',
     declaration: 'export type ConfigInput = StdioConfigInput | StreamableHttpConfigInput;',
-  },
-  {
-    name: 'Configuration',
-    declaration: 'export type Configuration = z.infer<typeof configurationSchema>;',
   },
   {
     name: 'ConfigureCall',
@@ -9228,6 +9142,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'EnterWorktreeRequest',
     declaration: 'export interface EnterWorktreeRequest {\n    name: string;\n}',
+  },
+  {
+    name: 'EntryAnalyticsRegion',
+    declaration: 'export type EntryAnalyticsRegion = \'sidebar\' | \'conversation\' | \'rightbar\';',
   },
   {
     name: 'Environment',
@@ -11294,10 +11212,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type OfficeWorkbookExtension = \'xls\' | \'xlsx\' | \'ods\';',
   },
   {
-    name: 'OnboardingPage',
-    declaration: 'export type OnboardingPage = \'onboarding_welcome\' | \'onboarding_recharge\' | \'onboarding_use_case\' | \'onboarding_process\';',
-  },
-  {
     name: 'OneShotScheduleRecord',
     declaration: 'export type OneShotScheduleRecord = AfterScheduleRecord | AtScheduleRecord;',
   },
@@ -11466,10 +11380,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type PiAiThinkingTokenBudgetField = NonNullable<OpenAICompletionsCompat[\'thinkingTokenBudgetField\']>;',
   },
   {
-    name: 'PlatformSession',
-    declaration: 'export interface PlatformSession {\n    readonly origin: string;\n    readonly token: string;\n    readonly userId: AccountUserId | null;\n    readonly embeddedPageDist?: string;\n    readonly requestHeaders?: Readonly<Record<string, string>>;\n}',
-  },
-  {
     name: 'PluginChange',
     declaration: 'export interface PluginChange {\n    readonly reason: \'plugin\' | \'bundle\' | \'install\' | \'remove\';\n}',
   },
@@ -11635,7 +11545,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ProductEventMap',
-    declaration: 'export interface ProductEventMap {\n    desktop_app_launch: Record<string, never>;\n    auth_page_view: Record<string, never>;\n    auth_page_click: {\n        button_name: \'sign_in\' | \'api-key\';\n    };\n    api_key_save_click: Record<string, never>;\n    onboarding_page_view: {\n        page_name: OnboardingPage;\n    };\n    onboarding_page_click: {\n        page_name: OnboardingPage;\n        button_name: \'next\' | \'back\' | \'skip\' | \'charge\' | \'later\' | \'continue\';\n        selected_content?: \'office\' | \'code\' | \'code_office\' | \'focus_result\' | \'key_detail\' | \'full_process\';\n    };\n    onboarding_popup_view: {\n        popup_name: \'skip_charge\' | \'skip_setting\';\n    };\n    onboarding_popup_click: {\n        popup_name: \'skip_charge\' | \'skip_setting\';\n        button_name: \'charge\' | \'know\' | \'enter\' | \'setting\' | \'close\';\n    };\n    desktop_upgrade_click: Record<string, never>;\n    desktop_upgrade_download_result: {\n        is_success: boolean;\n        error_reason?: string;\n    };\n    desktop_upgrade_install_restart_click: Record<string, never>;\n    send_button_click: {\n        session_id?: SessionId;\n        model_name?: string;\n        thinking_effort?: string;\n        run_mode: \'plan\' | \'goal\' | \'default\';\n        msg_type: \'default\' | \'steer\' | \'queue\';\n        is_new_session: boolean;\n        agent_preset?: AnalyticsPreset | \'other\';\n    };\n    model_switch: {\n        session_id?: SessionId;\n        switch_from: string;\n        switch_to: string;\n    };\n    thinking_level_switch: {\n /* …truncated — full shape in source */',
+    declaration: 'export interface ProductEventMap {\n    api_key_save_click: Record<string, never>;\n    send_button_click: {\n        session_id?: SessionId;\n        model_name?: string;\n        thinking_effort?: string;\n        run_mode: \'plan\' | \'goal\' | \'default\';\n        msg_type: \'default\' | \'steer\' | \'queue\';\n        is_new_session: boolean;\n        agent_preset?: AnalyticsPreset | \'other\';\n    };\n    model_switch: {\n        session_id?: SessionId;\n        switch_from: string;\n        switch_to: string;\n    };\n    thinking_level_switch: {\n        session_id?: SessionId;\n        switch_from: string;\n        switch_to: string;\n        model_name: string;\n    };\n    context_compression: {\n        session_id: SessionId;\n        trigger_type: \'auto\' | \'manual\';\n    };\n    branch_session_click: {\n        session_id: SessionId;\n        parent_session_id: SessionId;\n        parent_message_id?: MessageId;\n        click_position: \'footer\' | \'sidebar\';\n    };\n    sidebar_menu_click: {\n        menu_name: SidebarAnalyticsEntry;\n        position?: SidebarAnalyticsPosition;\n    };\n    more_menu_item_click: {\n        region: EntryAnalyticsRegion;\n        action: \'browse_plugins\' | \'create_plugin\';\n    };\n    agent_preset_switch: {\n        switch_from: AnalyticsPreset | \'other\';\n        switch_to: AnalyticsPreset;\n        code_work_view_enabled: boolean;\n    };\n    code_work_view_toggle: {\n        is_enabled: boolean;\n    };\n    plugin_toggle: {\n        plugin_name: string;\n        plugin_type: \'plugin\' | /* …truncated — full shape in source */',
   },
   {
     name: 'ProductTelemetryRecord',
@@ -11936,10 +11846,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'RemoteAccessRole',
     declaration: 'export interface RemoteAccessRole<K extends RemoteAccessResourceKind> {\n    readonly name: string;\n    readonly resource: K;\n    readonly actions: readonly RemoteAccessAction[];\n}',
-  },
-  {
-    name: 'RemoteConfigSnapshot',
-    declaration: 'export interface RemoteConfigSnapshot {\n    readonly source: \'default\' | \'cache\' | \'remote\';\n    readonly configuration: Configuration | undefined;\n    readonly features: z.infer<typeof featuresSchema>;\n    readonly lastSuccessAt: number | undefined;\n}',
   },
   {
     name: 'RemoteConnectionStatus',
@@ -13190,22 +13096,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ShareCapabilityOffers {\n    readonly capabilities: readonly ShareCapabilityGroup[];\n}',
   },
   {
-    name: 'SharedTextureCapabilities',
-    declaration: 'export interface SharedTextureCapabilities {\n    supported: boolean;\n    reason?: string;\n}',
-  },
-  {
-    name: 'SharedTextureClaim',
-    declaration: 'export interface SharedTextureClaim extends SharedTextureService {\n    release(): void;\n}',
-  },
-  {
-    name: 'SharedTextureNativeSink',
-    declaration: 'export interface SharedTextureNativeSink {\n    readonly __sharedTextureNativeSink: unique symbol;\n}',
-  },
-  {
-    name: 'SharedTextureService',
-    declaration: 'export interface SharedTextureService {\n    capabilities(timeoutMs: number): Promise<SharedTextureCapabilities>;\n    nativeSink(timeoutMs: number): Promise<SharedTextureNativeSink>;\n    adapterLuid(timeoutMs: number): Promise<string | null>;\n}',
-  },
-  {
     name: 'SharePermissions',
     declaration: 'export interface SharePermissions {\n    readonly shareId: string;\n    readonly sessionMode: \'view\' | \'write\';\n    readonly allowsFork: boolean;\n    readonly expiresAt?: string;\n}',
   },
@@ -13256,6 +13146,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ShellSandboxInfo',
     declaration: 'export interface ShellSandboxInfo {\n    mode: SandboxMode;\n    denied: boolean;\n    enforcement?: SandboxEnforcement;\n    runnerFailed?: boolean;\n}',
+  },
+  {
+    name: 'SidebarAnalyticsEntry',
+    declaration: 'export type SidebarAnalyticsEntry = \'new_session\' | \'plugin\' | \'cron\' | \'more\';',
+  },
+  {
+    name: 'SidebarAnalyticsPosition',
+    declaration: 'export type SidebarAnalyticsPosition = \'sidebar\' | \'sidebar_more\';',
   },
   {
     name: 'SidechatArchiveUnusedRequest',

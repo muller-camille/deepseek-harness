@@ -85,22 +85,6 @@ describe('directory-picker-native client half', () => {
     expect(pickDirectory).toHaveBeenCalledOnce()
   })
 
-  it('uses the desktop bridge without calling the Host and preserves cancellation and errors', async () => {
-    const pick = vi.fn<() => Promise<string | null>>().mockResolvedValue('/desktop/workspace')
-    vi.stubGlobal('__DSH_DIRECTORY_PICKER__', { pick })
-    const { runtime, pickDirectory } = await runtimeBench()
-    await runtime.mount({ inject: [...inject], apply })
-    await runtime.root.declare({}, () => null)
-    runtime.renderRoot()
-    const injected = (runtime.factoryOf('directory.browser.native').inject as () => { pick: () => Promise<string | null> })()
-    await expect(injected.pick()).resolves.toBe('/desktop/workspace')
-    pick.mockResolvedValue(null)
-    await expect(injected.pick()).resolves.toBeNull()
-    pick.mockRejectedValue(new Error('desktop dialog failed'))
-    await expect(injected.pick()).rejects.toThrow('desktop dialog failed')
-    expect(pickDirectory).not.toHaveBeenCalled()
-  })
-
   it('runs one pick per open edge and reports the path to the latest onPicked', async () => {
     let resolve!: (path: string | null) => void
     const pick = vi.fn(() => new Promise<string | null>((settle) => { resolve = settle }))

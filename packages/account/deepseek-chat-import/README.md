@@ -22,7 +22,7 @@ Bring the chats exported from the DeepSeek website (chat.deepseek.com) into DSH 
 <a id="use-this-package"></a>
 ## Use this package
 
-The [Web composition](../../bundle/web-app/README.md) mounts the plugin in every Web and Desktop profile. A profile switches it off with `- {id: deepseek-chat-import, disabled: true}` in its `cordis.patch.yml`, which removes the settings row and both import routes; imported Sessions stay. Other compositions mount the row themselves:
+The [Web composition](../../bundle/web-app/README.md) mounts the plugin in every Web profile. A profile switches it off with `- {id: deepseek-chat-import, disabled: true}` in its `cordis.patch.yml`, which removes the settings row and both import routes; imported Sessions stay. Other compositions mount the row themselves:
 
 ```yaml
 - id: deepseek-chat-import
@@ -54,7 +54,7 @@ The dialog offers a second source, "From account", when the Host mounts the Deep
 |---|---|---|
 | `maxSessions` | `1000` | Most Sessions one import writes, choosing the conversations the export index lists as most recently updated. |
 | `maxUploadBytes` | `5368709120` (5 GiB) | Largest export archive one upload or account download may carry. The default accepts every archive the DeepSeek export API writes, which it caps at 5 GB. |
-| `stagingDirectory` | `dsh-deepseek-chat-import` in the system temporary directory | Directory an archive is staged in while it is imported; it needs free space for one archive of `maxUploadBytes`. The staged file has no name, and its bytes are freed when the import ends or the Host process exits. The shipped Web and Desktop composition sets `$DSH_HOME/cache/deepseek-chat-import`, because a system temporary directory can be memory-backed. A patch that sets this row's `config` replaces the whole config and restates this field to keep that directory. |
+| `stagingDirectory` | `dsh-deepseek-chat-import` in the system temporary directory | Directory an archive is staged in while it is imported; it needs free space for one archive of `maxUploadBytes`. The staged file has no name, and its bytes are freed when the import ends or the Host process exits. The shipped Web composition sets `$DSH_HOME/cache/deepseek-chat-import`, because a system temporary directory can be memory-backed. A patch that sets this row's `config` replaces the whole config and restates this field to keep that directory. |
 | `maxEntryBytes` | `268435456` (256 MiB) | Largest declared uncompressed size of one archive entry; a larger entry is never decompressed. |
 | `maxTitleBytes` | `80` | Largest UTF-8 size of an imported title; keep it equal to the session-title `maxTitleBytes` of the composition. |
 | `exportPollIntervalMs` | `3000` | Account import: wait between two reads of the server's export task. |

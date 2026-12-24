@@ -6,7 +6,7 @@ import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { DraggableImage } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { FILE_DRAG_TOKEN_TYPE, type DesktopFileDrag, type FileDragHandle } from '@deepseek-ai/dsh-util-file-drag'
+import { FILE_DRAG_TOKEN_TYPE } from '@deepseek-ai/dsh-util-file-drag'
 import * as plugin from '../src/client/index.ts'
 import { apply as applyHost } from '../src/index.ts'
 
@@ -63,33 +63,7 @@ it('retains bytes after source unmount and releases on the detached node dragend
   expect(runtime.slots.entries('shell.overlay')).toHaveLength(0)
 })
 
-it.each([
-  ['en', 'Drag failed. Try again.'],
-] as const)('reports a late native failure after source unmount in %s', async (_language, message) => {
-  const pending = Promise.withResolvers<boolean>()
-  const handle = 'handle' as FileDragHandle
-  const desktop: DesktopFileDrag = {
-    prepare: vi.fn(async () => handle), cancel: vi.fn(), start: vi.fn(() => pending.promise), release: vi.fn(),
-  }
-  vi.stubGlobal('dshDesktop', { protocolVersion: 1, fileDrag: desktop })
-  const { service } = await bench()
-  vi.stubGlobal('dshDesktop', { protocolVersion: 2 })
-  const file = new File(['image'], 'image.png', { type: 'image/png' })
-  const source = render(<DraggableImage fileDrag={service.actions} src="blob:original" name={file.name} original={file} alt="original" />)
-  await act(async () => { fireEvent.pointerEnter(source.getByRole('img')) })
-  fireEvent.dragStart(source.getByRole('img'), { dataTransfer: transfer() })
-  source.unmount()
-  expect(desktop.release).not.toHaveBeenCalled()
-  vi.useFakeTimers()
-  await act(async () => { pending.resolve(false); await pending.promise })
-  expect(desktop.release).toHaveBeenCalledWith(handle)
-  expect(screen.getByRole('alert').textContent).toBe(message)
-  await act(async () => { await vi.runAllTimersAsync() })
-  expect(screen.queryByRole('alert')).toBeNull()
-})
-
-it('ignores an unsupported desktop protocol and removes feedback with the plugin', async () => {
-  vi.stubGlobal('dshDesktop', { protocolVersion: 2, fileDrag: {} })
+it('removes feedback with the plugin', async () => {
   const { service, owner } = await bench()
   act(() => { service.actions.reportFailure() })
   expect(screen.getByRole('alert')).toBeTruthy()

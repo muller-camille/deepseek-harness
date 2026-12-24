@@ -6,11 +6,10 @@ import { lstatSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const sourceDirectories = [
-  'packages/computer-use/app-cast/native/macos', 'packages/computer-use/cua-macos/native', 'scripts/cua-helper', 'patches',
+  'packages/computer-use/cua-macos/native', 'scripts/cua-helper', 'patches',
 ]
 const sourceFiles = new Set([
   '.github/workflows/cua-helper-package-macos.yml', '.github/workflows/release-publish.yml',
-  'packages/computer-use/app-cast/native/build.mjs', 'packages/computer-use/app-cast/package.json',
   'package.json', 'scripts/package.json', 'apps/package.json', 'scripts/release/process.ts',
   'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs',
 ])

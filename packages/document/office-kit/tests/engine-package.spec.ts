@@ -1,4 +1,4 @@
-/** Engine resolution distinguishes missing installations from incomplete ones and preserves ASAR asset paths. */
+/** Engine resolution distinguishes missing installations from incomplete ones. */
 import { lstatSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
@@ -48,34 +48,12 @@ function thrownBy(action: () => void): unknown {
 }
 
 it.each([
-  ['/App.app/Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai/libreoffice-kit-darwin-arm64/package.json',
-    '/App.app/Contents/Resources/app.asar.unpacked/dsh/node_modules/@deepseek-ai/libreoffice-kit-darwin-arm64/package.json'],
-  ['C:\\DSH\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\libreoffice-kit-win32-x64\\package.json',
-    'C:\\DSH\\resources\\app.asar.unpacked\\dsh\\node_modules\\@deepseek-ai\\libreoffice-kit-win32-x64\\package.json'],
-  ['/App/resources/app.asar.unpacked/dsh/node_modules/x/package.json', '/App/resources/app.asar.unpacked/dsh/node_modules/x/package.json'],
   ['/workspace/node_modules/x/package.json', '/workspace/node_modules/x/package.json'],
   ['/workspace/notes.asar.txt/package.json', '/workspace/notes.asar.txt/package.json'],
-  ['/app.asar/nested.asar/package.json', '/app.asar.unpacked/nested.asar/package.json'],
 ])('maps %s', (path, expected) => {
   const fixture = engineTree()
   fixture.resolve.mockReturnValue(path)
   expect(fixture.resolveEnginePackage(fixture.name)).toBe(expected)
-})
-
-it('uses physical native paths and preserves the WASM logical path in an archive', () => {
-  const root = '/App/resources/app.asar/dsh/node_modules'
-  const kitEntry = `${root}/@deepseek-ai/libreoffice-kit/lib/index.js`
-  const kit = nodeCreateRequire(import.meta.url)
-  kit.resolve = Object.assign((id: string) => `${root}/${id}`, { paths: kit.resolve.paths.bind(kit.resolve) })
-  vi.mocked(createRequire).mockImplementation((from) => {
-    if (from === kitEntry || from === pathToFileURL(kitEntry).href) return kit
-    return nodeCreateRequire(from)
-  })
-  const resolveEnginePackage = createEnginePackageResolver(kitEntry)
-  expect(resolveEnginePackage('@deepseek-ai/libreoffice-kit-darwin-arm64'))
-    .toBe('/App/resources/app.asar.unpacked/dsh/node_modules/@deepseek-ai/libreoffice-kit-darwin-arm64/package.json')
-  expect(resolveEnginePackage('@deepseek-ai/libreoffice-kit-wasm'))
-    .toBe('/App/resources/app.asar/dsh/node_modules/@deepseek-ai/libreoffice-kit-wasm/package.json')
 })
 
 it.each(['missing manifest', 'dangling symlink', 'absent'] as const)(

@@ -1,7 +1,6 @@
 /** Cordis-owned file transfers and localized feedback shared across independent entries. */
 import type { Context } from '@deepseek-ai/cordis'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { DesktopFileDrag } from '@deepseek-ai/dsh-util-file-drag'
 import type { FileDragActions } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
@@ -29,14 +28,12 @@ export const inject = ['slots', 'locale']
 
 /** @param ctx - client plugin context carrying slots and locale. */
 export function apply(ctx: Context): void {
-  const bridge = (globalThis as typeof globalThis & { dshDesktop?: { protocolVersion: number; fileDrag?: DesktopFileDrag } }).dshDesktop
-  const desktop = bridge?.protocolVersion === 1 ? bridge.fileDrag : undefined
   const failure = createSnapshotStore<FileDragFailure | null>(null)
   const t = ctx.locale.bind('fileDrag')
   ctx.effect(() => ctx.locale.register('fileDrag', { en }))
   let sequence = 0
   const reportFailure = (): void => { failure.set({ text: t('failed'), sequence: ++sequence }) }
-  const transfers = new FileTransfers(desktop, reportFailure)
+  const transfers = new FileTransfers()
   const dismiss = (): void => { failure.set(null) }
   ctx.provide('fileDrag', {
     actions: { prepare: (source, signal) => transfers.prepare(source, signal), reportFailure },

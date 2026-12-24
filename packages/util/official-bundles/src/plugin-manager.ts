@@ -35,11 +35,6 @@ export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
   '@deepseek-ai/dsh-client-ui-exec-host',
 ])
 
-/** Bundles whose plugin manager cards and details require the Desktop renderer. */
-export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-])
-
 /**
  * The optional bundles the plugin manager's main and More lists rank first, in this order. {@link MORE_BUNDLES}, not
  * this list, decides whether a bundle appears on the main list.
@@ -63,7 +58,6 @@ export const MORE_BUNDLES: readonly string[] = [
   '@deepseek-ai/dsh-experimental-session-search',
   '@deepseek-ai/dsh-experimental-session-titles-bundle',
   '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
   '@deepseek-ai/dsh-session-auto-resume',
   '@deepseek-ai/dsh-subagent-codex',
   '@deepseek-ai/dsh-subagent-claude-code',
@@ -95,5 +89,4 @@ export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
   '@deepseek-ai/dsh-share-links',
   '@deepseek-ai/dsh-compaction-progress',
   '@deepseek-ai/dsh-skill-manager',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
 ])

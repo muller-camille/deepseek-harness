@@ -178,7 +178,6 @@ None; this package neither assembles nor sends a provider request.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-
 These limits define what the module system does not do. They are current package constraints, not a task backlog.
 
 - **Metadata-based revisions** — revisions identify filesystem generations, not content equality. Metadata-only changes can reload a plugin; changes invisible in mtime, ctime, and size cannot be distinguished.
@@ -192,7 +191,6 @@ These limits define what the module system does not do. They are current package
 - **A manifest edit alone is not observed** — the Host reads a package manifest when its Loader entry starts or restarts; editing only `package.json` takes effect at the next entry restart or Host restart. The asset route resolves through Node's package configuration cache, so a `./assets/*` export edited in place takes effect only after boot HMR expires that package or the Host restarts.
 - **Script isolation is an unstable test switch** — a Realm is a same-origin iframe, not a security boundary: bare `window`, `document`, timers, and event targets in an isolated bundle are the iframe's own, so page-level listeners, selection, and `instanceof` checks against page constructors do not observe the main document.
 - **Chunks carried by an entry file have no source mapping** — the build moves the chunks an entry requires synchronously into `client.js` ahead of the entry and leaves their lines unmapped, so browser tools show their generated code.
-- **Desktop re-reads package assets on every display** — the Desktop forwarder rewrites every `/plugins/` cache header to `no-store`, so the immutable asset headers do not reach its browser cache.
 
 <a id="dev-note"></a>
 ### Dev Note

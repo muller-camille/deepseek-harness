@@ -1,4 +1,4 @@
-/** Shared Web and desktop developer-tool preference stored by the Host. */
+/** Shared Web developer-tool preference stored by the Host. */
 import z from '@deepseek-ai/schemastery'
 
 /** Namespace for developer UI and HTML preview capabilities. */

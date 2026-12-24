@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path'
 import { execa } from 'execa'
 import { create } from 'tar'
 import { expect, it, onTestFinished } from 'vitest'
-import { CUA_APPLICATION, CUA_ARCHITECTURES, CUA_MANIFEST, cuaApplicationDigest, cuaHelperArchitectures, readCuaApplication, sealCuaApplication, stageCuaHelperPayload, verifyCuaHelperPayload } from './payload.ts'
+import { CUA_APPLICATION, CUA_ARCHITECTURES, CUA_MANIFEST, cuaApplicationDigest, readCuaApplication, sealCuaApplication, stageCuaHelperPayload, verifyCuaHelperPayload } from './payload.ts'
 import { verifyCuaHelperTarball } from './verify-tarball.ts'
 
 const identity = { sourceDigest: 'a'.repeat(64), buildKey: 'b'.repeat(64) }
@@ -21,13 +21,12 @@ function fixture(architectures: readonly ('arm64' | 'x64')[] = CUA_ARCHITECTURES
     const application = join(directory, 'unsigned', CUA_APPLICATION)
     for (const [path, bytes] of Object.entries({
       'Contents/Info.plist': 'fixture identity', 'Contents/MacOS/dsh-cua-native': `executable ${architecture}`,
-      'Contents/Helpers/dsh-app-cast-helper': 'capture executable', 'Contents/Resources/DSHComputerUse.icns': 'icon', 'Contents/_CodeSignature/CodeResources': 'signature',
+      'Contents/Resources/DSHComputerUse.icns': 'icon', 'Contents/_CodeSignature/CodeResources': 'signature',
     })) {
       mkdirSync(join(application, path, '..'), { recursive: true })
       writeFileSync(join(application, path), bytes)
     }
     chmodSync(join(application, 'Contents/MacOS/dsh-cua-native'), 0o755)
-    chmodSync(join(application, 'Contents/Helpers/dsh-app-cast-helper'), 0o755)
     return { architecture, bundle: sealCuaApplication(directory, application) }
   })
   const manifest = { schemaVersion: 2, ...identity, version: '1.0.0', commit: 'a'.repeat(40), teamId: 'ABCDEFGHIJ', applications }
@@ -46,28 +45,6 @@ it.skipIf(process.platform === 'win32')('matches the native build receipt hash a
   const after = sealCuaApplication(f.directory, before.application)
   expect(after).not.toBe(before.bundle)
   expect(readFileSync(join(readCuaApplication(f.directory).application, 'Contents/ticket'), 'utf8')).toBe('notarization ticket')
-})
-
-it('rejects unsupported Desktop targets instead of building both helpers', () => {
-  expect(() => cuaHelperArchitectures('')).toThrow()
-  expect(() => cuaHelperArchitectures('x86_64')).toThrow()
-})
-
-it.skipIf(process.platform === 'win32').each(CUA_ARCHITECTURES)('stages only the %s Desktop helper and rejects it for npm', async (arch) => {
-  const f = fixture([arch])
-  const expected = { ...identity, architectures: cuaHelperArchitectures(arch) }
-  const packageRoot = join(f.root, 'package')
-  stageCuaHelperPayload(f.payload, packageRoot, expected)
-  expect(readdirSync(join(packageRoot, 'native/bin'))).toEqual([`darwin-${arch}`])
-  expect(verifyCuaHelperPayload(packageRoot, expected)).toEqual(f.manifest)
-  const tarball = join(f.root, 'provider.tgz')
-  await create({ file: tarball, cwd: f.root, gzip: true, portable: true }, ['package'])
-  await expect(verifyCuaHelperTarball(tarball, identity)).rejects.toThrow('arm64 and x64')
-
-  const other = arch === 'arm64' ? 'x64' : 'arm64'
-  expect(() => verifyCuaHelperPayload(f.payload, { ...identity, architectures: [other] })).toThrow(`exactly ${other}`)
-  mkdirSync(join(f.payload, 'native/bin', `darwin-${other}`))
-  expect(() => verifyCuaHelperPayload(f.payload, expected)).toThrow('unexpected architecture directories')
 })
 
 it.skipIf(process.platform === 'win32')('verifies staged and repacked provider bytes before publication', async () => {
@@ -127,14 +104,13 @@ it.skipIf(process.platform === 'win32')('keeps npm tarball bytes when reusing a 
   expect(rebuilt.equals(first)).toBe(false)
 })
 
-it.skipIf(process.platform === 'win32').each(['source', 'configuration', 'architecture', 'missing', 'companion', 'extra', 'permissions', 'symlink'] as const)('rejects %s damage before staging', (damage) => {
+it.skipIf(process.platform === 'win32').each(['source', 'configuration', 'architecture', 'missing', 'extra', 'permissions', 'symlink'] as const)('rejects %s damage before staging', (damage) => {
   const f = fixture()
   const before = readCuaApplication(f.directory)
   if (damage === 'source') f.manifest.sourceDigest = 'c'.repeat(64)
   if (damage === 'configuration') f.manifest.buildKey = 'd'.repeat(64)
   if (damage === 'architecture') f.manifest.applications[1] = f.manifest.applications[0]!
   if (damage === 'missing') rmSync(join(before.application, 'Contents/Info.plist'))
-  if (damage === 'companion') rmSync(join(before.application, 'Contents/Helpers/dsh-app-cast-helper'))
   if (damage === 'extra') cpSync(before.application, join(f.directory, 'old-generation', CUA_APPLICATION), { recursive: true })
   if (damage === 'permissions') chmodSync(join(before.application, 'Contents/MacOS/dsh-cua-native'), 0o644)
   if (damage === 'symlink') symlinkSync(join(f.root, 'outside'), join(before.application, 'outside'))

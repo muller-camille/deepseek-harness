@@ -23,7 +23,7 @@ Install `@deepseek-ai/dsh-subagent-codex` into a Profile when delegated work sho
 <a id="use-this-package"></a>
 ## Use this package
 
-Enable **Codex subagent** in the Web or Desktop Plugins page when a task needs a fresh native Codex session in the parent workspace.
+Enable **Codex subagent** in the Web Plugins page when a task needs a fresh native Codex session in the parent workspace.
 
 ### Installing the Bundle
 
@@ -158,7 +158,6 @@ Start acknowledgements and completion notices append after the reusable parent r
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
-
 
 These limits define when this provider is a poor fit or needs special operational care. They are current package constraints, not a general Codex comparison or a task backlog.
 

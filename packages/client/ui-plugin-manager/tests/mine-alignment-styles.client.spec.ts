@@ -228,19 +228,6 @@ describe('My Plugins workspace styles', () => {
     }
   })
 
-  it('shares the macOS chrome row instead of reserving the titlebar clearance, and clears collapsed controls inline', () => {
-    expect(page).toContain(":global([data-platform='darwin']) .pageBody > .pageBar.pageBarWorkspace > .pageHead {")
-    expect(page).toContain('--plugin-header-compact-height: 52px;')
-    expect(page).toContain('padding-inline-start: calc(var(--dsh-frame-leading-clearance, 0px) + 8px);')
-    // The workspace header keeps no titlebar clearance on macOS; the base entry-page rule still owns it.
-    const macHead = page.match(
-      /:global\(\[data-platform='darwin'\]\) \.pageBody > \.pageBar\.pageBarWorkspace > \.pageHead \{([^}]+)\}/,
-    )?.[1]
-    expect(macHead).toContain('padding-top: 8px;')
-    expect(macHead).toContain('padding-bottom: 8px;')
-    expect(macHead).not.toContain('frame-top-clearance')
-  })
-
   it('sizes navigation and empty details from the plugin page below the header and divider', () => {
     expect(page).toContain('--plugin-page-content-max: 960px')
     expect(page).toContain('container: plugin-page / size;')

@@ -948,7 +948,7 @@ function failureStacks(binName: string, reason: unknown, summary: string): strin
  * `inspect` indents, folds, or truncates the frames of nested failures, the
  * diagnostic is preceded by each reachable stack it does not show verbatim and
  * a line for each failure without frames; the summary stays last because
- * Desktop and the Python SDK keep only the tail of stderr. Once a handler is
+ * the Python SDK keeps only the tail of stderr. Once a handler is
  * installed Node prints nothing of its own, so these lines are the only record
  * of the failure.
  *
@@ -989,7 +989,7 @@ export function installFailLoud(
     let diagnostic: string
     try {
       const summary = inspect(err, { depth: 4, maxArrayLength: 50 })
-      // The labelled summary goes last: Desktop and the Python SDK keep only the tail of stderr.
+      // The labelled summary goes last: the Python SDK keeps only the tail of stderr.
       diagnostic = `${failureStacks(binName, err, summary)}${binName}: ${label}: ${summary}\n`
     } catch (_renderFailed) {
       // A reason whose custom inspector throws must not prevent the exit below.

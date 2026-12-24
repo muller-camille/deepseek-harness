@@ -312,14 +312,14 @@ describe('ReviewActivity', () => {
     expect(composer.textContent).toBe('Posts to GitHub · Markdown supportedCtrl+EnterComment')
     expect((b.view.getByRole('textbox', { name: 'Leave a comment' }) as HTMLTextAreaElement).rows).toBe(3)
     cleanup()
-    // The desktop shell names an Apple platform on the document; without a provider the hint names no code host.
-    document.documentElement.dataset['platform'] = 'darwin'
+    // A browser on an Apple platform names it; without a provider the hint names no code host.
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
     try {
       const apple = await renderActivity(activity([], { viewerCanComment: true }), { forge: null })
       const field = apple.view.getByRole('textbox', { name: 'Leave a comment' })
       expect(field.parentElement?.textContent).toBe('Markdown supported⌘EnterComment')
     } finally {
-      delete document.documentElement.dataset['platform']
+      platform.mockRestore()
     }
   })
 

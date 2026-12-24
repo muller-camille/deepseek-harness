@@ -15,7 +15,7 @@ it('adds real system metadata to the existing event through Loader and OTLP', as
   const batch = z.object({ resourceLogs: z.array(z.object({ scopeLogs: z.array(z.object({ logRecords: z.array(record) })) })) })
   const schema = z.object({ captures: z.array(batch), reference: z.record(z.string(), z.union([z.string(), z.number()])) })
   await runLoaderSmoke({
-    label: 'Desktop environment attributes', tempDirPrefix: 'product-environment-',
+    label: 'Product environment attributes', tempDirPrefix: 'product-environment-',
     binScript: driver, libBinScript: driver,
     env: { DSH_TELEMETRY_DISABLED: '', DSH_TELEMETRY_MODE: 'PRODUCT' },
     configPath: resolve(import.meta.dirname, 'fixtures/environment.patch.yml'),
@@ -26,7 +26,7 @@ it('adds real system metadata to the existing event through Loader and OTLP', as
   const records = result.captures.flatMap(batch => batch.resourceLogs
     .flatMap(resource => resource.scopeLogs.flatMap(scope => scope.logRecords)))
   expect(records).toHaveLength(1)
-  expect(records[0]!.eventName).toBe('desktop_app_launch')
+  expect(records[0]!.eventName).toBe('api_key_save_click')
   const fields = Object.fromEntries(records[0]!.attributes.map(attribute => [attribute.key, attribute.value]))
   for (const [key, value] of Object.entries(result.reference)) {
     expect(fields[key]).toEqual(typeof value === 'number' ? { intValue: value } : { stringValue: value })
@@ -39,7 +39,7 @@ it('adds real system metadata to the existing event through Loader and OTLP', as
     expect(fields.os_version?.stringValue).toMatch(/^\d+\.\d+\.\d+\.\d+$/)
     expect(fields.os_version_full?.stringValue).toMatch(/^\d+\.\d+\.\d+\.\d+$/)
   }
-  expect(fields.client_type).toEqual({ stringValue: 'desktop' })
+  expect(fields.client_type).toEqual({ stringValue: 'web' })
   expect(fields.app_version).toEqual({ stringValue: 'synthetic-release' })
   expect(fields).not.toHaveProperty('device_id')
   expect(fields).not.toHaveProperty('user_id')

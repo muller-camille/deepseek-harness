@@ -19,23 +19,13 @@ function usable(bundle: BundleInfo): boolean {
   return bundle.availability !== 'missing' && bundle.readOnlyReason === undefined && bundle.error === undefined
 }
 
-/**
- * Whether this Host runs in the Desktop app, the only launcher that starts a profile named `desktop`.
- * @param ctx - a context with the launched profile.
- * @returns whether Plugins lists the Desktop-only bundles for this Host.
- */
-export function runsInDesktop(ctx: Context): boolean {
-  return ctx.profileContext.name === 'desktop'
-}
-
 /** Shipped optional plugins that Plugins lists; no arbitrary install target is accepted, and none without an entry
  * there, where a person reads about the plugin and switches it off again.
  * @param bundle - a profile bundle as the plugin manager reports it.
- * @param desktop - whether the Host runs in the Desktop app.
  * @returns whether a card may offer and enable it.
  */
-export function eligible(bundle: BundleInfo, desktop: boolean): boolean {
-  return bundle.official && bundle.optional && listedInPlugins(bundle, desktop) && usable(bundle)
+export function eligible(bundle: BundleInfo): boolean {
+  return bundle.official && bundle.optional && listedInPlugins(bundle) && usable(bundle)
 }
 
 /**
@@ -58,15 +48,14 @@ function connectorTarget(bundles: readonly BundleInfo[], connector: OfficialBund
  * Classify a card's plugin against one plugin manager listing; the catalog and the card share this classification.
  * @param bundles - one listing from the plugin manager.
  * @param name - the plugin's package name.
- * @param desktop - whether the Host runs in the Desktop app.
  * @returns `enable` for an eligible plugin or an installed, usable official connector, `install` for an official
  * connector the profile does not hold, or undefined for anything else, which neither the catalog nor a card offers.
  */
-export function targetOf(bundles: readonly BundleInfo[], name: string, desktop: boolean): Target | undefined {
+export function targetOf(bundles: readonly BundleInfo[], name: string): Target | undefined {
   const connector = OFFICIAL_CONNECTOR_CATALOG.find(item => item.packageName === name)
   if (connector !== undefined) return connectorTarget(bundles, connector)
   const bundle = bundles.find(item => item.name === name)
-  return bundle !== undefined && eligible(bundle, desktop) ? { kind: 'enable', bundle } : undefined
+  return bundle !== undefined && eligible(bundle) ? { kind: 'enable', bundle } : undefined
 }
 
 /** Whether a card could offer a connector now: the profile does not hold it, or holds it usable and switched off. */
@@ -108,8 +97,7 @@ export function registerOfficialPluginsSkill(ctx: Context): void {
   const cards = ctx.actionCards.skillProvider(candidate, async (listed, { signal }) => {
     const policy = await readFile(new URL('../skills/official-plugins.md', import.meta.url), { encoding: 'utf8', signal })
     const bundles = await ctx.pluginManager.listBundles()
-    const desktop = runsInDesktop(ctx)
-    const plugins = bundles.filter(bundle => eligible(bundle, desktop)).map(bundleCatalogEntry)
+    const plugins = bundles.filter(bundle => eligible(bundle)).map(bundleCatalogEntry)
     // The connectors follow the eligible plugins in English; one a card cannot enable is left out, as an ineligible plugin is.
     const connectors = OFFICIAL_CONNECTOR_CATALOG.flatMap((connector) => {
       const target = connectorTarget(bundles, connector)

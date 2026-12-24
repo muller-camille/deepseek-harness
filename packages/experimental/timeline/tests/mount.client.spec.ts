@@ -60,7 +60,7 @@ it('mounts and disposes the Timeline surfaces with session-owned actions and set
     const disabled = { ...ready, value: liveConfig(Config({ autoOpenSidebar: false })) }
     const form = createSnapshotStore(ready)
     const getForm = vi.fn(() => ({ ...form, mutate }))
-    const locale = new LocaleRuntime(ctx, undefined, { languages: ['en-US'], preference: null })
+    const locale = new LocaleRuntime(ctx)
     ctx.provide('locale', locale)
     ctx.provide('sidebarRight', sidebar as never)
     ctx.provide('sidebarRightTabs', { register } as never)

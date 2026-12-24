@@ -179,7 +179,7 @@ export interface BrowserMountRequest {
   readonly openTab: (url: string) => void
 }
 
-/** Plain Slot callbacks and a framework-bound state source, not a desktop protocol. */
+/** Plain Slot callbacks and a framework-bound state source. */
 export interface BrowserInjected {
   readonly keyedHooks: {
     readonly browserState: (key: string) => HostObservable<BrowserControllerState> | undefined

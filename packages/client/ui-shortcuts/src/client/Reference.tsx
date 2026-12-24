@@ -14,9 +14,7 @@ import css from './Reference.module.css'
 /** Catalog and device labels delivered through renderer-bound hooks. */
 export interface ReferenceInjected {
   platform: ShortcutPlatform
-  runtime: Shortcuts['runtime']
   edit: Shortcuts['edit']
-  recording: Shortcuts['recording']
   describeBinding: Shortcuts['describeBinding']
   hooks: { catalog: ObservableSnapshot<readonly ShortcutCatalogEntry[]>; config: Shortcuts['config']; fixedCatalog: Shortcuts['fixedCatalog'] }
 }
@@ -34,8 +32,6 @@ const coreActionOrder = new Map<string, number>([
   'session.fork',
   'session.archive',
   'settings.open',
-  'fontSize.increase',
-  'fontSize.decrease',
   'workspace.openLocal',
   'sidebar.right.toggle',
   'workspace.files',
@@ -72,7 +68,7 @@ export function ShortcutsRow({ actions, t, useCatalog }: PropsRuntime<'settings.
  * @returns the single reference dialog when open.
  */
 export function ShortcutReference({
-  useStore, actions, useCatalog, useConfig, useFixedCatalog, platform, runtime, edit, recording, describeBinding, t,
+  useStore, actions, useCatalog, useConfig, useFixedCatalog, platform, edit, describeBinding, t,
 }:
   PropsRuntime<'shell.overlay'> & Store & Locale & InjectFace<ReferenceInjected>) {
   const { open, query, focusRequest } = useStore(state => state)
@@ -94,8 +90,8 @@ export function ShortcutReference({
     })
   }, [])
   useEffect(() => {
-    if (open && config.status === 'unreadable') notify(shortcutReadFailure(config, runtime, t), true)
-  }, [open, config, runtime, notify, t])
+    if (open && config.status === 'unreadable') notify(shortcutReadFailure(config, t), true)
+  }, [open, config, notify, t])
   const closeEditor = useCallback((): void => {
     setTarget(null)
     const dialog = search.current?.closest<HTMLElement>('[role="dialog"]')
@@ -122,15 +118,15 @@ export function ShortcutReference({
     const result = await persist({ type: 'reset-all' }, resetRevision)
     if (!mounted.current) return
     if (result.status === 'saved' || result.status === 'stale') setResetRevision(null)
-    notify(result.status === 'saved' ? t('reset-saved')
-      : result.status === 'write-failed' ? t('reset-failed') : shortcutFailure(result, catalog, t, runtime), result.status !== 'saved')
-  }, [catalog, notify, persist, resetRevision, runtime, t])
+    if (result.status === 'saved') notify(t('reset-saved'), false)
+    else notify(result.status === 'write-failed' ? t('reset-failed') : shortcutFailure(result, catalog, t), true)
+  }, [catalog, notify, persist, resetRevision, t])
   const closeResetConfirmation = useCallback((): void => {
     if (!busy) setResetRevision(null)
   }, [busy])
   const cancelReset = useCallback((): void => { setResetRevision(null) }, [])
   const confirmReset = useCallback((): void => { void resetAll() }, [resetAll])
-  const editorProps = { useCatalog, useConfig, useFixedCatalog, platform, runtime, edit: persist, recording, describeBinding, t,
+  const editorProps = { useCatalog, useConfig, useFixedCatalog, platform, edit: persist, describeBinding, t,
     onClose: closeEditor,
     onSaved: () => { notify(t('saved')); closeEditor() },
     onError: (message: string) => { notify(message, true) } }
@@ -150,7 +146,7 @@ export function ShortcutReference({
     || (coreActionOrder.get(left.id) ?? coreActionOrder.size) - (coreActionOrder.get(right.id) ?? coreActionOrder.size)
     || Number(left.id > right.id) - Number(left.id < right.id)), row => ({ fuzzy: [row.label, ...row.names] })), [catalog, fixedCatalog])
   const matches = entryIndex.search(query)
-  const modifiedCount = Object.keys(config.document.profiles[`${runtime}:${platform}`] ?? {}).length
+  const modifiedCount = Object.keys(config.document.profiles[`web:${platform}`] ?? {}).length
   useLayoutEffect(() => {
     const input = search.current
     if (open && resetRevision === null && modifiedCount === 0 && document.activeElement === document.body && input !== null) {

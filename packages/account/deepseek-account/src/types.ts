@@ -181,15 +181,3 @@ export interface ChatHistoryExportAccess {
    */
   read(signal: AbortSignal): Promise<ChatHistoryExport | null>
 }
-
-/** Host-only credentials for an embedded Platform document; never expose through account RPC. */
-export interface PlatformSession {
-  readonly origin: string
-  readonly token: string
-  /** Stable issuer account ID from the last successful profile read; null requires disposable browser storage. */
-  readonly userId: AccountUserId | null
-  /** Optional dist query value selecting the embedded frontend deployment. */
-  readonly embeddedPageDist?: string
-  /** Host-only deployment request headers; the consuming client adds its own dynamic identity, and neither reaches renderer bootstrap. */
-  readonly requestHeaders?: Readonly<Record<string, string>>
-}

@@ -26,9 +26,7 @@
   align-items: center;
   box-sizing: border-box;
   height: 100%;
-  /* Inline inset only: the 28px top inset belongs to the head row
-     (`.pageHead`, `.detailTop`). macOS window dragging is owned by a row's own box,
-     so an inset above that box leaves a top strip no drag region covers. */
+  /* Inline inset only: the 28px top inset belongs to the head row (`.pageHead`, `.detailTop`). */
   padding: 0 var(--plugin-page-inset);
   color: var(--dsw-alias-label-primary);
 }
@@ -127,20 +125,6 @@
   max-width: none;
   min-height: var(--plugin-header-compact-height);
   padding-block: 8px;
-}
-
-/* macOS desktop: the workspace header shares the window's chrome row with the traffic lights and
-   the frame's leading controls instead of reserving the titlebar clearance above it. Equal 8px
-   insets center the title, tabs, and actions in the 52px row, level with the native window buttons. */
-:global([data-platform='darwin']) .pageBody > .pageBar.pageBarWorkspace > .pageHead {
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
-/* A collapsed sidebar moves those controls over the page; the header clears them inline and keeps
-   8px of air before the first tab. */
-:global([data-platform='darwin']) :global([data-sidebar-collapsed]) .pageBody > .pageBar.pageBarWorkspace {
-  padding-inline-start: calc(var(--dsh-frame-leading-clearance, 0px) + 8px);
 }
 
 .pageBarWorkspace .pageHeading {
@@ -272,17 +256,7 @@
   justify-content: space-between;
   gap: 16px;
   box-sizing: border-box;
-  /* The page's former top inset: the row starts at the window's top edge, so the whole
-     strip above the page content drags the window. */
   padding-top: var(--plugin-page-top-inset);
-}
-
-/* macOS hiddenInset titlebar: the frame's top clearance keeps the head below
-   the window's top strip in both sidebar states so it never jumps, and the head
-   owns the window drag over its own box — clearance included — so this page's
-   top strip drags without a frame band. */
-:global([data-platform='darwin']) .pageHead {
-  padding-top: calc(var(--plugin-page-top-inset) + var(--dsh-frame-top-clearance, 0px));
 }
 
 .pageHeading {
@@ -838,7 +812,6 @@
   white-space: pre-wrap;
 }
 
-
 .packageError {
   flex-basis: 100%;
   background: light-dark(var(--dsw-alias-interactive-bg-hover-danger), color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent));
@@ -1198,7 +1171,7 @@
   box-shadow: var(--dsw-elevation-prominent);
   min-width: 0;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100dvh - 12px - 12px);
   overflow-x: hidden;
   overflow-y: auto;
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
@@ -1632,24 +1605,15 @@ label.registryOption {
   flex-direction: column;
 }
 
-/* The head row every detail view shares: the crumb over the icon/actions row.
-   It carries the same top clearance as .pageHead — the crumb is the detail
-   views' leading content and otherwise lands under the traffic lights — and the
-   same drag ownership: it marks itself `data-window-drag`, so this row's own box
-   is the window's draggable geometry. The detail container below stays
-   content: marking it would drag the window over its text and form labels. */
+/* The head row every detail view shares: the crumb over the icon/actions row. */
 .detailTop {
   display: flex;
   flex-direction: column;
 }
 
-/* Top-level subpage headers start at the window's top edge and keep `.pageHead`'s clearance. */
-.detailTop[data-window-drag] {
+/* Top-level subpage headers keep `.pageHead`'s top inset. */
+.detailTop[data-top-level] {
   padding-top: var(--plugin-page-top-inset);
-}
-
-:global([data-platform='darwin']) .detailTop[data-window-drag] {
-  padding-top: calc(var(--plugin-page-top-inset) + var(--dsh-frame-top-clearance, 0px));
 }
 
 .crumb {
@@ -1844,7 +1808,6 @@ label.registryOption {
   border-bottom: 0;
 }
 
-
 .rowLine {
   display: flex;
   align-items: center;
@@ -1964,17 +1927,6 @@ label.registryOption {
   --plugin-page-top-inset: 16px;
 
   padding-bottom: 16px;
-}
-
-/* With the sidebar open, native window controls sit in the sidebar rather than above the page. */
-:global([data-platform='darwin']) .pageBar[data-compact]:not([data-natural]) .pageHead {
-  padding-top: var(--plugin-page-top-inset);
-}
-
-/* Collapsing the sidebar moves those controls over the page; the compact bar keeps its 8px inset
-   and clears them through the inline padding above. */
-:global([data-platform='darwin']) :global([data-sidebar-collapsed]) .pageBar[data-compact]:not([data-natural]) .pageHead {
-  --plugin-page-top-inset: 8px;
 }
 
 /* The collapsed bar's divider spans the page like the scrolled list and its scrollbar. */
@@ -2588,13 +2540,13 @@ button.versionSummary:focus-visible {
 }
 
 @position-try --dsh-registry-opposite {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: max(12px, calc(anchor(top) + 6px));
   align-self: end;
 }
 
 @position-try --dsh-registry-wide-opposite {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: max(12px, calc(anchor(top) + 6px));
   left: 12px;
   right: 12px;
@@ -2604,7 +2556,7 @@ button.versionSummary:focus-visible {
 
 @position-try --dsh-registry-tall {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: 12px;
   left: 12px;
   right: max(12px, anchor(right));
@@ -2615,7 +2567,7 @@ button.versionSummary:focus-visible {
 
 @position-try --dsh-registry-viewport {
   position-area: none;
-  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  inset: 12px 12px 12px;
   margin: 0;
   align-self: safe start;
   justify-self: safe start;

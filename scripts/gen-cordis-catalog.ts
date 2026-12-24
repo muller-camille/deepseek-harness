@@ -74,7 +74,6 @@ export const SERVICE_PAGE: Record<string, string> = {
   attachments: 'attachment.md',
   shell: 'shell.md',
   shellEnv: 'shell.md',
-  sharedTexture: 'shared-texture.md',
   clientModules: 'client-modules.md',
   config: 'client-modules.md',
   ptcRuntime: 'ptc-runtime.md',
@@ -82,8 +81,6 @@ export const SERVICE_PAGE: Record<string, string> = {
   computerUse: 'computer-use.md',
   cuaAccess: 'computer-use.md',
   cuaPrograms: 'computer-use.md',
-  cuaCompanionLauncher: 'computer-use.md',
-  appCastOverlays: 'computer-use.md',
   commands: 'commands.md',
   compaction: 'compaction.md',
   cordisInspect: 'extensions.md',
@@ -151,7 +148,6 @@ export const SERVICE_PAGE: Record<string, string> = {
   spillStore: 'spill.md',
   storage: 'storage.md',
   storageDomain: 'storage.md',
-  remoteConfig: 'boot.md',
   subagentModelSelection: 'subagent.md',
   subagents: 'subagent.md',
   subprocess: 'subprocess.md',
@@ -204,9 +200,7 @@ export const SERVICE_PAGE: Record<string, string> = {
 export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
   cuaEnabled: 'profile activation for native providers and preview services — packages/computer-use/cua/README.md',
   cuaInputPreference: 'profile setting for native Computer Use — packages/computer-use/cua/README.md owns its storage and precedence',
-  cuaPreviewPreference: 'profile setting for native Computer Use — packages/computer-use/cua/README.md owns its storage and the plugins it stops',
   cuaAnimationPreference: 'profile setting for native Computer Use — packages/computer-use/cua/README.md owns its storage and the animation plugin it configures',
-  desktopFrameReceiver: 'internal Desktop receiver for the frame-forwarding plugin — packages/shared-texture/frame-forwarding/README.md owns its availability and lifecycle',
   timeline: 'experimental session data service internal to the bundle — packages/experimental/timeline/README.md owns its behavior',
   contextMenus: 'client-side interface-typed menu registry — packages/client/ui-context-menu/README.md owns the API',
   deviceRecognition: 'client-side evidence request for the active device recognizer — packages/host/device-hub/README.md owns the API',
@@ -259,7 +253,6 @@ export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
   sessionPanelActivities: 'client-side Session panel activity registry — packages/client/ui-session-panel/README.md owns the API',
   forgeChanges: 'client-side changes view face for other plugins — docs/subsystems/forge.md#extension-api owns the API',
   documentPreviews: 'client-side document renderer registry — docs/subsystems/sidebar-right.md owns the API',
-  frameForwarding: 'Desktop frame channel service — packages/shared-texture/frame-forwarding/README.md owns the API',
 }
 
 /**
@@ -428,11 +421,6 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   ListBundlesOptions: 'boot.md',
   BrowserUseProviderName: 'browser-use.md',
   ComputerUseProviderName: 'computer-use.md',
-  AppCastOverlaySource: 'computer-use.md',
-  AppCastSurface: 'computer-use.md',
-  AppCastTarget: 'computer-use.md',
-  AppCastOverlay: 'computer-use.md',
-  AppCastMedia: 'computer-use.md',
   CuaApplicationId: 'computer-use.md',
   CuaApplicationGrant: 'computer-use.md',
   CuaPermissionProcess: 'computer-use.md',
@@ -760,7 +748,6 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   ShellProgram: 'shell.md',
   ExecutionEnvironmentSnapshot: 'otel.md',
   ShellImplementation: 'otel.md',
-  SharedTextureClaim: 'shared-texture.md',
   DshEnvironment: 'subprocess.md',
   SubprocessHandle: 'subprocess.md',
   SubprocessOutcome: 'subprocess.md',
@@ -1325,7 +1312,6 @@ export const FOUNDATION_TYPE_NAMES: ReadonlySet<string> = new Set([
 
 /** Project types deliberately documented outside the subsystems catalog. */
 export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
-  RemoteConfigSnapshot: 'packages/boot/remote-config/README.md',
   AnyConnectorAccountView: 'generic connector account view is owned by packages/client/ui-connector-account/README.md',
   ConnectorAccountRegistration: 'Plugins page account registration is owned by packages/client/ui-connector-account/README.md',
   ConnectorAccountsView: 'registered account stream item is owned by packages/client/ui-connector-account/README.md',
@@ -1350,7 +1336,7 @@ export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
   SessionAutoResumeView: 'recovery card frames are owned by packages/experimental/session-auto-resume/src/types.ts',
   SessionAutoResumeDecision: 'recovery card decisions are owned by packages/experimental/session-auto-resume/src/types.ts',
   SidechatForkValue: 'side conversation fork value is owned by packages/experimental/client-ui-sidechat/README.md and src/types.ts',
-  ProductEvent: 'Desktop event fields are owned by packages/client/product-analytics/README.md and src/events.ts',
+  ProductEvent: 'product event fields are owned by packages/client/product-analytics/README.md and src/events.ts',
   ConnectionFetchHandler: 'shared Fetch dispatch is owned by packages/client/connection/src/rpc.ts',
   ConnectionTrustRequest: 'transport authentication input is owned by packages/client/connection/src/rpc.ts',
   PeerAdmission: 'Peer admission outcome is owned by packages/client/connection/src/rpc.ts',

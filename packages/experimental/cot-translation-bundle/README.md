@@ -7,7 +7,7 @@ kind: "package-bundle"
 
 ## Summary
 
-Translate expanded reasoning into the interface language or another chosen language. Enable **Machine translation of reasoning** on the Web or Desktop Plugins page; shipped profiles leave it disabled. Bing is the default. The bundle settings also offer Google and Selected model. Original reasoning remains available and stays unchanged in the Session and model input.
+Translate expanded reasoning into the interface language or another chosen language. Enable **Machine translation of reasoning** on the Web Plugins page; shipped profiles leave it disabled. Bing is the default. The bundle settings also offer Google and Selected model. Original reasoning remains available and stays unchanged in the Session and model input.
 
 ## Table of Contents
 

@@ -3,14 +3,14 @@ import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
 import type { Branded } from '@deepseek-ai/dsh-brand'
 import { editShortcutDocument, effectiveShortcuts, parseShortcutDocument } from './configuration.ts'
 import type { BindingIssue, ShortcutDefinition, ShortcutDocument, ShortcutEdit } from './configuration.ts'
-import type { ShortcutCommandId, ShortcutPlatform, ShortcutRuntime } from './binding.ts'
+import type { ShortcutCommandId, ShortcutPlatform } from './binding.ts'
 
 /** Opaque accepted-state identity, invalidated by configuration and catalog changes. */
 export type ShortcutRevision = Branded<'ShortcutRevision'>
 /** Read state retains the last accepted document on failure; loading does not enable commands. */
 export interface ShortcutConfigSnapshot {
   readonly revision: ShortcutRevision
-  /** Monotonic within one storage-owner lifetime; clients discard out-of-order IPC replies. */
+  /** Monotonic within one storage-owner lifetime; clients discard out-of-order replies. */
   readonly sequence: number
   readonly document: ShortcutDocument
   readonly status: 'loading' | 'ready' | 'unreadable'
@@ -29,12 +29,21 @@ export interface ShortcutStorage {
   read(): string | null | Promise<string | null>
   write(raw: string): void | Promise<void>
 }
-/** Restricted Desktop preload API; file paths and accelerators never cross from Renderer. */
-export interface DesktopShortcutsApi {
+/** Preference store of one window: reads the accepted snapshot for a catalog and saves reviewed edits. */
+export interface ShortcutPreferences {
+  /**
+   * Install the active catalog and read the current document.
+   * @param definitions - registered command definitions.
+   * @returns the accepted snapshot or a read diagnostic.
+   */
   get(definitions: readonly ShortcutDefinition[]): Promise<ShortcutConfigSnapshot>
+  /**
+   * Save one reviewed edit.
+   * @param edit - set, clear, reset, or reset-all operation.
+   * @param revision - accepted revision reviewed by the user.
+   * @returns the classified outcome and accepted snapshot.
+   */
   edit(edit: ShortcutEdit, revision: ShortcutRevision): Promise<ShortcutSaveResult>
-  subscribe(listener: (snapshot: ShortcutConfigSnapshot) => void): () => void
-  recording(active: boolean): Promise<void>
 }
 
 /**
@@ -46,7 +55,7 @@ export function initialShortcutConfig(): ShortcutConfigSnapshot {
     status: 'loading', error: null, usingDefaults: true }
 }
 
-/** Single-writer coordinator shared by localStorage and Electron's atomic file adapter. */
+/** Single-writer coordinator over the window's localStorage adapter. */
 export class ShortcutPersistence {
   private snapshot = initialShortcutConfig()
   private raw: string | null | undefined
@@ -54,7 +63,7 @@ export class ShortcutPersistence {
   private definitions: readonly ShortcutDefinition[] | null = null
   private active = true
 
-  constructor(private readonly storage: ShortcutStorage, private readonly runtime: ShortcutRuntime,
+  constructor(private readonly storage: ShortcutStorage,
     private readonly platform: ShortcutPlatform, private readonly rereadBeforeWrite: boolean,
     private readonly publish: (snapshot: ShortcutConfigSnapshot) => void) {}
 
@@ -92,8 +101,8 @@ export class ShortcutPersistence {
       if (revision !== this.snapshot.revision) return result('stale')
       if (this.snapshot.status === 'unreadable') return result('unreadable')
       if ((edit.type === 'set' || edit.type === 'reset') && !this.definitions.some(row => row.id === edit.id && row.fixed === undefined)) return result('not-ready')
-      const document = editShortcutDocument(this.snapshot.document, edit, this.runtime, this.platform)
-      const rows = effectiveShortcuts(this.definitions, document, this.runtime, this.platform)
+      const document = editShortcutDocument(this.snapshot.document, edit, this.platform)
+      const rows = effectiveShortcuts(this.definitions, document, this.platform)
       const invalid = rows.find(row => (edit.type === 'reset-all' || row.id === edit.id)
         && (row.issue !== null || row.conflicts.length > 0))
       // An explicit edit must not silently disable another command's default binding.

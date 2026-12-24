@@ -272,7 +272,7 @@ export class RepositoryCache {
 
   /**
    * Run an operation after every earlier operation on the same repository directory has ended, in this service and in
-   * other processes that share the cache directory, such as Web and Desktop on one profile.
+   * other processes that share the cache directory, such as two Web servers on one profile.
    */
   private serialized<T>(repository: string, signal: AbortSignal, operation: () => Promise<T>): Promise<T> {
     const previous = this.locks.get(repository) ?? Promise.resolve()

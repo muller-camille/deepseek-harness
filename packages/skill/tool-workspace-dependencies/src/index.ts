@@ -20,7 +20,7 @@ export interface Config {
   readonly source: string
   /**
    * Installation directory under the Harness home. When set, the payload is copied there on the
-   * first call (the Desktop behavior); when omitted, the payload is used in place without copying,
+   * first call; when omitted, the payload is used in place without copying,
    * which suits read-only carriers such as container image layers.
    */
   readonly root?: string

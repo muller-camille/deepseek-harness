@@ -667,11 +667,9 @@ export interface ComposerBarInjected {
   registerFileIntake: ComposerFileIntake
   keyboard: ComposerKeyboard | undefined
   /**
-   * Register one picked batch; resolves to the rejection copy or null. Where
-   * the browser shell reports host paths (the Desktop application), files
-   * and folders with a real path become `@path` references in the draft
-   * instead of uploads; `directories` names the members the drop source
-   * identified as directories.
+   * Register one picked batch as uploads; resolves to the rejection copy or
+   * null. `directories` names the members the drop source identified as
+   * directories, which a browser page refuses.
    */
   addFiles: ((files: readonly File[], directories?: ReadonlySet<File>) => string | null) | undefined
   removeAttachment: ((id: DraftAttachmentId) => void) | undefined

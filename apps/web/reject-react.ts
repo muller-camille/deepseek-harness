@@ -1,4 +1,4 @@
-/** Build rule of the Web and Desktop browser shell: React is never a shell input. */
+/** Build rule of the Web browser shell: React is never a shell input. */
 
 import type { Plugin } from 'vite'
 

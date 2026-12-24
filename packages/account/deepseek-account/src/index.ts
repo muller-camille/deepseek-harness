@@ -11,7 +11,7 @@ import Schema from '@deepseek-ai/schemastery'
 import { z } from 'zod'
 import { clientIdentityHeaders } from './client-identity.ts'
 import { mergePlatformCookies, platformClientHeaders, platformWireLocale } from './client-metadata.ts'
-import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type ChatHistoryExportAccess, type AccountDetails, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type PlatformSession, type SignInAttemptId, type SignInAttemptView } from './types.ts'
+import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type ChatHistoryExportAccess, type AccountDetails, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type SignInAttemptId, type SignInAttemptView } from './types.ts'
 import { credentialKey } from '@deepseek-ai/dsh-credentials'
 import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import { profile, readAccountDetail } from './details.ts'
@@ -45,10 +45,6 @@ export interface Config {
   platformOrigin?: string
   /** Harness API origin for account notifications and chat-history export. */
   harnessOrigin?: string
-  /** Native desktop identity for account and embedded Platform requests; null identifies the client as web. */
-  desktopPlatform?: 'darwin' | 'win32' | 'linux' | null
-  /** Optional frontend deployment selector for embedded Usage and Top-up pages. */
-  embeddedPageDist?: string
   /** Exact HTTP(S) origin allowed to receive account tokens for inference and files. */
   inferenceOrigin?: string
   /** Allow HTTP only on loopback for the development Mock. */
@@ -57,7 +53,7 @@ export interface Config {
   rewriteBrowserOrigin?: boolean
   /** Host-only headers for Platform and notification APIs; account authorization cannot be overridden. */
   requestHeaders?: Record<string, string>
-  /** Overrides for profile, balance, notification and embedded Platform requests;
+  /** Overrides for profile, balance and notification requests;
    * Cookie pairs merge by name. Logout retains requestHeaders.
    */
   accountRequestHeaders?: Record<string, string>
@@ -76,8 +72,6 @@ export interface Config {
 const Config = Schema.object({
   platformOrigin: Schema.string().default('https://platform.deepseek.com'),
   harnessOrigin: Schema.string().default('https://harness.deepseek.com'),
-  desktopPlatform: Schema.union([Schema.const('darwin'), Schema.const('win32'), Schema.const('linux'), Schema.const(null)]).default(null),
-  embeddedPageDist: Schema.string().default(''),
   inferenceOrigin: Schema.string().default('https://api.deepseek.com'),
   allowLoopbackHttp: Schema.boolean().default(false),
   rewriteBrowserOrigin: Schema.boolean().default(false),
@@ -98,7 +92,6 @@ interface Attempt {
   done: Promise<void>
   running: Promise<void>
   origin: string
-  loginSource: 'web' | 'desktop'
   disposeCallback?: () => boolean
   callback?: ServerResponse
   initialProfile?: { token: string; value: AccountDetails['profile'] }
@@ -111,11 +104,9 @@ export class DeepSeekAccount extends TypertRemoteService {
   static Config = Config
   private readonly origin: string
   private readonly harnessOrigin: string
-  private readonly embeddedPageDist: string
   private readonly inferenceOrigin: string
   private readonly rewriteBrowserOrigin: boolean
   private readonly allowLoopbackHttp: boolean
-  private readonly platform: 'darwin' | 'win32' | 'linux' | null
   private readonly requestHeaders: Record<string, string>
   private readonly accountRequestHeaders: Record<string, string>
   private readonly requestTimeout: number
@@ -142,7 +133,6 @@ export class DeepSeekAccount extends TypertRemoteService {
   constructor(ctx: Context, config: Config = {}) {
     super(ctx, 'deepseekAccount', { namespace: 'account' })
     const resolved = Config(config)
-    this.embeddedPageDist = resolved.embeddedPageDist
     this.origin = platformOrigin(resolved.platformOrigin, resolved.allowLoopbackHttp, 'platformOrigin')
     this.harnessOrigin = platformOrigin(resolved.harnessOrigin, resolved.allowLoopbackHttp, 'harnessOrigin')
     this.allowLoopbackHttp = resolved.allowLoopbackHttp
@@ -153,8 +143,6 @@ export class DeepSeekAccount extends TypertRemoteService {
     }
     this.inferenceOrigin = inference.origin
     this.rewriteBrowserOrigin = resolved.rewriteBrowserOrigin
-    // Schemastery leaves the field absent when its null default is omitted.
-    this.platform = resolved.desktopPlatform ?? null
     this.requestHeaders = platformHeaders(resolved.requestHeaders)
     const accountHeaders = platformHeaders(resolved.accountRequestHeaders)
     this.accountRequestHeaders = { ...this.requestHeaders, ...accountHeaders }
@@ -228,7 +216,7 @@ export class DeepSeekAccount extends TypertRemoteService {
   /**
    * Query Platform profile independently of wallet balances.
    * A ready result whose stable profile ID first becomes available or changes notifies identity-enabled watch
-   * consumers, so they re-read getPlatformSession; repeated IDs stay silent.
+   * consumers, so they re-read getDeviceIdentity; repeated IDs stay silent.
    * @param client - identity of the requesting UI for this call.
    * @returns profile outcome, or null if signed out or the grant changed during the query.
    */
@@ -378,7 +366,7 @@ export class DeepSeekAccount extends TypertRemoteService {
   /**
    * Cache one ready profile against the grant token it was read with, so identity reuse cannot cross
    * a credential change. A stable ID that first appears or changes notifies identity-enabled watch consumers, so
-   * identity consumers re-read getPlatformSession; repeated IDs stay silent.
+   * identity consumers re-read getDeviceIdentity; repeated IDs stay silent.
    * @param token - grant the profile was read with.
    * @param profile - profile outcome to record when it carries account data.
    */
@@ -413,7 +401,7 @@ export class DeepSeekAccount extends TypertRemoteService {
 
   /** Deployment account headers plus the client identity headers derived from one call's metadata. */
   private detailHeaders(client: AccountClientMetadata): Record<string, string> {
-    return { ...this.accountRequestHeaders, ...platformClientHeaders(this.platform, client) }
+    return { ...this.accountRequestHeaders, ...platformClientHeaders(client) }
   }
 
   /**
@@ -450,35 +438,24 @@ export class DeepSeekAccount extends TypertRemoteService {
    * @returns optional device/account identifiers and the provider's OS version string.
    */
   async getDeviceIdentity(): Promise<{ deviceId?: string; userId?: AccountUserId; osVersion: string }> {
-    const [record, session] = await Promise.all([
+    const [record, userId] = await Promise.all([
       this.ctx.credentials.readRecord(DEVICE),
-      this.getPlatformSession(),
+      this.currentUserId(),
     ])
     const parsed = record?.kind === 'grant' ? device.safeParse(record.payload) : undefined
     return {
       ...parsed?.success ? { deviceId: parsed.data.id } : {},
-      ...session?.userId == null ? {} : { userId: session.userId },
+      ...userId == null ? {} : { userId },
       osVersion: deviceOsVersion(),
     }
   }
 
-  /**
-   * Read credentials for the configured embedded-page origin, bound to their account environment, and
-   * pair them with the account ID from the last successful profile read; no profile request is made.
-   * @returns a Host-only snapshot, or null while signed out or when the credential changed during the read.
-   */
-  async getPlatformSession(): Promise<PlatformSession | null> {
+  /** Stable account ID from the last successful profile read for the stored grant; no profile request is made. */
+  private async currentUserId(): Promise<AccountUserId | null> {
     const lifetime = this.detailsLifetime
     const stored = await this.readCurrentGrant(lifetime)
     if (stored === null || lifetime.signal.aborted) return null
-    // Deployment headers only; the consuming client adds the identity of its own UI.
-    const requestHeaders = { ...this.accountRequestHeaders }
-    // Identity comes from the profile read for this same grant; an unknown ID requires disposable
-    // browser storage. A replaced credential never publishes the account its predecessor named.
-    return { origin: this.origin, token: stored.token,
-      userId: this.lastProfile?.token === stored.token ? this.lastProfile.profile.value.id || null : null,
-      ...(this.embeddedPageDist ? { embeddedPageDist: this.embeddedPageDist } : {}),
-      requestHeaders }
+    return this.lastProfile?.token === stored.token ? this.lastProfile.profile.value.id || null : null
   }
 
   private async readCurrentGrant(lifetime: AbortController): Promise<z.infer<typeof grant> | null> {
@@ -534,7 +511,7 @@ export class DeepSeekAccount extends TypertRemoteService {
     const { ctx } = this
     const credentialHeaders = { [ACCOUNT_TOKEN_HEADER]: token }
     return {
-      headers: { ...clientIdentityHeaders(this.platform, HARNESS_VERSION), ...credentialHeaders },
+      headers: { ...clientIdentityHeaders(HARNESS_VERSION), ...credentialHeaders },
       credentialHeaders,
       revoked,
       reject: async () => {
@@ -548,11 +525,10 @@ export class DeepSeekAccount extends TypertRemoteService {
    * Join an active attempt or start browser authorization.
    * @param client - identity of the requesting UI; a new attempt captures it, and joining retains the original attempt's identity.
    * @param callbackOrigin - browser-accessible loopback HTTP origin, including any SSH local port.
-   * @param loginSource - initiating UI, used to return from a failed exchange.
    * @returns the initial snapshot without waiting for browser approval.
    */
   @Remote
-  async startSignIn(client: AccountClientMetadata, callbackOrigin: string, loginSource: 'web' | 'desktop'): Promise<AccountView> {
+  async startSignIn(client: AccountClientMetadata, callbackOrigin: string): Promise<AccountView> {
     if (this.removing !== undefined) await this.removing
     const origin = loginOrigin(callbackOrigin)
     if (this.closed) throw new PlatformAuthError('protocol')
@@ -568,9 +544,9 @@ export class DeepSeekAccount extends TypertRemoteService {
       if (this.attempt !== previous) return this.getState()
     }
     const attempt: Attempt = {
-      origin, loginSource,
+      origin,
       locale: platformWireLocale(client.locale),
-      clientHeaders: platformClientHeaders(this.platform, client),
+      clientHeaders: platformClientHeaders(client),
       view: { id: randomUUID() as SignInAttemptId, phase: 'initializing' },
       controller: new AbortController(), done: Promise.resolve(), running: Promise.resolve(),
     }
@@ -635,7 +611,7 @@ export class DeepSeekAccount extends TypertRemoteService {
         if (!parsed.success) throw new PlatformAuthError('storage')
         if (parsed.data.issuer !== this.origin) throw new PlatformAuthError('protocol')
         await this.ctx.credentials.deleteRecord(KEY)
-        this.revoke(parsed.data.token, platformClientHeaders(this.platform, client))
+        this.revoke(parsed.data.token, platformClientHeaders(client))
       }
       this.attempt = undefined
       this.publishSignedOut()
@@ -824,7 +800,7 @@ export class DeepSeekAccount extends TypertRemoteService {
       const redirectUri = `${attempt.origin}/oauth/callback`
       const init = initialization.safeParse(await this.request('auth_init', {
         code_challenge: challenge, code_challenge_method: 'S256', state, redirect_uri: redirectUri, locale: attempt.locale,
-        login_source: attempt.loginSource,
+        login_source: 'web',
       }, signal, attempt.clientHeaders), { reportInput: true })
       if (!init.success) this.rejectPayload('auth_init', init.error)
       const authorizeUrl = browserUrl(init.data.authorize_url, this.origin, '/dsh/authorize', this.rewriteBrowserOrigin)
@@ -850,7 +826,7 @@ export class DeepSeekAccount extends TypertRemoteService {
       }, signal, attempt.clientHeaders), { reportInput: true })
       if (!result.success) this.rejectPayload('auth_exchange', result.error)
       const completionUrl = new URL(browserUrl(result.data.authorized_url, this.origin, '/dsh/authorized', this.rewriteBrowserOrigin))
-      completionUrl.searchParams.set('login_source', attempt.loginSource)
+      completionUrl.searchParams.set('login_source', 'web')
       attempt.completionUrl = completionUrl.href
       if (Date.now() >= expiresAt) deadline.abort()
       signal.throwIfAborted()
@@ -900,19 +876,14 @@ export class DeepSeekAccount extends TypertRemoteService {
   }
 
   private finishFailedCallback(attempt: Attempt): void {
-    if (attempt.loginSource === 'web') {
-      const nonce = randomBytes(16).toString('base64url')
-      const message = 'Sign-in failed. Close this tab and try again in the original tab.'
-      attempt.callback?.writeHead(200, {
-        'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
-        'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; frame-ancestors 'none'`,
-        'referrer-policy': 'no-referrer',
-      }).end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>${message}</title>`
-        + `<body><p>${message}</p><script nonce="${nonce}">window.close()</script></body></html>`)
-    } else {
-      // Native account subscribers focus the login window; retain the browser’s Platform document.
-      attempt.callback?.writeHead(204, { 'cache-control': 'no-store' }).end()
-    }
+    const nonce = randomBytes(16).toString('base64url')
+    const message = 'Sign-in failed. Close this tab and try again in the original tab.'
+    attempt.callback?.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; frame-ancestors 'none'`,
+      'referrer-policy': 'no-referrer',
+    }).end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>${message}</title>`
+      + `<body><p>${message}</p><script nonce="${nonce}">window.close()</script></body></html>`)
   }
 }
 export default DeepSeekAccount

@@ -23,7 +23,7 @@ Show an Agent's persistent terminals in the Web sidebar. The package registers a
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount the plugin in a group that isolates `terminals`, beside the registry and the tools, in a composition that already mounts the terminal controller, as the Web and Desktop compositions do:
+Mount the plugin in a group that isolates `terminals`, beside the registry and the tools, in a composition that already mounts the terminal controller, as the Web compositions do:
 
 ```yaml
 - name: cordis:group

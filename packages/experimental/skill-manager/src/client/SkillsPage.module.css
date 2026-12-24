@@ -48,11 +48,6 @@
   padding-top: 28px;
 }
 
-/* macOS hiddenInset titlebar: the frame's top clearance sits above the heading's own 28px inset. */
-:global([data-platform='darwin']) .pageHeading {
-  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
-}
-
 .pageHeading h1 {
   flex: 0 1 auto;
   min-width: 0;

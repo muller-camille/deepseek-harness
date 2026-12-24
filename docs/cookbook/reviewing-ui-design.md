@@ -75,7 +75,7 @@ Identify the relevant groups and alignment references. Draw axes or annotate a f
 | Spacing | Which gaps are internal, repeated, and between groups | Heading is closer to its cards than to the preceding section |
 | Peer geometry | Comparable roles and visible size, radius, and color relationships | Equal circular bases; one search-prompt foreground role |
 | States | Simultaneous and neighboring combinations | Selected conversation beside another hovered conversation |
-| Evidence scope | What is visible and what remains uninspected | Full Desktop sidebar versus an isolated conversation row |
+| Evidence scope | What is visible and what remains uninspected | Full Web sidebar versus an isolated conversation row |
 
 Walk the region in three passes: whole composition, relationships between groups, and details within groups. Use source and computed geometry to explain the visible result afterward. For alignment, compare rendered text starts and slot centers; for spacing, compare visible boundaries as well as CSS boxes. Record CSS pixels separately from screenshot pixels and preserve the zoom/device scale. Do not infer a new design constant from a scaled image.
 

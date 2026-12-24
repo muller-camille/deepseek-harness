@@ -62,18 +62,9 @@ function raised(state: LayoutState, paneId: PaneId): boolean {
   return state.activePaneId === paneId && state.floats.at(-1) === paneId
 }
 
-/**
- * The viewport region panels stay inside. It reads the window size and the
- * root's caption attributes only, so starting a gesture never forces layout.
- */
+/** The viewport region panels stay inside. It reads the window size only, so starting a gesture never forces layout. */
 function floatBounds(): FloatBounds {
-  const root = document.documentElement
-  const windows = root.hasAttribute('data-windows-titlebar')
-  // Desktop publishes the caption height in pixels on the root's inline style;
-  // a root without it keeps the 20px floor.
-  const caption = windows && !root.hasAttribute('data-fullscreen')
-    ? Number.parseFloat(root.style.getPropertyValue('--dsh-windows-titlebar-height')) : 0
-  return { top: windows ? (Number.isFinite(caption) ? caption : 0) + 20 : 0, width: window.innerWidth, height: window.innerHeight }
+  return { top: 0, width: window.innerWidth, height: window.innerHeight }
 }
 
 /** Whether the platform asks for reduced motion; environments without `matchMedia` (jsdom) report no preference. */

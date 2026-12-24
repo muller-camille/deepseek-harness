@@ -94,9 +94,6 @@ function registerUi(ctx: Context): void {
     modals: [],
     // `dsh-client-shortcuts` restricts `web:linux` defaults to its three-combination browser set, so Linux Web leaves it unbound.
     defaults: {
-      'desktop:macos': defaultShortcut,
-      'desktop:windows': defaultShortcut,
-      'desktop:linux': defaultShortcut,
       'web:macos': defaultShortcut,
       'web:windows': defaultShortcut,
     },

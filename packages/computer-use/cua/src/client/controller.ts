@@ -9,8 +9,6 @@ import type { CuaApplicationId, CuaApplicationState, CuaSystemPermission, CuaSys
 interface PermissionData {
   windowsProvider: boolean
   systemInput: { blocked: boolean | null; writable: boolean }
-  /** Whether a loaded plugin displays window previews, so the preview preference applies. */
-  previewAvailable: boolean
   /** Whether a loaded plugin displays operation animations, so the animation preference applies. */
   animationsAvailable: boolean
   system: CuaSystemPermissionState
@@ -46,7 +44,6 @@ export class PermissionController {
   readonly state = createSnapshotStore<PermissionView>({
     windowsProvider: { value: null, busy: false, error: null },
     systemInput: { value: null, busy: false, error: null },
-    previewAvailable: { value: null, busy: false, error: null },
     animationsAvailable: { value: null, busy: false, error: null },
     system: { value: null, busy: false, error: null },
     applications: { value: null, busy: false, error: null },
@@ -96,7 +93,7 @@ export class PermissionController {
       state.changing = changing
       state.busy = true
       state.windowsProvider.busy = false
-      for (const key of ['systemInput', 'previewAvailable', 'animationsAvailable', 'system', 'applications', 'icons'] as const) state[key].busy = true
+      for (const key of ['systemInput', 'animationsAvailable', 'system', 'applications', 'icons'] as const) state[key].busy = true
     })
     if (!changing && enabled) this.enqueue()
   }
@@ -110,7 +107,7 @@ export class PermissionController {
     this.state.update((state) => {
       state.busy = true
       state.windowsProvider.busy = false
-      for (const key of ['systemInput', 'previewAvailable', 'animationsAvailable', 'system', 'applications', 'icons'] as const) state[key].busy = true
+      for (const key of ['systemInput', 'animationsAvailable', 'system', 'applications', 'icons'] as const) state[key].busy = true
     })
     this.tail = this.tail.then(async () => {
       if (!current()) return
@@ -129,7 +126,6 @@ export class PermissionController {
       const latest = () => current() && this.sequence === sequence
       const refresh = Promise.all([
         this.read('systemInput', this.remote.systemInputConfiguration, latest),
-        this.read('previewAvailable', this.remote.previewAvailable, latest),
         this.read('animationsAvailable', this.remote.animationsAvailable, latest),
         this.read('system', this.remote.systemStatus, latest).then(async () => {
           // Identify an enabled Windows provider when native setup fails before reporting its platform.

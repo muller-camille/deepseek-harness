@@ -5,7 +5,7 @@
  */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { modalSelector, observeComposition } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
@@ -51,7 +51,7 @@ export const inject = ['slots', 'locale']
 /**
  * Register the `codeViewer` dictionaries, the `code.viewer` Component Factory, optional color-scheme synchronization
  * while the theme service is mounted, and — while the keyboard service is mounted — the Find in file shortcut
- * (yielding when a user-saved command binding claims Mod+F) plus key forwarding to the focused viewer's editor.
+ * plus key forwarding to the focused viewer's editor.
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
@@ -121,11 +121,6 @@ export function apply(ctx: ClientContext): void {
     if (binding === null) return
     const mac = binding.modifiers.includes('meta')
     const primary = mac ? 'meta' : 'control'
-    const overlapsFind = (entry: ShortcutCatalogEntry): boolean =>
-      entry.modified && entry.issue === null && entry.binding !== null
-      && entry.binding.modifiers.length === 1 && entry.binding.modifiers[0] === primary
-      && (entry.binding.code === 'KeyF' || entry.binding.secondCode === 'KeyF')
-    let findReserved = false
     scope.effect(() => {
       const composition = observeComposition(document)
       searchEscapeState = { primary, composition }
@@ -134,32 +129,13 @@ export function apply(ctx: ClientContext): void {
         searchEscapeState = undefined
       }
     }, 'ui-code-viewer: search escape')
-    // Only Find in file is listed when unclaimed: a fixed row reserves its bindings, so yielding whenever an editable
-    // command carries a user-saved Mod+F override preserves existing user keybindings across upgrades.
     scope.effect(() => {
-      let releaseFixed: (() => void) | undefined
-      const syncFindReservation = (): void => {
-        if (scope.shortcuts.catalog.getSnapshot().some(overlapsFind)) {
-          findReserved = false
-          releaseFixed?.()
-          releaseFixed = undefined
-          findShortcut.set(undefined)
-          return
-        }
-        if (!findReserved) {
-          findReserved = true
-          releaseFixed = scope.shortcuts.registerFixed({
-            id: 'codeViewer.find' as ShortcutCommandId, label: () => t('search'), keys, bindings: [FIND], group: 'application',
-          })
-          findShortcut.set({ keys, aria: mac ? 'Meta+F' : 'Control+F' })
-        }
-      }
-      syncFindReservation()
-      const unsubscribe = scope.shortcuts.catalog.subscribe(syncFindReservation)
+      const releaseFixed = scope.shortcuts.registerFixed({
+        id: 'codeViewer.find' as ShortcutCommandId, label: () => t('search'), keys, bindings: [FIND], group: 'application',
+      })
+      findShortcut.set({ keys, aria: mac ? 'Meta+F' : 'Control+F' })
       return () => {
-        unsubscribe()
-        findReserved = false
-        releaseFixed?.()
+        releaseFixed()
         findShortcut.set(undefined)
       }
     }, 'ui-code-viewer: find shortcut')
@@ -173,7 +149,6 @@ export function apply(ctx: ClientContext): void {
       if (run === undefined) return
       const action = codeKeyAction(gesture, context.target, primary)
       if (action === undefined) return
-      if (!findReserved && (action === 'openSearchPanel' || action === 'focusSearchField')) return
       input.consume()
       run(action)
     }), 'ui-code-viewer: keyboard forwarding')

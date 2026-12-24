@@ -7,7 +7,7 @@ kind: "package-bundle"
 
 ## Summary
 
-Enable Connectors to add a Connectors section to the Installed Plugins workspace on Web or Desktop. It lists custom MCP servers and official connectors, previews and installs missing connectors, toggles installed ones, and opens their detail panes to connect accounts. Use the section's `+` button and server rows to add, edit, test, remove, or import custom MCP servers from other coding tools, and view OAuth accounts. Custom servers are profile MCP rows and keep running while the bundle is off. Shipped profiles disable this bundle by default under Experimental plugins.
+Enable Connectors to add a Connectors section to the Installed Plugins workspace on Web. It lists custom MCP servers and official connectors, previews and installs missing connectors, toggles installed ones, and opens their detail panes to connect accounts. Use the section's `+` button and server rows to add, edit, test, remove, or import custom MCP servers from other coding tools, and view OAuth accounts. Custom servers are profile MCP rows and keep running while the bundle is off. Shipped profiles disable this bundle by default under Experimental plugins.
 
 ## Table of Contents
 

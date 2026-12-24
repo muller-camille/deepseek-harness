@@ -1214,7 +1214,7 @@ describe('review card', () => {
       },
       {
         id: 'unrecorded', question: 'Which targets?', multiSelect: true,
-        options: [{ label: 'Web (Recommended)' }, { label: 'Desktop' }],
+        options: [{ label: 'Web (Recommended)' }, { label: 'CLI' }],
       },
     ]
     const carrier = new PendingQuestion(SID, questions, brandString<ToolCallId>(REVIEWED_CALL), undefined, [{ id: 'checks', selected: ['Lint'] }])

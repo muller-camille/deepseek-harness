@@ -35,7 +35,6 @@ it('routes only notification APIs to Harness while account APIs and pages stay o
   expect(await account.getState()).toMatchObject({ status: 'credential-stored', links: {
     usageUrl: 'https://platform.deepseek.com/usage', topUpUrl: 'https://platform.deepseek.com/top_up',
   } })
-  expect(await account.getPlatformSession()).toMatchObject({ origin: 'https://platform.deepseek.com', token: 'fixture-token' })
   const id = 'f487920c-a8d5-59b6-90f0-b787adc97980' as AccountNotificationId
   const content = { id, created_at: '2026-10-28T06:12:11Z', display_until: null, title: 'News', body: 'Content', actions: [] }
   const requests: string[] = []
@@ -65,17 +64,14 @@ it('routes only notification APIs to Harness while account APIs and pages stay o
   ])
 })
 
-it('keeps private grants and embedded pages on Platform while allowing a notification origin override', async () => {
+it('keeps private grants on Platform while allowing a notification origin override', async () => {
   const rejected = await fixture('https://platform.deepseek.com', { platformOrigin: 'https://private.example' })
   expect(await rejected.getState()).toMatchObject({ status: 'signed-out' })
   const account = await fixture('https://private.example', {
     platformOrigin: 'https://private.example', harnessOrigin: 'https://notifications.example',
     requestHeaders: { 'x-deployment': 'base' }, accountRequestHeaders: { 'x-account': 'account' },
   })
-  expect(await account.getPlatformSession()).toMatchObject({
-    origin: 'https://private.example', token: 'fixture-token',
-    requestHeaders: { 'x-deployment': 'base', 'x-account': 'account' },
-  })
+  expect(await account.getState()).toMatchObject({ status: 'credential-stored' })
   const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     expect(input).toBe('https://notifications.example/api/v0/users/notifications/list')
     expect(init?.headers).toMatchObject({ 'x-deployment': 'base', 'x-account': 'account', 'x-dsh-auth-token': 'fixture-token' })

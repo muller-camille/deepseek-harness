@@ -26,7 +26,7 @@ describe('SDK query text recognition', () => {
     ['/goal', '/goal'], ['/goal\nfinish the task', '/goal\nfinish the task'],
     ['/goal edit new objective', '/goal edit new objective'], ['/goal pause', '/goal pause'],
     ['/goal resume', '/goal resume'], ['/goal clear', '/goal clear'],
-  ])('recognizes the Desktop form %j', (text, expected) => {
+  ])('recognizes the Web form %j', (text, expected) => {
     expect(queryCommand(text, commands)).toBe(expected)
   })
 

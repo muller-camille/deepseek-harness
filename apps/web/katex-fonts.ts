@@ -1,4 +1,4 @@
-/** WOFF2-only KaTeX font sources for the Web and Desktop browser bundle. */
+/** WOFF2-only KaTeX font sources for the Web browser bundle. */
 
 import { transform } from 'lightningcss'
 import type { Plugin } from 'vite'

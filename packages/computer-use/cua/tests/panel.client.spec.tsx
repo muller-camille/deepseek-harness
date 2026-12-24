@@ -24,7 +24,6 @@ function observe(value: CuaApplicationState & { system: CuaSystemPermissionState
 function fixture() {
   const state = createSnapshotStore<PermissionView>({
     systemInput: { value: { blocked: true, writable: true }, busy: false, error: null },
-    previewAvailable: { value: false, busy: false, error: null },
     animationsAvailable: { value: false, busy: false, error: null },
     windowsProvider: { value: null, busy: false, error: null },
     system: { value: null, busy: true, error: null }, applications: { value: null, busy: true, error: null },
@@ -32,12 +31,10 @@ function fixture() {
   })
   const refresh = vi.fn()
   const input = createSnapshotStore({ status: 'ready' as const, writable: true,
-    value: { enabled: true, blockSystemInput: true, blockPreview: false, blockAnimations: false },
+    value: { enabled: true, blockSystemInput: true, blockAnimations: false },
     base: {}, user: {}, revision: 0 })
   const props = { useCuaPermissions: bindSnapshotSelector(state), useCuaInputPreference: bindSnapshotSelector(input), t: makeTranslate(en),
-    desktopApp: true,
     setSystemInputBlocked: vi.fn(async (_blocked: boolean) => true),
-    setPreviewBlocked: vi.fn(async (_blocked: boolean) => true),
     setAnimationsBlocked: vi.fn(async (_blocked: boolean) => true),
     refresh, request: vi.fn(), openSettings: vi.fn(), revoke: vi.fn(),
     retryApproval: vi.fn(), dismissToast: vi.fn(),
@@ -89,77 +86,42 @@ it('offers retry when the input setting cannot be read and keeps a failed write 
   await waitFor(() => { expect(screen.getByRole('alert').textContent).toContain('write refused') })
 })
 
-it('offers preview and animation switches above system input with positive polarity only while their plugins are loaded', async () => {
+it('offers the animation switch above system input with positive polarity only while its plugin is loaded', async () => {
   const f = fixture()
   render(<PermissionPanel {...f.props} />)
-  expect(screen.queryByRole('switch', { name: en.showPreviewTitle })).toBeNull()
   expect(screen.queryByRole('switch', { name: en.showAnimationsTitle })).toBeNull()
-  f.publish({ previewAvailable: { value: null, busy: true, error: null }, animationsAvailable: { value: null, busy: true, error: null } })
-  expect(screen.getByRole('switch', { name: en.showPreviewTitle, hidden: true }).hasAttribute('disabled')).toBe(true)
+  f.publish({ animationsAvailable: { value: null, busy: true, error: null } })
   expect(screen.getByRole('switch', { name: en.showAnimationsTitle, hidden: true }).hasAttribute('disabled')).toBe(true)
-  f.publish({ previewAvailable: { value: null, busy: false, error: 'offline' }, animationsAvailable: { value: null, busy: false, error: 'offline' } })
-  expect(screen.queryByText(en.showPreviewTitle)).toBeNull()
+  f.publish({ animationsAvailable: { value: null, busy: false, error: 'offline' } })
   expect(screen.queryByText(en.showAnimationsTitle)).toBeNull()
-  f.publish({ previewAvailable: { value: true, busy: false, error: null }, animationsAvailable: { value: true, busy: false, error: null } })
+  f.publish({ animationsAvailable: { value: true, busy: false, error: null } })
   const prefs = screen.getByRole('region', { name: en.preferencesTitle })
   const switches = within(prefs).getAllByRole('switch')
-  expect(switches.map(control => control.getAttribute('aria-label'))).toEqual([
-    en.showPreviewTitle, en.showAnimationsTitle, en.allowInputTitle,
-  ])
-  const preview = switches[0]!
-  const animations = switches[1]!
-  expect(preview.getAttribute('aria-checked')).toBe('true')
+  expect(switches.map(control => control.getAttribute('aria-label'))).toEqual([en.showAnimationsTitle, en.allowInputTitle])
+  const animations = switches[0]!
   expect(animations.getAttribute('aria-checked')).toBe('true')
-  expect(screen.getByText(en.showPreviewBody)).toBeTruthy()
   expect(screen.getByText(en.showAnimationsBody)).toBeTruthy()
   const write = Promise.withResolvers<boolean>()
-  f.props.setPreviewBlocked.mockReturnValueOnce(write.promise)
-  fireEvent.click(preview)
-  expect(preview.hasAttribute('disabled')).toBe(true)
-  expect(f.props.setPreviewBlocked).toHaveBeenCalledExactlyOnceWith(true)
+  f.props.setAnimationsBlocked.mockReturnValueOnce(write.promise)
+  fireEvent.click(animations)
+  expect(animations.hasAttribute('disabled')).toBe(true)
+  expect(f.props.setAnimationsBlocked).toHaveBeenCalledExactlyOnceWith(true)
   await act(async () => { write.resolve(false); await write.promise })
   expect(screen.getByRole('alert').textContent).toBe(en.settingFailed.replace('{message}', en.inputNotSaved))
-  f.props.setPreviewBlocked.mockRejectedValueOnce(new Error('read-only profile'))
-  fireEvent.click(preview)
+  f.props.setAnimationsBlocked.mockRejectedValueOnce(new Error('read-only profile'))
+  fireEvent.click(animations)
   await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe(en.settingFailed.replace('{message}', 'read-only profile')) })
-  fireEvent.click(preview)
+  fireEvent.click(animations)
   await waitFor(() => { expect(screen.queryByRole('alert')).toBeNull() })
   act(() => {
-    f.input.set({ ...f.input.getSnapshot(), value: { enabled: true, blockSystemInput: true, blockPreview: true, blockAnimations: false } })
-  })
-  expect(preview.getAttribute('aria-checked')).toBe('false')
-  fireEvent.click(preview)
-  await waitFor(() => { expect(f.props.setPreviewBlocked).toHaveBeenLastCalledWith(false) })
-  fireEvent.click(animations)
-  await waitFor(() => { expect(f.props.setAnimationsBlocked).toHaveBeenCalledExactlyOnceWith(true) })
-  act(() => {
-    f.input.set({ ...f.input.getSnapshot(), value: { enabled: true, blockSystemInput: true, blockPreview: false, blockAnimations: true } })
+    f.input.set({ ...f.input.getSnapshot(), value: { enabled: true, blockSystemInput: true, blockAnimations: true } })
   })
   expect(animations.getAttribute('aria-checked')).toBe('false')
   fireEvent.click(animations)
   await waitFor(() => { expect(f.props.setAnimationsBlocked).toHaveBeenLastCalledWith(false) })
   act(() => { f.input.set({ ...f.input.getSnapshot(), writable: false }) })
-  expect(preview.hasAttribute('disabled')).toBe(true)
   expect(animations.hasAttribute('disabled')).toBe(true)
   expect(f.props.setSystemInputBlocked).not.toHaveBeenCalled()
-})
-
-it('keeps live previews off the browser while operation animations stay available there', () => {
-  const f = fixture()
-  f.publish({ previewAvailable: { value: true, busy: false, error: null }, animationsAvailable: { value: true, busy: false, error: null } })
-  render(<PermissionPanel {...f.props} desktopApp={false} t={makeTranslate(en)} />)
-  expect(screen.queryByText(en.showPreviewTitle)).toBeNull()
-  expect(screen.queryByText(en.showPreviewBody)).toBeNull()
-  expect(screen.queryByRole('switch', { name: en.showPreviewTitle })).toBeNull()
-  const animations = screen.getByRole('switch', { name: en.showAnimationsTitle })
-  expect(animations.hasAttribute('disabled')).toBe(false)
-  fireEvent.click(animations)
-  expect(f.props.setAnimationsBlocked).toHaveBeenCalledExactlyOnceWith(true)
-  f.publish({
-    animationsAvailable: { value: false, busy: false, error: null },
-    systemInput: { value: { blocked: null, writable: false }, busy: false, error: null },
-  })
-  expect(screen.queryByRole('region', { name: en.preferencesTitle })).toBeNull()
 })
 
 it('requests only a missing privilege and leaves OS attribution to the system prompt', () => {
@@ -590,19 +552,15 @@ it('keeps the preferences in one titled section and removes the section when non
   const f = fixture()
   f.publish({ system: { value: { platform: 'windows', sessionLocked: false, captureAvailable: true,
     elevated: false, helper: {} }, error: null, busy: false },
-  previewAvailable: { value: true, busy: false, error: null },
   animationsAvailable: { value: true, busy: false, error: null } })
   render(<PermissionPanel {...f.props} />)
   const prefs = screen.getByRole('region', { name: en.preferencesTitle })
   expect(within(prefs).getByRole('heading', { name: en.preferencesTitle })).toBeTruthy()
   const switches = within(prefs).getAllByRole('switch')
-  expect(switches.map(control => control.getAttribute('aria-label'))).toEqual([
-    en.showPreviewTitle, en.showAnimationsTitle, en.allowInputTitle,
-  ])
-  f.publish({ systemInput: { value: { blocked: null, writable: false }, busy: false, error: null },
-    animationsAvailable: { value: false, busy: false, error: null } })
-  expect(within(prefs).getAllByRole('switch').map(control => control.getAttribute('aria-label'))).toEqual([en.showPreviewTitle])
-  f.publish({ previewAvailable: { value: false, busy: false, error: null } })
+  expect(switches.map(control => control.getAttribute('aria-label'))).toEqual([en.showAnimationsTitle, en.allowInputTitle])
+  f.publish({ systemInput: { value: { blocked: null, writable: false }, busy: false, error: null } })
+  expect(within(prefs).getAllByRole('switch').map(control => control.getAttribute('aria-label'))).toEqual([en.showAnimationsTitle])
+  f.publish({ animationsAvailable: { value: false, busy: false, error: null } })
   expect(screen.queryByRole('switch')).toBeNull()
   expect(screen.queryByRole('region', { name: en.preferencesTitle })).toBeNull()
   expect(prefs.isConnected).toBe(false)

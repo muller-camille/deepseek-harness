@@ -108,14 +108,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Associates authenticated Peers with device identities and counts live browser streams for the owner’s device list.',
   },
   {
-    key: 'remoteConfig',
-    pkg: 'remote-config',
-    title: 'Remote configuration',
-    mode: 'core',
-    consumers: [],
-    note: 'Retrieves and persists validated configuration when a profile patch selects it; consumers own the resulting product behavior.',
-  },
-  {
     key: 'remoteConnection',
     pkg: 'client-remote-connection',
     title: 'Remote browser login',
@@ -395,24 +387,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     key: 'cuaPrograms', pkg: 'cua', title: 'Computer Use program environments',
     mode: 'core', consumers: ['cua-mcp'],
     note: 'The provider owns the retained cua_run_code runtime; a host without a model releases one Agent\'s environment and reads the configured screenshot request target through it.',
-  },
-  {
-    key: 'cuaCompanionLauncher', pkg: 'cua', title: 'Computer Use companion launch',
-    mode: 'seam', implementations: ['cua-macos'], consumers: ['app-cast'],
-    note: 'The macOS helper application starts its bundled app-cast companion so previews use its Screen Recording grant.',
-  },
-  {
-    key: 'appCastOverlays', pkg: 'app-cast', title: 'Application preview overlays',
-    mode: 'seam', implementations: ['cua-animations'], consumers: ['app-cast'],
-    note: 'Plugins publish independent snapshots for keyed Client overlays. The animator supplies pointer motion.',
-  },
-  {
-    key: 'sharedTexture',
-    pkg: 'shared-texture',
-    title: 'Shared-texture presentation',
-    mode: 'seam',
-    consumers: ['frame-forwarding'],
-    note: 'A presentation host implements the exclusive Host claim that submits GPU-backed frames to its document, and none ships in this repository; the Client half of the package provides a document preload bridge as the Client service. Consumers never touch Mach ports, Win32 handles, or Electron.',
   },
   {
     key: 'officeKit', pkg: 'office-kit', title: 'Office rendering, conversion, and recalculation',
@@ -714,9 +688,9 @@ const SERVICE_ROLES: ServiceRole[] = [
   {
     key: 'productAnalytics',
     pkg: 'client-product-analytics',
-    title: 'Desktop interaction collection',
+    title: 'Product interaction collection',
     mode: 'service',
-    note: 'Accepts selected Desktop events, enriches available login identity, and observes live compaction under the live Host collection policy.',
+    note: 'Accepts selected product events, enriches available login identity, and observes live compaction under the live Host collection policy.',
   },
   {
     key: 'otel',

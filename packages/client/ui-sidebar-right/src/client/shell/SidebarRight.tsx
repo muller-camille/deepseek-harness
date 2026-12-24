@@ -408,10 +408,6 @@ export function RightbarSeat({
     if (shown && !fullscreen && !canShow) actions.setExpanded(sessionId, false)
   }, [actions, sessionId, shown, fullscreen, canShow])
 
-  // The open/close slide needs no pulse of its own: the shell's window drag
-  // watcher (ui-web) measures the marked rows every frame the surface moves and
-  // sets the recall mark itself (electron#32341).
-
   // Fullscreen leaves the previous column report in force until its own slide
   // completes. Normal presentation and zero-duration transitions report before paint.
   useLayoutEffect(() => {

@@ -7,7 +7,7 @@ kind: "package-reference"
 
 ## Summary
 
-Inspect Host and Client runtime APIs before writing plugin code. The Desktop Standard and Creator modes and the SDK profile provide this read-only tool alongside Plugin Manager, which owns persistent profile changes. The Cordis host runner supplies the inspection registry and the Host providers; browser queries need a connected page.
+Inspect Host and Client runtime APIs before writing plugin code. The Cordis host runner supplies the inspection registry and the Host providers; browser queries need a connected page.
 
 ## Table of Contents
 
@@ -23,7 +23,7 @@ Inspect Host and Client runtime APIs before writing plugin code. The Desktop Sta
 <a id="use-this-package"></a>
 ## Use this package
 
-The Desktop Standard and Creator modes and the SDK profile include this tool. Other compositions mount `@deepseek-ai/dsh-cordis-host-runner` once in the host composition, which provides `cordisInspect` and registers the [Host providers](../cordis-host-runner/README.md#host-inspect-providers), and `@deepseek-ai/dsh-tool-cordis` in each agent preset that exposes the tool. Call `cordis_inspect` without `query` to discover providers, then pass a `query` object with `platform`, `provider`, `method`, and optional `input` to read a provider's exact methods and types. A query without an Agent fails with `ToolContextUnavailableError`. Use [Plugin Manager](../../boot/plugin-manager/README.md) to install bundles containing plugin code or MCP configuration.
+Other compositions mount `@deepseek-ai/dsh-cordis-host-runner` once in the host composition, which provides `cordisInspect` and registers the [Host providers](../cordis-host-runner/README.md#host-inspect-providers), and `@deepseek-ai/dsh-tool-cordis` in each agent preset that exposes the tool. Call `cordis_inspect` without `query` to discover providers, then pass a `query` object with `platform`, `provider`, `method`, and optional `input` to read a provider's exact methods and types. A query without an Agent fails with `ToolContextUnavailableError`. Use [Plugin Manager](../../boot/plugin-manager/README.md) to install bundles containing plugin code or MCP configuration.
 
 -----
 
@@ -56,7 +56,7 @@ The [tool catalog](../../../docs/tool-catalog.md#deepseek-aidsh-tool-cordis) des
 
 #### Token effect
 
-In the shipped Desktop Standard and Creator modes and the SDK profile, this plugin contributes one tool schema to each model request. Query results append to the transcript; exact queries avoid loading unrelated declarations.
+Query results append to the transcript; exact queries avoid loading unrelated declarations.
 
 #### KV Cache effect
 

@@ -96,7 +96,6 @@ No direct effect; invoked business Services own any model-visible result.
 - A completed uncompressed queued write shows that the TCP peer acknowledged data. A compressed write instead completes once `ws` has deflated and written it, so it proves only that the local pipeline drained. Behind a buffering reverse proxy that peer is the proxy, so a vanished Client during sustained downlink is detected only after the proxy stops accepting data.
 - The Gateway exposes each WebSocket stream's inbox capacity and JSON envelope cost through `invocation.uplinkWindow`; carriers without an encoded-frame inbox limit leave it absent. Domain protocols can advertise this window and use acknowledgements to bound in-flight bytes. The Gateway itself does not issue credits: a Client that sends faster than the method reads, or that sends to a method never taking its uplink, fails its stream with `gateway/uplink-overflow`, and no uplink item is replayed across carrier generations; a domain that must resume an uplink carries its own acknowledgement cursor in the reopened request.
 
-
 <a id="dev-note"></a>
 ### Dev Note
 
@@ -107,4 +106,4 @@ None.
 
 </details>
 
-The ./stream-protocol export supplies the shared Remote stream framing and parser to native Desktop callers. These callers use the same authenticated WebSocket endpoint as the browser client.
+These callers use the same authenticated WebSocket endpoint as the browser client.

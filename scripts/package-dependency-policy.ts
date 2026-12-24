@@ -118,7 +118,7 @@ const PEER_REQUIRED_HOST_EXPORTS = {
   '@deepseek-ai/dsh-agent': ['emitAgentEvent'],
   // Task declarations and selection use the profile's installed auxiliary service.
   '@deepseek-ai/dsh-auxiliary-model': ['AuxiliaryModel'],
-  // File queries and launches use the Host's installed desktop integration.
+  // File queries and launches use the Host's installed operating-system integration.
   '@deepseek-ai/dsh-native-command': [
     'canOpenNativePath', 'nativeFileManager', 'nativeFileApplications', 'openNativeFileApplication',
     'openNativeAssociatedPath', 'revealNativePath',

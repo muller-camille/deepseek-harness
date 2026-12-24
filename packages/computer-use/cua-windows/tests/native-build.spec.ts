@@ -6,11 +6,11 @@ import type { SubprocessHandle, SubprocessRuntime } from '@deepseek-ai/dsh-subpr
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { nativeExecutablePath, nativeHostArchitecture, prepareNativeExecutable, type NativeArchitecture } from '../src/native-build.ts'
 
-async function fixture(source: boolean, architecture: NativeArchitecture = 'x64', asar = false, exitCode = 0) {
+async function fixture(source: boolean, architecture: NativeArchitecture = 'x64', exitCode = 0) {
   const root = await mkdtemp(join(tmpdir(), 'cua-native-build-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const packageRoot = source ? join(root, 'packages', 'computer-use', 'cua-windows')
-    : join(root, ...(asar ? ['app.asar'] : []), 'node_modules', '@deepseek-ai', 'dsh-cua-windows')
+    : join(root, 'node_modules', '@deepseek-ai', 'dsh-cua-windows')
   const executable = nativeExecutablePath(packageRoot, architecture)
   const local = join(packageRoot, 'native', 'bin', 'local', 'dsh-cua-windows.exe')
   const otherArchitecture = nativeExecutablePath(packageRoot, architecture === 'x64' ? 'arm64' : 'x64')
@@ -60,7 +60,7 @@ it('rejects missing published output without falling back to local or another ar
 })
 
 it('rejects build failure even when previous output exists', async () => {
-  const f = await fixture(true, 'x64', false, 1)
+  const f = await fixture(true, 'x64', 1)
   await expect(prepareNativeExecutable(f.spec)).rejects.toThrow('native preparation failed')
   expect(f.handle.waitForExit).toHaveBeenCalledOnce()
 })
@@ -72,13 +72,6 @@ it.each(['x64', 'arm64'] as const)('uses the placeholder installed-package path 
   await rm(f.executable)
   await expect(prepareNativeExecutable(f.spec)).rejects.toMatchObject({ code: 'ENOENT' })
   expect(f.spawn).not.toHaveBeenCalled()
-})
-
-it('uses the unpacked Electron payload for the placeholder installed layout', async () => {
-  const f = await fixture(false, 'x64', true)
-  expect(await prepareNativeExecutable(f.spec)).toBe(f.executable)
-  expect(f.spawn).not.toHaveBeenCalled()
-  expect(f.executable).toContain('app.asar.unpacked')
 })
 
 it('rejects canceled helper preparation before compilation', async () => {

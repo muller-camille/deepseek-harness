@@ -11,7 +11,7 @@ The `dsh` command is the sole supported Node application launcher: profiles are 
 | `dsh --profile <name> --help` | Print the selected profile's command-line options via its mounted app plugin. |
 | `dsh plugin --profile <name> <pnpm args>` | Manage a profile's plugins by forwarding to pnpm in the profile directory. |
 
-The invoking directory is the default workspace root. Shipped profiles listed in [`@deepseek-ai/dsh-official-bundles`](../../packages/util/official-bundles/README.md) auto-initialize on first use from their templates. Create or reset another profile at a non-shipped name with `--from-default-profile`, or initialize a base-backed profile through `dsh plugin`. The `desktop` name is reserved, so the CLI rejects boot and config-dump requests for it, and plugin-management requests too unless the installation passes `manageDesktopProfile` to `runCli()`.
+The invoking directory is the default workspace root. Shipped profiles listed in [`@deepseek-ai/dsh-official-bundles`](../../packages/util/official-bundles/README.md) auto-initialize on first use from their templates. Create or reset another profile at a non-shipped name with `--from-default-profile`, or initialize a base-backed profile through `dsh plugin`.
 
 ## App arguments
 
@@ -54,6 +54,6 @@ Production runs require built package and frontend artifacts. From the repositor
 
 The `@deepseek-ai/dsh/profile-boot` export provides the profile lifecycle to an application host that embeds `dsh`; no shipped application uses it. A resolved application profile supplies its own installation anchor for runtime package resolution while retaining the Harness home patch, proxy environment, telemetry switch, patch reload, and bounded shutdown.
 
-Packaged installations call the same `runCli()` entry with their package-manager executable; `manageDesktopProfile` permits plugin operations for an initialized `desktop` profile, and npm launches omit both options. Installation-owned package environments apply only to plugin package operations; the invoking directory, ordinary profile selection, and agent-shell PATH retain their CLI meanings.
+Packaged installations call the same `runCli()` entry with their package-manager executable, and npm launches omit that option. Installation-owned package environments apply only to plugin package operations; the invoking directory, ordinary profile selection, and agent-shell PATH retain their CLI meanings.
 
 The [Web failure matrix](tests/profiles/web/tests/web-failure-matrix.expected.e2e.ts) runs the built CLI through startup failures and native configuration HMR with `awaitWriteFinish` enabled in `test:expected`. It verifies authenticated HTTP responses, diagnostics, recovery, process exits, and disposal without model API calls; the [startup acceptance](tests/profiles/web/tests/web-best-effort-startup.expected.e2e.ts) also covers the shipped required Web dependencies and port conflicts.

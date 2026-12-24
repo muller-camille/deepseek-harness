@@ -1,11 +1,11 @@
 import { defineConfig } from 'tsdown'
 
 /**
- * The dsh CLI ships its command and its profile lifecycle entry.
+ * The dsh CLI ships its command entry.
  * Declarations come from `tsc -b` (dts: false), matching every package.
  */
 export default defineConfig({
-  entry: { bin: 'lib/types/installed-bin.js', 'profile-boot': 'lib/types/profile-boot.js' },
+  entry: { bin: 'lib/types/installed-bin.js' },
   outDir: 'lib',
   format: ['esm'],
   platform: 'node',

@@ -31,7 +31,7 @@ const ENTRY_BIN = 'runtime-bootstrap.mjs'
 const OUTPUT_BASENAME = 'deepseek-harness-sdk-runtime'
 /** Node major accepted in `--targets`; SEA mode requires at least Node 22. */
 const NODE_RANGE = 'node24'
-/** Exact Node release embedded in every executable, shared with the desktop primary runtime. */
+/** Exact Node release embedded in every executable, shared with the primary runtime. */
 const NODE_VERSION = primaryLock.nodeVersion
 const OUT_DIR = 'dist-exe'
 /** Python package destination; created when absent. */
@@ -353,7 +353,7 @@ class SingleExeBuild {
       DEPLOY_ROOT_PACKAGE,
       'deploy',
       '--prod',
-      // Production deployment omits workspace tooling such as Electron's patched signer.
+      // Production deployment omits workspace tooling whose patches it does not install.
       '--config.allow-unused-patches=true',
       '--config.node-linker=hoisted',
       `--config.pnpmfile=${join(root, 'scripts/python-runtime-deploy.pnpmfile.mjs')}`,

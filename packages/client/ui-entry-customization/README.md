@@ -5,7 +5,7 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-entry-customization
 
-Desktop and Web interactions follow the [product analytics policy](../product-analytics/README.md).
+Web interactions follow the [product analytics policy](../product-analytics/README.md).
 
 ## Summary
 
@@ -30,7 +30,7 @@ Open **More** beneath the left navigation entries, **More conversation views** a
 
 **Browse other plugins** opens the Plugins main list without opening an installation dialog. **Create your plugin** opens a new or reusable blank Session with the Creator preset and adds a short localized request for a plugin in that region to its draft: an empty draft takes the request as its text, and an existing draft keeps its text, references, and attachments with the request appended as a new paragraph. It never sends a message. Review and send the draft yourself. Creation remains available regardless of the region’s entries; a separator appears only between unpinned sidebar entries or folded Views and the actions, before browsing when available or before creation otherwise.
 
-On Desktop, **Browse other plugins** and **Create your plugin** report `more_menu_item_click` before they act, with `action=browse_plugins` or `action=create_plugin` and the menu's `region`: `sidebar` for **More**, `conversation` for **More conversation views**, and `rightbar` for **More tools**. The menus report no exposure events. Without the analytics service, both actions behave the same and report nothing.
+The menus report no exposure events. Without the analytics service, both actions behave the same and report nothing.
 
 The browse-plugins row appears only while the `pluginNavigation` service is present; the plugin starts without it. Its absence removes only browsing, not More buttons, unpinned sidebar entries, folded Views, or creation.
 

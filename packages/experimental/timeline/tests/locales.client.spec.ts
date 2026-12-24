@@ -7,7 +7,7 @@ import { dictionaries, en } from '../src/client/locales.ts'
 describe('Timeline labels', () => {
   it('registers all dictionaries without changing its language selector', async () => {
     const ctx = new Context()
-    const locale = new LocaleRuntime(ctx, undefined, { languages: ['en'], preference: null })
+    const locale = new LocaleRuntime(ctx)
     try {
       const before = locale.getSnapshot().locales.map(item => item.id)
       const off = locale.register('timeline', dictionaries)

@@ -543,7 +543,7 @@ describe('package assets', () => {
 
   it.each([
     ['a statically linked package', { dynamic: false, platform: undefined }],
-    ['a row for another platform', { platform: 'desktop' }],
+    ['a row for another platform', { platform: 'other' }],
     ['a row without a platform', { platform: undefined }],
   ] as const)('rejects the asset export on %s', (_label, fields) => {
     const ui = declaration('ui', { ...fields, assetExport: './lib/assets/*', assetReferences: [art] })

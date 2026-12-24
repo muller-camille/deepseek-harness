@@ -64,7 +64,7 @@ function TabHost({ state, callbacks, intents, tab, pane, column, floats, focusRe
       .find(element => element.dataset.dockkitTab === tab.id)
     chip?.focus({ preventScroll: true })
   }, [visible, tab.id, focusRequest])
-  // Electron emits a non-bubbling focus event on the webview element.
+  // Focus inside the body raises a floating pane or selects a docked one.
   useEffect(() => {
     const element = body.current as HTMLDivElement
     const focus = (): void => {

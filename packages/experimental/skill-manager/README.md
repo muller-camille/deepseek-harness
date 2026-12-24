@@ -1,5 +1,5 @@
 ---
-description: "Add a Skills page to the Web and Desktop sidebar that lists every resolved skill and creates, edits, and deletes the user's own skills."
+description: "Add a Skills page to the Web sidebar that lists every resolved skill and creates, edits, and deletes the user's own skills."
 kind: "package-bundle"
 ---
 
@@ -7,7 +7,7 @@ kind: "package-bundle"
 
 ## Summary
 
-Enable the Skills page to add a **Skills** entry to the Web or Desktop sidebar. The page lists every skill the skill registry resolves, with where each comes from and who can invoke it, and searches them. It creates, edits, and deletes skills in the user skill folder, `$DSH_HOME/skills`, which the filesystem skill provider already reads, so a saved skill reaches new and running conversations through the existing skill catalog. Skills from projects, shared folders, and plugins stay read-only. Shipped profiles leave the bundle disabled.
+Enable the Skills page to add a **Skills** entry to the Web sidebar. The page lists every skill the skill registry resolves, with where each comes from and who can invoke it, and searches them. It creates, edits, and deletes skills in the user skill folder, `$DSH_HOME/skills`, which the filesystem skill provider already reads, so a saved skill reaches new and running conversations through the existing skill catalog. Skills from projects, shared folders, and plugins stay read-only. Shipped profiles leave the bundle disabled.
 
 ## Table of Contents
 
@@ -37,7 +37,7 @@ Open **Plugins** and switch on **Skills page** under **Experimental plugins**. A
       #   root: ~/my-dsh-home/skills
 ```
 
-The row needs the [skill registry](../../skill/skill/README.md) and a working directory, which the base bundle provides. Saved skills appear in the list and in conversations only while a [filesystem skill provider](../../skill/skill-filesystem/README.md) reads the managed root; the base bundle composes one with `$DSH_HOME/skills` as its user root, and in Web and Desktop each agent preset composes its own.
+The row needs the [skill registry](../../skill/skill/README.md) and a working directory, which the base bundle provides. Saved skills appear in the list and in conversations only while a [filesystem skill provider](../../skill/skill-filesystem/README.md) reads the managed root; the base bundle composes one with `$DSH_HOME/skills` as its user root, and in Web each agent preset composes its own.
 
 ### What you get
 

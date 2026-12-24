@@ -14,7 +14,7 @@ export type AccountNoticesProps = PropsRuntime<'settings.notice'>
  */
 export function AccountNotices({ openSettings, useAccount, renderSlot }: AccountNoticesProps) {
   const account = useAccount(state => state)
-  const active = account.view?.status === 'credential-stored' && !account.desktopOnboardingVisible && !account.onboarding
+  const active = account.view?.status === 'credential-stored' && !account.onboarding
   return <div className={css.root}>{renderSlot('settings.launcher.notifications', {
     active, openAccount: () => { openSettings('account') },
   })}</div>

@@ -87,7 +87,6 @@ None directly; this package neither assembles nor sends a provider request. Comm
 
 <a id="known-limitations-and-deferred-work"></a>
 
-
 These limits define the current command surface. They are current package constraints, not a general command-line comparison or a task backlog.
 
 - **Detached-result notices fall back to the console off-session** — the fire-and-forget paths route results to the triggering session's composer via `SessionInput.notify`; after session teardown the console line is the only remaining surface.

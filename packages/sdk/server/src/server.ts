@@ -383,8 +383,8 @@ export class HarnessSdkJsonRpcServer {
   }
 
   /**
-   * Dispatch text as a Desktop-style input; native commands own Session state changes.
-   * Only the prompt branch records the time zone; native commands do not, matching Desktop command input.
+   * Dispatch text as a Web-style input; native commands own Session state changes.
+   * Only the prompt branch records the time zone; native commands do not, matching Web command input.
    * @param params - ordered content blocks, receiving Session, and optional prompt time zone.
    * @returns a prompt receipt or native command acknowledgment; command activity completes by notification.
    * @throws TypeError before routing when an explicit time zone is not UTC or IANA Area/Location.

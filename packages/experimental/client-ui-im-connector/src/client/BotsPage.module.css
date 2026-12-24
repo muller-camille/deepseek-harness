@@ -51,11 +51,6 @@
   margin-bottom: 32px;
 }
 
-/* macOS hiddenInset titlebar: 28px plus the frame's top clearance, the same total as the Plugins and Automation tasks heads. */
-:global([data-platform='darwin']) .pageHeading {
-  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
-}
-
 .headingText {
   min-width: 0;
   max-width: 100%;

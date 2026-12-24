@@ -200,8 +200,7 @@ export function hostOwnerLogin(
  * and wait for the host to settle it.
  *
  * The window is reserved inside the gesture that asked for it, because a window opened after an await is
- * refused by many browsers. A page that got no window — the Desktop shell denies one and opens the address
- * in the system browser instead — opens the address directly once it is known. Neither proves a browser
+ * refused by many browsers. A page that got no window opens the address directly once it is known. Neither proves a browser
  * is on screen, so the address is always reported for the owner to open by hand. Each tick asks the host
  * how the transaction stands, skipping while the previous ask is unanswered. Every way an attempt can end
  * other than success — the deadline, the owner cancelling, a ticket that arrives after the attempt was

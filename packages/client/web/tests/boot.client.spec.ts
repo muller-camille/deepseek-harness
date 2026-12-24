@@ -62,21 +62,7 @@ async function expectBootFailure(setup: () => void, message: string): Promise<vo
 }
 
 describe('bootstrap failure rendering', () => {
-  it('leaves the loading page visible when a carrier owns fatal presentation', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    const container = document.createElement('div')
-    document.body.append(container)
-    const entry = new AppWebEntry(container)
-    const failure = vi.fn()
-    await entry.run(failure)
-    expect(failure).toHaveBeenCalledWith(new Error('web boot: window.__ModuleLoader__ bootstrap facade is missing'))
-    expect(container.textContent).toContain('Loading plugins')
-    expect(container.textContent).not.toContain('Failed to load plugins')
-    expect(container.querySelector('[data-dsh-boot-spinner]')).not.toBeNull()
-    await entry.dispose()
-  })
-
-  it.each([false, true])('routes failed required plugin activation with carrier presentation=%s', async (carrier) => {
+  it('routes failed required plugin activation to the boot page', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const container = document.createElement('div')
     document.body.append(container)
@@ -91,25 +77,16 @@ describe('bootstrap failure rendering', () => {
         target.load({ id: REQUIRED_ID, factory: () => ({ apply() { throw new Error('plugin activation failed') } }) })
       },
     })
-    const report = vi.fn<(reason: unknown) => void>()
     try {
-      await entry.run(carrier ? report : undefined)
-      if (carrier) {
-        expect(report).toHaveBeenCalledOnce()
-        expect(String(report.mock.calls[0]![0])).toContain(`${REQUIRED_ID} (required): failed: Error: plugin activation failed`)
-        expect(container.querySelector('[data-dsh-boot-spinner]')).not.toBeNull()
-        expect(container.textContent).not.toContain('Failed to load plugins')
-      } else {
-        expect(report).not.toHaveBeenCalled()
-        expect(container.textContent).toContain('Failed to load plugins')
-        expect(container.textContent).toContain(`${REQUIRED_ID} (required): failed: Error: plugin activation failed`)
-      }
+      await entry.run()
+      expect(container.textContent).toContain('Failed to load plugins')
+      expect(container.textContent).toContain(`${REQUIRED_ID} (required): failed: Error: plugin activation failed`)
     } finally {
       await entry.dispose()
     }
   })
 
-  it.each([false, true])('mounts past a failed optional plugin without a failure report with carrier presentation=%s', async (carrier) => {
+  it('mounts past a failed optional plugin without a failure report', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const container = document.createElement('div')
@@ -134,11 +111,9 @@ describe('bootstrap failure rendering', () => {
         })
       },
     })
-    const report = vi.fn<(reason: unknown) => void>()
     try {
-      await entry.run(carrier ? report : undefined)
+      await entry.run()
       expect(mounted).toHaveBeenCalledExactlyOnceWith(container)
-      expect(report).not.toHaveBeenCalled()
       expect(warn).toHaveBeenCalledExactlyOnceWith('web boot: warning: 1 entry did not activate\nbroken: failed: Error: plugin activation failed')
       expect(container.textContent).not.toContain('Failed to load plugins')
     } finally {

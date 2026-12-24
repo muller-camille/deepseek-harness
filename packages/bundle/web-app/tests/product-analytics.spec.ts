@@ -13,14 +13,14 @@ import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 afterEach(() => { vi.unstubAllEnvs() })
 
 it.each([
-  ['desktop', undefined, true, 'runtime-version', undefined], ['web', undefined, true, 'runtime-version', undefined],
-  ['desktop', '', true, 'runtime-version', ''], ['web', '', true, 'runtime-version', ''],
-  ['desktop', undefined, true, 'runtime-version', 'PRODUCT'], ['web', undefined, true, 'runtime-version', 'PRODUCT'],
-  ['desktop', undefined, true, 'runtime-version', 'FEEDBACK,PRODUCT'], ['web', undefined, true, 'runtime-version', 'PRODUCT,FEEDBACK'],
-  ['desktop', undefined, false, 'runtime-version', 'FEEDBACK'], ['web', undefined, false, 'runtime-version', 'FEEDBACK'],
-  ['desktop', 'false', false, 'runtime-version', undefined],
-  ['desktop', undefined, false, 'runtime-version', 'DISABLED'], ['web', undefined, false, 'runtime-version', 'DISABLED'],
-  ['desktop', undefined, false, 'runtime-version', 'FEEDBACK_ONLY'], ['web', undefined, false, 'runtime-version', 'FEEDBACK_ONLY'],
+  ['web', undefined, true, 'runtime-version', undefined],
+  ['web', '', true, 'runtime-version', ''],
+  ['web', undefined, true, 'runtime-version', 'PRODUCT'],
+  ['web', undefined, true, 'runtime-version', 'PRODUCT,FEEDBACK'],
+  ['web', undefined, false, 'runtime-version', 'FEEDBACK'],
+  ['web', 'false', false, 'runtime-version', undefined],
+  ['web', undefined, false, 'runtime-version', 'DISABLED'],
+  ['web', undefined, false, 'runtime-version', 'FEEDBACK_ONLY'],
   ['web', '0', false, 'runtime-version', undefined], ['custom', undefined, false, 'runtime-version', undefined],
   ['web', undefined, false, undefined, undefined],
 ] as const)('applies the product policy to %s with opt-out %s (mounted %s, runtime %s, mode %s)', async (
@@ -33,7 +33,7 @@ it.each([
     req.on('data', (chunk: string) => { body += chunk })
     req.once('end', () => {
       received.resolve(body)
-      if (profile === 'web') res.writeHead(200, { 'content-type': 'application/json' }).end('{}')
+      res.writeHead(200, { 'content-type': 'application/json' }).end('{}')
     })
   })
   vi.stubEnv('OTEL_EXPORTER_OTLP_LOGS_COMPRESSION', 'none')
@@ -42,7 +42,6 @@ it.each([
   onTestFinished(async () => { const closed = once(server, 'close'); server.close(); server.closeAllConnections(); await closed })
   const address = server.address()
   if (address === null || typeof address === 'string') throw new Error('missing collector address')
-  vi.stubEnv('DSH_CLIENT_VERSION', profile === 'desktop' ? 'test-version' : undefined)
   vi.stubEnv('DSH_PRODUCT_ANALYTICS_OTLP_URL', `http://127.0.0.1:${address.port}/logs`)
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
@@ -58,15 +57,15 @@ it.each([
   ctx.loader.builtins.telemetry = Telemetry
   ctx.loader.builtins.analytics = Analytics
   const rows = loadOverlayPatches('analytics', fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
-    .flatMap(patch => patch.insert ?? []).filter(row => row.id === 'desktop-product-telemetry' || row.id === 'product-analytics')
+    .flatMap(patch => patch.insert ?? []).filter(row => row.id === 'product-telemetry' || row.id === 'product-analytics')
   const { name, dir, patchPath } = ctx.profileContext
   const patches = readProfilePatches('analytics', ctx.profileContext, {
     name, dir, patchPath, layers: [], skippedBundles: [], patches: [{ insert: rows }],
   })
-  const entries = composeEntries([patches]).map(row => ({ ...row, name: row.id === 'desktop-product-telemetry' ? 'cordis:telemetry' : 'cordis:analytics' }))
+  const entries = composeEntries([patches]).map(row => ({ ...row, name: row.id === 'product-telemetry' ? 'cordis:telemetry' : 'cordis:analytics' }))
   await ctx.loader.root.update(entries)
   await ctx.loader.await()
-  const entry = ctx.loader.resolve('desktop-product-telemetry')
+  const entry = ctx.loader.resolve('product-telemetry')
   expect(entry.disabled).toBe(!mounted)
   if (!mounted) {
     expect(ctx.get('productTelemetry')).toBeUndefined()
@@ -103,28 +102,21 @@ it.each([
   expect(emit).toHaveBeenCalledOnce()
   const attributes = emit.mock.calls[0]?.[0].attributes
   expect(attributes?.client_type).toBe(profile)
-  expect(attributes?.app_version).toBe(profile === 'web' ? 'runtime-version' : 'test-version')
+  expect(attributes?.app_version).toBe('runtime-version')
   expect(attributes).not.toHaveProperty('device_id')
   expect(attributes).not.toHaveProperty('user_id')
   expect(typeof attributes?.os_name).toBe('string')
   expect(typeof attributes?.memory_total_bytes).toBe('number')
   lifetime.abort()
   await policy.return?.()
-  if (profile === 'web') {
-    await entry.fiber!.dispose()
-    const payload = await received.promise
-    expect(payload).toContain('deepseek-harness-web')
-    expect(payload).toContain('sidebar_menu_click')
-    const fields = JSON.parse(payload) as { resourceLogs: { scopeLogs: { logRecords: { attributes: object[] }[] }[] }[] }
-    expect(fields.resourceLogs[0]!.scopeLogs[0]!.logRecords[0]!.attributes).toEqual(expect.arrayContaining([
-      { key: 'menu_name', value: { stringValue: 'new_session' } },
-      { key: 'client_type', value: { stringValue: 'web' } },
-      { key: 'app_version', value: { stringValue: 'runtime-version' } },
-    ]))
-    return
-  }
-  ctx.productTelemetry.emit({ eventName: 'desktop_upgrade_install_restart_click', body: 'upgrade', timestamp: Date.now() })
-  const disposal = entry.fiber!.dispose()
-  await received.promise
-  await disposal
+  await entry.fiber!.dispose()
+  const payload = await received.promise
+  expect(payload).toContain('deepseek-harness-web')
+  expect(payload).toContain('sidebar_menu_click')
+  const fields = JSON.parse(payload) as { resourceLogs: { scopeLogs: { logRecords: { attributes: object[] }[] }[] }[] }
+  expect(fields.resourceLogs[0]!.scopeLogs[0]!.logRecords[0]!.attributes).toEqual(expect.arrayContaining([
+    { key: 'menu_name', value: { stringValue: 'new_session' } },
+    { key: 'client_type', value: { stringValue: 'web' } },
+    { key: 'app_version', value: { stringValue: 'runtime-version' } },
+  ]))
 })

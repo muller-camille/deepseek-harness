@@ -66,7 +66,7 @@ export class ModelDirectory {
    * @param catalog - Host-generation catalog shared by every Session.
    * @param projected - durable model selection projected from Session history.
    * @param isBlank - whether this Session has no first message yet.
-   * @param track - desktop-only callback after a successful user selection.
+   * @param track - optional analytics callback after a successful user selection.
    */
   constructor(
     private readonly selectModel: (
