@@ -22,8 +22,8 @@ export const inject = ['tools']
 
 /** Where Kibana is, how to authenticate, and the request and output limits. */
 export interface Config {
-  /** HTTP(S) base URL of Kibana, including any base path, such as `https://host/kibana`. */
-  url: string
+  /** HTTP(S) base URL of Kibana, including any base path, such as `https://host/kibana`; without it the plugin offers no tools. */
+  url?: string
   /** Kibana space id; every API path is then prefixed with `/s/<space>`. */
   space?: string
   /** Username for HTTP Basic authentication with the password behind {@link passwordEnv}. */
@@ -44,15 +44,15 @@ export interface Config {
   defaultFrom?: string
 }
 
-type ResolvedConfig = Required<Pick<Config, 'url' | 'passwordEnv' | 'timeoutMs' | 'maxHits' | 'maxOutputChars' | 'maxFieldChars' | 'defaultFrom'>>
-  & Pick<Config, 'space' | 'username' | 'apiKeyEnv'>
+type ResolvedConfig = Required<Pick<Config, 'passwordEnv' | 'timeoutMs' | 'maxHits' | 'maxOutputChars' | 'maxFieldChars' | 'defaultFrom'>>
+  & Pick<Config, 'url' | 'space' | 'username' | 'apiKeyEnv'>
 
 /** A POSIX identifier, the grammar of a credential reference. */
 const CREDENTIAL_REF = /^[A-Za-z_][A-Za-z0-9_]*$/u
 
 /** Loader defaults and validation. */
 export const Config: Schema<Config, ResolvedConfig> = Schema.object({
-  url: Schema.string().pattern(/^https?:\/\/[^\s/?#@]+(?:\/[^\s?#]*)?$/iu).required(),
+  url: Schema.string().pattern(/^https?:\/\/[^\s/?#@]+(?:\/[^\s?#]*)?$/iu),
   space: Schema.string().pattern(/^[a-z0-9_-]+$/u),
   username: Schema.string().pattern(/^[^:]+$/u),
   passwordEnv: Schema.string().role('credential-ref').pattern(CREDENTIAL_REF).default('KIBANA_PASSWORD'),
@@ -75,7 +75,7 @@ function resolveAuth(config: ResolvedConfig): KibanaAuth {
 }
 
 /**
- * Validate the configuration and register the Kibana tools.
+ * Validate the configuration and register the Kibana tools; without `url`, register none.
  * @param ctx - context providing the tool and system-prompt registries.
  * @param input - Kibana location, credentials, and limits.
  * @throws TypeError when both `username` and `apiKeyEnv` are set or the URL does not parse.
@@ -84,6 +84,10 @@ export function apply(ctx: Context, input: Config): void {
   const config = Config(input)
   if (config.username !== undefined && config.apiKeyEnv !== undefined) {
     throw /* plain-error: plugin load-time config validation fails loud without a machine code. */ new TypeError('kibana: set username (with passwordEnv) for Basic authentication or apiKeyEnv for an API key, not both')
+  }
+  if (config.url === undefined) {
+    ctx.logger.info('kibana: no url is configured, so the Kibana tools are not offered; set url')
+    return
   }
   const url = new URL(config.url)
   const base = `${url.origin}${url.pathname.replace(/\/+$/u, '')}${config.space === undefined ? '' : `/s/${config.space}`}`

@@ -11,8 +11,8 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import { credentialRef, resolveCredentialRef } from '@deepseek-ai/dsh-credentials'
 import type {} from '@deepseek-ai/dsh-tools'
-import oracledb from 'oracledb'
 import { OracleClient } from './client.ts'
+import type { OracleDriver } from './driver.ts'
 import type { Config, OracleDatabaseConfig } from './config.ts'
 import { registerOracleTools, type OracleToolLimits } from './tools.ts'
 
@@ -24,6 +24,11 @@ export const name = 'oracle-db'
 
 /** Services required before activation; the credentials service is optional. */
 export const inject = ['tools']
+
+/** node-oracledb, imported on the first query, so the plugin loads where the driver cannot, such as the Web preview's worker. */
+async function loadDriver(): Promise<OracleDriver> {
+  return (await import('oracledb')).default
+}
 
 /** One configured database and the client that owns its session pool. */
 interface OpenDatabase {
@@ -64,7 +69,7 @@ export function apply(ctx: Context, config: Config): void {
   }
   const connect = (database: OracleDatabaseConfig, settings: PoolSettings): OracleClient => {
     const passwordRef = credentialRef(database.passwordEnv)
-    return new OracleClient(oracledb, {
+    return new OracleClient(loadDriver, {
       database: database.id,
       connectString: database.connectString,
       user: database.user,

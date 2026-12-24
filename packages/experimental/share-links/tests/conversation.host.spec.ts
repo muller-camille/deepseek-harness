@@ -5,7 +5,7 @@ import { conversationScript, renderConversation } from '../src/conversation.ts'
 import { assistant, conversation, end, start, user } from './events.ts'
 
 describe('renderConversation', () => {
-  it('renders the transcript with escaped HTML and only the formatter collapsible wrappers', () => {
+  it('renders the transcript with escaped HTML and only the formatter collapsible wrappers', async () => {
     const events = conversation([
       'Done. See [docs](https://example.test/docs) and [bad](javascript:alert(1)).',
       '',
@@ -17,7 +17,7 @@ describe('renderConversation', () => {
       '| - | - |',
       '| 1 | 2 |',
     ].join('\n'))
-    const render = renderConversation(events)
+    const render = await renderConversation(events)
     expect(render.version).toBe(events.length)
     expect(render.title).toBe('Release <plan>')
     expect(render.html).toContain('<h1>Release &lt;plan&gt;</h1>')
@@ -34,8 +34,8 @@ describe('renderConversation', () => {
     expect(render.html).not.toMatch(/dshshare[0-9a-f]{24}/u)
   })
 
-  it('writes the singular wrapper for one earlier message and renders an untitled log', () => {
-    const render = renderConversation([
+  it('writes the singular wrapper for one earlier message and renders an untitled log', async () => {
+    const render = await renderConversation([
       start(1), user(2, 'hi'),
       assistant(3, [{ type: 'text', text: 'thinking aloud' }, { type: 'tool-call', id: brandString<ToolCallId>('c'), name: 'noop', arguments: '{}' }]),
       assistant(4, [{ type: 'text', text: 'final' }]),
@@ -43,7 +43,7 @@ describe('renderConversation', () => {
     ])
     expect(render.title).toBe('Untitled Session')
     expect(render.html).toContain('<details><summary>1 previous message</summary>')
-    expect(renderConversation([]).html).toBe('<h1>Untitled Session</h1>\n')
+    expect((await renderConversation([])).html).toBe('<h1>Untitled Session</h1>\n')
   })
 })
 

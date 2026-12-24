@@ -56,7 +56,7 @@ refs:
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `url` | 必填 | Kibana 的 HTTP(S) 基础 URL，包含任何基础路径，例如 `http://kibana.intranet:5601` 或 `https://host/kibana`；其中不能包含凭据、查询串或片段 |
+| `url` | 无；未设置时插件不提供工具 | Kibana 的 HTTP(S) 基础 URL，包含任何基础路径，例如 `http://kibana.intranet:5601` 或 `https://host/kibana`；其中不能包含凭据、查询串或片段 |
 | `space` | 无 | Kibana 空间 ID；设置后每个 API 路径都会加上 `/s/<space>` 前缀 |
 | `username` | 无 | HTTP Basic 认证的用户名；不能包含 `:` |
 | `passwordEnv` | `KIBANA_PASSWORD` | 保存 Basic 认证密码的凭据引用 |

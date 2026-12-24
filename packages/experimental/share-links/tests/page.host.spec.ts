@@ -23,8 +23,8 @@ describe('page rendering', () => {
     expect(escapeHtml('<a href="x">\'&\'</a>')).toBe('&#60;a href=&#34;x&#34;&#62;&#39;&#38;&#39;&#60;/a&#62;')
   })
 
-  it('renders GFM without raw HTML or unsafe links', () => {
-    const html = renderMarkdown('- [x] done\n\n<iframe src="x"></iframe>\n\n[a](javascript:alert(1)) ~~old~~ https://example.test')
+  it('renders GFM without raw HTML or unsafe links', async () => {
+    const html = await renderMarkdown('- [x] done\n\n<iframe src="x"></iframe>\n\n[a](javascript:alert(1)) ~~old~~ https://example.test')
     expect(html).toContain('type="checkbox"')
     expect(html).toContain('&lt;iframe')
     expect(html).toContain('<del>old</del>')

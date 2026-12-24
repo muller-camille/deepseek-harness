@@ -56,7 +56,7 @@ The plugin resolves the reference for every request, so a rotated password appli
 
 | Field | Default | Meaning |
 |---|---|---|
-| `url` | required | HTTP(S) base URL of Kibana, including any base path, such as `http://kibana.intranet:5601` or `https://host/kibana`; it carries no credentials, query, or fragment |
+| `url` | none; without it the plugin offers no tools | HTTP(S) base URL of Kibana, including any base path, such as `http://kibana.intranet:5601` or `https://host/kibana`; it carries no credentials, query, or fragment |
 | `space` | none | Kibana space id; every API path is then prefixed with `/s/<space>` |
 | `username` | none | Username for HTTP Basic authentication; it cannot contain `:` |
 | `passwordEnv` | `KIBANA_PASSWORD` | Credential reference holding the Basic authentication password |

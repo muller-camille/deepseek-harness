@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SessionUser } from '../src/client/session-user.ts'
 
@@ -46,5 +47,21 @@ describe('SessionUser', () => {
     await user.load()
     expect(user.store.getSnapshot()).toBe('bob')
     vi.unstubAllGlobals()
+  })
+
+  it('reads through the shell transport when the page has one', async () => {
+    const browserFetch = vi.fn(async () => new Response('', { status: 404 }))
+    const carrier = vi.fn(async (_input: string | URL, _init: RequestInit) => new Response(JSON.stringify({ username: 'carol' })))
+    vi.stubGlobal('fetch', browserFetch)
+    vi.stubGlobal('__DSH_TRANSPORT__', { fetch: carrier })
+    try {
+      const user = new SessionUser()
+      await user.load()
+      expect(user.store.getSnapshot()).toBe('carol')
+      expect(String(carrier.mock.calls[0]?.[0])).toBe(new URL('api/ldap.session', document.baseURI).href)
+      expect(browserFetch).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

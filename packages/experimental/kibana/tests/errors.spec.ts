@@ -24,6 +24,12 @@ describe('configuration', () => {
     expect(ctx.tools.getAll()).toEqual([])
   })
 
+  it('activates without a url and offers no tools', async () => {
+    const ctx = await registries()
+    await ctx.plugin(Kibana, {})
+    expect(ctx.tools.getAll()).toEqual([])
+  })
+
   it('names the conflict between Basic and API key authentication', async () => {
     const ctx = await registries()
     await expect(ctx.plugin(Kibana, { url: 'http://kibana', username: 'elastic', apiKeyEnv: 'KIBANA_API_KEY' })).rejects

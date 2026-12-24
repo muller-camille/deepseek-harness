@@ -5,6 +5,7 @@
     - button "模型"
     - button "Agent 预设"
     - button "远程连接"
+    - button "LDAP 登录"
   - button "打开配置文件"
   - button "关闭"
   - heading "模型" [level=2]
@@ -80,6 +81,7 @@
             - text: none
           - button "删除档位 off"
           - button "添加档位"
+        - group: 兼容性
         - button "添加模型"
       - region "高级设置":
         - button "高级设置"

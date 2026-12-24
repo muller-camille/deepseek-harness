@@ -73,10 +73,10 @@ export class OracleClient {
   private readonly lifetime = new AbortController()
 
   /**
-   * @param driver - node-oracledb, or a test double of the members the client uses.
+   * @param loadDriver - loads node-oracledb before each query, or returns a test double of the members the client uses.
    * @param options - the database to use and the host callbacks.
    */
-  constructor(private readonly driver: OracleDriver, private readonly options: OracleClientOptions) {}
+  constructor(private readonly loadDriver: () => Promise<OracleDriver>, private readonly options: OracleClientOptions) {}
 
   /**
    * Run one read-only query. The SQL is checked before any session is borrowed. NUMBER and CLOB
@@ -123,23 +123,25 @@ export class OracleClient {
         'ORACLE_PASSWORD_MISSING',
       )
     }
-    const slot = this.enter(password)
+    const driver = await this.loadDriver()
+    signal.throwIfAborted()
+    const slot = this.enter(password, driver)
     try {
       const connection = await this.connect(slot)
-      return await this.transact(connection, statement, options, signal)
+      return await this.transact(connection, driver, statement, options, signal)
     } finally {
       this.leave(slot)
     }
   }
 
-  private enter(password: string): PoolSlot {
+  private enter(password: string, driver: OracleDriver): PoolSlot {
     let slot = this.slot
     if (slot?.password !== password) {
       const previous = slot
       slot = {
         password,
         users: 0,
-        pool: this.driver.createPool({
+        pool: driver.createPool({
           user: this.options.user, password, connectString: this.options.connectString,
           poolMin: 0, poolMax: this.options.poolMax, poolIncrement: 1,
         }),
@@ -173,7 +175,7 @@ export class OracleClient {
   }
 
   private async transact(
-    connection: OracleConnection, statement: string, options: OracleSelectOptions, signal: AbortSignal,
+    connection: OracleConnection, driver: OracleDriver, statement: string, options: OracleSelectOptions, signal: AbortSignal,
   ): Promise<OracleRows> {
     let interruption: Promise<void> | undefined
     const interrupt = (): void => { interruption = interruptCall(connection) }
@@ -184,7 +186,7 @@ export class OracleClient {
       connection.callTimeout = this.options.callTimeoutMs
       await connection.execute('SET TRANSACTION READ ONLY')
       const fetched = await connection.execute(statement, options.binds ?? {}, {
-        maxRows: options.maxRows, fetchTypeHandler: this.fetchType,
+        maxRows: options.maxRows, fetchTypeHandler: column => fetchType(driver, column),
       })
       result = { columns: fetched.metaData ?? [], rows: fetched.rows ?? [] }
     } catch (error) {
@@ -237,17 +239,23 @@ export class OracleClient {
       this.options.warn(`oracle-db: closing the session pool of the database ${this.options.database} (${this.options.user} on ${this.options.connectString}) failed, so its sessions may stay open until the database ends them: ${String(error)}`)
     }
   }
+}
 
-  private readonly fetchType = (column: OracleColumn): OracleFetchOverride | undefined => {
-    switch (column.dbTypeName) {
-      case 'NUMBER':
-      case 'CLOB':
-      case 'NCLOB':
-        return { type: this.driver.STRING }
-      case 'BLOB':
-        return { type: this.driver.BUFFER }
-      default:
-        return undefined
-    }
+/**
+ * The fetch conversion of one result column: NUMBER and CLOB values as strings, BLOB values as `Buffer`s.
+ * @param driver - the loaded node-oracledb module or its test double.
+ * @param column - the column node-oracledb is about to fetch.
+ * @returns the conversion, or `undefined` for the driver's default.
+ */
+function fetchType(driver: OracleDriver, column: OracleColumn): OracleFetchOverride | undefined {
+  switch (column.dbTypeName) {
+    case 'NUMBER':
+    case 'CLOB':
+    case 'NCLOB':
+      return { type: driver.STRING }
+    case 'BLOB':
+      return { type: driver.BUFFER }
+    default:
+      return undefined
   }
 }

@@ -29,14 +29,14 @@ const WRAPPER_CLOSE = /^<\/details>$/gmu
  * @param events - the Session's committed logical events in order.
  * @returns the rendered transcript.
  */
-export function renderConversation(events: readonly SessionEvent[]): ConversationRender {
+export async function renderConversation(events: readonly SessionEvent[]): Promise<ConversationRender> {
   const markdown = formatSessionMarkdown(events)
   const title = markdown.slice(2, markdown.indexOf('\n'))
   const marker = `dshshare${randomBytes(12).toString('hex')}`
   const prepared = markdown
     .replace(WRAPPER_OPEN, (_line, count: string) => `${marker}open${count}`)
     .replace(WRAPPER_CLOSE, `${marker}close`)
-  const html = renderMarkdown(prepared)
+  const html = (await renderMarkdown(prepared))
     .replace(new RegExp(`<p>${marker}open(\\d+)</p>`, 'gu'), (_paragraph, count: string) =>
       `<details><summary>${count === '1' ? '1 previous message' : `${count} previous messages`}</summary>`)
     .replaceAll(`<p>${marker}close</p>`, '</details>')

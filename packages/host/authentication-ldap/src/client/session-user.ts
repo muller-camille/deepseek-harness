@@ -5,7 +5,18 @@ import { SESSION_ROUTE } from '../routes.ts'
 import type { LdapSessionInfo } from '../types.ts'
 
 /** HTTP carrier for the session route. */
-type Fetch = (input: string | URL, init?: RequestInit) => Promise<Response>
+type Fetch = (input: string | URL, init: RequestInit) => Promise<Response>
+
+/** Page global of the carrier a shell installs when the Host runs in another execution context, such as the Web preview's worker. */
+interface PageTransportGlobal {
+  __DSH_TRANSPORT__?: { fetch?: Fetch }
+}
+
+/** Send through the shell's carrier when the page has one, and through the browser's fetch otherwise. */
+const pageFetch: Fetch = (input, init) => {
+  const carrier = (globalThis as PageTransportGlobal).__DSH_TRANSPORT__?.fetch
+  return carrier === undefined ? fetch(input, init) : carrier(new URL(input, document.baseURI), init)
+}
 
 /** Reads the username behind this browser's session; null while unknown or when signed in another way. */
 export class SessionUser {
@@ -13,8 +24,8 @@ export class SessionUser {
   readonly store: SnapshotStore<string | null> = createSnapshotStore<string | null>(null)
   private readonly abort = new AbortController()
 
-  /** @param fetcher - HTTP carrier; the document-relative route resolves against the page. */
-  constructor(private readonly fetcher: Fetch = (input, init) => fetch(input, init)) {}
+  /** @param fetcher - HTTP carrier; the default sends through the shell's carrier when the page has one. */
+  constructor(private readonly fetcher: Fetch = pageFetch) {}
 
   /**
    * Read the username once.
