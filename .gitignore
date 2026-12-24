@@ -1,9 +1,13 @@
 CLAUDE.local.md
 .env
+# Untracked residue that checkouts from before the Desktop app's removal can
+# still hold: local signing secrets and packaging output.
 apps/desktop/.env.windows
 apps/desktop/.env.linux
 apps/desktop/.env.macos
 apps/desktop/*.p12
+apps/desktop/.desktop-build/
+apps/desktop/.desktop-dev/
 node_modules/
 lib/
 *.tsbuildinfo
@@ -33,8 +37,6 @@ mise.toml
 dist-exe/
 dist-portable/
 /dist/
-apps/desktop/.desktop-build/
-apps/desktop/.desktop-dev/
 python/sdk-runtime/src/deepseek_harness_runtime/runtime/
 __pycache__/
 python/**/.pytest_cache/

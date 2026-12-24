@@ -29,7 +29,7 @@ export const ICON_OUTPUT_DIRECTORY = fileURLToPath(new URL('../public/', import.
 /** Tile edge in source units; every render density is expressed against it. */
 const TILE_EDGE = 1024
 
-/** Corner radius in source units, matching `apps/desktop/resources/icon-macos.svg`. */
+/** Corner radius in source units: the macOS app-icon corner of a 1024-unit tile. */
 const TILE_CORNER_RADIUS = 230
 
 /** Tile inset in the source canvas: the drop shadow occupies the surrounding band. */

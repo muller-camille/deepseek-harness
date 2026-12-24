@@ -77,8 +77,6 @@
   "devDependencies": {
     "@deepseek-ai/cordis": "workspace:~",
     "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-shared-texture": "workspace:*",
-    "@deepseek-ai/libreoffice-kit": "0.2.5",
-    "node-api-headers": "1.9.0"
+    "@deepseek-ai/dsh-shared-texture": "workspace:*"
   }
 }

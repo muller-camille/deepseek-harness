@@ -81,7 +81,6 @@ The page refresh shortcut calls the same reload operation as the toolbar. Its to
 
 - [Right Sidebar](../../../docs/subsystems/sidebar-right.md) — tab composition, navigation, and lifecycle.
 - [Document Preview](../ui-sidebar-documentpreview/README.md) — local source, Markdown, images, HTML, and PDF rendering.
-- [Desktop reference](../../../apps/desktop/README.md#installation-ownership) — `<webview>` guest leases, partition isolation, and Browser IPC ownership.
 
 -----
 

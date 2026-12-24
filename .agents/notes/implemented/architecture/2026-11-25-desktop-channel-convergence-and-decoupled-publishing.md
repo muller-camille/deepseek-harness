@@ -12,9 +12,9 @@ Converging ordinary users onto `stable` while keeping `nightly` usable for opt-i
 
 ## Decision
 
-The [Desktop settings rules](../../../../apps/desktop/README.md#local-desktop-settings) distinguish public channels `stable` and `develop` from opt-in `nightly`. Legacy files lack evidence of a deliberate nightly choice. Migration must preserve explicit consent without inferring it from a package marker or a version suffix.
+The Desktop settings rules distinguish public channels `stable` and `develop` from opt-in `nightly`. Legacy files lack evidence of a deliberate nightly choice. Migration must preserve explicit consent without inferring it from a package marker or a version suffix.
 
-[Packaging](../../../../apps/desktop/packaging/README.md) defaults `DSH_DESKTOP_UPDATE_CHANNEL` to `stable`. The publisher selects the feed independently of the signed package marker. Rollback uses `DESKTOP_PUBLISH_ROUTE.channel` rather than `manifest.source.channel` so it restores the route that actually received the release.
+Packaging defaults `DSH_DESKTOP_UPDATE_CHANNEL` to `stable`. The publisher selects the feed independently of the signed package marker. Rollback uses `DESKTOP_PUBLISH_ROUTE.channel` rather than `manifest.source.channel` so it restores the route that actually received the release.
 
 Startup writes `"version": "1"` to new settings and migrates valid unversioned settings in place. It removes unversioned `updates.channelUnlocked` and resets an unversioned `nightly` selection to `stable`. Malformed or unsupported documents remain untouched. Version `"1"` and `updates.channelUnlocked: true` together permit `nightly`. Choosing a public channel neither grants nor revokes this eligibility.
 

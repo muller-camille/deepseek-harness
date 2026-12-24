@@ -22,7 +22,7 @@ Keep the latest validated remote settings available across requests and restarts
 <a id="use-this-package"></a>
 ## Use this package
 
-The private Desktop Host bundle is hidden from the plugin manager and enables `remote-config` by default. Set `disabled: true` in a profile patch to stop retrieval. The npm CLI composition does not include this plugin. A custom composition requires `storageDomain` with a configured backend.
+No shipped profile composes this plugin; insert the `remote-config` row in a profile patch to enable retrieval, and set `disabled: true` to stop it. A custom composition requires `storageDomain` with a configured backend.
 
 Only the fixed configuration endpoint receives identity headers. `X-Harness-Anonymous-User-Id` carries the Harness-home UUID. When the account profile ID is available, `X-Harness-User-Hash` carries the lowercase hexadecimal SHA-256 digest of its original UTF-8 string. Each refresh reads the current identity and omits unavailable fields.
 
@@ -81,7 +81,6 @@ The [logger bridge](src/logger.ts) accepts structured records and defaults to th
 
 - [Storage domains](../../storage/storage-domain/README.md) — persistent typed data.
 - [Application boot](../app-boot/README.md) — profile patches.
-- [Desktop](../../../apps/desktop/README.md) — private composition.
 
 <a id="model-experience"></a>
 ## Model Experience
@@ -96,7 +95,7 @@ This package changes no model request tokens or reusable prefixes.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- Desktop consumers for channel recommendations and experimental plugin preferences are pending.
+- No shipped plugin consumes the retrieved configuration yet.
 - Cache lookup uses the endpoint alone. After an account switch, a restored snapshot can belong to the previous account. Before serving account-specific configuration, scope cached snapshots and in-flight responses to the requesting identity.
 - A cached configuration can remain stale indefinitely while retrieval fails. Applications requiring expiration must define that policy before consuming it.
 

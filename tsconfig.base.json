@@ -28,7 +28,6 @@
     // not declaration path aliases, keep each package/vendor source compiled
     // under its own tsconfig boundary.
     "paths": {
-      "@deepseek-ai/dsh-desktop-publisher/*": ["./apps/desktop-publisher/src/*"],
       "@deepseek-ai/dsh-client-script-realm": ["./packages/client/script-realm/src/index.ts"],
       "@deepseek-ai/dsh-client-script-realm/client": ["./packages/client/script-realm/src/client/index.ts"],
       "@deepseek-ai/dsh-client-script-realm-iframe": ["./packages/client/script-realm-iframe/src/index.ts"],
@@ -160,7 +159,6 @@
       "@deepseek-ai/dsh-experimental-claude-code-mods/examples/*": ["./packages/experimental/claude-code-mods/examples/*"],
       "@deepseek-ai/dsh/profile-boot": ["./apps/cli/src/profile-boot.ts"],
       "@deepseek-ai/dsh/lib/bin.js": ["./apps/cli/src/bin.ts"],
-      "@deepseek-ai/dsh-desktop-host/types": ["./apps/desktop-host/src/types.ts"],
       "@deepseek-ai/dsh-shared-texture/client": ["./packages/shared-texture/shared-texture/src/client/index.ts"],
       "@deepseek-ai/dsh-shared-texture/types": ["./packages/shared-texture/shared-texture/src/types.ts"],
       "@deepseek-ai/dsh-browser-use": ["./packages/browser-use/browser-use/src/index.ts"],
@@ -331,8 +329,6 @@
       "@deepseek-ai/dsh-host-webserver": ["./packages/host/webserver/src"],
       "@deepseek-ai/dsh-host-webserver/types": ["./packages/host/webserver/src/types.ts"],
       "@deepseek-ai/dsh-host-frontend-static": ["./packages/host/frontend-static/src"],
-      "@deepseek-ai/dsh-host-authentication-desktop": ["./packages/host/authentication-desktop/src/index.ts"],
-      "@deepseek-ai/dsh-host-authentication-desktop/src/*": ["./packages/host/authentication-desktop/src/*"],
       "@deepseek-ai/dsh-host-authentication-ldap": ["./packages/host/authentication-ldap/src/index.ts"],
       "@deepseek-ai/dsh-host-authentication-ldap/client": ["./packages/host/authentication-ldap/src/client/index.ts"],
       "@deepseek-ai/dsh-host-authentication-ldap/src/*": ["./packages/host/authentication-ldap/src/*"],

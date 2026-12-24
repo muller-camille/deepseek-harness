@@ -153,7 +153,6 @@ describe('verify-css-selectors', () => {
 
     it('tolerates retired occurrences during ordinary checks and prunes them on demand', () => {
       const repo = createInventoryRepo(BASELINE_PATH, 'export {}\n')
-      writeFixture(repo, 'apps/desktop/renderer/base.css', '.base { color: red }\n')
       writeFixture(repo, 'packages/client/ui-theme/src/styles/base.css', '.base { color: red }\n')
       writeFixture(repo, 'packages/client/web/src/base.css', '.base { color: red }\n')
       writeFixture(repo, file, '.a > :empty { color: red }\n.b > :empty { color: red }\n')

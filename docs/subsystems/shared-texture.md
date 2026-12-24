@@ -8,11 +8,11 @@ The shared-texture seam transfers GPU-backed frames from a Host process to its p
 
 | Entry | Exports | Role |
 |---|---|---|
-| `@deepseek-ai/dsh-shared-texture` | `SharedTexture`, `SharedTextureClaim`, `SharedTextureService`, `SharedTextureCapabilities`, `SharedTextureNativeSink`, `apply` | Abstract Host `ctx.sharedTexture` service, which a presentation host such as Desktop Host subclasses; providers own exclusive-claim concurrency control and native transport, and the entry's `apply` does nothing. |
+| `@deepseek-ai/dsh-shared-texture` | `SharedTexture`, `SharedTextureClaim`, `SharedTextureService`, `SharedTextureCapabilities`, `SharedTextureNativeSink`, `apply` | Abstract Host `ctx.sharedTexture` service, which a presentation host subclasses; providers own exclusive-claim concurrency control and native transport, and the entry's `apply` does nothing. |
 | `@deepseek-ai/dsh-shared-texture/types` | `SharedTextureClientExport`, `SharedTextureHostExport`, `SharedTextureLease` | Cordis-free renderer types for preload and IPC modules, which compile in programs that must not see the Host service declaration. |
-| `@deepseek-ai/dsh-shared-texture/client` | `apply`, `SharedTextureClientExport`, `SharedTextureHostExport`, `SharedTextureLease` | Client plugin that web-app mounts; it provides Desktop's `dshDesktop.textures` as `ctx.sharedTexture` and provides nothing in other documents. |
+| `@deepseek-ai/dsh-shared-texture/client` | `apply`, `SharedTextureClientExport`, `SharedTextureHostExport`, `SharedTextureLease` | Client plugin that web-app mounts; it provides a document's `dshDesktop.textures` bridge as `ctx.sharedTexture` and provides nothing in documents without it. |
 
-The [Desktop application](../../apps/desktop/README.md) owns the Electron transport, native addons, and preload bridge. Desktop Main compiles against the control-message types the Desktop Host exports ([`apps/desktop-host/src/types.ts`](../../apps/desktop-host/src/types.ts)), so the published package carries only the seam; each side validates every message it receives at runtime. Outside a host that provides shared textures, `ctx.get('sharedTexture')` returns `undefined` on both Host and Client.
+The package carries only the seam: no presentation host in this repository subclasses the Host service or supplies the renderer bridge, so the Web application provides no shared textures and `ctx.get('sharedTexture')` returns `undefined` on both Host and Client.
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
