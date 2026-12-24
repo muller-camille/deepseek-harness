@@ -315,6 +315,11 @@
   justify-content: center;
 }
 
+/* An occupant that draws no mark beside the name leaves no gap before it. */
+.brandMark:has(> [data-slot]:empty) {
+  display: none;
+}
+
 .brandName {
   display: inline-flex;
   align-items: center;

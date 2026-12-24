@@ -100,10 +100,15 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   }
 }
 
-/** Geometry supplied to the sidebar brand-mark occupant. */
+/** Geometry and placement supplied to the sidebar brand-mark occupant. */
 export interface SidebarBrandMarkOwnerProps {
   /** Requested square edge in pixels. */
   size: number
+  /**
+   * `rail` is the collapsed sidebar's toggle, where the mark is the only brand content; `identity` is beside the brand
+   * name in the expanded sidebar, where an occupant may render nothing and leave the name alone.
+   */
+  placement: 'rail' | 'identity'
 }
 
 /** Empty owner share for the sidebar brand-name occupant. */

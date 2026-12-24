@@ -9,7 +9,8 @@ import { allowAllAccess, makeTranslate } from '@deepseek-ai/dsh-client-test-runt
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import type {
-  SidebarFooterActionOwnerProps, SidebarPanelMetadata, SidebarRootComponentProps, SidebarSectionHookContext, SidebarSectionOwnerProps,
+  SidebarBrandMarkOwnerProps, SidebarFooterActionOwnerProps, SidebarPanelMetadata, SidebarRootComponentProps, SidebarSectionHookContext,
+  SidebarSectionOwnerProps,
   SidebarSessionActionOwnerProps,
   SidebarSettingsOwnerProps,
 } from '../src/client/contract/slots.ts'
@@ -70,6 +71,7 @@ function mountShell({ collapsed = false, width = 300, drawer = false, shortcuts 
   let sessionActionOwner: SidebarSessionActionOwnerProps | undefined
   let sessionActionChildren: ReactNode
   const brandMark = <span data-testid="custom-brand-mark">M</span>
+  const markPlacements: Array<SidebarBrandMarkOwnerProps['placement']> = []
   const brandName = <span data-testid="custom-brand-name">Custom Brand</span>
   let current = { collapsed, width, drawer, animating: false }
   const root = () => (
@@ -89,7 +91,11 @@ function mountShell({ collapsed = false, width = 300, drawer = false, shortcuts 
         owner: SidebarFooterActionOwnerProps | SidebarSectionOwnerProps | SidebarSessionActionOwnerProps | SidebarSettingsOwnerProps,
         opts?: { hookContext?: SidebarSectionHookContext; children?: ReactNode },
       ) => {
-        if (key === 'sidebar.brand.mark') return brandMark
+        if (key === 'sidebar.brand.mark') {
+          const { placement } = owner as Partial<SidebarBrandMarkOwnerProps>
+          if (placement !== undefined) markPlacements.push(placement)
+          return brandMark
+        }
         if (key === 'sidebar.brand.name') return brandName
         if (key === 'sidebar.toggle.badge') return null
         if (key === 'sidebar.panellist') return <span aria-hidden="true">P</span>
@@ -117,6 +123,7 @@ function mountShell({ collapsed = false, width = 300, drawer = false, shortcuts 
     startSession,
     toggleSidebar,
     trackEntryClick,
+    markPlacements,
     regionOwner: () => {
       if (regionOwner === undefined) throw new Error('region owner not rendered')
       return regionOwner
@@ -216,6 +223,7 @@ describe('SidebarRoot shell', () => {
     vi.stubEnv('DSH_CLIENT_VERSION', '1.2.3')
     const b = mountShell()
     expect(screen.getByTestId('custom-brand-mark')).toBeTruthy()
+    expect(new Set(b.markPlacements)).toEqual(new Set(['identity']))
     expect(screen.getByTestId('custom-brand-name')).toBeTruthy()
     // Expanded, both the wordmark and the capsule start a session and report a sidebar New Session click first.
     const starters = screen.getAllByRole('button', { name: 'New session' })
@@ -234,6 +242,7 @@ describe('SidebarRoot shell', () => {
 
   it('reports the collapsed rail New Session as a sidebar click outside the Windows caption', () => {
     const b = mountShell({ collapsed: true, width: 56 })
+    expect(new Set(b.markPlacements)).toEqual(new Set(['rail']))
     fireEvent.click(screen.getByRole('button', { name: 'New session' }))
     expect(b.startSession).toHaveBeenCalledOnce()
     expect(b.trackEntryClick).toHaveBeenCalledExactlyOnceWith({ menu_name: 'new_session', position: 'sidebar' })

@@ -74,7 +74,7 @@ describe('viewer brand registration', () => {
     const handle = await runtime.mount(viewerBrand)
     expect(entryErrors).toEqual([])
 
-    const mark = runtime.renderSlot('sidebar.brand.mark', { size: 24 })
+    const mark = runtime.renderSlot('sidebar.brand.mark', { size: 24, placement: 'identity' })
     const name = runtime.renderSlot('sidebar.brand.name', {})
     expect(mark.container.querySelector('[data-shipped="brand-mark"]')).toBeNull()
     expect(mark.container.querySelector('svg')).not.toBeNull()
@@ -104,7 +104,7 @@ describe('viewer brand registration', () => {
       mark: [VIEWER_BRAND_PRIORITY, 0],
       name: [VIEWER_BRAND_PRIORITY, 0],
     })
-    const mark = runtime.renderSlot('sidebar.brand.mark', { size: 24 })
+    const mark = runtime.renderSlot('sidebar.brand.mark', { size: 24, placement: 'identity' })
     expect(mark.container.querySelector('[data-shipped="brand-mark"]')).toBeNull()
     expect(mark.container.querySelector('svg')).not.toBeNull()
     stop()

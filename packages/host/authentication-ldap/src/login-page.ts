@@ -21,7 +21,7 @@ export interface LoginText {
 
 const en: LoginText = {
   lang: 'en',
-  title: 'Sign in to DeepSeek Harness',
+  title: 'Sign in to Harness',
   username: 'Username',
   password: 'Password',
   submit: 'Sign in',
@@ -35,7 +35,7 @@ const TEXT: ReadonlyMap<string, LoginText> = new Map(Object.entries({
   en,
   zh: {
     lang: 'zh',
-    title: '登录 DeepSeek Harness',
+    title: '登录 Harness',
     username: '用户名',
     password: '密码',
     submit: '登录',
@@ -46,7 +46,7 @@ const TEXT: ReadonlyMap<string, LoginText> = new Map(Object.entries({
   },
   ja: {
     lang: 'ja',
-    title: 'DeepSeek Harness にサインイン',
+    title: 'Harness にサインイン',
     username: 'ユーザー名',
     password: 'パスワード',
     submit: 'サインイン',
@@ -57,7 +57,7 @@ const TEXT: ReadonlyMap<string, LoginText> = new Map(Object.entries({
   },
   es: {
     lang: 'es',
-    title: 'Iniciar sesión en DeepSeek Harness',
+    title: 'Iniciar sesión en Harness',
     username: 'Nombre de usuario',
     password: 'Contraseña',
     submit: 'Iniciar sesión',
@@ -68,7 +68,7 @@ const TEXT: ReadonlyMap<string, LoginText> = new Map(Object.entries({
   },
   fr: {
     lang: 'fr',
-    title: 'Se connecter à DeepSeek Harness',
+    title: 'Se connecter à Harness',
     username: 'Nom d’utilisateur',
     password: 'Mot de passe',
     submit: 'Se connecter',
@@ -79,7 +79,7 @@ const TEXT: ReadonlyMap<string, LoginText> = new Map(Object.entries({
   },
   de: {
     lang: 'de',
-    title: 'Bei DeepSeek Harness anmelden',
+    title: 'Bei Harness anmelden',
     username: 'Benutzername',
     password: 'Passwort',
     submit: 'Anmelden',
@@ -90,7 +90,7 @@ const TEXT: ReadonlyMap<string, LoginText> = new Map(Object.entries({
   },
   ru: {
     lang: 'ru',
-    title: 'Вход в DeepSeek Harness',
+    title: 'Вход в Harness',
     username: 'Имя пользователя',
     password: 'Пароль',
     submit: 'Войти',
@@ -101,7 +101,7 @@ const TEXT: ReadonlyMap<string, LoginText> = new Map(Object.entries({
   },
   pt: {
     lang: 'pt',
-    title: 'Entrar no DeepSeek Harness',
+    title: 'Entrar no Harness',
     username: 'Nome de usuário',
     password: 'Senha',
     submit: 'Entrar',

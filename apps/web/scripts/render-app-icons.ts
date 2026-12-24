@@ -1,16 +1,13 @@
 /**
- * Render the install icons of the Web application from the official
- * application tile.
+ * Render the install icons of the Web application from its application tile.
  *
- * This script rasterizes the official application tile
- * (`apps/desktop/resources/icon.svg`) into the committed PNGs under `public/`.
- * The bare favicon has no background, and its edge-to-edge fins can be cropped
- * by a launcher mask. The tile's drop shadow belongs to a desktop window, so
- * every install variant crops it. The generic 192px and 512px icons have
- * transparent rounded corners matching the macOS tile. Safari prefers the
- * linked Apple touch icon, which stays square for system masking. The maskable
- * variant scales the whale inside the platform's safe zone while retaining
- * the tile's own gradient to the edges, so no platform mask meets a seam.
+ * This script rasterizes the Web application tile (`apps/web/resources/app-icon.svg`, the H monogram on the shared tile
+ * background) into the committed PNGs under `public/`. The bare favicon has no background, and its edge-to-edge
+ * strokes can be cropped by a launcher mask. The tile's drop shadow belongs to a desktop window, so every install
+ * variant crops it. The generic 192px and 512px icons have transparent rounded corners matching the macOS tile. Safari
+ * prefers the linked Apple touch icon, which stays square for system masking. The maskable variant scales the monogram
+ * inside the platform's safe zone while retaining the tile's own gradient to the edges, so no platform mask meets a
+ * seam.
  *
  * The committed PNGs are the output; rerun
  * `pnpm --filter @deepseek-ai/dsh-web-frontend run render:app-icons` after the
@@ -23,8 +20,8 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 
-/** Vector source owned by the desktop application; 1104 units square with the tile inset. */
-export const TILE_SOURCE = fileURLToPath(new URL('../../desktop/resources/icon.svg', import.meta.url))
+/** Vector source of the Web application tile; 1104 units square with the tile inset. */
+export const TILE_SOURCE = fileURLToPath(new URL('../resources/app-icon.svg', import.meta.url))
 
 /** Directory the generated PNGs are committed to. */
 export const ICON_OUTPUT_DIRECTORY = fileURLToPath(new URL('../public/', import.meta.url))
@@ -49,8 +46,8 @@ const RENDER_SCALE = 4
 
 /**
  * Fraction of a maskable icon the artwork keeps: the platform may crop the
- * border outside it. The tile's own ink reaches 0.461 of its edge from the
- * centre, so 0.868 is the largest scale a circular mask still shows whole;
+ * border outside it. The monogram's corners reach 0.325 of the tile edge from
+ * the centre, so a circular mask still shows it whole at this scale;
  * `pwa-manifest.e2e.ts` checks the committed artwork against that circle.
  */
 export const MASKABLE_ARTWORK_SCALE = 0.82
@@ -67,7 +64,7 @@ const SOURCE_DEFINITIONS = /<defs(?:\s[^>]*)?>/u
 /** The tile group's drop shadow; stripped because a launcher icon has no window around it. */
 const TILE_SHADOW_GROUP = '<g filter="url(#filter0_d_1637_371)">'
 
-/** The whale group inside the tile; the only element a maskable icon scales. */
+/** The monogram group inside the tile; the only element a maskable icon scales. */
 const TILE_ARTWORK_GROUP = '<g filter="url(#filter1_ddi_1637_371)">'
 
 /** One committed install icon: the manifest or link member it serves and its edge in pixels. */
@@ -118,7 +115,7 @@ function reparent(source: string, tileGroup = '<g>'): string {
 
 /**
  * Rewrite the tile source so the icon canvas is exactly the tile.
- * @param source - complete `icon.svg` document.
+ * @param source - complete `app-icon.svg` document.
  * @returns an SVG document whose 1024-unit square is the tile without its shadow.
  */
 export function tileDocument(source: string): string {
@@ -127,7 +124,7 @@ export function tileDocument(source: string): string {
 
 /**
  * Round the generic install tile for launchers that display it without a mask.
- * @param source - complete `icon.svg` document.
+ * @param source - complete `app-icon.svg` document.
  * @returns an SVG document with transparent rounded corners and unscaled artwork.
  */
 export function roundedDocument(source: string): string {
@@ -141,8 +138,8 @@ export function roundedDocument(source: string): string {
 /**
  * Rewrite the tile source into a maskable icon. The tile keeps its own gradient
  * and extent, so the icon's border is the real tile rather than an extension;
- * only the whale scales into the safe zone a platform mask may crop.
- * @param source - complete `icon.svg` document.
+ * only the monogram scales into the safe zone a platform mask may crop.
+ * @param source - complete `app-icon.svg` document.
  * @returns an SVG document whose artwork survives a circular mask whole.
  */
 export function maskableDocument(source: string): string {
@@ -184,7 +181,7 @@ function documentForVariant(source: string, kind: AppIconVariant['kind']): strin
 
 /**
  * Render every install icon from the tile source.
- * @param source - complete `icon.svg` document.
+ * @param source - complete `app-icon.svg` document.
  * @returns one PNG per {@link APP_ICON_VARIANTS} entry, in declaration order.
  */
 export async function renderAppIcons(source: string): Promise<readonly { variant: AppIconVariant; png: Buffer }[]> {
