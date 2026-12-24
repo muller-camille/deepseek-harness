@@ -931,7 +931,7 @@ describe('web e2e: plugin manager', () => {
       const list = panel.locator('[data-plugin-scroll-list]')
       const error = list.getByRole('alert')
       await error.waitFor()
-      expect(await error.textContent()).toBe('Could not read all plugins, possibly due to a network problem')
+      expect(await error.textContent()).toBe('Could not read all plugins')
       expect(await list.evaluate(element => element.lastElementChild?.contains(element.querySelector('[role="alert"]')))).toBe(true)
       const retry = list.getByRole('button', { name: 'Retry', exact: true })
       await retry.scrollIntoViewIfNeeded()

@@ -21,7 +21,7 @@ export const en = {
   clientSyncRetry: 'Retry this page',
   title: 'Plugins',
   loading: 'Reading plugins…',
-  error: 'Could not read all plugins, possibly due to a network problem',
+  error: 'Could not read all plugins',
   unavailable: 'This deployment runs without a manageable profile, so plugins cannot be installed or switched here.',
   retry: 'Retry',
   refresh: 'Refresh',
