@@ -844,7 +844,7 @@ export interface ImHistory {
 
 /** How `ctx.im.format` renders stored messages for a model: one transcript style, plus media and header options. */
 export interface ImFormatOptions {
-  /** `xml` (default): `<im-message seq from time quote>text [图片 #k]</im-message>`; `line`: compact one-liners. */
+  /** `xml` (default): `<im-message seq from time quote>text [Image #k]</im-message>`; `line`: compact one-liners. */
   style?: 'xml' | 'line'
   /** Attach images as image blocks (bounded by `config.media`). */
   media?: boolean

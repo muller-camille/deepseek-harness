@@ -147,7 +147,7 @@ export function applyTools(ctx: Context, im: ImToolHost, config: ImConfig): void
 
   ctx.tools.register(defineTool({
     name: 'im_read_image',
-    description: 'Read the image of one media label such as [图片 #12.1] and see it.',
+    description: 'Read the image of one media label such as [Image #12.1] and see it.',
     parameters: imReadImageParameters,
     output: {
       schema: imReadImageOutput,
@@ -190,7 +190,7 @@ export function applyTools(ctx: Context, im: ImToolHost, config: ImConfig): void
     }
     scoped.tools.register(defineTool({
       name: 'im_read_file',
-      description: 'Save the file of one media label such as [文件 #12.2 report.pdf] into your workspace and get the '
+      description: 'Save the file of one media label such as [File #12.2 report.pdf] into your workspace and get the '
         + 'path to open with your file tools.',
       parameters: imReadFileParameters,
       output: { schema: imReadFileOutput, render },
@@ -490,7 +490,7 @@ function sendValue(result: ImSendResult): SendView {
   return {
     status: result.status,
     ...message === undefined ? {} : { message: message.key, seq: message.seq },
-    ...result.report === undefined ? {} : { report: result.report.summary() },
+    ...result.report === undefined ? {} : { report: result.report.summary('en') },
     ...result.error === undefined ? {} : { error: result.error },
   }
 }
@@ -628,11 +628,11 @@ function guidance(im: ImToolHost, record: ImSessionRecord, config: ImConfig): st
       + 'before a later step failed. The report line names what the platform could not render natively.')
     parts.push('A publication carries only what you pass it: im_send and im_reply publish their own text and inline '
       + 'images, and im_send_file publishes the file at the path you name.')
-    parts.push('To notify one person, write the mention in your markdown: <at user_id="ou_…">张三</at>. It addresses'
-      + ' the platform user id and shows the name, and plain "@张三" text notifies nobody. im_members lists the people'
+    parts.push('To notify one person, write the mention in your markdown: <at user_id="ou_…">Alice</at>. It addresses'
+      + ' the platform user id and shows the name, and plain "@Alice" text notifies nobody. im_members lists the people'
       + ' of a chat with that exact markdown for each of them, and a read message reports the ids it mentioned.')
   }
-  parts.push('Media arrives as a label such as [图片 #12.1] or [文件 #12.2 report.pdf]; im_read_image with an image id '
+  parts.push('Media arrives as a label such as [Image #12.1] or [File #12.2 report.pdf]; im_read_image with an image id '
     + 'shows exactly that image of the chat, and im_read_file with any media id saves that element into your workspace '
     + 'and returns the path to open with your file tools. An image or file in the message you were handed already '
     + 'arrives with the text.')

@@ -136,7 +136,7 @@ Source: [`packages/experimental/im/src/tools.ts`](../packages/experimental/im/sr
 
 ### `im_read_file`
 
-Save the file of one media label such as [文件 #12.2 report.pdf] into your workspace and get the path to open with your file tools.
+Save the file of one media label such as [File #12.2 report.pdf] into your workspace and get the path to open with your file tools.
 
 ```json
 {
@@ -148,7 +148,7 @@ Save the file of one media label such as [文件 #12.2 report.pdf] into your wor
     },
     "id": {
       "type": "string",
-      "description": "Stable media id such as 12.2 from [文件 #12.2 report.pdf]."
+      "description": "Stable media id such as 12.2 from [File #12.2 report.pdf]."
     }
   },
   "required": [
@@ -161,7 +161,7 @@ Source: [`packages/experimental/im/src/tools.ts`](../packages/experimental/im/sr
 
 ### `im_read_image`
 
-Read the image of one media label such as [图片 #12.1] and see it.
+Read the image of one media label such as [Image #12.1] and see it.
 
 ```json
 {
@@ -173,7 +173,7 @@ Read the image of one media label such as [图片 #12.1] and see it.
     },
     "id": {
       "type": "string",
-      "description": "Stable media id such as 12.1 from [图片 #12.1]."
+      "description": "Stable media id such as 12.1 from [Image #12.1]."
     }
   },
   "required": [
