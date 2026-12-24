@@ -74,12 +74,6 @@ export class DeepSeekSearchApiProvider implements WebSearchProvider {
   /** Picker description: what this provider suits and what it costs or cannot do. */
   readonly description: NonNullable<WebSearchProvider['description']> = {
     en: 'Incurs charges, paid by the account or API key chosen under Billing.',
-    ja: '料金が発生し、「課金方法」で選んだアカウントまたは API キーに請求されます。',
-    es: 'Genera cargos, que paga la cuenta o la clave de API elegida en Facturación.',
-    fr: 'Entraîne des frais, payés par le compte ou la clé API choisi dans Facturation.',
-    de: 'Verursacht Kosten, die das unter Abrechnung gewählte Konto oder der API-Schlüssel trägt.',
-    ru: 'Услуга платная: оплата идёт с аккаунта или ключа API, выбранного в разделе «Оплата».',
-    pt: 'Gera cobranças, pagas pela conta ou chave de API escolhida em Cobrança.',
   }
 
   /**

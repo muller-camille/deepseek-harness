@@ -168,8 +168,7 @@ export function bindSessionTitleModel(ctx: Context, page: 'builtin' | 'bundle' =
   return AuxiliaryModel.bindSlot(ctx, {
     id: 'session-title', defaultModel: 'auxiliary', defaultEffort: 'lowest', notice: 'sessionLog',
     label: {
-      en: 'Session titles', ja: 'セッションのタイトル', de: 'Sitzungstitel',
-      es: 'Títulos de sesión', fr: 'Titres de session', pt: 'Títulos de sessão', ru: 'Названия сессий',
+      en: 'Session titles',
     },
   }, page)
 }

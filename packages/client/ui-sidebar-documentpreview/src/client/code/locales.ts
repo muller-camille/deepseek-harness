@@ -12,33 +12,3 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 export const en = {
   title: 'Code',
 } satisfies Record<string, string>
-
-/** Japanese copy, checked against the English keys. */
-export const ja = {
-  title: 'コード',
-} satisfies Record<keyof typeof en, string>
-
-/** Spanish dictionary, checked against the English keys. */
-export const es = {
-  title: 'Código',
-} satisfies Record<keyof typeof en, string>
-
-/** French dictionary, checked against the English keys. */
-export const fr = {
-  title: 'Coder',
-} satisfies Record<keyof typeof en, string>
-
-/** German dictionary, checked against the English keys. */
-export const de = {
-  title: 'Code',
-} satisfies Record<keyof typeof en, string>
-
-/** Russian dictionary, checked against the English keys. */
-export const ru = {
-  title: 'Код',
-} satisfies Record<keyof typeof en, string>
-
-/** Portuguese dictionary, checked against the English keys. */
-export const pt = {
-  title: 'Código',
-} satisfies Record<keyof typeof en, string>

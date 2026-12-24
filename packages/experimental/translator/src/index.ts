@@ -106,7 +106,7 @@ export default class Translator extends Service {
     this.storage = new TranslationStorage(ctx)
     this.slot = AuxiliaryModel.bindSlot(ctx, {
       id: 'translation', defaultModel: 'auxiliary', defaultEffort: 'lowest',
-      label: { en: 'Translation', ja: '翻訳', es: 'Traducción', fr: 'Traduction', de: 'Übersetzung', ru: 'Перевод', pt: 'Tradução' },
+      label: { en: 'Translation' },
     })
     ctx.effect(() => async () => {
       this.lifetime.abort(new Error('Translator service disposed'))

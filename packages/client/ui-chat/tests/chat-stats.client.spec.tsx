@@ -9,7 +9,7 @@ import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts
 import { ActivityPill, UsagePill, formatDuration, type StatPillProps } from '../src/client/chat/StatsPills.tsx'
 import { formatTokensPerSecond } from '../src/client/chat/message-chrome.ts'
 import { formatCacheHitPercent, formatTokens } from '../src/client/chat/token-format.ts'
-import { de, en, es, fr, ja, pt, ru } from '../src/client/locale.ts'
+import { en } from '../src/client/locale.ts'
 
 const t: StatPillProps['t'] = makeTranslate(en, commonEn)
 const tEn: StatPillProps['t'] = makeTranslate(en, commonEn)
@@ -257,14 +257,7 @@ describe('composer stats pills', () => {
   })
 
   it.each([
-    ['zh', en, '2 轮 3 步', '20 tok/s'],
     ['en', en, '2 turns 3 steps', '20 tok/s'],
-    ['ja', ja, '2ターン 3ステップ', '20 tok/s'],
-    ['es', es, '2 turnos, 3 pasos', '20 tok/s'],
-    ['fr', fr, '2 tours, 3 étapes', '20 jetons/s'],
-    ['de', de, '2 Runden, 3 Schritte', '20 tok/s'],
-    ['ru', ru, 'Ходов: 2, шагов: 3', '20 ток/с'],
-    ['pt', pt, '2 turnos, 3 etapas', '20 tok/s'],
   ] as const)('localizes projected activity for %s', (_locale, dictionary, counts, speed) => {
     const readings = props({ sessionStats: { ...TIMED, turns: 2, steps: 3 } })
     const translate = makeTranslate(dictionary)

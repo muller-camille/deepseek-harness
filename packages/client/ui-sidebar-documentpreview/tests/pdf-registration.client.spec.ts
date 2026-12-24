@@ -17,7 +17,7 @@ vi.mock('../src/client/pdf/pdf.tsx', () => ({ PdfBody: renderedPdf }))
 import { apply, PDF_BODY_ID } from '../src/client/pdf/index.ts'
 import { LazyPdfBody } from '../src/client/pdf/LazyPdfBody.tsx'
 import { PdfPageNoticeAction } from '../src/client/pdf/PageNotice.tsx'
-import { en, ja, es, fr, de, ru, pt } from '../src/client/pdf/locales.ts'
+import { en } from '../src/client/pdf/locales.ts'
 
 afterEach(() => { cleanup(); renderedPdf.mockClear() })
 
@@ -60,7 +60,7 @@ describe('PDF registration', () => {
         { id: PDF_BODY_ID, extensions: ['pdf'], priority: 'builtin', loading: 'bytes-complete', wrap: false },
       ])
       expect(previews.candidates('report.pdf')[0]!.title()).toBe('PDF')
-      expect(dictionaries.get('sidebarPdf')).toEqual({ en, ja, es, fr, de, ru, pt })
+      expect(dictionaries.get('sidebarPdf')).toEqual({ en })
       expect(entries[0]).toMatchObject({ name: 'sidebar.right.tab.document', key: PDF_BODY_ID, locale: 'sidebarPdf', component: LazyPdfBody })
       expect(entries[1]).toMatchObject({
         name: 'sidebar.right.tab.document.action', key: PDF_BODY_ID, locale: 'sidebarPdf',

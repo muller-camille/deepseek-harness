@@ -16,7 +16,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { ProgressSource } from './progress-source.ts'
 import { ProgressSettings } from './ProgressSettings.tsx'
 import { ProgressText, type ProgressTextInjected } from './ProgressText.tsx'
-import { de, en, es, fr, ja, NS, pt, ru, type CompactionProgressKey } from './locales.ts'
+import { en, NS, type CompactionProgressKey } from './locales.ts'
 import { PROGRESS_SETTINGS } from './settings.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
@@ -45,7 +45,7 @@ const ROW = 'compaction-progress'
  * @param ctx - browser context carrying slots and locale.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { en, ja, es, fr, de, ru, pt }), 'compaction-progress: browser dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'compaction-progress: browser dictionaries')
   const sources = new Map<SessionId, ProgressSource>()
   ctx.effect(() => () => {
     for (const source of sources.values()) source.dispose()

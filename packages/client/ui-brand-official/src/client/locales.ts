@@ -8,21 +8,3 @@ export const en = {
 
 /** Keys of the brand copy. */
 export type BrandKey = keyof typeof en
-
-/** Japanese brand copy; the product name is not translated. */
-export const ja: Record<BrandKey, string> = { 'brand.name': 'Harness' }
-
-/** Spanish brand copy; the product name is not translated. */
-export const es: Record<BrandKey, string> = { 'brand.name': 'Harness' }
-
-/** French brand copy; the product name is not translated. */
-export const fr: Record<BrandKey, string> = { 'brand.name': 'Harness' }
-
-/** German brand copy; the product name is not translated. */
-export const de: Record<BrandKey, string> = { 'brand.name': 'Harness' }
-
-/** Russian brand copy; the product name is not translated. */
-export const ru: Record<BrandKey, string> = { 'brand.name': 'Harness' }
-
-/** Portuguese brand copy; the product name is not translated. */
-export const pt: Record<BrandKey, string> = { 'brand.name': 'Harness' }

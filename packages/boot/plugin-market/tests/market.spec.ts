@@ -494,7 +494,7 @@ const SEARCHABLE = {
   },
   plugins: [
     entry('dsh-weather', {
-      description: { en: 'Shows the forecast without review', ja: '天気予報を表示' }, author: 'Kim',
+      description: { en: 'Shows the forecast without review' }, author: 'Kim',
       metadata: { category: 'fun', labels: ['ui'], sortKeys: { downloads: 10 } },
     }, [release('1.0.0', { publishTimestamp: 30 })]),
     entry('dsh-auto-review', {

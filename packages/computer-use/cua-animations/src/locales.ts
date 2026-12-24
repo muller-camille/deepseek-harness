@@ -18,7 +18,7 @@ export interface HintCopy {
 }
 
 /** Supported baseline locale identifiers for the window hint pill. */
-export type HintLocale = 'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt'
+export type HintLocale = 'en'
 
 /** Default English hint copy used when no locale preference or matching system locale applies. */
 export const DEFAULT_HINT_LOCALE: HintLocale = 'en'
@@ -30,42 +30,6 @@ export const HINT_COPY: Readonly<Record<HintLocale, HintCopy>> = {
     automatingShort: 'Operating',
     paused: 'DeepSeek Harness is paused',
     pausedShort: 'Paused',
-  },
-  ja: {
-    automating: 'DeepSeek Harness が操作中です',
-    automatingShort: '操作中',
-    paused: 'DeepSeek Harness は一時停止中です',
-    pausedShort: '一時停止中',
-  },
-  es: {
-    automating: 'DeepSeek Harness está operando',
-    automatingShort: 'Operando',
-    paused: 'DeepSeek Harness está en pausa',
-    pausedShort: 'En pausa',
-  },
-  fr: {
-    automating: 'DeepSeek Harness opère',
-    automatingShort: 'Opère',
-    paused: 'DeepSeek Harness est en pause',
-    pausedShort: 'En pause',
-  },
-  de: {
-    automating: 'DeepSeek Harness steuert',
-    automatingShort: 'Steuert',
-    paused: 'DeepSeek Harness ist pausiert',
-    pausedShort: 'Pausiert',
-  },
-  ru: {
-    automating: 'DeepSeek Harness управляет',
-    automatingShort: 'Управляет',
-    paused: 'DeepSeek Harness приостановлен',
-    pausedShort: 'На паузе',
-  },
-  pt: {
-    automating: 'DeepSeek Harness está operando',
-    automatingShort: 'Operando',
-    paused: 'DeepSeek Harness está pausado',
-    pausedShort: 'Pausado',
   },
 }
 

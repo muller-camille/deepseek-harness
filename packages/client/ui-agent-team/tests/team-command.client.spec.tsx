@@ -6,7 +6,7 @@ import type { CommandId } from '@deepseek-ai/dsh-commands/types'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { IconAgentsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { TeamCommandRow, type TeamCommandRowProps } from '../src/client/TeamCommandRow.tsx'
-import { en, ja, es, fr, de, ru, pt } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
@@ -15,10 +15,8 @@ function command(args: string | null, outcome: Node['outcome']): Node {
   return { kind: 'command', seq: 1, time: 1, commandId: brandString<CommandId>('team-command'), name: 'team', args, outcome }
 }
 
-describe.each([
-  { id: 'zh', dictionary: en }, { id: 'en', dictionary: en }, { id: 'ja', dictionary: ja }, { id: 'es', dictionary: es },
-  { id: 'fr', dictionary: fr }, { id: 'de', dictionary: de }, { id: 'ru', dictionary: ru }, { id: 'pt', dictionary: pt },
-])('Team command fallback in $id', ({ dictionary }) => {
+describe('Team command fallback', () => {
+  const dictionary = en
   const t = makeTranslate(dictionary)
 
   it.each(['status', 'ON', '', null])('shows a localized pending status for unrecognized input %j', (args) => {

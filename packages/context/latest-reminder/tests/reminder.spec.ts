@@ -30,13 +30,6 @@ describe('renderReminder', () => {
       renderReminder(MONDAY + day * DAY_MS, 'UTC', language).split(',').slice(1).join(','))
     expect(Object.fromEntries(REMINDER_LANGUAGES.map(language => [language, week(language)]))).toEqual({
       en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => `${day},,Web,English`),
-      ja: ['月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日', '日曜日'].map(day => `${day},,Web,日本語`),
-      es: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map(day => `${day},,Web,español`),
-      fr: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'].map(day => `${day},,Web,français`),
-      de: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'].map(day => `${day},,Web,Deutsch`),
-      ru: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'].map(day => `${day},,Web,русский`),
-      pt: ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo']
-        .map(day => `${day},,Web,português`),
     })
   })
 

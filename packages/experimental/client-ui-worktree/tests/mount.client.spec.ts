@@ -13,7 +13,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { RemoteError, type RemoteResult, type TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { de, en, NS } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 import { inject, mountWorktreeUi } from '../src/client/mount.ts'
 import type { WorktreeNotices } from '../src/client/notices.ts'
 import { SessionHoverWorktree } from '../src/client/SessionListWorktree.tsx'
@@ -211,14 +211,11 @@ describe('mountWorktreeUi registration', () => {
     expect(f.entry('sidebar.session.row.hover', SessionHoverWorktree)).toBeUndefined()
   })
 
-  it('registers its copy in every shipped language', async () => {
+  it('registers its English copy', async () => {
     const f = await fixture()
     const t = f.ctx.locale.bind(NS)
     expect(t('worktree.label')).toBe(en['worktree.label'])
-    f.ctx.locale.addLanguage({ id: 'de', label: 'Deutsch', fallback: 'en' })
-    f.ctx.locale.setLocale('de')
-    expect(t('worktree.label')).toBe(de['worktree.label'])
-    expect(t('worktree.base', { branch: 'main' })).toBe(de['worktree.base'].replace('{branch}', 'main'))
+    expect(t('worktree.base', { branch: 'main' })).toBe(en['worktree.base'].replace('{branch}', 'main'))
     await f.dispose()
   })
 

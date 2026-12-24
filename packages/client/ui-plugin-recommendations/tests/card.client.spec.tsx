@@ -12,7 +12,7 @@ import type { ActionCardFields, ActionCardResult } from '@deepseek-ai/dsh-action
 import type { RecommendationDetails } from '@deepseek-ai/dsh-plugin-recommendations/types'
 import * as plugins from '@deepseek-ai/dsh-client-ui-plugin-manager/src/client/locales.ts'
 import { PluginCardBody, type CatalogDetails, type PluginCardProps } from '../src/client/Card.tsx'
-import { de, en, es, fr, ja, pt, ru } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 const cardId = brandString<ActionCardId>('call-plugin-1')
@@ -62,19 +62,11 @@ function description(element: HTMLElement) {
   return element.getAttribute('aria-describedby')?.split(' ').map(id => document.getElementById(id)?.textContent)
 }
 
-it('keeps every dictionary aligned', () => {
-  for (const dictionary of [en, ja, es, fr, de, ru, pt]) expect(Object.keys(dictionary).sort()).toEqual(Object.keys(en).sort())
-})
-
-it('asks for install-script permission in the words the Plugins page uses in every language', () => {
-  for (const [dictionary, page, separator] of [
-    [en, plugins.en, ' '], [ja, plugins.ja, ''], [es, plugins.es, ' '],
-    [fr, plugins.fr, ' '], [de, plugins.de, ' '], [ru, plugins.ru, ' '], [pt, plugins.pt, ' '],
-  ] as const) {
-    expect(dictionary['builds-blocked']).toBe(
-      [page.installApprovalDescription, page.installApprovalConsequence, page.installApprovalCaution].join(separator))
-    expect(dictionary.approveBuilds).toBe(page.installApproveAndRetry.replace(/\.$/, ''))
-  }
+it('asks for install-script permission in the words the Plugins page uses', () => {
+  const page = plugins.en
+  expect(en['builds-blocked']).toBe(
+    [page.installApprovalDescription, page.installApprovalConsequence, page.installApprovalCaution].join(' '))
+  expect(en.approveBuilds).toBe(page.installApproveAndRetry.replace(/\.$/, ''))
 })
 
 it('shows the catalog title and description as one details target with the official badge, and enables only on click', async () => {

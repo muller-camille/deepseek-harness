@@ -5,7 +5,7 @@ import { cleanup, render } from '@testing-library/react'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { apply, inject } from '../src/client/index.ts'
 import { HarnessBrandMark, HarnessBrandName, HarnessMonogram, NoHeroMark } from '../src/client/Brand.tsx'
-import { de, en, es, fr, ja, NS, pt, ru } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 import { apply as hostApply } from '../src/index.ts'
 
 afterEach(() => {
@@ -46,8 +46,8 @@ describe('Harness browser-brand plugin', () => {
     const subject = await bench()
     const fiber = subject.ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
-    expect(subject.register).toHaveBeenCalledExactlyOnceWith(NS, { en, ja, es, fr, de, ru, pt })
-    for (const dictionary of [en, en, ja, es, fr, de, ru, pt]) expect(dictionary['brand.name']).toBe('Harness')
+    expect(subject.register).toHaveBeenCalledExactlyOnceWith(NS, { en })
+    for (const dictionary of [en]) expect(dictionary['brand.name']).toBe('Harness')
     await fiber.dispose()
     expect(subject.unregister).toHaveBeenCalledOnce()
   })

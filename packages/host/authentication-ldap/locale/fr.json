@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Connexion LDAP",
-    "description": "Connectez-vous à l’interface web avec les comptes de l’annuaire au lieu du lien à jeton."
-  }
-}

@@ -15,7 +15,7 @@ import { cleanup, render } from '@testing-library/react'
 import { createElement } from 'react'
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 import { apply } from '../src/client/index.ts'
-import { de, en, es, fr, ja, NS, pt, ru } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 import { shareViewerAuthor, shareViewerSubject, SharedSessionOrigin } from '../src/client/user-origin.tsx'
 import { forgetOwnerDisplay } from '../src/client/owner-display.ts'
 
@@ -113,7 +113,7 @@ describe('shared-session origin chain', () => {
   })
 
   it('defines the shared-session line in every dictionary', () => {
-    const dictionaries = { en, ja, es, fr, de, ru, pt }
+    const dictionaries = { en }
     const keys = Object.keys(en).sort()
     for (const dictionary of Object.values(dictionaries)) {
       expect(Object.keys(dictionary).sort()).toEqual(keys)

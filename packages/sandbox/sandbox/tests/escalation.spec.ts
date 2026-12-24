@@ -111,7 +111,6 @@ describe('approveEscalation', () => {
     expect(seen[0]).toMatchObject({
       displayReason: {
         en: 'Allow this operation with workspace-write permissions: the user asked to write in the workspace',
-        ja: 'workspace-write 権限でこの操作を許可します：the user asked to write in the workspace',
       },
     })
   })
