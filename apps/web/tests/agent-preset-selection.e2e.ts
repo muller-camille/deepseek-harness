@@ -37,6 +37,9 @@ const HERO_EXPECTED = join(SNAPSHOT_DIR, 'hero.expected.md')
 const MENU_EXPECTED = join(SNAPSHOT_DIR, 'menu.expected.md')
 const HEADER_EXPECTED = join(SNAPSHOT_DIR, 'header.expected.md')
 const MODE = webSnapshotMode()
+// Switches show the Host-accepted value: the settings write and the republish that follows outlast
+// Vitest's 1-second expect.poll default on a loaded lane.
+const HOST_SETTLE = { timeout: 10_000 }
 const SEED_ID = 'agent-preset-selection-web-e2e'
 const SEED_TIME = 1784974100000
 const SEEDED_CHILD_ID = brandString<sessionId>('agent-preset-selection-child')
@@ -268,7 +271,7 @@ describe('web e2e: agent-preset selection', () => {
     const dialog = page.getByRole('dialog', { name: 'Settings' })
     const codingTools = dialog.getByRole('switch', { name: 'Show coding view' })
     await codingTools.click()
-    await expect.poll(() => codingTools.getAttribute('aria-checked')).toBe('false')
+    await expect.poll(() => codingTools.getAttribute('aria-checked'), HOST_SETTLE).toBe('false')
     await dialog.getByRole('button', { name: 'Close' }).last().click()
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
     await page.getByRole('button', { name: 'Standard mode', exact: true }).waitFor({ timeout: 10_000 })
@@ -276,7 +279,7 @@ describe('web e2e: agent-preset selection', () => {
 
     await openSettings(page)
     await codingTools.click()
-    await expect.poll(() => codingTools.getAttribute('aria-checked')).toBe('true')
+    await expect.poll(() => codingTools.getAttribute('aria-checked'), HOST_SETTLE).toBe('true')
     await dialog.getByRole('button', { name: 'Agent presets' }).click()
     await dialog.getByRole('button', { name: 'New task default: Standard mode' }).waitFor({ timeout: 10_000 })
     expect(await dialog.getByRole('switch').count()).toBe(0)
@@ -377,7 +380,7 @@ describe('web e2e: agent-preset selection', () => {
     await dialog.getByRole('button', { name: 'General', exact: true }).click()
     const developerTools = dialog.getByRole('switch', { name: 'Show coding view' })
     await developerTools.click()
-    await expect.poll(() => developerTools.getAttribute('aria-checked')).toBe('false')
+    await expect.poll(() => developerTools.getAttribute('aria-checked'), HOST_SETTLE).toBe('false')
     await dialog.getByRole('button', { name: 'Close' }).last().click()
 
     await expect.poll(() => livePreset(scaffold), { timeout: 15_000 }).toBe('minimal')
@@ -411,9 +414,9 @@ describe('web e2e: agent-preset selection', () => {
     const reopened = page.getByRole('dialog', { name: 'Settings' })
     await reopened.getByRole('button', { name: 'General', exact: true }).click()
     const reopenedDeveloperTools = reopened.getByRole('switch', { name: 'Show coding view' })
-    await expect.poll(() => reopenedDeveloperTools.getAttribute('aria-checked')).toBe('false')
+    await expect.poll(() => reopenedDeveloperTools.getAttribute('aria-checked'), HOST_SETTLE).toBe('false')
     await reopenedDeveloperTools.click()
-    await expect.poll(() => reopenedDeveloperTools.getAttribute('aria-checked')).toBe('true')
+    await expect.poll(() => reopenedDeveloperTools.getAttribute('aria-checked'), HOST_SETTLE).toBe('true')
     await reopened.getByRole('button', { name: 'Agent presets' }).click()
     await reopened.getByRole('button', { name: 'New task default: Standard mode' }).waitFor({ timeout: 10_000 })
     await reopened.getByRole('button', { name: 'Set as new task default: Minimal mode' }).waitFor({ timeout: 10_000 })
