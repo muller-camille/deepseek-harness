@@ -102,7 +102,7 @@ describe('official user renderer origin seat', () => {
     const row = view.container.firstElementChild
     const bubble = view.container.querySelector('[data-message-bubble]')
     const text = view.getByText('hello').firstChild
-    const copy = view.getByRole('button', { name: '复制' })
+    const copy = view.getByRole('button', { name: 'Copy' })
     const actions = copy.closest('[data-clock]')
     expect(bubble).not.toBeNull()
     expect(text?.nodeType).toBe(Node.TEXT_NODE)
@@ -114,7 +114,7 @@ describe('official user renderer origin seat', () => {
       expect(view.container.firstElementChild).toBe(row)
       expect(view.container.querySelector('[data-message-bubble]')).toBe(bubble)
       expect(view.getByText('hello').firstChild).toBe(text)
-      expect(view.getByRole('button', { name: '复制' })).toBe(copy)
+      expect(view.getByRole('button', { name: 'Copy' })).toBe(copy)
       expect(copy.closest('[data-clock]')).toBe(actions)
       expect(view.container.querySelector('[data-test-origin]') !== null).toBe(renderSlotChain === occupied)
     }

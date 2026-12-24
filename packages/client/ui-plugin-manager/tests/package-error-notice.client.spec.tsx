@@ -25,7 +25,8 @@ const cases: readonly [ManagementError, PluginManagerLocaleKey][] = [
 ]
 
 describe('package error notices', () => {
-  for (const dictionary of [en, en]) {
+  {
+    const dictionary = en
     it('shows a missing bundle declaration without a details control', () => {
       const { container } = render(<PackageErrorNotice error={{ code: 'not-bundle' }} t={translate(dictionary)} />)
       expect(screen.getByRole('status').textContent).toBe(dictionary.packageErrorBundle)

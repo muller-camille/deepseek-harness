@@ -19,12 +19,12 @@ import * as attachmentPlugin from '../src/client/index.ts'
 afterEach(cleanup)
 
 const labels: MessageImageLabels = {
-  image: '图片',
-  open: '查看原图',
-  openNamed: label => `${label}，点击查看原图`,
-  loading: '图片加载中…',
-  loadFailed: '图片加载失败，点击重试',
-  lightbox: { dialog: '原图预览', close: '关闭原图预览' },
+  image: 'Image',
+  open: 'View original',
+  openNamed: label => `${label}, click to view original`,
+  loading: 'Loading image…',
+  loadFailed: 'Image failed to load; click to retry',
+  lightbox: { dialog: 'Original image preview', close: 'Close original image preview' },
 }
 
 const attachment = {
@@ -43,7 +43,7 @@ describe('MessageImage', () => {
     })
     const view = render(<MessageImage
       getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ attachment }} load={load} variant="single" labels={labels} />)
-    expect(view.queryByText('图片加载中…')).toBeNull()
+    expect(view.queryByText('Loading image…')).toBeNull()
     expect((view.getByAltText('history.png') as HTMLImageElement).src).toContain('blob:seeded')
     expect(load).toHaveBeenCalledWith(attachment)
   })
@@ -52,24 +52,24 @@ describe('MessageImage', () => {
     const load = vi.fn().mockResolvedValue('blob:history')
     const view = render(<MessageImage
       getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ attachment }} load={load} variant="single" labels={labels} />)
-    const frame = view.getByRole('button', { name: 'history.png，点击查看原图' })
+    const frame = view.getByRole('button', { name: 'history.png, click to view original' })
     expect(frame.getAttribute('style')).toContain('width: 240px')
     expect(frame.getAttribute('style')).toContain('height: 120px')
-    expect(frame.getAttribute('title')).toBe('查看原图')
+    expect(frame.getAttribute('title')).toBe('View original')
     await waitFor(() => { expect(view.getByAltText('history.png')).toBeTruthy() })
     expect(load).toHaveBeenCalledWith(attachment)
     fireEvent.click(frame)
-    expect(view.getByRole('dialog', { name: '原图预览' })).toBeTruthy()
-    fireEvent.click(view.getByRole('button', { name: '关闭原图预览' }))
-    expect(view.queryByRole('dialog', { name: '原图预览' })).toBeNull()
+    expect(view.getByRole('dialog', { name: 'Original image preview' })).toBeTruthy()
+    fireEvent.click(view.getByRole('button', { name: 'Close original image preview' }))
+    expect(view.queryByRole('dialog', { name: 'Original image preview' })).toBeNull()
   })
 
   it('ignores a click while the thumbnail is still loading', () => {
     const load = vi.fn(() => new Promise<string>(() => {}))
     const view = render(<MessageImage
       getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ attachment }} load={load} variant="single" labels={labels} />)
-    const frame = view.getByRole('button', { name: 'history.png，点击查看原图' })
-    expect(view.getByText('图片加载中…')).toBeTruthy()
+    const frame = view.getByRole('button', { name: 'history.png, click to view original' })
+    expect(view.getByText('Loading image…')).toBeTruthy()
     fireEvent.click(frame)
     expect(view.queryByRole('dialog')).toBeNull()
   })
@@ -79,8 +79,8 @@ describe('MessageImage', () => {
     const load = vi.fn().mockResolvedValue('blob:unnamed')
     const view = render(<MessageImage
       getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ attachment: unnamed }} load={load} variant="single" labels={labels} />)
-    await waitFor(() => { expect(view.getByAltText('图片')).toBeTruthy() })
-    expect(view.getByRole('button', { name: '图片，点击查看原图' })).toBeTruthy()
+    await waitFor(() => { expect(view.getByAltText('Image')).toBeTruthy() })
+    expect(view.getByRole('button', { name: 'Image, click to view original' })).toBeTruthy()
   })
 
   it('surfaces a retry control when durable bytes cannot be read, including a failed retry', async () => {
@@ -90,9 +90,9 @@ describe('MessageImage', () => {
       .mockResolvedValueOnce('blob:retry')
     const view = render(<MessageImage
       getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ attachment }} load={load} variant="single" labels={labels} />)
-    const retry = await view.findByRole('button', { name: '图片加载失败，点击重试' })
+    const retry = await view.findByRole('button', { name: 'Image failed to load; click to retry' })
     fireEvent.click(retry)
-    const retryAgain = await view.findByRole('button', { name: '图片加载失败，点击重试' })
+    const retryAgain = await view.findByRole('button', { name: 'Image failed to load; click to retry' })
     fireEvent.click(retryAgain)
     await waitFor(() => { expect(view.getByAltText('history.png')).toBeTruthy() })
     expect(load).toHaveBeenCalledTimes(3)
@@ -104,7 +104,7 @@ describe('MessageImage', () => {
       <MessageImage
         getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ attachment: { ...attachment, width: 100, height: 2000 } }} load={load} variant="single" labels={labels} />,
     )
-    const tallFrame = tall.getByRole('button', { name: 'history.png，点击查看原图' })
+    const tallFrame = tall.getByRole('button', { name: 'history.png, click to view original' })
     expect(tallFrame.getAttribute('style')).toContain('width: 60px')
     expect(tallFrame.getAttribute('style')).toContain('height: 240px')
     await waitFor(() => { expect(tall.getByAltText('history.png')).toBeTruthy() })
@@ -114,7 +114,7 @@ describe('MessageImage', () => {
       <MessageImage
         getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ attachment: { ...attachment, width: 4000, height: 100 } }} load={load} variant="single" labels={labels} />,
     )
-    const wideFrame = wide.getByRole('button', { name: 'history.png，点击查看原图' })
+    const wideFrame = wide.getByRole('button', { name: 'history.png, click to view original' })
     expect(wideFrame.getAttribute('style')).toContain('width: 240px')
     expect(wideFrame.getAttribute('style')).toContain('height: 60px')
     await waitFor(() => { expect(wide.getByAltText('history.png')).toBeTruthy() })
@@ -124,7 +124,7 @@ describe('MessageImage', () => {
       <MessageImage
         getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ attachment: { ...attachment, width: 100, height: 100 } }} load={load} variant="single" labels={labels} />,
     )
-    const smallFrame = small.getByRole('button', { name: 'history.png，点击查看原图' })
+    const smallFrame = small.getByRole('button', { name: 'history.png, click to view original' })
     expect(smallFrame.getAttribute('style')).toContain('width: 100px')
     expect(smallFrame.getAttribute('style')).toContain('height: 100px')
   })
@@ -133,7 +133,7 @@ describe('MessageImage', () => {
     const load = vi.fn(() => new Promise<string>(() => {}))
     const view = render(<MessageImage
       getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ attachment }} load={load} variant="tile" labels={labels} />)
-    const frame = view.getByRole('button', { name: 'history.png，点击查看原图' })
+    const frame = view.getByRole('button', { name: 'history.png, click to view original' })
     expect(frame.getAttribute('data-variant')).toBe('tile')
     expect(frame.getAttribute('style')).toBeNull()
   })
@@ -143,7 +143,7 @@ describe('MessageImage', () => {
     const view = render(<MessageImage
       getTriggerProps={contextMenuHook()().getTriggerProps}
       fileDrag={fileDrag} image={{ attachment }} load={load} variant={variant} labels={labels} />)
-    const retry = await view.findByRole('button', { name: '图片加载失败，点击重试' })
+    const retry = await view.findByRole('button', { name: 'Image failed to load; click to retry' })
     expect(retry.getAttribute('data-variant')).toBe(variant)
   })
 
@@ -183,7 +183,7 @@ describe('MessageImage', () => {
     fireEvent.click(await view.findByRole('button', { name: labels.loadFailed }))
     const image = await view.findByAltText('Image 2')
     expect(image.closest('button')?.getAttribute('data-variant')).toBe('thumbnail')
-    const opener = view.getByRole('button', { name: 'Image 2，点击查看原图' })
+    const opener = view.getByRole('button', { name: 'Image 2, click to view original' })
     opener.focus()
     fireEvent.click(opener)
     expect(view.getByRole('dialog')).toBeTruthy()
@@ -237,7 +237,7 @@ describe('MessageImage preview arm', () => {
       <MessageImage
         getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ preview: { url: 'blob:unprobed' } }} load={load} variant="single" labels={labels} />,
     )
-    const img = view.getByAltText('图片') as HTMLImageElement
+    const img = view.getByAltText('Image') as HTMLImageElement
     const frame = img.closest('button') as HTMLButtonElement
     expect(frame.style.width).toBe('240px')
     expect(frame.style.height).toBe('240px')
@@ -248,8 +248,8 @@ describe('MessageImage preview arm', () => {
       <MessageImage
         getTriggerProps={contextMenuHook()().getTriggerProps} fileDrag={fileDrag} image={{ preview: { url: 'blob:box' } }} load={vi.fn(async () => '')} variant="tile" labels={labels} />,
     )
-    fireEvent.click(view.getByRole('button', { name: '图片，点击查看原图' }))
-    expect(view.getByRole('dialog', { name: '原图预览' })).toBeTruthy()
+    fireEvent.click(view.getByRole('button', { name: 'Image, click to view original' }))
+    expect(view.getByRole('dialog', { name: 'Original image preview' })).toBeTruthy()
   })
 })
 
@@ -295,8 +295,7 @@ describe('ImageGallery', () => {
     const runtime = await SlotTestRuntime.create()
     onTestFinished(() => runtime.dispose())
     const locale = new LocaleRuntime(runtime.ctx)
-    locale.register('conversation', { en  })
-    locale.setLocale('en')
+    locale.register('conversation', { en })
     runtime.ctx.provide('locale', locale)
     runtime.slots.installLocale(locale)
     runtime.ctx.provide('fileDrag', { actions: fileDrag, read: () => undefined })
@@ -307,12 +306,18 @@ describe('ImageGallery', () => {
     await runtime.mount(attachmentPlugin)
     const images = [{ preview: { url: 'blob:labels', name: 'preview.png' } }]
     const loadImage = vi.fn(async () => 'blob:unused')
+    const factoryLabels: MessageImageLabels = {
+      ...labels,
+      open: 'Open at full size',
+      openNamed: label => `Open ${label} at full size`,
+      lightbox: { dialog: 'Full-size image', close: 'Close full-size image' },
+    }
     await runtime.root.declare({}, ({ renderFactorySlot }: PropsRuntime<'root'> & PropsRenderFactories) => {
       const [custom, setCustom] = useState(true)
       return <>
         <button onClick={() => { setCustom(false) }}>Default labels</button>
         {renderFactorySlot('conversation.images.content', {
-          images, loadImage, align: 'start', ...(custom ? { labels } : {}),
+          images, loadImage, align: 'start', ...(custom ? { labels: factoryLabels } : {}),
         })}
       </>
     })
@@ -320,13 +325,13 @@ describe('ImageGallery', () => {
     const image = view.getByAltText('preview.png')
     fireEvent.contextMenu(image, { clientX: 7, clientY: 8 })
     expect(vi.spyOn(runtime.ctx.contextMenus, 'open')).toHaveBeenCalledWith({ kind: 'image', value: { url: 'blob:labels', name: 'preview.png' } }, { x: 7, y: 8 })
-    const frame = view.getByRole('button', { name: 'preview.png，点击查看原图' })
-    expect(frame.getAttribute('title')).toBe(labels.open)
+    const frame = view.getByRole('button', { name: 'Open preview.png at full size' })
+    expect(frame.getAttribute('title')).toBe(factoryLabels.open)
     fireEvent.click(frame)
-    expect(view.getByRole('dialog', { name: labels.lightbox.dialog })).toBeTruthy()
+    expect(view.getByRole('dialog', { name: factoryLabels.lightbox.dialog })).toBeTruthy()
     fireEvent.contextMenu(view.getByRole('dialog').querySelector('img')!, { clientX: 13, clientY: 14 })
     expect(vi.spyOn(runtime.ctx.contextMenus, 'open')).toHaveBeenLastCalledWith({ kind: 'image', value: { url: 'blob:labels', name: 'preview.png' } }, { x: 13, y: 14 })
-    fireEvent.click(view.getByRole('button', { name: labels.lightbox.close }))
+    fireEvent.click(view.getByRole('button', { name: factoryLabels.lightbox.close }))
     fireEvent.click(view.getByRole('button', { name: 'Default labels' }))
     const defaultFrame = view.getByRole('button', { name: 'preview.png, click to view original' })
     expect(defaultFrame).toBe(frame)
@@ -343,7 +348,6 @@ describe('ImageGallery', () => {
     onTestFinished(() => runtime.dispose())
     const locale = new LocaleRuntime(runtime.ctx)
     locale.register('conversation', { en  })
-    locale.setLocale('zh')
     runtime.ctx.provide('locale', locale)
     new UiConversation(runtime.ctx, runtime.sessions)
     runtime.slots.installLocale(locale)
@@ -362,19 +366,19 @@ describe('ImageGallery', () => {
     }, { session })
     const { view, container } = slot
     await waitFor(() => { expect(view.getByAltText('history.png')).toBeTruthy() })
-    expect(view.getByRole('button', { name: 'history.png，点击查看原图' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'history.png, click to view original' })).toBeTruthy()
     expect(container.querySelector('[data-align="end"]')).not.toBeNull()
     expect(loadImage).toHaveBeenCalledWith(attachment)
     fireEvent.contextMenu(view.getByAltText('history.png'), { clientX: 9, clientY: 10 })
     expect(vi.spyOn(runtime.ctx.contextMenus, 'open')).toHaveBeenCalledWith({ kind: 'image', value: { url: 'blob:slot-image', name: 'history.png', mediaType: 'image/png' } }, { x: 9, y: 10 })
-    expect(view.getByRole('button', { name: 'history.png，点击查看原图' }).getAttribute('data-variant')).toBe('single')
+    expect(view.getByRole('button', { name: 'history.png, click to view original' }).getAttribute('data-variant')).toBe('single')
     for (const [compact, thumbnail, variant] of [
       [true, false, 'tile'],
       [false, true, 'thumbnail'],
       [false, false, 'single'],
     ] as const) {
       slot.update({ images: [{ attachment }], loadImage, align: 'end', compact, thumbnail })
-      expect(view.getByRole('button', { name: 'history.png，点击查看原图' }).getAttribute('data-variant')).toBe(variant)
+      expect(view.getByRole('button', { name: 'history.png, click to view original' }).getAttribute('data-variant')).toBe(variant)
       expect(view.getByAltText('history.png').getAttribute('src')).toBe('blob:slot-image')
       expect(container.querySelector('[data-align="end"]')).not.toBeNull()
     }

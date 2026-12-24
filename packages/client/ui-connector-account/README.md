@@ -133,6 +133,6 @@ None; registering or removing an account changes no model-visible text.
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-Host specs drive the registry with fake account sources. Client specs drive `BrowserAccounts` with a fake Remote stream, render the surfaces with the Chinese dictionary and a fake Remote, and mount the browser half against a real slot registry and locale runtime.
+Host specs drive the registry with fake account sources. Client specs drive `BrowserAccounts` with a fake Remote stream, render the surfaces with the English dictionary and a fake Remote, and mount the browser half against a real slot registry and locale runtime.
 
 </details>

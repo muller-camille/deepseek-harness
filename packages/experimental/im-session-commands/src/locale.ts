@@ -28,7 +28,7 @@ export interface SessionCommandStrings {
   interrupted: string
   /** Header line of `/help`. */
   helpTitle: string
-  /** Label separator (full-width colon in Chinese). */
+  /** Separator between a `/status` label and its value. */
   colon: string
   /** One description per built-in command. */
   describe: Record<BuiltinCommandName, string>

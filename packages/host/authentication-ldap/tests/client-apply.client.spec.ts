@@ -53,7 +53,6 @@ async function bench(served: string[], credentials = true) {
     },
   } as never, () => null)
   const locale = new LocaleRuntime(ctx)
-  locale.setLocale('zh')
   ctx.provide('locale', locale)
   const describeCredentials = vi.fn(() => Promise.resolve({
     ok: true, value: { LDAP_BIND_PASSWORD: { configured: false, writable: true } },
@@ -96,7 +95,7 @@ describe('authentication-ldap browser plugin', () => {
     const entry = section(b.slots)!
     expect(entry.component).toBe(LdapSettings)
     expect(entry.options).toMatchObject({ id: 'ldap-sign-in', order: 30 })
-    expect(resolveSlotLabel(entry.options.label)).toBe('LDAP 登录')
+    expect(resolveSlotLabel(entry.options.label)).toBe('LDAP sign-in')
     const sectionFace: object | undefined = entry.inject?.()
     const form = sectionFace as LdapSettingsInjected
     await vi.waitFor(() => { expect(form.hooks.ldapForm.getSnapshot().available).toBe(true) })

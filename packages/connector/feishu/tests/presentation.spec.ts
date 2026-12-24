@@ -16,10 +16,10 @@ const LINK_APP = { kind: 'start', operation: 'link-app' } as const
 const SIGN_IN = { kind: 'start', operation: 'sign-in' } as const
 const SIGN_OUT = { kind: 'start', operation: 'sign-out' } as const
 
-/** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: FeishuTextKey): Partial<Record<string, string>> => ({ zh: en[key], en: en[key] })
-const zhOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.zh : text
-const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => zhOf(button.label))
+/** The key's text as an English browser resolves it. */
+const say = (key: FeishuTextKey): Partial<Record<string, string>> => ({ en: en[key] })
+const enOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.en : text
+const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => enOf(button.label))
 
 let host: FeishuHost
 /** What the plugin registered for the Plugins page, with the failure details the CLI account Service adds. */
@@ -150,7 +150,7 @@ it.each(['sign-in', 'sign-out', 'check'] as const)('keeps the generic guidance f
 })
 
 it('shows who is signed in and asks before signing out', () => {
-  expect(zhOf(presentAccount({ account: { state: 'connected', appId: APP, userName: '张三' } }).detail)).toBe(en['detail.connectedAs'].replace('{name}', '张三'))
+  expect(enOf(presentAccount({ account: { state: 'connected', appId: APP, userName: '张三' } }).detail)).toBe(en['detail.connectedAs'].replace('{name}', '张三'))
   const shown = presentAccount({ account: { state: 'connected', appId: APP } })
   expect(shown).toMatchObject({ phase: 'connected', status: say('status.connected'), badge: say('badge.connected'), detail: say('detail.connected') })
   expect(shown.buttons).toMatchObject([{
@@ -162,7 +162,7 @@ it('shows who is signed in and asks before signing out', () => {
 it('shows the linked app and asks before changing it', () => {
   for (const view of [SIGNED_OUT, { account: { state: 'unverified', appId: APP } }, { account: { state: 'connected', appId: APP } }] as const satisfies readonly FeishuState[]) {
     const [note] = presentAccount(view).notes
-    expect(zhOf(note?.text)).toBe(en['app.linked'].replace('{id}', 'cli_a'))
+    expect(enOf(note?.text)).toBe(en['app.linked'].replace('{id}', 'cli_a'))
     expect(note?.button).toMatchObject({
       label: say('action.replaceApp'), command: LINK_APP, variant: 'ghost',
       confirm: { title: say('replaceApp.title'), body: say('replaceApp.body'), label: say('action.replaceApp') },

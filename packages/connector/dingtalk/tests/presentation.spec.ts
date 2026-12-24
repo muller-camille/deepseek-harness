@@ -16,10 +16,10 @@ const CHECK = { kind: 'start', operation: 'check' } as const
 const SIGN_IN = { kind: 'start', operation: 'sign-in' } as const
 const SIGN_OUT = { kind: 'start', operation: 'sign-out' } as const
 
-/** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: DingtalkTextKey): Partial<Record<string, string>> => ({ zh: en[key], en: en[key] })
-const zhOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.zh : text
-const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => zhOf(button.label))
+/** The key's text as an English browser resolves it. */
+const say = (key: DingtalkTextKey): Partial<Record<string, string>> => ({ en: en[key] })
+const enOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.en : text
+const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => enOf(button.label))
 
 let host: DingtalkHost
 /** What the plugin registered for the Plugins page, with the failure details the CLI account Service adds. */
@@ -72,7 +72,7 @@ it.each<[string, DingtalkState['account'], string]>([
   ['the user', { state: 'connected', userName: '测试用户' }, en['detail.connectedAs'].replace('{name}', '测试用户')],
   ['no name', { state: 'connected' }, en['detail.connected']],
 ])('names %s that dws reports', (_name, account, detail) => {
-  expect(zhOf(presentAccount({ account }).detail)).toBe(detail)
+  expect(enOf(presentAccount({ account }).detail)).toBe(detail)
 })
 
 it('offers another sign-in while connected and asks before signing out', () => {

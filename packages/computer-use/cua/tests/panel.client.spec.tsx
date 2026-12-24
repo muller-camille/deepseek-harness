@@ -210,7 +210,8 @@ it('shows query failures as unknown while retaining previously displayed apps', 
   expect(screen.queryByRole('button', { name: en.revoke })).toBeNull()
 })
 
-it.each([en, en])('waits for platform identification before offering system permission actions', (dictionary) => {
+it('waits for platform identification before offering system permission actions', () => {
+  const dictionary = en
   const f = fixture()
   render(<PermissionPanel {...f.props} t={makeTranslate(dictionary)} />)
   expect(screen.queryByRole('group', { name: dictionary.accessibility })).toBeNull()
@@ -362,7 +363,8 @@ it.each<CuaSystemPermissionState>([value.system,
   expect(screen.queryByText(en.noApps)).toBeNull()
 })
 
-it.each([en, en])('shows system permissions with the target application beside each system permission', (dictionary) => {
+it('shows system permissions with the target application beside each system permission', () => {
+  const dictionary = en
   const f = fixture()
   render(<PermissionPanel {...f.props} t={makeTranslate(dictionary)} />)
   const application = { name: 'Visual Studio Code.app', path: '/Applications/Visual Studio Code.app', icon: 'data:image/png;base64,aWNvbg==' }
@@ -549,7 +551,8 @@ it('retains a known query failure throughout management and refresh', () => {
   expect(f.state.getSnapshot().changing).toBe(true)
 })
 
-it.each([en, en])('shows the intro caution above the PTC recommendation and outside the system permissions section', (dictionary) => {
+it('shows the intro caution above the PTC recommendation and outside the system permissions section', () => {
+  const dictionary = en
   const f = fixture()
   f.publish({ ...observe(value) })
   render(<PermissionPanel {...f.props} t={makeTranslate(dictionary)} />)

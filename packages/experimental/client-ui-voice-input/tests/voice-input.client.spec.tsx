@@ -50,7 +50,7 @@ function stop(): void { fireEvent.click(screen.getByRole('button', { name: en.st
 it('clicks to record, shows measured audio, and stops to insert without sending or a popup', async () => {
   const b = fixture()
   fireEvent.pointerEnter(screen.getByRole('button', { name: en.start }).parentElement!)
-  expect((await screen.findByRole('tooltip')).textContent).toBe('听写')
+  expect((await screen.findByRole('tooltip')).textContent).toBe('Dictate')
   fireEvent.mouseDown(screen.getByRole('button', { name: en.start }))
   await start()
   expect(b.props.onActiveChange).toHaveBeenLastCalledWith(true)
@@ -137,7 +137,7 @@ it('keeps empty-speech and service errors inside the toolbar with retry and dism
   await screen.findByRole('button', { name: en.stop })
   b.transcribe.mockResolvedValueOnce({ ok: false, error: new RemoteError('gateway/internal', 'offline', {}) })
   stop()
-  await screen.findByText('语音识别失败：offline')
+  await screen.findByText('Speech recognition failed: offline')
   fireEvent.click(screen.getByRole('button', { name: en.cancel }))
   expect(screen.getByRole('button', { name: en.start })).toBeTruthy()
 })
@@ -145,14 +145,14 @@ it('keeps empty-speech and service errors inside the toolbar with retry and dism
 it.each([new RecordingError('permission'), new Error('device lost'), 'device lost'])('handles capture failure locally (%s)', async (failure) => {
   const b = fixture(); b.capture.start.mockRejectedValueOnce(failure)
   fireEvent.click(screen.getByRole('button', { name: en.start }))
-  await screen.findByText(failure instanceof RecordingError ? en.permission : '语音识别失败：device lost')
+  await screen.findByText(failure instanceof RecordingError ? en.permission : 'Speech recognition failed: device lost')
   expect(b.inputActions.notify).not.toHaveBeenCalled()
 })
 
 it.each([new RecordingError('empty'), new Error('decode failed'), 'decode failed'])('handles conversion failure locally (%s)', async (failure) => {
   const b = fixture(); b.capture.stop.mockRejectedValueOnce(failure)
   await start(); stop()
-  await screen.findByText(failure instanceof RecordingError ? en.empty : '语音识别失败：decode failed')
+  await screen.findByText(failure instanceof RecordingError ? en.empty : 'Speech recognition failed: decode failed')
   expect(b.capture.dispose).toHaveBeenCalledOnce()
   expect(b.inputActions.insertText).not.toHaveBeenCalled()
 })

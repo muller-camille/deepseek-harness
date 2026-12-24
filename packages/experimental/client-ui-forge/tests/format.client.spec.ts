@@ -21,10 +21,6 @@ describe('formatDuration', () => {
   ])('formats %i ms as %s', (ms, text) => {
     expect(formatDuration(ms, t)).toBe(text)
   })
-
-  it('uses the dictionary of the current language', () => {
-    expect(formatDuration(65_000, makeTranslate(en))).toBe('1 分 5 秒')
-  })
 })
 
 describe('formatAgo', () => {
@@ -59,10 +55,6 @@ describe('formatShortAgo', () => {
     ['2024-10-09T12:00:00Z', '2y'],
   ])('dates %s relative to noon in the one-line form', (iso, text) => {
     expect(formatShortAgo(iso, now, t)).toBe(text)
-  })
-
-  it('uses the dictionary of the current language', () => {
-    expect(formatShortAgo('2026-10-09T11:55:00Z', now, makeTranslate(en))).toBe('5分钟')
   })
 
   it('dates nothing when the time does not parse', () => {

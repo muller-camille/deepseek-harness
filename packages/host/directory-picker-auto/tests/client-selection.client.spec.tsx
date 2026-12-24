@@ -81,14 +81,14 @@ describe('adaptive directory picker client half', () => {
 
     runtime.renderSlot(HOLES[0], owner())
     await runtime.flush()
-    expect(screen.getAllByRole('heading', { name: '选择文件夹' })).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { name: 'Select folder' })).toHaveLength(1)
     expect(listDirectory).toHaveBeenCalled()
     expect(pickDirectory).not.toHaveBeenCalled()
 
     for (const [index, hole] of HOLES.slice(1).entries()) {
       runtime.renderSlot(hole, owner())
       await runtime.flush()
-      expect(screen.getAllByRole('heading', { name: '选择文件夹' })).toHaveLength(index + 2)
+      expect(screen.getAllByRole('heading', { name: 'Select folder' })).toHaveLength(index + 2)
     }
   })
 
@@ -103,7 +103,7 @@ describe('adaptive directory picker client half', () => {
     await runtime.flush()
     expect(pickDirectory).toHaveBeenCalledOnce()
     expect(props.onPicked).toHaveBeenCalledWith('/tmp/picked')
-    expect(screen.queryByRole('heading', { name: '选择文件夹' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Select folder' })).toBeNull()
     expect(listDirectory).not.toHaveBeenCalled()
   })
 
@@ -125,10 +125,10 @@ describe('adaptive directory picker client half', () => {
     // A closed flow draws nothing; the dialog opens with the owner's request.
     const flow = runtime.renderSlot('workspace.dialogs.directoryFlow', owner({ open: false }))
     await runtime.flush()
-    expect(screen.queryByRole('heading', { name: '选择文件夹' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Select folder' })).toBeNull()
     flow.update(owner())
     await runtime.flush()
-    expect(screen.getAllByRole('heading', { name: '选择文件夹' })).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { name: 'Select folder' })).toHaveLength(1)
     expect(listDirectory).toHaveBeenCalled()
     expect(pickDirectory).not.toHaveBeenCalled()
   })

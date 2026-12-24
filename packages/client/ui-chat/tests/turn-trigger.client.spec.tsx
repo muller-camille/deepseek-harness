@@ -26,7 +26,7 @@ function trigger(source: unknown): ChatNode<'turn-trigger'> {
 describe('Turn trigger notices', () => {
   it.each([
     [en, 'Requested to continue generation'],
-    [en, '已请求继续生成'],
+    [en, 'Requested to continue generation'],
   ])('shows an empty retry as a compact continuation receipt', (locale, title) => {
     const node = trigger({ kind: 'retry' })
     node.data.content = []
@@ -63,7 +63,7 @@ describe('Turn trigger notices', () => {
 
   it.each([
     [en, 'Task message received'],
-    [en, '收到任务消息'],
+    [en, 'Task message received'],
   ])('presents Team relays as Agent messages while retaining the sender name', (locale, title) => {
     const node = trigger({ kind: 'agent-message', form: 'relay', senderSessionId: 'sender' })
     node.data.content = [{ type: 'text', text: 'Team message from reviewer-2:' }, { type: 'text', text: 'Ready.' }]
@@ -76,7 +76,7 @@ describe('Turn trigger notices', () => {
 
   it.each([
     { locale: en, title: 'Automation task' },
-    { locale: en, title: '自动化任务' },
+    { locale: en, title: 'Automation task' },
   ])('uses the automation task label $title and shared clock', ({ locale, title }) => {
     const node = trigger({ kind: 'schedule' })
     const view = render(<TurnTriggerNodeView node={node} t={makeTranslate(locale)} />)
@@ -89,7 +89,7 @@ describe('Turn trigger notices', () => {
 
   it.each([
     { locale: en, title: 'Background task updated' },
-    { locale: en, title: '后台任务状态更新' },
+    { locale: en, title: 'Background task updated' },
   ])('uses the background-job label $title and shared terminal glyph', ({ locale, title }) => {
     const node = trigger({ kind: 'tool-jobs' })
     const view = render(<TurnTriggerNodeView node={node} t={makeTranslate(locale)} />)
@@ -100,12 +100,12 @@ describe('Turn trigger notices', () => {
   })
 
   it.each([
-    ['completed', 'Subagent run completed', '子智能体已完成任务'],
-    ['aborted', 'Subagent run stopped', '子智能体任务已停止'],
-    ['error', 'Subagent run failed', '子智能体执行失败'],
-    ['max-tokens', 'Subagent reached the token limit', '子智能体已达 token 上限'],
-    ['refusal', 'Subagent declined the task', '子智能体拒绝执行'],
-    ['backend-specific', 'Subagent run ended unexpectedly', '子智能体异常结束'],
+    ['completed', 'Subagent run completed', 'Subagent run completed'],
+    ['aborted', 'Subagent run stopped', 'Subagent run stopped'],
+    ['error', 'Subagent run failed', 'Subagent run failed'],
+    ['max-tokens', 'Subagent reached the token limit', 'Subagent reached the token limit'],
+    ['refusal', 'Subagent declined the task', 'Subagent declined the task'],
+    ['backend-specific', 'Subagent run ended unexpectedly', 'Subagent run ended unexpectedly'],
   ])('presents only the recorded %s outcome in both locales', (stopReason, english, chinese) => {
     const source = { kind: 'subagent-settled', stopReason, senderSessionId: 'child-1' }
     const node = trigger(source)

@@ -14,10 +14,10 @@ const CHECK = { kind: 'start', operation: 'check' } as const
 const SIGN_IN = { kind: 'start', operation: 'sign-in' } as const
 const SIGN_OUT = { kind: 'start', operation: 'sign-out' } as const
 
-/** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: TencentMeetingTextKey): Partial<Record<string, string>> => ({ zh: en[key], en: en[key] })
-const zhOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.zh : text
-const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => zhOf(button.label))
+/** The key's text as an English browser resolves it. */
+const say = (key: TencentMeetingTextKey): Partial<Record<string, string>> => ({ en: en[key] })
+const enOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.en : text
+const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => enOf(button.label))
 
 let host: TencentMeetingHost
 /** What the plugin registered for the Plugins page, with the failure details the CLI account Service adds. */
@@ -71,7 +71,7 @@ it('offers the next step while signing in', () => {
 it('names the signed-in user and asks before signing out', () => {
   let shown = presentAccount(CONNECTED)
   expect(shown).toMatchObject({ phase: 'connected', status: say('status.connected'), badge: say('badge.connected') })
-  expect(zhOf(shown.detail)).toBe(en['detail.connectedAs'].replace('{name}', '测试用户'))
+  expect(enOf(shown.detail)).toBe(en['detail.connectedAs'].replace('{name}', '测试用户'))
   expect(presentAccount({ account: { state: 'connected' } }).detail).toMatchObject(say('detail.connected'))
   expect(shown.buttons).toMatchObject([{
     label: say('action.signOut'), command: SIGN_OUT,

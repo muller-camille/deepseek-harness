@@ -88,7 +88,8 @@ function mount(options: { account?: 'unloaded' | 'signed-out' | 'credential-stor
   }
 }
 
-it.each([en, en])('requests the shared top-up page for the claimed account notice', async (copy) => {
+it('requests the shared top-up page for the claimed account notice', async () => {
+  const copy = en
   const spies = pageSpies()
   const { dismiss, keepOpen, releaseHold } = mount({ pages: spies.pages, copy })
   expect(screen.getByRole('dialog', { name: copy.quotaTitle }).textContent).toContain(copy.quotaDescription)
@@ -108,7 +109,8 @@ it.each([en, en])('requests the shared top-up page for the claimed account notic
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-it.each([en, en])('dismisses the account notice without requesting a page', (copy) => {
+it('dismisses the account notice without requesting a page', () => {
+  const copy = en
   const spies = pageSpies()
   const { dismiss } = mount({ pages: spies.pages, copy })
   fireEvent.click(screen.getByRole('button', { name: copy.cancel }))
@@ -118,7 +120,8 @@ it.each([en, en])('dismisses the account notice without requesting a page', (cop
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-it.each([en, en])('dismisses the account notice through its close button', (copy) => {
+it('dismisses the account notice through its close button', () => {
+  const copy = en
   const spies = pageSpies()
   const { dismiss } = mount({ pages: spies.pages, copy })
   fireEvent.click(screen.getByRole('button', { name: copy.close }))
@@ -127,7 +130,8 @@ it.each([en, en])('dismisses the account notice through its close button', (copy
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-it.each([en, en])('defers the balance Modal while any Platform page is showing', async (copy) => {
+it('defers the balance Modal while any Platform page is showing', async () => {
+  const copy = en
   const spies = pageSpies()
   const { dismiss } = mount({ pages: spies.pages, copy })
   expect(screen.getByRole('dialog', { name: copy.quotaTitle })).toBeTruthy()
@@ -187,7 +191,8 @@ it.each(['signed-out', 'unloaded'] as const)('uses a timed Toast without the sha
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-it.each([en, en])('takes the balance Modal down when the account signs out', async (copy) => {
+it('takes the balance Modal down when the account signs out', async () => {
+  const copy = en
   const spies = pageSpies()
   const { dismiss, setStatus } = mount({ pages: spies.pages, copy })
   expect(screen.getByRole('dialog', { name: copy.quotaTitle })).toBeTruthy()

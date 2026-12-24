@@ -446,7 +446,7 @@ describe('browser plugin registration', () => {
     expect(registered.component).toBe(StatsView)
     expect(registered.options).toMatchObject({ id: 'stats', order: 40 })
     expect(registered.locale).toBe(NS)
-    expect(resolveSlotLabel(registered.options.label)).toBe('统计')
+    expect(resolveSlotLabel(registered.options.label)).toBe('Statistics')
     await bench.fiber.dispose()
     expect(bench.entries()).toEqual([])
     // The dictionary registration rides the plugin fiber effect; Definitions and
@@ -1064,20 +1064,20 @@ describe('conversation Definitions', () => {
     })
     expect(prompt.match(runtime)).toEqual({ id: `${runtime.seq}`, role: 'start' })
     const user = event('user/message', {
-      role: 'user', id: 'u6', content: [{ type: 'text', text: '继续' }, { type: 'image', attachment: IMAGE }], source: { kind: 'user' },
+      role: 'user', id: 'u6', content: [{ type: 'text', text: 'Continue' }, { type: 'image', attachment: IMAGE }], source: { kind: 'user' },
     })
     expect(prompt.match(user)).toEqual({ id: `${user.seq}`, role: 'start' })
     const match = locatedStart(user, turnAt(9))
     const state = prompt.start(contextOf(prompt, undefined), match, reader)
     expect(state.turn).toBe(9)
     expect(state.mark).toBe('prompt')
-    expect(state.prompt).toBe('继续')
+    expect(state.prompt).toBe('Continue')
     expect(state.images).toEqual([IMAGE])
     expect(state.trigger).toBe('user')
     const node = prompt.buildViewNode!({
       ...contextOf(prompt, state, [match], match),
     }) as StatsViewNode
-    expect(node.data).toEqual({ kind: 'prompt', turn: 9, prompt: '继续', images: [IMAGE], source: 'user', sender: null })
+    expect(node.data).toEqual({ kind: 'prompt', turn: 9, prompt: 'Continue', images: [IMAGE], source: 'user', sender: null })
     const context: ConversationNodeContext<StatsStepState> & { readonly state: StatsStepState } = {
       ...contextOf(prompt, state, [match], match),
       state,

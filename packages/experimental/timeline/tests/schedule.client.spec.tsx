@@ -668,7 +668,7 @@ describe('the column timeline', () => {
       />,
     )
     expect(screen.getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
-      '进展', '待定事项', '你可以做的事',
+      'Progress', 'Open questions', 'Things you can do',
     ])
   })
   it('titles report details by level and shows durations like the report blocks', () => {

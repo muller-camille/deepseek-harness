@@ -60,18 +60,16 @@ export function provideViewerConnection(ctx: Context): SnapshotStore<ConnectionS
 }
 
 /**
- * Provide the client locale registry with this package's dictionaries, bound to one language.
+ * Provide the client locale registry with this package's dictionaries.
  *
  * The viewer surfaces read their copy through the same locale seat the owner's dialogs do, so a bench
  * that mounts one provides it exactly as the assembled viewer page does.
  * @param ctx - Bench root context.
- * @param language - Language the mounted surfaces state their copy in.
  * @returns The provided registry, for a case that switches language mid-test.
  */
-export function provideViewerLocale(ctx: Context, language: 'zh' | 'en' = 'zh'): LocaleRuntime {
+export function provideViewerLocale(ctx: Context): LocaleRuntime {
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
   locale.register(NS, { en })
-  locale.setLocale(language)
   return locale
 }

@@ -39,7 +39,7 @@ export function platformClientHeaders(platform: 'darwin' | 'win32' | 'linux' | n
 /**
  * Reduce a caller's UI language to the region-tagged Platform locale.
  * Shares one normalization with the header and with request body locale fields.
- * @param locale - active UI language such as `zh-CN`, `zh_TW`, or `en-US`.
+ * @param locale - active UI language: the shipped `en`, or a language-pack tag such as `zh-CN` or `zh_TW`.
  * @returns the region-tagged Platform locale for that language, `zh_CN` or `en_US`.
  */
 export function platformWireLocale(locale: string): 'zh_CN' | 'en_US' {

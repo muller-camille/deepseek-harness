@@ -21,7 +21,6 @@ import { en, NS } from '../src/client/locales.ts'
 // The seats read their copy through the locale seat the served page's client tree provides.
 const locale = new LocaleRuntime(new Context())
 locale.register(NS, { en })
-locale.setLocale('zh')
 const t = locale.bind(NS)
 
 afterEach(() => {

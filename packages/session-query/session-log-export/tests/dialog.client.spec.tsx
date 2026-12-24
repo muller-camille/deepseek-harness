@@ -127,9 +127,6 @@ describe('SessionLogDownloadDialog', () => {
         [SID]: { order: 0, open: true, status: 'error', error: '' },
       } })
     })
-    expect(b.view.getByRole('dialog').textContent).toContain('Could not start the Session export.')
-    b.view.rerender(<SessionLogDownloadDialog {...b.props} t={makeTranslate(en)} />)
-    expect(b.view.getByRole('dialog').textContent).toContain(`Session：${SID}`)
-    expect(b.view.getByRole('dialog').textContent).toContain(en['dialog.commandFailed'])
+    expect(b.view.getByRole('dialog').textContent).toContain(`Session: ${SID} ${en['dialog.commandFailed']}`)
   })
 })

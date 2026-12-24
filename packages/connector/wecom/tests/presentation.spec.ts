@@ -13,10 +13,10 @@ const QR = 'https://work.weixin.qq.com/qr'
 const CHECK = { kind: 'start', operation: 'check' } as const
 const CONNECT = { kind: 'start', operation: 'connect' } as const
 
-/** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: WecomTextKey): Partial<Record<string, string>> => ({ zh: en[key], en: en[key] })
-const zhOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.zh : text
-const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => zhOf(button.label))
+/** The key's text as an English browser resolves it. */
+const say = (key: WecomTextKey): Partial<Record<string, string>> => ({ en: en[key] })
+const enOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.en : text
+const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => enOf(button.label))
 
 let host: WecomHost
 /** What the plugin registered for the Plugins page, with the failure details the CLI account Service adds. */
@@ -67,7 +67,7 @@ it('offers the next step for each state', () => {
     label: say('action.rebind'), command: CONNECT,
     confirm: { title: say('rebind.title'), body: say('rebind.body'), label: say('action.rebind') },
   }])
-  expect(shown.notes).toMatchObject([{ text: { zh: '已绑定机器人：bot-1', en: 'Bound bot: bot-1' } }])
+  expect(shown.notes).toMatchObject([{ text: { en: 'Bound bot: bot-1' } }])
   expect(presentAccount({ account: { state: 'authorized' } }).notes).toEqual([])
 
   for (const view of [

@@ -152,7 +152,6 @@ it('does not resume polling after sign-out while a list reply is refreshing lang
   read.mockReturnValueOnce(response.promise)
   readContent.mockReturnValueOnce(content.promise)
   controller.begin()
-  await controller.setLocale('zh')
   response.resolve(batch('first'))
   await vi.advanceTimersByTimeAsync(0)
   expect(readContent).toHaveBeenCalledWith('first', 'zh')
@@ -572,14 +571,12 @@ it('refreshes a consumed card in place on language changes without another list 
     await vi.advanceTimersByTimeAsync(0)
     const actions = [{ label: '知道了', style: 'secondary', target: { type: 'dismiss' } }] as const
     readContent.mockResolvedValue(notification('first', { title: '通知', body: '新的中文内容', actions }))
-    await controller.setLocale('zh')
     expect(readContent).toHaveBeenCalledExactlyOnceWith('first', 'zh')
     expect(latest()).toMatchObject({ id: 'first', title: '通知', body: '新的中文内容', actions })
     expect(read).toHaveBeenCalledTimes(1)
     controller.shown('first' as AccountNotificationId)
     await vi.advanceTimersByTimeAsync(0)
     expect(displayed).toHaveBeenCalledTimes(1)
-    await controller.setLocale('zh')
     expect(readContent).toHaveBeenCalledTimes(1)
   } finally { controller.end() }
 })
@@ -635,7 +632,6 @@ it.each(['failure', 'absent'] as const)('retains the current content when locali
     controller.begin()
     await vi.advanceTimersByTimeAsync(0)
     if (outcome === 'failure') readContent.mockRejectedValueOnce(new Error('private-detail'))
-    await controller.setLocale('zh')
     expect(latest()?.body).toBe('Server copy 5.00')
     expect(JSON.stringify(output.mock.calls)).not.toContain('private-detail')
     expect(output).toHaveBeenCalledTimes(outcome === 'failure' ? 1 : 0)
@@ -649,7 +645,6 @@ it('localizes notifications returned by a list request started before the langua
   try {
     read.mockReturnValueOnce(response.promise)
     controller.begin()
-    await controller.setLocale('zh')
     expect(readContent).not.toHaveBeenCalled()
     readContent.mockResolvedValueOnce(notification('first', { body: '当前语言内容' }))
     response.resolve(batch('first', null))
@@ -670,7 +665,6 @@ it('keeps localized copy while an older list response refreshes other notificati
     read.mockReturnValueOnce(response.promise)
     const refreshing = controller.refresh()
     readContent.mockResolvedValue(notification('first', { body: '新的中文内容' }))
-    await controller.setLocale('zh')
     const count = published.length
     response.resolve(batch('first', null))
     await refreshing

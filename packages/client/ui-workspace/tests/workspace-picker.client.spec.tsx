@@ -132,7 +132,7 @@ function mount(
 }
 
 function chooseAdd(): void {
-  fireEvent.click(screen.getByRole('menuitem', { name: '添加工作区…' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Add workspace…' }))
 }
 
 describe('WorkspacePicker', () => {
@@ -142,7 +142,7 @@ describe('WorkspacePicker', () => {
     const b = mount([alpha])
     expect(screen.queryByRole('searchbox')).toBeNull()
     expect(screen.getByRole('menuitem', { name: 'Alpha' })).toBeTruthy()
-    expect(screen.getByRole('menuitem', { name: '添加工作区…' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Add workspace…' })).toBeTruthy()
 
     b.rerenderItems([alpha, beta])
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Beta' } })
@@ -160,7 +160,7 @@ describe('WorkspacePicker', () => {
     const choices = [workspace('alpha', 'Alpha'), workspace('beta', 'Beta')]
     const b = mount(choices)
     b.setOpen(false)
-    const getSearch = () => screen.getByRole('searchbox', { name: '搜索工作区' })
+    const getSearch = () => screen.getByRole('searchbox', { name: 'Search workspaces' })
 
     fireEvent.pointerDown(b.anchor, { pointerType: 'touch' })
     b.setOpen(true)
@@ -185,16 +185,16 @@ describe('WorkspacePicker', () => {
       workspace('early', 'Earlier release'),
       workspace('default-workspace'),
     ])
-    const search = screen.getByRole('searchbox', { name: '搜索工作区' })
+    const search = screen.getByRole('searchbox', { name: 'Search workspaces' })
     expect(document.activeElement).toBe(search)
     fireEvent.change(search, { target: { value: '  rElEaSe  ' } })
     expect(screen.getAllByRole('menuitem', { name: /release/i }).map(entry => entry.textContent))
       .toEqual(['Later Release', 'Earlier release'])
     expect(screen.queryByRole('menuitem', { name: 'Other 0' })).toBeNull()
-    expect(screen.getByRole('menuitem', { name: '添加工作区…' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Add workspace…' })).toBeTruthy()
 
-    fireEvent.change(search, { target: { value: '默认' } })
-    expect(screen.getByRole('menuitem', { name: '默认工作区' })).toBeTruthy()
+    fireEvent.change(search, { target: { value: 'Default' } })
+    expect(screen.getByRole('menuitem', { name: 'Default workspace' })).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: 'Later Release' })).toBeNull()
     fireEvent.change(search, { target: { value: '  ' } })
     expect(screen.getByRole('menuitem', { name: 'Other 0' })).toBeTruthy()
@@ -208,11 +208,11 @@ describe('WorkspacePicker', () => {
   it('keeps the search and Add workspace available on a miss and clears the query on reopen', () => {
     const choices = [workspace('alpha', 'Alpha'), workspace('beta', 'Beta')]
     const b = mount(choices)
-    const search = screen.getByRole<HTMLInputElement>('searchbox', { name: '搜索工作区' })
+    const search = screen.getByRole<HTMLInputElement>('searchbox', { name: 'Search workspaces' })
     fireEvent.change(search, { target: { value: 'missing' } })
-    expect(screen.getByRole('status').textContent).toBe('未找到匹配的工作区')
+    expect(screen.getByRole('status').textContent).toBe('No matching workspaces')
     expect(screen.queryByRole('menuitem', { name: 'Alpha' })).toBeNull()
-    expect(screen.getByRole('menuitem', { name: '添加工作区…' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Add workspace…' })).toBeTruthy()
     expect(screen.queryByTestId('directory-flow')).toBeNull()
     fireEvent.keyDown(search, { key: 'Escape', isComposing: true })
     expect(b.onClose).not.toHaveBeenCalled()
@@ -220,7 +220,7 @@ describe('WorkspacePicker', () => {
     expect(b.onPick).not.toHaveBeenCalled()
     expect(screen.queryByTestId('directory-flow')).toBeNull()
     expect(fireEvent.keyDown(search, { key: 'Tab' })).toBe(false)
-    const add = screen.getByRole('menuitem', { name: '添加工作区…' })
+    const add = screen.getByRole('menuitem', { name: 'Add workspace…' })
     expect(document.activeElement).toBe(add)
     fireEvent.keyDown(add, { key: 'Escape' })
     expect(b.onClose).toHaveBeenCalledOnce()
@@ -228,16 +228,16 @@ describe('WorkspacePicker', () => {
     b.setOpen(false)
     b.setOpen(true)
 
-    expect(screen.getByRole<HTMLInputElement>('searchbox', { name: '搜索工作区' }).value).toBe('')
+    expect(screen.getByRole<HTMLInputElement>('searchbox', { name: 'Search workspaces' }).value).toBe('')
     expect(screen.getByRole('menuitem', { name: 'Alpha' })).toBeTruthy()
     expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('shows the no-match status when the directory flow is unavailable', () => {
     mount([workspace('alpha', 'Alpha'), workspace('beta', 'Beta')], vi.fn(), occupancySource(false))
-    const search = screen.getByRole('searchbox', { name: '搜索工作区' })
+    const search = screen.getByRole('searchbox', { name: 'Search workspaces' })
     fireEvent.change(search, { target: { value: 'missing' } })
-    expect(screen.getByRole('status').textContent).toBe('未找到匹配的工作区')
+    expect(screen.getByRole('status').textContent).toBe('No matching workspaces')
     expect(screen.queryByRole('menuitem')).toBeNull()
     expect(fireEvent.keyDown(search, { key: 'Tab' })).toBe(false)
     expect(document.activeElement).toBe(search)
@@ -252,11 +252,11 @@ describe('WorkspacePicker', () => {
       workspace('substring', 'Team DSH'),
       workspace('prefix', 'DSH release'),
     ])
-    const search = screen.getByRole('searchbox', { name: '搜索工作区' })
-    expect(screen.queryByRole('button', { name: '清除搜索' })).toBeNull()
+    const search = screen.getByRole('searchbox', { name: 'Search workspaces' })
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull()
     fireEvent.change(search, { target: { value: 'ＤＳＨ' } })
     expect(screen.getAllByRole('menuitem').map(entry => entry.textContent))
-      .toEqual(['DSH release', 'Team DSH', 'deepseek-harness', 'Archive', '添加工作区…'])
+      .toEqual(['DSH release', 'Team DSH', 'deepseek-harness', 'Archive', 'Add workspace…'])
     fireEvent.keyDown(search, { key: 'Enter' })
     expect(b.onPick).toHaveBeenCalledWith(wid('prefix'))
   })
@@ -266,10 +266,10 @@ describe('WorkspacePicker', () => {
       { ...workspace('first', 'Café'), path: '/projects/first/Café' },
       { ...workspace('second', 'Café'), path: '/checkouts/second/Café' },
     ])
-    const search = screen.getByRole('searchbox', { name: '搜索工作区' })
+    const search = screen.getByRole('searchbox', { name: 'Search workspaces' })
     fireEvent.change(search, { target: { value: 'Cafe /checkouts/' } })
     expect(screen.getAllByRole('menuitem').map(entry => entry.textContent))
-      .toEqual(['Café second/Café', '添加工作区…'])
+      .toEqual(['Café second/Café', 'Add workspace…'])
     fireEvent.keyDown(search, { key: 'Enter' })
     expect(b.onPick).toHaveBeenCalledWith(wid('second'))
   })
@@ -279,14 +279,14 @@ describe('WorkspacePicker', () => {
       { ...workspace('alpha', 'Shared'), path: '/projects/first/Shared' },
       { ...workspace('beta', 'Shared'), path: '/checkouts/second/Shared' },
     ])
-    const search = screen.getByRole('searchbox', { name: '搜索工作区' })
+    const search = screen.getByRole('searchbox', { name: 'Search workspaces' })
     fireEvent.change(search, { target: { value: '  SECOND/SH  ' } })
     expect(screen.getAllByRole('menuitem').map(entry => entry.textContent))
-      .toEqual(['Shared second/Shared', '添加工作区…'])
+      .toEqual(['Shared second/Shared', 'Add workspace…'])
 
     fireEvent.change(search, { target: { value: '/checkouts/' } })
     expect(screen.getAllByRole('menuitem').map(entry => entry.textContent))
-      .toEqual(['Shared second/Shared', '添加工作区…'])
+      .toEqual(['Shared second/Shared', 'Add workspace…'])
     fireEvent.click(screen.getByRole('menuitem', { name: 'Shared second/Shared' }))
     expect(b.onPick).toHaveBeenCalledWith(wid('beta'))
   })
@@ -298,7 +298,7 @@ describe('WorkspacePicker', () => {
       workspace('gamma', 'Alone'),
     ])
     expect(screen.getAllByRole('menuitem').map(entry => entry.textContent))
-      .toEqual(['Shared one/a/Shared', 'Shared two/a/Shared', 'Alone', '添加工作区…'])
+      .toEqual(['Shared one/a/Shared', 'Shared two/a/Shared', 'Alone', 'Add workspace…'])
     // The full path stays reachable when a narrow menu truncates the row.
     expect(screen.getByText('two/a/Shared').parentElement?.title).toBe('/two/a/Shared')
     expect(screen.getByRole('menuitem', { name: 'Alone' }).querySelector('[title]')).toBeNull()
@@ -326,7 +326,7 @@ describe('WorkspacePicker', () => {
     // choice, so the owner's open request lands in the flow itself.
     const b = mount([])
     expect(screen.queryByRole('menu')).toBeNull()
-    expect(screen.queryByRole('menuitem', { name: '添加工作区…' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Add workspace…' })).toBeNull()
     expect(b.onClose).toHaveBeenCalled()
     expect(screen.getByTestId('directory-flow')).toBeTruthy()
   })
@@ -346,11 +346,11 @@ describe('WorkspacePicker', () => {
     chooseAdd()
     await act(async () => { b.probe.owner!.onPicked('/one/project') })
     await waitFor(() => {
-      expect(screen.getByRole('dialog', { name: '无法打开文件夹' })).toBeTruthy()
+      expect(screen.getByRole('dialog', { name: 'Couldn’t open folder' })).toBeTruthy()
     })
     expect(screen.getByRole('alert').textContent).toBe('permission denied')
     expect(b.probe.owner!.open).toBe(false)
-    fireEvent.click(screen.getByRole('button', { name: '重新选择' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Choose again' }))
     expect(b.probe.owner!.open).toBe(true)
     expect(b.onPick).not.toHaveBeenCalled()
   })
@@ -364,11 +364,11 @@ describe('WorkspacePicker', () => {
     // The flow is open but nothing is picked yet: a chooser pending on the
     // host display must already block concurrent workspace actions.
     expect(screen.getByRole<HTMLButtonElement>('menuitem', { name: 'Alpha' }).disabled).toBe(true)
-    expect(screen.getByRole<HTMLButtonElement>('menuitem', { name: '添加工作区…' }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('menuitem', { name: 'Add workspace…' }).disabled).toBe(true)
     act(() => { b.probe.owner!.onPicked('/tmp/project') })
     expect(b.probe.owner!.busy).toBe(true)
     expect(screen.getByRole<HTMLButtonElement>('menuitem', { name: 'Alpha' }).disabled).toBe(true)
-    expect(screen.getByRole<HTMLButtonElement>('menuitem', { name: '添加工作区…' }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('menuitem', { name: 'Add workspace…' }).disabled).toBe(true)
     await act(async () => { resolve(created); await pending })
     expect(b.probe.owner!.busy).toBe(false)
   })
@@ -386,7 +386,7 @@ describe('WorkspacePicker', () => {
     const b = mount([workspace('alpha', 'Alpha')])
     chooseAdd()
     act(() => { b.probe.owner!.onError('no chooser installed') })
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -426,10 +426,10 @@ describe('WorkspacePicker', () => {
     )
     // An empty list is not final yet: jumping into the directory flow here
     // would pre-empt the workspaces about to arrive.
-    expect(screen.getByRole('status').textContent).toBe('正在加载工作区…')
+    expect(screen.getByRole('status').textContent).toBe('Loading workspaces…')
     expect(screen.queryByTestId('directory-flow')).toBeNull()
     expect(screen.queryByRole('searchbox')).toBeNull()
-    expect(screen.getByRole('menuitem', { name: '添加工作区…' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Add workspace…' })).toBeTruthy()
   })
 
   it('shows no popover at all when nothing is listed and nothing can be added', () => {
@@ -463,28 +463,28 @@ describe('WorkspacePicker', () => {
   it('hides the add entry while the directory-flow hole is empty', () => {
     mount([workspace('alpha', 'Alpha')], vi.fn(), occupancySource(false))
     expect(screen.getByRole('menuitem', { name: 'Alpha' })).toBeTruthy()
-    expect(screen.queryByRole('menuitem', { name: '添加工作区…' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Add workspace…' })).toBeNull()
   })
 
   it('shows the add entry when a flow package activates after the first paint', () => {
     const b = mount([workspace('alpha', 'Alpha')], vi.fn(), occupancySource(false))
-    expect(screen.queryByRole('menuitem', { name: '添加工作区…' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Add workspace…' })).toBeNull()
     // Registration changes flow through the subscription, no re-render needed.
     act(() => { b.occupancy.flip(true) })
-    expect(screen.getByRole('menuitem', { name: '添加工作区…' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Add workspace…' })).toBeTruthy()
   })
 
   it('keeps Choose again inert while the flow occupant is gone, and snaps back a flow opened over an empty hole', async () => {
     const b = mount([workspace('alpha', 'Alpha')], vi.fn(async () => { throw new Error('adoption failed') }))
     chooseAdd()
     await act(async () => { b.probe.owner!.onPicked('/one/project') })
-    await waitFor(() => { expect(screen.getByRole('dialog', { name: '无法打开文件夹' })).toBeTruthy() })
+    await waitFor(() => { expect(screen.getByRole('dialog', { name: 'Couldn’t open folder' })).toBeTruthy() })
     // The occupant unloads while the error dialog is up: retrying would open
     // a flow nobody can serve or cancel, so the button goes inert.
     act(() => { b.occupancy.flip(false) })
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: '重新选择' }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Choose again' }).disabled).toBe(true)
     // Cancel stays the way out, and the menu actions are usable again.
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.getByRole<HTMLButtonElement>('menuitem', { name: 'Alpha' }).disabled).toBe(false)
   })
 
@@ -497,6 +497,6 @@ describe('WorkspacePicker', () => {
     act(() => { b.occupancy.flip(false) })
     expect(b.probe.owner!.open).toBe(false)
     expect(screen.getByRole<HTMLButtonElement>('menuitem', { name: 'Alpha' }).disabled).toBe(false)
-    expect(screen.queryByRole('menuitem', { name: '添加工作区…' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Add workspace…' })).toBeNull()
   })
 })

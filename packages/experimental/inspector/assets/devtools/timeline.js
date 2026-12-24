@@ -4,10 +4,10 @@
  * capture id from the bottom panel that owns its frame. Imports resolve against the frontend sources at build time.
  */
 const OPEN_CAPTURE = 'dsh-inspector:open-capture'
-const chinese = globalThis.navigator.language.toLowerCase().startsWith('zh')
-const copy = chinese
-  ? { unavailable: '这个卡顿采样已不可用，Inspector 重启后会清空保留的采样', failed: '无法在 Performance 面板中打开这个卡顿采样' }
-  : { unavailable: 'This capture is no longer available. Restarting Inspector clears retained captures.', failed: 'Could not open this capture in the Performance panel.' }
+const copy = {
+  unavailable: 'This capture is no longer available. Restarting Inspector clears retained captures.',
+  failed: 'Could not open this capture in the Performance panel.',
+}
 
 let notice
 const announce = (text) => {

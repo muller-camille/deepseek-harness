@@ -45,5 +45,5 @@ export const en = {
   'readonly.oneShot.body': 'One-shot tasks do not accept follow-ups; review the full execution record here.',
 }
 
-/** Key domain of the `subagent` namespace (zh is the source of truth). */
+/** Key domain of the `subagent` namespace. */
 export type SubagentKey = keyof typeof en

@@ -37,5 +37,5 @@ export const en = {
   'source-missing': 'The page files are gone. Ask for a new proposal.',
 }
 
-/** Keys shared by both dictionaries. */
+/** Keys of the recommendation dictionary. */
 export type RecommendationKey = keyof typeof en

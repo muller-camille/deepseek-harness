@@ -78,6 +78,7 @@ describe('task-board browser plugin', () => {
     expect(activity.order).toBe(250)
     expect(activity.showOnIsland).toBe(false)
     expect(activity.title()).toBe('Shared tasks')
+    b.ctx.locale.addLanguage({ id: 'fr', label: 'Français', fallback: 'en' })
     const snapshot = activity.observe(sid)
     const onChange = vi.fn()
     const off = snapshot.subscribe(onChange)
@@ -85,9 +86,10 @@ describe('task-board browser plugin', () => {
     expect(initial).toHaveLength(1)
     expect(initial[0]).toMatchObject({ id: 'task-1', status: 'running', text: 'Build', action: { kind: 'expand' } })
     expect(snapshot.getSnapshot()).toBe(initial)
-    b.ctx.locale.setLocale('zh')
+    // Switching to a language pack without this namespace republishes the rows; the title falls back to English.
+    b.ctx.locale.setLocale('fr')
     expect(onChange).toHaveBeenCalledTimes(1)
-    expect(activity.title()).toBe('共享任务')
+    expect(activity.title()).toBe('Shared tasks')
     off()
 
     await b.fiber.dispose()

@@ -289,7 +289,7 @@ describe('user-owned Timeline feedback', () => {
       await vi.advanceTimersByTimeAsync(750)
       expect(
         f.agent.inbox.nextStep.find(message => message.source.kind === 'timeline-priority')?.source,
-      ).toMatchObject({ summary: languageText.ja.priority })
+      ).toMatchObject({ summary: languageText.en.priority })
     } finally {
       vi.useRealTimers()
       await f.close()

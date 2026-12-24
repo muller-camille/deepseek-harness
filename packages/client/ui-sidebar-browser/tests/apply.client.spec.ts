@@ -127,7 +127,6 @@ describe('ui-sidebar-browser apply', () => {
       .toEqual([[30, 'guide.title', 'guide.description']])
     expect(dictionaries.get('sidebarBrowser')).toEqual({ en })
     expect(dictionaries.get('sidebarBrowser')).toMatchObject({
-      zh: { 'guide.description': '浏览网页' },
       en: { 'guide.description': 'Browse web pages' },
     })
     expect(registered.map(entry => [entry.name, entry.key, entry.locale, entry.component])).toEqual([

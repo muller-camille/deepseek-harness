@@ -1,7 +1,5 @@
 # Liveshare viewer access
 
-English | [中文](README.zh.md)
-
 The viewer page offers only the writes the calling Peer's access snapshot (`remoteAccess/follow`) includes; the owner's Gateway answers that snapshot through the Liveshare share-viewer policy. Each surface reads its own access Hook. The composer hides Send and Stop while a Session's snapshot excludes `session/prompt` and `session/cancel`. The Turn Tail branch action and the shared Session menu's branch action appear only while it includes `session/fork`. Session and Workspace management entries hide themselves for every endpoint it excludes. File intake follows `fileUploads/upload`, which a share grants on every Session the reader can see; neither the tier nor the fork switch decides it. The Host enforces every call regardless.
 
 The share's own answer (`/__liveshare/context`) states the page's mode and reason. While the snapshot excludes prompting a Session this page presents, created, or switched to, that Session's composer carries a block: an unconfirmed, stopped, expired, or withdrawn share and a branch that lost its grant state their page reason; a blocked source Session states that it cannot accept messages right now and asks the viewer to refresh the page; any other Session falls back to the generic read-only note. The snapshot carries no per-Session refusal code, so the page does not repeat the Host's reason code. `forkLineage` describes a row; it does not authorize prompting or stopping.

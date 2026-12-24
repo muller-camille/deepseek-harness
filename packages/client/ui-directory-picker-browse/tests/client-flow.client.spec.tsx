@@ -117,7 +117,7 @@ describe('directory-picker-browse client half', () => {
       // The dictionary registration lands as one call and leaves nothing
       // behind: once the rival leaves, a fresh registrant owns the namespace.
       disposeRival()
-      const disposeZh = locale.register('directory-browser', 'zh', { 'browser.title': '空闲' })
+      const disposeZh = locale.register('directory-browser', 'zh', { 'browser.title': 'Idle' })
       disposeZh()
     } finally {
       await new Promise(resolve => setTimeout(resolve, 0))
@@ -131,9 +131,9 @@ describe('directory-picker-browse client half', () => {
     const injected = (await readInjected(runtime)) as () => { t: (key: string) => string }
     const { t } = injected()
     // zh is the shipped default locale.
-    expect(t('browser.title')).toBe('选择文件夹')
-    expect(t('browser.newFolder')).toBe('新建文件夹')
-    expect(t('browser.showHidden')).toBe('显示隐藏文件')
+    expect(t('browser.title')).toBe('Select folder')
+    expect(t('browser.newFolder')).toBe('New folder')
+    expect(t('browser.showHidden')).toBe('Show hidden files')
   })
 
   it('drives the Host browse calls through its injected face', async () => {
@@ -193,7 +193,7 @@ describe('directory-picker-browse client half', () => {
     await runtime.root.declare({}, () => null)
     runtime.renderRoot()
     const injected = runtime.factoryOf('directory.browser.dialog').inject as () => { t: (key: string) => string }
-    expect(injected().t('browser.title')).toBe('选择文件夹')
+    expect(injected().t('browser.title')).toBe('Select folder')
   })
 
   it('serves an owner with its own listing source, without offering folder creation it did not supply', async () => {

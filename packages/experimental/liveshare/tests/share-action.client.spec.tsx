@@ -21,7 +21,6 @@ const SESSION = 'owner-session' as SessionId
 // The action reads its copy through the locale seat the browser composition provides.
 const locale = new LocaleRuntime(new Context())
 locale.register(NS, { en })
-locale.setLocale('zh')
 const t = locale.bind(NS)
 
 afterEach(cleanup)

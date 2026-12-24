@@ -573,16 +573,6 @@ describe('ScheduleTurnCard', () => {
     expect(screen.getByText(frequency)).toBeDefined()
   })
 
-  it('opens the task and shows the weekly frequency in the active locale', () => {
-    const openTaskDetail = vi.fn()
-    render(<ScheduleTurnCard {...cardProps(
-      [settledBlock(weeklyTask)], openTaskDetail, makeTranslate(en),
-    )} />)
-    expect(screen.getByText(`每周一、三 09:00（${zoneLabel('Asia/Shanghai', makeTranslate(en))}）`)).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: '打开任务详情：Check the deployment' }))
-    expect(openTaskDetail).toHaveBeenCalledExactlyOnceWith('task-weekly' as ScheduleId)
-  })
-
   it('renders no card when the turn created none', () => {
     const view = render(<ScheduleTurnCard {...cardProps([])} />)
     expect(view.container.querySelector('[data-tool="schedule_create"]')).toBeNull()

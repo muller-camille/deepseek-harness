@@ -181,7 +181,7 @@ it('withdraws open menu actions and their icon on plugin disposal', async () => 
   expect(b.runtime.ctx.slots.entries('contextMenu.icon')).toEqual([])
   menu.select(actionId)
   expect(b.focus).not.toHaveBeenCalled()
-  expect(en['menu.addToChat']).toBe('添加到对话')
+  expect(en['menu.addToChat']).toBe('Add to chat')
 })
 
 it('refreshes open labels and failure feedback when the locale changes', async () => {
@@ -190,7 +190,6 @@ it('refreshes open labels and failure feedback when the locale changes', async (
   const unavailable = await b.menu({ sessionId: 'absent' as SessionId })
   expect(menu.source.getSnapshot()[0]?.label).toBe(en['menu.addToChat'])
   expect(unavailable.source.getSnapshot()[0]?.label).toBe(en['menu.addToChat'])
-  b.locale.setLocale('zh')
   expect(menu.source.getSnapshot()[0]?.label).toBe(en['menu.addToChat'])
   expect(unavailable.source.getSnapshot()[0]?.label).toBe(en['menu.addToChat'])
   vi.spyOn(b.shell, 'addReferences').mockReturnValue(false)

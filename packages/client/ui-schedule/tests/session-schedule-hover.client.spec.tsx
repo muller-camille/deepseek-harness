@@ -145,7 +145,7 @@ describe('Session hover-card task section', () => {
     expect(view.container.textContent).not.toContain('{count}')
   })
 
-  it.each([['English', en], ['Chinese', en]] as const)(
+  it.each([['English', en]] as const)(
     'states the next run in the same shape as the other three surfaces in %s',
     async (_name, dictionary) => {
       const only = record('only', 'Check metrics', START + 300_000)

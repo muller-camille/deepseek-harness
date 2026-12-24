@@ -358,12 +358,12 @@ export class LocaleRuntime {
    * Register a declared namespace's dictionaries, all locales in one call —
    * the typed form: each dictionary is checked against the namespace's
    * {@link LocaleNamespaceMap} key union (a missing or extra key is a
-   * compile error), and both baseline locales are required (bilingual balance
-   * enforced at registration). Duplicate (ns, locale) throws (single occupant; a
-   * namespace's texts have one owner). Registration bumps the revision so
-   * mounted outlets pick up late-arriving dictionaries.
+   * compile error), and the baseline `en` dictionary is required. Duplicate
+   * (ns, locale) throws (single occupant; a namespace's texts have one owner).
+   * Registration bumps the revision so mounted outlets pick up late-arriving
+   * dictionaries.
    * @param ns - a namespace merged into LocaleNamespaceMap.
-   * @param dicts - complete baseline dictionaries and optional dictionaries for additional locale ids.
+   * @param dicts - the complete baseline `en` dictionary and optional dictionaries for additional locale ids.
    * @returns disposer removing every locale registered by this call (idempotent).
    */
   register<N extends Extract<keyof LocaleNamespaceMap, string>>(

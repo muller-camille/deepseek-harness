@@ -233,7 +233,7 @@ describe('readDisplayMetadata', () => {
       'locale/readme.md': 'not a locale',
     })
     const { display, warnings } = await readDisplay(files, { name: 'dsh-a', description: 'Does A', author: { name: 'Jane', email: 'j@example.com' } })
-    expect(display).toEqual({ title: { en: 'Alpha', zh: '甲' }, description: { en: 'Does A', zh: '做甲' }, author: 'Jane' })
+    expect(display).toEqual({ title: { en: 'Alpha', fr: 'Alpha (fr)', zh: '甲' }, description: { en: 'Does A', zh: '做甲' }, author: 'Jane' })
     expect(warnings).toEqual([
       'locale file locale/Bad_Name.json ignored: its name is not a language id',
       expect.stringMatching(/^locale file locale\/de\.json ignored: SyntaxError/u) as string,

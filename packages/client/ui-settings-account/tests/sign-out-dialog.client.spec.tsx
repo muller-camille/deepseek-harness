@@ -11,11 +11,11 @@ function mount(running: boolean | 'unknown', copy: typeof en = en, signOut = vi.
   render(<SignOutDialog running={running} signOut={signOut} close={close} t={key => copy[key]} />)
   return { signOut, close }
 }
-it.each([en, en].flatMap(copy => ([false, true, 'unknown'] as const).map(running => ({ copy, running }))))(
+it.each(([false, true, 'unknown'] as const).map(running => ({ copy: en, running })))(
   'confirms sign-out with localized task impact: $running', async ({ copy, running }) => {
     const props = mount(running, copy)
     await expect(`${screen.getByRole('dialog').textContent}\n`)
-      .toMatchFileSnapshot(`./expected/sign-out-${running === 'unknown' ? 'unknown' : running ? 'running' : 'idle'}-${copy === en ? 'en' : 'zh'}.txt`)
+      .toMatchFileSnapshot(`./expected/sign-out-${running === 'unknown' ? 'unknown' : running ? 'running' : 'idle'}-en.txt`)
     expect(props.signOut).not.toHaveBeenCalled()
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: copy.signOut })) })
     expect(props.signOut).toHaveBeenCalledOnce()

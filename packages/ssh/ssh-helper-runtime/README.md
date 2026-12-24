@@ -31,7 +31,7 @@ This private workspace produces release archives; it is not a profile plugin or 
 pnpm exec tsx scripts/build-exe-for-ssh-helper.ts
 ```
 
-The builder requires Node 24, a C/C++ compiler and the development headers from that Node installation. Linux additionally needs `musl-gcc`; its node-pty addon must meet the glibc baseline. The [native workflow](../../../.github/workflows/build-exe-for-ssh-helper.yml) prepares the compatible addon before packaging. `--target` selects one native target, `--skip-build` reuses prepared JS/native outputs, and `--dry-run` validates the target and dependency declarations without building.
+The builder requires Node 24, a C/C++ compiler and the development headers from that Node installation. Linux additionally needs `musl-gcc`; its node-pty addon must meet the glibc baseline. On Linux, run [prepare-linux-node-pty.sh](../../../scripts/prepare-linux-node-pty.sh) before packaging to build the compatible addon. `--target` selects one native target, `--skip-build` reuses prepared JS/native outputs, and `--dry-run` validates the target and dependency declarations without building.
 
 | Target | Native archive | Checked deployment baseline |
 |---|---|---|
@@ -50,7 +50,7 @@ The [artifact verifier](../../../scripts/verify-ssh-helper-artifact.ts) accepts 
 
 The [OpenSSH verifier](../../../scripts/verify-ssh-helper-ssh.ts) accepts a Linux `--archive`. It creates a temporary glibc 2.28 SSH server with no Node installation, mounts only the release and a disposable public key, and exercises the production connection. Its portability lane makes no kernel-confinement claim; the native host lane owns that check. Test identities, host keys, ports and workspaces are private to the run.
 
-Ordinary PR and master CI run source and build-script checks without building SSH executables. For changes to helper startup, native dependencies or packaging, manually run the [native workflow](../../../.github/workflows/build-exe-for-ssh-helper.yml) before merging; in this fork it builds and verifies the linux-x64 archive, including the OpenSSH check against a glibc 2.28 host without Node. Other targets are built locally with the builder above. This fork's workflows publish no SSH helper release.
+Ordinary PR and master CI run source and build-script checks without building SSH executables. For changes to helper startup, native dependencies or packaging, build the linux-x64 archive locally before merging and run both verifiers above, including the OpenSSH check against a glibc 2.28 host without Node. This fork's workflows build and publish no SSH helper release.
 
 -----
 

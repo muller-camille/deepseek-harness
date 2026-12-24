@@ -291,11 +291,18 @@ it('ignores a list result that settles after the menu closed', async () => {
 it('switches copy with the active locale', async () => {
   const { body, locale, stalls } = await setup()
   publish(stalls, [profile('1', Date.UTC(2026, 0, 2, 3, 4, 5), 10)])
-  act(() => { locale.setLocale('zh') })
-  act(() => { launcher(body, 'NodeJS 诊断与 Host CPU 采样，1 条未查看').click() })
-  expect(await screen.findByText('卡顿采样')).toBeDefined()
-  expect(screen.getByRole('menuitem', { name: '刷新' })).toBeDefined()
-  expect(screen.getByRole('menuitem', { name: '打开 NodeJS 诊断' })).toBeDefined()
+  act(() => {
+    locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+    locale.register('inspectorLauncher', 'it', {
+      launcherUnread: 'Ispettore NodeJS e campioni CPU dell’Host, {count} non visti',
+      heading: 'Blocchi catturati',
+    })
+    locale.setLocale('it')
+  })
+  act(() => { launcher(body, 'Ispettore NodeJS e campioni CPU dell’Host, 1 non visti').click() })
+  expect(await screen.findByText('Blocchi catturati')).toBeDefined()
+  expect(screen.getByRole('menuitem', { name: 'Refresh' })).toBeDefined()
+  expect(screen.getByRole('menuitem', { name: 'Open NodeJS inspector' })).toBeDefined()
 })
 
 it('disposes the entry and its subscription on unload and starts empty on reload', async () => {

@@ -118,12 +118,12 @@ describe('independent summary queries', () => {
       createSystemMessage('Write in English.'),
       { role: 'user', content: [{ type: 'text', text: 'Check saved work.' }] },
     ]
-    input.settings.language = 'ja'
+    input.settings.language = 'en'
     const captured = structuredClone(input.request)
     await summarizeReport(ctx.llm, input, new AbortController().signal)
     const sent = input.record.mock.calls[0]?.[0]
     expect(sent?.system).toBe(captured.system)
-    expect(JSON.stringify(sent?.messages.at(-1))).toContain('简体中文')
+    expect(JSON.stringify(sent?.messages.at(-1))).toContain('English')
     expect(sent?.purpose).toBe('timeline-report')
     expect(sent?.messages[1]).toEqual(captured.messages[1])
     expect(input.request).toEqual(captured)
@@ -142,11 +142,11 @@ describe('independent summary queries', () => {
   })
   it('uses the latest captured system message instead of rewriting an already updated language prefix', async () => {
     const { ctx, input } = await setup()
-    input.settings.language = 'ja'
+    input.settings.language = 'en'
     input.request.messages = [
       createSystemMessage(taskLanguageInstruction('en')),
       { role: 'user', content: [{ type: 'text', text: 'Continue the saved review.' }] },
-      createSystemMessage(taskLanguageInstruction('ja')),
+      createSystemMessage(taskLanguageInstruction('en')),
     ]
     const captured = structuredClone(input.request)
     await summarizeReport(ctx.llm, input, new AbortController().signal)
@@ -278,7 +278,7 @@ describe('independent summary queries', () => {
   )
   it('counts UTF-8 bytes and closes oversized streams', async () => {
     const { ctx, adapter, input } = await setup()
-    adapter.chunks = [{ type: 'block-end', index: 0, block: { type: 'text', text: '任务'.repeat(100) } }]
+    adapter.chunks = [{ type: 'block-end', index: 0, block: { type: 'text', text: 'To-dos'.repeat(100) } }]
     input.settings.maxResponseBytes = 300
     await expect(summarizeReport(ctx.llm, input, new AbortController().signal)).rejects.toThrow(
       'maxResponseBytes',

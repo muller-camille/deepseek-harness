@@ -24,7 +24,6 @@ import { formatSpillNotice } from '@deepseek-ai/dsh-spill-policy/notice'
 type BashRowProps = Parameters<typeof BashRow>[0]
 
 const t: GenericToolCardProps['t'] = makeTranslate(en, commonEn)
-const enT: GenericToolCardProps['t'] = makeTranslate(en, commonEn)
 
 afterEach(cleanup)
 
@@ -75,24 +74,23 @@ describe('terminalCardModel', () => {
   it.each([1, -1])('preserves signed exit code %s in the localized capsule', (code) => {
     const card = terminalCardModel(settled({ content: [{ type: 'text', text: `failed\n[exit code: ${code}]` }] }))
     expect(card?.card).toMatchObject({ output: 'failed', exitCode: code })
-    expect(terminalExitLabel(card, enT)).toBe(`exit code ${code}`)
-    expect(terminalExitLabel(card, t)).toBe(`退出码 ${code}`)
+    expect(terminalExitLabel(card, t)).toBe(`exit code ${code}`)
   })
 
   it('omits exit capsules without a settled foreground failure', () => {
-    expect(terminalExitLabel(null, enT)).toBeNull()
-    expect(terminalExitLabel(undefined, enT)).toBeNull()
-    expect(terminalExitLabel(terminalCardModel(running()), enT)).toBeNull()
-    expect(terminalExitLabel(terminalCardModel(settled()), enT)).toBeNull()
+    expect(terminalExitLabel(null, t)).toBeNull()
+    expect(terminalExitLabel(undefined, t)).toBeNull()
+    expect(terminalExitLabel(terminalCardModel(running()), t)).toBeNull()
+    expect(terminalExitLabel(terminalCardModel(settled()), t)).toBeNull()
     expect(terminalExitLabel(terminalCardModel(settled({
       call: { name: 'terminal_send', argsRaw: JSON.stringify({ sessionId: 'term-1', text: 'hello' }) },
-    })), enT)).toBeNull()
-    expect(terminalExitLabel(terminalCardModel(settled({ call: { name: 'bash', argsRaw: shellArgs({ run_in_background: true }) } })), enT)).toBeNull()
+    })), t)).toBeNull()
+    expect(terminalExitLabel(terminalCardModel(settled({ call: { name: 'bash', argsRaw: shellArgs({ run_in_background: true }) } })), t)).toBeNull()
   })
 
   it('names a recorded signal without substituting an exit code', () => {
     const model = terminalCardModel(settled({ content: [{ type: 'text', text: 'gone\n[killed by signal: SIGTERM]' }] }))
-    expect(terminalExitLabel(model, enT)).toBe('signal SIGTERM')
+    expect(terminalExitLabel(model, t)).toBe('signal SIGTERM')
   })
 
   it.each(['bash', 'pwsh'])('preserves a %s timeout without an exit code', (name) => {
@@ -102,8 +100,7 @@ describe('terminalCardModel', () => {
     }))!
     expect(model.card).toMatchObject({ output: '(no output)\n[timed out after 100ms]', exitCode: null })
     expect(terminalFailed(model)).toBe(true)
-    expect(terminalExitLabel(model, enT)).toBe('no exit code')
-    expect(terminalExitLabel(model, t)).toBe('未正常退出')
+    expect(terminalExitLabel(model, t)).toBe('no exit code')
   })
 
   it('derives a running standard-shell card from raw arguments', () => {
@@ -225,7 +222,7 @@ describe('terminalCardModel', () => {
       card: { cwd: undefined, running: true },
     })
     const done = settled({ call: { name: 'terminal_send', argsRaw }, content: [{ type: 'text', text: 'ok' }] })
-    expect(localizeTerminalCardModel(terminalCardModel(done)!, enT)).toMatchObject({
+    expect(localizeTerminalCardModel(terminalCardModel(done)!, t)).toMatchObject({
       description: 'Terminal pty-3', card: { command: 'make', output: 'ok', running: false },
     })
     expect(terminalCardModel(settled({
@@ -289,9 +286,6 @@ describe('terminalCardModel', () => {
     }))!
     expect(model.copy).toEqual({ kind: 'terminal-send', text: '', sessionId: 'pty-3' })
     expect(localizeTerminalCardModel(model, t)).toMatchObject({
-      description: '终端 pty-3', card: { command: '（发送输入）' },
-    })
-    expect(localizeTerminalCardModel(model, enT)).toMatchObject({
       description: 'Terminal pty-3', card: { command: '(send input)' },
     })
   })
@@ -510,7 +504,7 @@ describe('chat row terminal body', () => {
     toggleRow(view)
     expect(view.getByText('line-5')).toBeTruthy()
     expect(view.getByText('line-19')).toBeTruthy()
-    expect(view.queryByText(/其余/)).toBeNull()
+    expect(view.queryByText(/more lines/)).toBeNull()
   })
 
   it('renders a multi-line command as one prompt row per line', () => {
@@ -546,24 +540,21 @@ describe('chat row terminal body', () => {
     const view = render(<GenericToolCard {...ownerProps(running())} />)
     toggleRow(view)
     expect(view.getByText('ls -la')).toBeTruthy()
-    expect(view.queryByText('复制')).toBeNull()
+    expect(view.queryByText('Copy')).toBeNull()
     // The card states its own run state: a running command reads as running
     // even though it has no output yet to distinguish it from an empty settle.
     expect(runStateOf(view.container)).toBe('ongoing')
   })
 
-  it.each([
-    { locale: 'zh', translate: t, description: '终端 pty-3', command: '（发送输入）' },
-    { locale: 'en', translate: enT, description: 'Terminal pty-3', command: '(send input)' },
-  ])('renders terminal_send copy through the $locale locale', ({ translate, description, command }) => {
+  it('renders terminal_send copy through the render locale', () => {
     const block = running({
       name: 'terminal_send',
       argsRaw: JSON.stringify({ sessionId: 'pty-3', text: '' }),
     })
-    const view = render(<GenericToolCard {...ownerProps(block)} toolName="terminal_send" t={translate} />)
-    expect(view.getByText(description)).toBeTruthy()
+    const view = render(<GenericToolCard {...ownerProps(block)} toolName="terminal_send" t={t} />)
+    expect(view.getByText('Terminal pty-3')).toBeTruthy()
     toggleRow(view)
-    expect(view.getByText(command)).toBeTruthy()
+    expect(view.getByText('(send input)')).toBeTruthy()
   })
 
   it('a background terminal_send keeps the args-JSON text body', () => {
@@ -589,8 +580,8 @@ describe('chat row terminal body', () => {
       content: [{ type: 'text', text: 'boom\n[exit code: 2]' }],
     }))} />)
     expect(view.container.querySelector('[data-state]')?.getAttribute('data-state')).toBe('error')
-    expect(view.getByText('退出码 2')).toBeTruthy()
-    expect(view.getByText('退出码 2').previousElementSibling?.textContent).toBe('List files')
+    expect(view.getByText('exit code 2')).toBeTruthy()
+    expect(view.getByText('exit code 2').previousElementSibling?.textContent).toBe('List files')
     expect(view.container.querySelector('[class*="_errorSummary_"]')).toBeNull()
   })
 
@@ -600,7 +591,7 @@ describe('chat row terminal body', () => {
       content: [{ type: 'text', text: 'boom\n[exit code: 2]' }],
     }))} toolName="pwsh" />)
     expect(view.container.querySelector('[data-state]')?.getAttribute('data-state')).toBe('error')
-    expect(view.getByText('退出码 2').previousElementSibling?.textContent).toBe('Get-ChildItem')
+    expect(view.getByText('exit code 2').previousElementSibling?.textContent).toBe('Get-ChildItem')
     toggleRow(view)
     expect(view.container.querySelector('[data-terminal]')).not.toBeNull()
     expect(view.getByText('boom', RAW)).toBeTruthy()
@@ -641,7 +632,7 @@ describe('BashRow terminal card', () => {
     expect(view.queryByText(/a\.ts/)).toBeNull()
     fireEvent.click(view.container.querySelector('[data-expandable]')!)
     expect(view.getByText('a.ts  b.ts', RAW)).toBeTruthy()
-    expect(view.getByText('复制')).toBeTruthy()
+    expect(view.getByText('Copy')).toBeTruthy()
     // Collapse back in place: the summary row returns, the card unmounts.
     fireEvent.click(view.container.querySelector('[data-expandable]')!)
     expect(view.queryByText(/a\.ts/)).toBeNull()
@@ -680,10 +671,10 @@ describe('BashRow terminal card', () => {
     }))} />)
     expect(view.container.querySelector('[data-variant="bash"]')?.getAttribute('data-state')).toBe('error')
     expect(view.container.querySelector('[class*="_errorSummary_"]')).toBeNull()
-    expect(view.getByText('退出码 2')).toBeTruthy()
+    expect(view.getByText('exit code 2')).toBeTruthy()
     expect(view.getByText(summary)).toBeTruthy()
     fireEvent.keyDown(view.getByRole('button'), { key: 'Enter' })
-    expect(view.getAllByText('退出码 2')).toHaveLength(2)
+    expect(view.getAllByText('exit code 2')).toHaveLength(2)
     expect(view.getByText('boom', RAW)).toBeTruthy()
   })
 
@@ -707,8 +698,8 @@ describe('BashRow terminal card', () => {
     fireEvent.click(row)
 
     expect(row.getAttribute('aria-expanded')).toBe('true')
-    expect(view.getByText('输入')).toBeTruthy()
-    expect(view.getByText('输出')).toBeTruthy()
+    expect(view.getByText('IN')).toBeTruthy()
+    expect(view.getByText('OUT')).toBeTruthy()
     expect(view.getByText(/"command": "ls -la"/)).toBeTruthy()
     expect(view.container.querySelector('[class*="_ioText_"][data-error]')).toBeNull()
     expect(view.container.querySelectorAll('[class*="_ioText_"]')[1]?.textContent)
@@ -766,8 +757,8 @@ describe('BashRow terminal card', () => {
     expect([...view.container.querySelectorAll('[data-command-text]')].map(line => line.textContent))
       .toEqual(command.slice(0, -1).split('\n'))
     expect(view.getByText('app')).toBeTruthy()
-    expect(view.queryByText('无输出')).toBeNull()
-    expect(view.queryByRole('button', { name: '复制' })).toBeNull()
+    expect(view.queryByText('No output')).toBeNull()
+    expect(view.queryByRole('button', { name: 'Copy' })).toBeNull()
 
     const acknowledgement = 'started background job job-1'
     const result = settled({ call: { name, argsRaw }, ...parent, meta: { cwd: '/workspace/app' },
@@ -777,11 +768,11 @@ describe('BashRow terminal card', () => {
     expect(view.container.querySelector('[data-terminal]')).toBe(terminal)
     expect(view.container.querySelector('[data-command-text]')).toBe(firstCommand)
     expect(view.container.querySelector('[data-terminal] [data-state], [data-running]')).toBeNull()
-    expect(view.queryByText('运行中')).toBeNull()
-    expect(view.queryByText('已完成')).toBeNull()
-    expect(view.queryByText('无输出')).toBeNull()
+    expect(view.queryByText('Running')).toBeNull()
+    expect(view.queryByText('Completed')).toBeNull()
+    expect(view.queryByText('No output')).toBeNull()
     expect(view.queryByText(acknowledgement)).toBeNull()
-    expect(view.queryByRole('button', { name: '复制' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Copy' })).toBeNull()
     expect(result.call?.argsRaw).toBe(argsRaw)
     expect(result.content).toEqual([{ type: 'text', text: acknowledgement }])
     expect(view.getByRole('button', { name: t('row.inspect') }).closest('[data-inspect-scope]')).not.toBeNull()
@@ -838,7 +829,7 @@ describe('BashRow terminal card', () => {
       expect([...view.container.querySelectorAll('[data-command-text]')].map(line => line.textContent)).toEqual(lines)
       expect(view.getByText('  first\tcolumn', RAW)).toBeTruthy()
       expect(view.getByText('last ', RAW)).toBeTruthy()
-      await act(async () => { fireEvent.click(view.getByRole('button', { name: '复制' })) })
+      await act(async () => { fireEvent.click(view.getByRole('button', { name: 'Copy' })) })
       expect(writeText).toHaveBeenCalledOnce()
       expect(writeText).toHaveBeenCalledWith(output)
       await act(async () => { await vi.runOnlyPendingTimersAsync() })
@@ -874,8 +865,8 @@ describe('BashRow terminal card', () => {
     fireEvent.click(row)
 
     expect(row.getAttribute('aria-expanded')).toBe('true')
-    expect(view.getByText('输入')).toBeTruthy()
-    expect(view.getByText('输出')).toBeTruthy()
+    expect(view.getByText('IN')).toBeTruthy()
+    expect(view.getByText('OUT')).toBeTruthy()
     expect(view.getByText(/"command": "ls -la"/)).toBeTruthy()
     expect(view.container.querySelector('[data-error]')?.textContent).toBe('Error: command aborted')
   })

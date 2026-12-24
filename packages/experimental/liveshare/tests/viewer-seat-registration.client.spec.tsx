@@ -59,7 +59,6 @@ async function bench(options: { readonly catalogReadable?: boolean } = {}) {
   let catalogReads = 0
   const locale = new LocaleRuntime(runtime.ctx)
   locale.register(NS, { en  })
-  locale.setLocale('zh')
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
   runtime.remote.provideNamespaces({

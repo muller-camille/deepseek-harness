@@ -26,20 +26,17 @@ function props(enabled: boolean | undefined, selectTeamMode = vi.fn(async () => 
   } as TestProps
 }
 
-it.each(Object.entries({ en }).flatMap(([locale, dictionary]) =>
-  [false, true].map(enabled => ({ locale, dictionary, enabled })),
-))('opens Team settings from the $locale summary without changing mode (enabled: $enabled)', ({ locale, dictionary, enabled }) => {
+it.each([false, true])('opens Team settings from the summary without changing mode (enabled: %s)', (enabled) => {
   const input = props(enabled)
-  render(<TeamModeToggle {...input} t={makeTranslate(dictionary)} />)
-  const summary = screen.getByRole('menuitem', { name: new RegExp(dictionary['command.title']) })
-  expect(summary.textContent).toBe(dictionary['command.title'] + dictionary[enabled ? 'mode.on' : 'mode.off'])
-  if (locale === 'zh') expect(summary.textContent).toBe(`智能体团队协作${enabled ? '开启' : '关闭'}`)
+  render(<TeamModeToggle {...input} />)
+  const summary = screen.getByRole('menuitem', { name: new RegExp(en['command.title']) })
+  expect(summary.textContent).toBe(en['command.title'] + en[enabled ? 'mode.on' : 'mode.off'])
   expect(summary.getAttribute('data-model-menu-pane')).toBe('agent-team')
   expect(screen.queryByRole('switch')).toBeNull()
   expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull()
-  expect(screen.queryByText(dictionary['mode.description'])).toBeNull()
+  expect(screen.queryByText(en['mode.description'])).toBeNull()
   fireEvent.click(summary)
-  expect(input.openPane).toHaveBeenCalledExactlyOnceWith({ key: 'agent-team', title: dictionary['command.title'] })
+  expect(input.openPane).toHaveBeenCalledExactlyOnceWith({ key: 'agent-team', title: en['command.title'] })
   expect(input.selectTeamMode).not.toHaveBeenCalled()
   expect(input.requestDisableConfirmation).not.toHaveBeenCalled()
   expect(input.dismiss).not.toHaveBeenCalled()
@@ -48,10 +45,10 @@ it.each(Object.entries({ en }).flatMap(([locale, dictionary]) =>
 it('keeps summary state projection-owned and blocks navigation while locked', () => {
   const input = props(false)
   const view = render(<TeamModeToggle {...input} />)
-  expect(screen.getByText('关闭')).toBeTruthy()
+  expect(screen.getByText(en['mode.off'])).toBeTruthy()
   const lockedInput = props(true)
   view.rerender(<TeamModeToggle {...lockedInput} locked />)
-  expect(screen.getByText('开启')).toBeTruthy()
+  expect(screen.getByText(en['mode.on'])).toBeTruthy()
   const summary = screen.getByRole('menuitem')
   expect(summary.hasAttribute('disabled')).toBe(true)
   fireEvent.click(summary)
@@ -71,7 +68,7 @@ it.each([false, true])('blocks repeated writes while waiting for persisted mode 
   onTestFinished(async () => { await act(async () => { pending.resolve(null) }) })
   const select = vi.fn(() => pending.promise)
   const view = render(<TeamModePane {...props(enabled, select)} />)
-  const toggle = screen.getByRole('switch', { name: '开启智能体团队协作' })
+  const toggle = screen.getByRole('switch', { name: 'Enable agent teamwork' })
   toggle.focus()
   fireEvent.click(toggle)
   expect(select).toHaveBeenCalledExactlyOnceWith(!enabled)
@@ -102,16 +99,14 @@ it.each(['returned', 'error', 'string'])('reports rejected mode writes through t
   expect(screen.getByRole('switch').hasAttribute('disabled')).toBe(false)
 })
 
-it.each(Object.entries({ en }).flatMap(([locale, dictionary]) =>
-  [false, true].map(locked => ({ locale, dictionary, locked })),
-))('shows the full $locale explanation in the settings pane (locked: $locked)', ({ dictionary, locked }) => {
+it.each([false, true])('shows the full explanation in the settings pane (locked: %s)', (locked) => {
   const input = props(false)
-  render(<TeamModePane {...input} locked={locked} t={makeTranslate(dictionary)} />)
-  const description = screen.getByText(dictionary['mode.description'], { exact: true })
+  render(<TeamModePane {...input} locked={locked} />)
+  const description = screen.getByText(en['mode.description'], { exact: true })
   expect(description.tagName).toBe('P')
   expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull()
   expect(screen.queryByRole('button')).toBeNull()
-  const toggle = screen.getByRole('switch', { name: dictionary['mode.label'], description: dictionary['mode.description'] })
+  const toggle = screen.getByRole('switch', { name: en['mode.label'], description: en['mode.description'] })
   expect(document.activeElement === toggle).toBe(!locked)
   expect(toggle.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(toggle.hasAttribute('disabled')).toBe(locked)

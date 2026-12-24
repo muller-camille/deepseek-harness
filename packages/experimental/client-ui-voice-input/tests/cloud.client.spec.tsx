@@ -48,7 +48,7 @@ describe('guidance', () => {
 
   it('labels providers by processing location and offers every listed language in menu order', () => {
     const both = catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' } })
-    expect(both.providers.map(row => providerLabel(row, t))).toEqual(['SenseVoiceSmall (INT8) 本地识别', 'DeepSeek 云端识别'])
+    expect(both.providers.map(row => providerLabel(row, t))).toEqual(['SenseVoiceSmall (INT8) local recognition', 'DeepSeek cloud recognition'])
     expect(offeredLanguages(both, ['auto', 'zh', 'en', 'ja', 'es'])).toEqual(['auto', 'zh', 'en', 'ja', 'yue', 'ko'])
     expect(offeredLanguages(catalog({ local: { phase: 'ready' }, selected: LOCAL }), ['auto', 'es', 'zh'])).toEqual(['auto', 'zh', 'en', 'yue', 'ja', 'ko'])
     expect(offeredLanguages(null, ['auto'])).toEqual([])
@@ -86,7 +86,7 @@ describe('composer', () => {
     expect((await screen.findByRole('tooltip')).textContent).toBe(en.dictateCloud)
     await record()
     expect(screen.getByRole('img', { name: en.recording })).toBeTruthy()
-    expect(screen.queryByText('云端')).toBeNull()
+    expect(screen.queryByText('Cloud')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en.stop }))
     expect(await screen.findByText(en.transcribingCloud)).toBeTruthy()
     // The status follows the provider this recording was sent to, not a selection that changed meanwhile.
@@ -124,7 +124,7 @@ describe('composer', () => {
     cleanup()
     const plain = composer(catalog({ cloud: { phase: 'ready' } }))
     await fail(plain, undefined)
-    expect(await screen.findByText('语音识别失败：HTTP 503')).toBeTruthy()
+    expect(await screen.findByText('Speech recognition failed: HTTP 503')).toBeTruthy()
   })
 
   it('reports a rejected API key without a recovery action', async () => {
@@ -184,7 +184,7 @@ describe('composer', () => {
     fireEvent.click(screen.getByRole('button', { name: en['setupPrompt.trigger'] }))
     const dialog = screen.getByRole('dialog', { name: en['signInPrompt.title'] })
     fireEvent.click(within(dialog).getByRole('button', { name: en.useLocal }))
-    expect(await screen.findByText('语音识别失败：settings are read-only')).toBeTruthy()
+    expect(await screen.findByText('Speech recognition failed: settings are read-only')).toBeTruthy()
     expect(b.props.openSettings).not.toHaveBeenCalled()
   })
 
@@ -233,13 +233,13 @@ describe('preferences', () => {
     const service = screen.getByLabelText<HTMLSelectElement>(en.provider)
     expect(service.value).toBe('auto')
     expect(within(service).getAllByRole('option').map(option => option.textContent))
-      .toEqual([en.providerAuto, 'SenseVoiceSmall (INT8) 本地识别', 'DeepSeek 云端识别'])
-    expect(screen.getByText('当前使用：SenseVoiceSmall (INT8) 本地识别')).toBeTruthy()
+      .toEqual([en.providerAuto, 'SenseVoiceSmall (INT8) local recognition', 'DeepSeek cloud recognition'])
+    expect(screen.getByText('Currently using: SenseVoiceSmall (INT8) local recognition')).toBeTruthy()
     expect(screen.getByText(en.cloudBilling)).toBeTruthy()
     const guide = screen.getByRole<HTMLAnchorElement>('link', { name: en.cloudGuide })
-    expect([guide.href, guide.target, guide.rel]).toEqual(['https://api-docs.deepseek.com/zh-cn/guides/asr', '_blank', 'noopener noreferrer'])
+    expect([guide.href, guide.target, guide.rel]).toEqual(['https://api-docs.deepseek.com/guides/asr', '_blank', 'noopener noreferrer'])
     expect(screen.getByText(en['selection.autoHelp'])).toBeTruthy()
-    expect(screen.getAllByText(/本地识别$/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/local recognition$/).length).toBeGreaterThan(0)
     // Automatic lists cloud before local regardless of which one is in use.
     expect(cardIds()).toEqual([CLOUD, LOCAL])
     expect(screen.getByText(en['unavailable.sign-in-required'])).toBeTruthy()
@@ -268,7 +268,7 @@ describe('preferences', () => {
     expect(screen.queryByText(en.cloudBilling)).toBeNull()
     expect(cardIds()).toEqual([LOCAL])
     act(() => { b.store.set({ connected: true, error: null, catalog: catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' }, mode: 'explicit', selected: LOCAL, language: 'es' }) }) })
-    expect(screen.getByText('本地识别不支持西班牙语，将自动识别')).toBeTruthy()
+    expect(screen.getByText(en['languageFallback.host-local'].replace('{language}', en.es))).toBeTruthy()
     act(() => { b.store.set({ connected: true, error: null, catalog: catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' }, mode: 'explicit', selected: CLOUD, language: 'auto' }) }) })
     expect(screen.queryByText(en['languageFallback.cloud'])).toBeNull()
     expect(screen.getByText(en.cloudBilling)).toBeTruthy()

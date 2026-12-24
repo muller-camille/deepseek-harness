@@ -78,7 +78,7 @@ Read-aloud calls never activate, read from, or submit to an Agent, and append no
 
 /**
  * Speak the Host's sample sentence in one voice, so a listener can choose between voices.
- * @param request - voice to hear and the language of the sentence.
+ * @param request - voice to hear; every requested language hears the English sentence.
  * @param signal - Client cancellation; it ends the provider request.
  * @returns frames of whole PCM samples in playback order, at `SynthesisFacts.sampleRate`.
  */

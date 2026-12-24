@@ -2,7 +2,7 @@
 
 export const NS = 'slotInspector' as const
 
-/** English labels checked against the Chinese dictionary. */
+/** English labels; their keys type the `slotInspector` namespace. */
 export const en = {
   'tab.title': 'Slots',
   'tree.label': 'Slot tree',

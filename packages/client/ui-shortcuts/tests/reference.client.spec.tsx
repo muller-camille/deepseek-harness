@@ -112,7 +112,7 @@ it.each(['macos', 'windows'] as const)('shows the reference, filters labels and 
   expect(screen.queryByRole('tooltip')).toBeNull()
   act(() => { catalog.set([]) })
   expect(opener.hasAttribute('aria-keyshortcuts')).toBe(false)
-  expect(makeTranslate(en)('title')).toBe('快捷键')
+  expect(makeTranslate(en)('title')).toBe('Keyboard shortcuts')
 })
 
 

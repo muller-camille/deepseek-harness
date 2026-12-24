@@ -4081,7 +4081,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       {
         signature: '@Remote({ mode: \'stream\' }) async *sample(request: SampleRequest, signal: AbortSignal): AsyncIterable<AudioFrame>',
         description: 'Speak the Host\'s sample sentence in one voice, so a listener can choose between voices.',
-        parameters: [{ name: 'request', description: 'voice to hear and the language of the sentence.' }, { name: 'signal', description: 'Client cancellation; it ends the provider request.' }],
+        parameters: [{ name: 'request', description: 'voice to hear; every requested language hears the English sentence.' }, { name: 'signal', description: 'Client cancellation; it ends the provider request.' }],
         returns: 'frames of whole PCM samples in playback order, at `SynthesisFacts.sampleRate`.',
       },
     ],

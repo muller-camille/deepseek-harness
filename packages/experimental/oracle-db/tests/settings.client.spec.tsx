@@ -87,7 +87,6 @@ describe('oracle-db browser plugin', () => {
     b.remote.provideNamespaces({ credentials: credentials() })
     await vi.waitFor(() => { expect(b.entry()?.component).toBe(OracleSettings) })
     expect(b.ctx.locale.bind(NS)('summary.other', { count: 3 })).toBe('3 databases')
-    b.ctx.locale.setLocale('zh')
     expect(b.ctx.locale.bind(NS)('summary.other', { count: 3 })).toBe(en['summary.other'].replace('{count}', '3'))
     await b.ctx.fiber.dispose()
   })

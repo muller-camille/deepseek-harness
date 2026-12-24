@@ -70,14 +70,14 @@ describe('jobActivities', () => {
       weight: undefined,
       action: { kind: 'expand' },
       onStop: undefined,
-      details: { title: 'pty-send 任务', statusText: en['status.stopping'], usage: undefined },
+      details: { title: 'pty-send job', statusText: en['status.stopping'], usage: undefined },
     })
     expect(rows[3]).toMatchObject({
       id: 'j1c',
       status: 'running',
       weight: undefined,
       action: { kind: 'expand' },
-      details: { title: 'deploy 任务', statusText: en['status.running'], usage: undefined },
+      details: { title: 'deploy job', statusText: en['status.running'], usage: undefined },
     })
     expect(rows[4]).toMatchObject({
       id: 'j2a',
@@ -93,7 +93,7 @@ describe('jobActivities', () => {
       weight: 0,
       time: 1_700_000_003_000,
       action: { kind: 'expand' },
-      details: { title: en['hover.title.bash'], statusText: '退出码 2', usage: { durationMs: 3_000 } },
+      details: { title: en['hover.title.bash'], statusText: 'exit 2', usage: { durationMs: 3_000 } },
     })
     expect(rows[6]).toMatchObject({
       id: 'j2c',

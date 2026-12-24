@@ -14,13 +14,12 @@ describe('Official catalogs', () => {
   it.each([
     ['on-demand', ON_DEMAND_BUNDLES, OFFICIAL_ON_DEMAND_CATALOG],
     ['connector', CONNECTOR_BUNDLES, OFFICIAL_CONNECTOR_CATALOG],
-  ] as const)('embeds offline localized metadata for each %s bundle in list order', (_list, names, catalog) => {
+  ] as const)('embeds offline English metadata for each %s bundle in list order', (_list, names, catalog) => {
     expect(catalog.map(entry => entry.packageName)).toEqual(names)
     for (const entry of catalog) {
       expect(entry.meta.icon).toMatch(/^data:image\/svg\+xml;base64,/)
       for (const text of [entry.meta.title, entry.meta.description]) {
         expect(text.en).toMatch(/\S/)
-        expect(text.zh).toMatch(/\S/)
       }
       expect(entry).not.toHaveProperty('version')
     }

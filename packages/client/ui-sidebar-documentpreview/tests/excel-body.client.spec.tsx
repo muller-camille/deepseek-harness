@@ -76,7 +76,8 @@ it('opens the formula warning by touch and closes it on an outside press', async
   expect(document.querySelector('[role="tooltip"]')).toBeNull()
 })
 
-it.each([en, en])('lists only detected unsupported content and clears the notice on file replacement', async (dictionary) => {
+it('lists only detected unsupported content and clears the notice on file replacement', async () => {
+  const dictionary = en
   const t = makeTranslate(dictionary)
   mocked.parse.mockResolvedValueOnce({ ...formulaValue, unsupportedFeatures: ['charts', 'images', 'shapes', 'conditionalFormatting'] })
     .mockResolvedValueOnce(value)

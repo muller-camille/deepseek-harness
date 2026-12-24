@@ -257,7 +257,7 @@ it('refreshes application storage on reconnect', async () => {
 })
 
 
-it('labels the built-in item, follows the active locale, opens its page, and skips permission reads on reconnect while off', async () => {
+it('labels the built-in item, registers its preview, opens its page, and skips permission reads on reconnect while off', async () => {
   const f = await fixture()
   try {
     await f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
@@ -265,10 +265,7 @@ it('labels the built-in item, follows the active locale, opens its page, and ski
     const label = item.options.label
     assert(typeof label === 'function')
     expect(label()).toBe('Computer use')
-    const preview = f.ctx.slots.entries('plugins.item.preview')[0]!.inject!()
-    assert(typeof preview.chinese === 'function')
-    const chinese = preview.chinese as () => boolean
-    expect(chinese()).toBe(false)
+    expect(f.ctx.slots.entries('plugins.item.preview')).toHaveLength(1)
     const control = f.ctx.slots.entries('plugins.item.control')[0]!.inject!()
     assert(typeof control.openDetails === 'function')
     const openDetails = control.openDetails as () => void

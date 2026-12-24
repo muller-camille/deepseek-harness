@@ -11,7 +11,6 @@
     { "path": "../cua/tsconfig.host.json" },
     { "path": "../app-cast/tsconfig.host.json" },
     { "path": "../../core/agent" },
-    { "path": "../../settings/settings" },
     { "path": "../../subprocess/subprocess" }
   ]
 }

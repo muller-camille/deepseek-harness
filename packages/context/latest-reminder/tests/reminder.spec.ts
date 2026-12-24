@@ -7,9 +7,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 describe('reminderLanguage', () => {
   it('selects the entry for the language subtag and English for a language without one', () => {
-    expect(reminderLanguage('ja-JP')).toBe('ja')
-    expect(reminderLanguage('pt-BR')).toBe('pt')
     expect(reminderLanguage('en-US')).toBe('en')
+    expect(reminderLanguage('ja-JP')).toBe('en')
     expect(reminderLanguage('ko-KR')).toBe('en')
   })
 })

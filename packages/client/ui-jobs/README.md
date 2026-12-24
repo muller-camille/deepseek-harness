@@ -53,7 +53,7 @@ One [`sessionPanelActivities`](../ui-session-panel/README.md#session-island) act
 |---|---|
 | [`src/client/JobActivityViews.tsx`](src/client/JobActivityViews.tsx) | Activity projection (`jobActivities`), monospace hover command preview (`JobHoverCommand`), and lazy terminal output drawer (`JobOutputPanel`) |
 | [`src/client/index.ts`](src/client/index.ts) | `sessionPanelActivities` registration, keyed activity slot registrations, and dictionaries |
-| [`src/client/locales.ts`](src/client/locales.ts) | The `job` namespace copy (zh source of truth) |
+| [`src/client/locales.ts`](src/client/locales.ts) | The `job` namespace copy |
 
 Background-job rows use the standard menu item radius from the [nested geometry rules](../../../docs/ui-radius.md#nested-hover); controls inside a filled running row retain compact corners.
 

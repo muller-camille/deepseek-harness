@@ -75,7 +75,8 @@ const RUNNER_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 const SAMPLED_INSTANT = records[0]!.scheduledAt
 const TASK_ZONE = zoneDifferingFrom(SAMPLED_INSTANT, RUNNER_ZONE)
 
-describe.each([en, en])('saved delivery records', (dictionary) => {
+describe('saved delivery records', () => {
+  const dictionary = en
   it('renders multiple saved instructions and exact times with escaped HTML and no legacy notice', async () => {
     const h = mount(dictionary)
     expect(screen.queryByText(dictionary['delivery.empty'])).toBeNull()

@@ -10,7 +10,7 @@
  * @module
  */
 
-/** English rule and duration copy, key-identical to the Chinese source. */
+/** English rule and duration copy. */
 export const frequencyEn = {
   'frequency.hostMonthly': 'Monthly on day {days} at {time}, or month end',
   'frequency.hostDailyInterval': 'Every {interval} days at {time}',

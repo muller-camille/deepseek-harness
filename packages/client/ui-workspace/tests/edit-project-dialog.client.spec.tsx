@@ -82,8 +82,7 @@ async function bench(options: BenchOptions = {}) {
     await runtime.ctx.plugin(staticAccessPlugin(action => !refused.includes(action))).await()
   }
   const locale = new LocaleRuntime(runtime.ctx)
-  locale.setLocale('zh')
-  locale.register('common', { zh: commonEn, en: commonEn })
+  locale.register('common', { en: commonEn })
   locale.register('workspace', { en })
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
@@ -142,15 +141,15 @@ async function bench(options: BenchOptions = {}) {
     /** Add one folder through the directory flow. */
     addFolder: (path: string): void => {
       probe.path = path
-      fireEvent.click(screen.getByRole('button', { name: '添加文件夹' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Add folder' }))
       fireEvent.click(within(screen.getByTestId('directory-flow')).getByText('probe pick'))
     },
   }
 }
 
 const button = (name: string): HTMLButtonElement => screen.getByRole<HTMLButtonElement>('button', { name })
-const nameField = (): HTMLInputElement => screen.getByLabelText<HTMLInputElement>('工作区名称')
-const folderList = () => within(screen.getByRole('list', { name: '目录' }))
+const nameField = (): HTMLInputElement => screen.getByLabelText<HTMLInputElement>('Workspace name')
+const folderList = () => within(screen.getByRole('list', { name: 'Folders' }))
 /** The folder rows of the open dialog, as `[full path, name, parent folder]`. */
 function folderRows(): (readonly [string | null, string, string])[] {
   return folderList().queryAllByRole('listitem').map((row) => {
@@ -170,7 +169,7 @@ describe('EditProjectDialog', () => {
 
     // A Workspace deleted while its dialog is open leaves nothing to edit.
     b.ask(alpha)
-    expect(screen.getByRole('dialog', { name: '编辑工作区' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Edit workspace' })).toBeTruthy()
     await b.runtime.workspaces.update((draft) => { draft.items = [beta] })
     expect(screen.queryByRole('dialog')).toBeNull()
   })
@@ -179,7 +178,7 @@ describe('EditProjectDialog', () => {
     const b = await bench()
     b.ask(beta)
     fireEvent.change(nameField(), { target: { value: 'Half typed' } })
-    fireEvent.click(button('移除 notes'))
+    fireEvent.click(button('Remove notes'))
     b.ask(alpha)
     expect(nameField().value).toBe('Alpha')
     expect(folderPaths()).toEqual(['/projects/app'])
@@ -197,22 +196,22 @@ describe('EditProjectDialog', () => {
       const input = nameField()
       expect(input.value).toBe('Beta')
       fireEvent.change(input, { target: { value: '   ' } })
-      expect(button('保存').disabled).toBe(true)
+      expect(button('Save').disabled).toBe(true)
       // Workspaces are told apart by id, so the name of another Workspace raises no alert and saves.
       fireEvent.change(input, { target: { value: ' Alpha ' } })
       expect(screen.queryByRole('alert')).toBeNull()
-      expect(button('保存').disabled).toBe(false)
-      fireEvent.click(button('保存'))
+      expect(button('Save').disabled).toBe(false)
+      fireEvent.click(button('Save'))
       // Only the changed field is written.
       expect(b.saveProject.mock.calls).toStrictEqual([[beta, { title: 'Alpha' }]])
 
       // While saving: the name, the folder controls, and the actions wait, and close requests are ignored.
       expect(input.disabled).toBe(true)
-      for (const name of ['保存', '取消', '添加文件夹', '设为主目录', '移除 docs', '移除 notes']) expect(button(name).disabled).toBe(true)
+      for (const name of ['Save', 'Cancel', 'Add folder', 'Set as main folder', 'Remove docs', 'Remove notes']) expect(button(name).disabled).toBe(true)
       fireEvent.keyDown(document, { key: 'Escape' })
-      fireEvent.click(button('关闭'))
+      fireEvent.click(button('Close'))
       expect(b.settleEditProject).not.toHaveBeenCalled()
-      expect(screen.getByRole('dialog', { name: '编辑工作区' })).toBeTruthy()
+      expect(screen.getByRole('dialog', { name: 'Edit workspace' })).toBeTruthy()
       await act(async () => { saving.resolve(undefined) })
       expect(b.settleEditProject).toHaveBeenCalledOnce()
       expect(screen.queryByRole('dialog')).toBeNull()
@@ -225,10 +224,10 @@ describe('EditProjectDialog', () => {
       b.ask(twin)
       expect(nameField().value).toBe('Alpha')
       expect(screen.queryByRole('alert')).toBeNull()
-      expect(button('保存').disabled).toBe(false)
+      expect(button('Save').disabled).toBe(false)
       // A folder change saves alone; the name that stayed is not written.
-      fireEvent.click(button('移除 notes'))
-      await act(async () => { fireEvent.click(button('保存')) })
+      fireEvent.click(button('Remove notes'))
+      await act(async () => { fireEvent.click(button('Save')) })
       expect(b.saveProject.mock.calls).toStrictEqual([[twin, { resources: dirs('/home/u/docs') }]])
       expect(screen.queryByRole('dialog')).toBeNull()
     })
@@ -254,14 +253,14 @@ describe('EditProjectDialog', () => {
       fireEvent.keyDown(input, { key: 'Enter' })
       expect(b.saveProject).toHaveBeenCalledExactlyOnceWith(alpha, { title: 'Renamed' })
       await waitFor(() => {
-        expect(screen.getByRole('alert').textContent).toBe('保存失败，请重试。')
+        expect(screen.getByRole('alert').textContent).toBe('Could not save the workspace. Try again.')
       })
       // The dialog stays for another try; the next edit takes the reason away.
       expect(input.disabled).toBe(false)
       expect(b.settleEditProject).not.toHaveBeenCalled()
       fireEvent.change(input, { target: { value: 'Renamed again' } })
       expect(screen.queryByRole('alert')).toBeNull()
-      fireEvent.click(button('取消'))
+      fireEvent.click(button('Cancel'))
       expect(b.settleEditProject).toHaveBeenCalledOnce()
       expect(screen.queryByRole('dialog')).toBeNull()
     })
@@ -274,8 +273,8 @@ describe('EditProjectDialog', () => {
       b.saveProject.mockRejectedValueOnce(reason)
       b.ask(alpha)
       fireEvent.change(nameField(), { target: { value: 'Other' } })
-      fireEvent.click(button('保存'))
-      await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('保存失败，请重试。') })
+      fireEvent.click(button('Save'))
+      await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('Could not save the workspace. Try again.') })
     })
 
     it.each([
@@ -286,8 +285,8 @@ describe('EditProjectDialog', () => {
       b.saveProject.mockRejectedValueOnce(refusal(code))
       b.ask(alpha)
       fireEvent.change(nameField(), { target: { value: 'Other' } })
-      fireEvent.click(button('保存'))
-      await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('这个工作区已不存在。') })
+      fireEvent.click(button('Save'))
+      await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('This workspace no longer exists.') })
     })
 
     it('writes no name the reader did not type when the Workspace was renamed from elsewhere', async () => {
@@ -295,8 +294,8 @@ describe('EditProjectDialog', () => {
       b.ask(beta)
       const renamed: WorkspaceView = { ...beta, title: 'Renamed elsewhere' }
       await b.runtime.workspaces.update((draft) => { draft.items = [alpha, renamed] })
-      fireEvent.click(button('移除 notes'))
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Remove notes'))
+      fireEvent.click(button('Save'))
       expect(b.saveProject.mock.calls).toStrictEqual([[renamed, { resources: dirs('/home/u/docs') }]])
     })
 
@@ -309,7 +308,7 @@ describe('EditProjectDialog', () => {
       const renamedAgain: WorkspaceView = { ...beta, title: 'Renamed again' }
       await b.runtime.workspaces.update((draft) => { draft.items = [alpha, renamedAgain] })
       expect(nameField().value).toBe('Typed here')
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Save'))
       expect(b.saveProject.mock.calls).toStrictEqual([[renamedAgain, { title: 'Typed here' }]])
     })
 
@@ -317,10 +316,10 @@ describe('EditProjectDialog', () => {
       const firstUse = projectOf('first-use', 'default-workspace', app)
       const b = await bench({ projects: [firstUse, beta] })
       b.ask(firstUse)
-      expect(nameField().value).toBe('默认工作区')
+      expect(nameField().value).toBe('Default workspace')
       expect(screen.queryByRole('alert')).toBeNull()
       // Confirming what the dialog opened with changes nothing, so the row keeps following the language.
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Save'))
       expect(b.saveProject).not.toHaveBeenCalled()
       expect(b.settleEditProject).toHaveBeenCalledOnce()
       expect(screen.queryByRole('dialog')).toBeNull()
@@ -333,7 +332,7 @@ describe('EditProjectDialog', () => {
       expect(b.settleEditProject).toHaveBeenCalledTimes(2)
       b.ask(firstUse)
       fireEvent.change(nameField(), { target: { value: 'Mine' } })
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Save'))
       expect(b.saveProject).toHaveBeenCalledExactlyOnceWith(firstUse, { title: 'Mine' })
     })
   })
@@ -359,26 +358,26 @@ describe('EditProjectDialog', () => {
       b.ask(beta)
       const rows = (): HTMLElement[] => folderList().getAllByRole('listitem')
       // The first folder is the main one, where a new Session starts; every other folder can take its place.
-      expect(within(rows()[0]!).getByText('主目录')).toBeTruthy()
-      expect(within(rows()[0]!).queryByRole('button', { name: '设为主目录' })).toBeNull()
-      expect(within(rows()[1]!).queryByText('主目录')).toBeNull()
-      fireEvent.click(within(rows()[1]!).getByRole('button', { name: '设为主目录' }))
+      expect(within(rows()[0]!).getByText('Main folder')).toBeTruthy()
+      expect(within(rows()[0]!).queryByRole('button', { name: 'Set as main folder' })).toBeNull()
+      expect(within(rows()[1]!).queryByText('Main folder')).toBeNull()
+      fireEvent.click(within(rows()[1]!).getByRole('button', { name: 'Set as main folder' }))
       expect(folderPaths()).toEqual(['/home/u/notes', '/home/u/docs'])
-      expect(within(rows()[0]!).getByText('主目录')).toBeTruthy()
+      expect(within(rows()[0]!).getByText('Main folder')).toBeTruthy()
 
       b.addFolder('/srv/extra')
       expect(folderPaths()).toEqual(['/home/u/notes', '/home/u/docs', '/srv/extra'])
       // Removing the main folder hands its place to the next one.
-      fireEvent.click(button('移除 notes'))
+      fireEvent.click(button('Remove notes'))
       expect(folderPaths()).toEqual(['/home/u/docs', '/srv/extra'])
-      fireEvent.click(button('移除 docs'))
+      fireEvent.click(button('Remove docs'))
       expect(folderPaths()).toEqual(['/srv/extra'])
       // A Workspace keeps at least one folder: the last one cannot be removed and needs no main mark.
-      expect(button('移除 extra').disabled).toBe(true)
-      expect(screen.queryByText('主目录')).toBeNull()
-      expect(screen.queryByRole('button', { name: '设为主目录' })).toBeNull()
+      expect(button('Remove extra').disabled).toBe(true)
+      expect(screen.queryByText('Main folder')).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Set as main folder' })).toBeNull()
 
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Save'))
       // The name stayed, so only the folders are written.
       expect(b.saveProject.mock.calls).toStrictEqual([[beta, { resources: dirs('/srv/extra') }]])
       await waitFor(() => { expect(b.settleEditProject).toHaveBeenCalledOnce() })
@@ -388,17 +387,17 @@ describe('EditProjectDialog', () => {
     it('saves a new name and new folders together, and nothing once the list is back where it was', async () => {
       const b = await bench()
       b.ask(beta)
-      fireEvent.click(button('设为主目录'))
-      fireEvent.click(button('设为主目录'))
+      fireEvent.click(button('Set as main folder'))
+      fireEvent.click(button('Set as main folder'))
       expect(folderPaths()).toEqual(['/home/u/docs', '/home/u/notes'])
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Save'))
       expect(b.saveProject).not.toHaveBeenCalled()
       expect(b.settleEditProject).toHaveBeenCalledOnce()
 
       b.ask(beta)
       fireEvent.change(nameField(), { target: { value: 'Handbook' } })
-      fireEvent.click(button('设为主目录'))
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Set as main folder'))
+      fireEvent.click(button('Save'))
       expect(b.saveProject.mock.calls).toStrictEqual([[beta, { title: 'Handbook', resources: dirs('/home/u/notes', '/home/u/docs') }]])
     })
 
@@ -407,31 +406,31 @@ describe('EditProjectDialog', () => {
       b.ask(alpha)
       // A single folder is the main one without a mark.
       expect(folderRows()).toEqual([['/projects/app', 'app', '/projects']])
-      expect(screen.queryByText('主目录')).toBeNull()
+      expect(screen.queryByText('Main folder')).toBeNull()
 
-      fireEvent.click(button('添加文件夹'))
-      expect(button('添加文件夹').disabled).toBe(true)
+      fireEvent.click(button('Add folder'))
+      expect(button('Add folder').disabled).toBe(true)
       fireEvent.click(within(screen.getByTestId('directory-flow')).getByText('probe pick'))
       expect(screen.queryByTestId('directory-flow')).toBeNull()
       expect(folderRows()).toEqual([['/projects/app', 'app', '/projects'], ['/home/u/work/site', 'site', '~/work']])
       // The added folder joins after the main one, which now carries the mark.
-      expect(within(folderList().getAllByRole('listitem')[0]!).getByText('主目录')).toBeTruthy()
+      expect(within(folderList().getAllByRole('listitem')[0]!).getByText('Main folder')).toBeTruthy()
       b.addFolder('/home/u/work/site')
       b.addFolder('/projects/app')
       expect(folderPaths()).toEqual(['/projects/app', '/home/u/work/site'])
 
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Save'))
       expect(b.saveProject.mock.calls).toStrictEqual([[alpha, { resources: dirs('/projects/app', '/home/u/work/site') }]])
     })
 
     it('reports a failed or cancelled folder pick without changing the folders', async () => {
       const b = await bench()
       b.ask(alpha)
-      fireEvent.click(button('添加文件夹'))
+      fireEvent.click(button('Add folder'))
       fireEvent.click(within(screen.getByTestId('directory-flow')).getByText('probe cancel'))
       expect(screen.queryByTestId('directory-flow')).toBeNull()
       expect(screen.queryByRole('alert')).toBeNull()
-      fireEvent.click(button('添加文件夹'))
+      fireEvent.click(button('Add folder'))
       fireEvent.click(within(screen.getByTestId('directory-flow')).getByText('probe fail'))
       expect(screen.queryByTestId('directory-flow')).toBeNull()
       expect(screen.getByRole('alert').textContent).toBe('no chooser installed')
@@ -446,32 +445,32 @@ describe('EditProjectDialog', () => {
       const b = await bench()
       b.saveProject.mockRejectedValueOnce(refusal('workspace/environment-resources-invalid'))
       b.ask(beta)
-      fireEvent.click(button('设为主目录'))
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Set as main folder'))
+      fireEvent.click(button('Save'))
       await waitFor(() => {
-        expect(screen.getByRole('alert').textContent).toBe('有文件夹不存在或不是文件夹，请移除后重试。')
+        expect(screen.getByRole('alert').textContent).toBe('A folder in the list is missing or is not a folder. Remove it and try again.')
       })
       expect(b.settleEditProject).not.toHaveBeenCalled()
-      expect(button('保存').disabled).toBe(false)
+      expect(button('Save').disabled).toBe(false)
       // The edited list stays for another try.
       expect(folderPaths()).toEqual(['/home/u/notes', '/home/u/docs'])
-      fireEvent.click(button('移除 docs'))
+      fireEvent.click(button('Remove docs'))
       expect(screen.queryByRole('alert')).toBeNull()
     })
 
     it('offers Add folder only while a picker package fills the dialog’s directory-flow hole', async () => {
       const b = await bench({ flow: false })
       b.ask(beta)
-      expect(screen.queryByRole('button', { name: '添加文件夹' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Add folder' })).toBeNull()
       // The other folder controls do not depend on a picker.
-      expect(button('设为主目录')).toBeTruthy()
+      expect(button('Set as main folder')).toBeTruthy()
       // A picker package activating later fills the hole; the open dialog follows.
       const dispose = b.registerFlow()
       await b.runtime.flush()
-      expect(button('添加文件夹')).toBeTruthy()
+      expect(button('Add folder')).toBeTruthy()
       dispose()
       await b.runtime.flush()
-      expect(screen.queryByRole('button', { name: '添加文件夹' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Add folder' })).toBeNull()
     })
 
     it('withdraws an open folder pick when the picker package unloads, so a returning one starts from Add folder', async () => {
@@ -479,7 +478,7 @@ describe('EditProjectDialog', () => {
       const dispose = b.registerFlow()
       await b.runtime.flush()
       b.ask(alpha)
-      fireEvent.click(button('添加文件夹'))
+      fireEvent.click(button('Add folder'))
       expect(screen.getByTestId('directory-flow')).toBeTruthy()
       // The occupant unloads mid-pick: nobody is left to answer or cancel.
       dispose()
@@ -489,7 +488,7 @@ describe('EditProjectDialog', () => {
       await b.runtime.flush()
       // The returning occupant finds no pick in progress, and Add folder starts a new one.
       expect(screen.queryByTestId('directory-flow')).toBeNull()
-      expect(button('添加文件夹').disabled).toBe(false)
+      expect(button('Add folder').disabled).toBe(false)
       b.addFolder('/srv/site')
       expect(folderPaths()).toEqual(['/projects/app', '/srv/site'])
     })
@@ -497,20 +496,20 @@ describe('EditProjectDialog', () => {
     it('says under the list a reader may change that the change reaches the Workspace’s existing Sessions', async () => {
       const b = await bench()
       b.ask(beta)
-      const hint = screen.getByText('目录的修改对这个工作区的全部会话生效，已有会话从下一轮开始使用新的目录')
+      const hint = screen.getByText('Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.')
       // Under the folder list, and there before any edit.
       expect(hint.previousElementSibling?.querySelector('[data-project-folder]')).not.toBeNull()
-      fireEvent.click(button('移除 notes'))
+      fireEvent.click(button('Remove notes'))
       expect(hint.isConnected).toBe(true)
       // A refused save adds its reason below the hint.
       b.saveProject.mockRejectedValueOnce(refusal('workspace/environment-resources-invalid'))
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Save'))
       const alert = await screen.findByRole('alert')
       expect(alert.previousElementSibling).toBe(hint)
     })
 
     describe('a folder the Host does not have', () => {
-      const TAG = '不可用'
+      const TAG = 'Unavailable'
       /** One folder row: its glyph, the texts after its name, and whether it may become the main folder. */
       const rowOf = (name: string) => {
         const row = folderList().getByText(name, { exact: true }).closest('li') as HTMLElement
@@ -518,7 +517,7 @@ describe('EditProjectDialog', () => {
           row,
           icon: row.querySelector('[data-icon]')?.getAttribute('data-icon'),
           texts: [...row.querySelector('[title]')!.children].map(part => part.textContent),
-          makeMainDisabled: within(row).queryByRole<HTMLButtonElement>('button', { name: '设为主目录' })?.disabled,
+          makeMainDisabled: within(row).queryByRole<HTMLButtonElement>('button', { name: 'Set as main folder' })?.disabled,
         }
       }
 
@@ -533,12 +532,12 @@ describe('EditProjectDialog', () => {
         expect(rowOf('notes').row.hasAttribute('data-unavailable')).toBe(true)
         // The full path stays on the row, and the tag says why.
         expect(folderRows()).toContainEqual(['/home/u/notes', 'notes', TAG])
-        expect(screen.getByText(TAG).getAttribute('title')).toBe('这个文件夹不存在，或者不是文件夹')
+        expect(screen.getByText(TAG).getAttribute('title')).toBe('This folder is missing or is not a folder')
         expect(rowOf('docs')).toMatchObject({ icon: 'dsw-icon-folder-close-regular', texts: ['docs', '/home/u'] })
         expect(rowOf('docs').row.hasAttribute('data-unavailable')).toBe(false)
         // It can still be removed, and the rest saves as before.
-        fireEvent.click(button('移除 notes'))
-        fireEvent.click(button('保存'))
+        fireEvent.click(button('Remove notes'))
+        fireEvent.click(button('Save'))
         expect(b.saveProject.mock.calls).toStrictEqual([[beta, { resources: dirs('/home/u/docs') }]])
       })
 
@@ -554,7 +553,7 @@ describe('EditProjectDialog', () => {
         expect(screen.queryByText(TAG)).toBeNull()
         expect(rowOf('notes')).toMatchObject({ texts: ['notes', '/home/u'], makeMainDisabled: false })
         // The listener leaves with the dialog.
-        fireEvent.click(button('取消'))
+        fireEvent.click(button('Cancel'))
         b.checkFolders.mockClear()
         fireEvent.focus(window)
         expect(b.checkFolders).not.toHaveBeenCalled()
@@ -567,16 +566,16 @@ describe('EditProjectDialog', () => {
         // A folder this dialog added is not asked about before the save.
         expect(b.checkFolders.mock.calls).toStrictEqual([[dirs('/projects/app')]])
         b.saveProject.mockRejectedValueOnce(refusal('workspace/environment-resources-invalid'))
-        fireEvent.click(button('保存'))
+        fireEvent.click(button('Save'))
         const alert = await screen.findByRole('alert')
         // Until the answer arrives there is no tag to point at.
-        expect(alert.textContent).toBe('有文件夹不存在或不是文件夹，请移除后重试。')
+        expect(alert.textContent).toBe('A folder in the list is missing or is not a folder. Remove it and try again.')
         expect(b.checkFolders).toHaveBeenLastCalledWith(dirs('/projects/app', '/home/u/work/site'))
         await b.runtime.workspaces.setUnavailableDirectories(['/home/u/work/site'])
         expect(rowOf('site')).toMatchObject({ icon: 'dsw-icon-warning-triangle-outline-regular', texts: ['site', TAG] })
-        expect(alert.textContent).toBe('标为「不可用」的文件夹不存在或不是文件夹，请移除后重试。')
+        expect(alert.textContent).toBe('A folder marked Unavailable is missing or is not a folder. Remove it and try again.')
         // Removing it clears the reason, and the list saves.
-        fireEvent.click(button('移除 site'))
+        fireEvent.click(button('Remove site'))
         expect(screen.queryByRole('alert')).toBeNull()
       })
 
@@ -589,8 +588,8 @@ describe('EditProjectDialog', () => {
         // A refused list shows the reason without a tag to point at, and asks nothing.
         b.addFolder('/home/u/work/site')
         b.saveProject.mockRejectedValueOnce(refusal('workspace/environment-resources-invalid'))
-        fireEvent.click(button('保存'))
-        expect((await screen.findByRole('alert')).textContent).toBe('有文件夹不存在或不是文件夹，请移除后重试。')
+        fireEvent.click(button('Save'))
+        expect((await screen.findByRole('alert')).textContent).toBe('A folder in the list is missing or is not a folder. Remove it and try again.')
         expect(b.checkFolders).not.toHaveBeenCalled()
       })
     })
@@ -600,14 +599,14 @@ describe('EditProjectDialog', () => {
       b.ask(beta)
       expect(folderPaths()).toEqual(['/home/u/docs', '/home/u/notes'])
       // No list to change, so nothing to say about changing it.
-      expect(screen.queryByText('目录的修改对这个工作区的全部会话生效，已有会话从下一轮开始使用新的目录')).toBeNull()
+      expect(screen.queryByText('Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.')).toBeNull()
       // The main folder is still told apart; nothing can be reordered, removed, or added.
-      expect(within(folderList().getAllByRole('listitem')[0]!).getByText('主目录')).toBeTruthy()
+      expect(within(folderList().getAllByRole('listitem')[0]!).getByText('Main folder')).toBeTruthy()
       expect(folderList().queryAllByRole('button')).toEqual([])
-      expect(screen.queryByRole('button', { name: '添加文件夹' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Add folder' })).toBeNull()
       // The name still saves.
       fireEvent.change(nameField(), { target: { value: 'Handbook' } })
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Save'))
       expect(b.saveProject.mock.calls).toStrictEqual([[beta, { title: 'Handbook' }]])
     })
 
@@ -616,14 +615,14 @@ describe('EditProjectDialog', () => {
       b.ask(beta)
       expect(folderPaths()).toEqual(['/home/u/docs'])
       expect(folderList().queryAllByRole('button')).toEqual([])
-      expect(screen.queryByRole('button', { name: '添加文件夹' })).toBeNull()
-      expect(screen.queryByText('目录的修改对这个工作区的全部会话生效，已有会话从下一轮开始使用新的目录')).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Add folder' })).toBeNull()
+      expect(screen.queryByText('Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.')).toBeNull()
       // The environment arriving brings its folders, their controls and the hint to the open dialog.
       await b.runtime.workspaces.setEnvironments([app, docs])
       expect(folderPaths()).toEqual(['/home/u/docs', '/home/u/notes'])
-      expect(screen.getByText('目录的修改对这个工作区的全部会话生效，已有会话从下一轮开始使用新的目录')).toBeTruthy()
-      expect(button('设为主目录')).toBeTruthy()
-      expect(button('添加文件夹')).toBeTruthy()
+      expect(screen.getByText('Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.')).toBeTruthy()
+      expect(button('Set as main folder')).toBeTruthy()
+      expect(button('Add folder')).toBeTruthy()
     })
 
     it('follows a folder change from elsewhere until the first folder edit, and keeps the edited list after it', async () => {
@@ -631,11 +630,11 @@ describe('EditProjectDialog', () => {
       b.ask(beta)
       await b.runtime.workspaces.setEnvironments([app, environment('env-docs', ['/home/u/docs', '/home/u/notes', '/srv/shared'])])
       expect(folderPaths()).toEqual(['/home/u/docs', '/home/u/notes', '/srv/shared'])
-      fireEvent.click(button('移除 shared'))
+      fireEvent.click(button('Remove shared'))
       await b.runtime.workspaces.setEnvironments([app, environment('env-docs', ['/home/u/docs'])])
       expect(folderPaths()).toEqual(['/home/u/docs', '/home/u/notes'])
       // The edited list differs from what the environment holds now, so it is written.
-      fireEvent.click(button('保存'))
+      fireEvent.click(button('Save'))
       expect(b.saveProject.mock.calls).toStrictEqual([[beta, { resources: dirs('/home/u/docs', '/home/u/notes') }]])
     })
   })

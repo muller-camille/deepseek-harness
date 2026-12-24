@@ -60,7 +60,7 @@ it('mounts and disposes the Timeline surfaces with session-owned actions and set
     const disabled = { ...ready, value: liveConfig(Config({ autoOpenSidebar: false })) }
     const form = createSnapshotStore(ready)
     const getForm = vi.fn(() => ({ ...form, mutate }))
-    const locale = new LocaleRuntime(ctx, undefined, { languages: ['zh-CN'], preference: null })
+    const locale = new LocaleRuntime(ctx, undefined, { languages: ['en-US'], preference: null })
     ctx.provide('locale', locale)
     ctx.provide('sidebarRight', sidebar as never)
     ctx.provide('sidebarRightTabs', { register } as never)
@@ -80,16 +80,18 @@ it('mounts and disposes the Timeline surfaces with session-owned actions and set
     const plugin = await ctx.plugin({ inject, apply })
     expect(call).not.toHaveBeenCalled()
     connection.set('connected')
-    expect(call).toHaveBeenCalledExactlyOnceWith(TIMELINE_CHANNEL, TIMELINE_LOCALE, 'zh-CN', expect.any(AbortSignal))
+    expect(call).toHaveBeenCalledExactlyOnceWith(TIMELINE_CHANNEL, TIMELINE_LOCALE, 'en', expect.any(AbortSignal))
+    // A language pack Timeline cannot write in still maps to English, so nothing is sent again.
     const unregister = locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+    locale.setLocale('it')
     expect(call).toHaveBeenCalledOnce()
     unregister()
     locale.setLocale('en')
-    expect(call).toHaveBeenLastCalledWith(TIMELINE_CHANNEL, TIMELINE_LOCALE, 'en', expect.any(AbortSignal))
+    expect(call).toHaveBeenCalledOnce()
     connection.set('disconnected')
     call.mockRejectedValueOnce(new Error('Transport unavailable'))
     connection.set('connected')
-    expect(call).toHaveBeenCalledTimes(3)
+    expect(call).toHaveBeenCalledTimes(2)
     expect(call).toHaveBeenLastCalledWith(TIMELINE_CHANNEL, TIMELINE_LOCALE, 'en', expect.any(AbortSignal))
     const entry = (slot: typeof seats[number]) => {
       const inject = ctx.slots.entries(slot)[0]?.inject

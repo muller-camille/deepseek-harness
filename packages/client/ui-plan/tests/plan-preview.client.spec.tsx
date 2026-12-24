@@ -204,7 +204,8 @@ it('updates plan cards only for their Turn’s plan data and preserves invocatio
 
 describe('plan entry points and document', () => {
   it('opens the exact persistent card in either locale', () => {
-    for (const dictionary of [en, en]) {
+    {
+      const dictionary = en
       const openPlan = vi.fn()
       const props = { turn: { turn: 1 }, usePlans: planHook([plan]), seq: 30,
         t: makeTranslate(dictionary, commonEn), openPlan,
@@ -323,7 +324,8 @@ describe('plan entry points and document', () => {
     render(<PlanTitle {...props as unknown as Parameters<typeof PlanTitle>[0]} />)
     expect(screen.getByText('Plan')).toBeTruthy()
   })
-  it.each([en, en])('localizes plan failures and unavailable providers', (dictionary) => {
+  it('localizes plan failures and unavailable providers', () => {
+    const dictionary = en
     const props = { t: makeTranslate(dictionary, commonEn),
       useTabInfo: () => ({ tab: { title: 'Plan', navigation: { address: planAddress(target) } } }),
     }

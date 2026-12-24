@@ -681,7 +681,8 @@ it('starts a recovered screen with no local history when environment discovery i
 })
 
 
-it.each([en, en])('translates known terminal failures while retaining unknown Host diagnostics', (dictionary) => {
+it('translates known terminal failures while retaining unknown Host diagnostics', () => {
+  const dictionary = en
   const h = mount(idle, dictionary)
   for (const issue of ['missingTerminal', 'inputFull', 'attachmentEnded', 'invalidOutput', 'terminalLimit'] as const) {
     h.update({ ...idle, phase: 'failed', issue, error: 'raw diagnostic' })
@@ -692,7 +693,8 @@ it.each([en, en])('translates known terminal failures while retaining unknown Ho
   expect(h.view.getByRole('alert').textContent).toContain('Host permission denied')
 })
 
-it.each([en, en])('offers an explicit new terminal for missing instances without retrying the lost process', (dictionary) => {
+it('offers an explicit new terminal for missing instances without retrying the lost process', () => {
+  const dictionary = en
   const h = mount({ ...idle, phase: 'failed', issue: 'missingTerminal', error: 'raw Host diagnostic' }, dictionary)
   expect(h.view.getByRole('alert').textContent).toBe(dictionary.missingTerminal)
   expect(h.view.queryByRole('button', { name: dictionary.reconnect })).toBeNull()

@@ -53,7 +53,8 @@ it.each([
 })
 
 
-it.each([en, en])('distinguishes directory-only progress and errors in each locale', (dictionary) => {
+it('distinguishes directory-only progress and errors', () => {
+  const dictionary = en
   const p = { ...props(), t: makeTranslate(dictionary) }
   const view = render(<PresentedFileCard {...p} phase="revealing" />)
   expect(view.getByText(dictionary['presented.revealing'])).toBeTruthy()

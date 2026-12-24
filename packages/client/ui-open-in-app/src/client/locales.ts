@@ -3,7 +3,7 @@
 /** Dictionary namespace owned by this plugin. */
 export const NS = 'open-in-app'
 
-/** Application labels shared verbatim by both dictionaries (product names). */
+/** Application labels that are product names, kept verbatim. */
 const PRODUCT_NAMES = {
   'app.cursor': 'Cursor',
   'app.vscode': 'VS Code',
@@ -72,5 +72,5 @@ export const en = {
   'app.terminal': 'Terminal',
 }
 
-/** Key domain of the `open-in-app` namespace (zh is the source of truth). */
+/** Key domain of the `open-in-app` namespace. */
 export type OpenInAppKey = keyof typeof en

@@ -1,6 +1,6 @@
 import { zoomEn } from '../zoom/locales.ts'
 
-/** PDF translation keys shared by both dictionaries. */
+/** PDF translation keys. */
 export type PdfLocaleKey = keyof typeof en
 
 /** English PDF-renderer dictionary. */

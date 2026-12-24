@@ -169,7 +169,7 @@ function boundTo(id: ScheduleId): TaskTabBindings {
   return bindings
 }
 
-describe.each([['English', en], ['Chinese', en]] as const)('task tab body in %s', (_name, dictionary) => {
+describe.each([['English', en]] as const)('task tab body in %s', (_name, dictionary) => {
   it('opens stored weekly controls immediately and restores them after viewing records', () => {
     const { rrule: _rrule, kind: _kind, ...common } = at
     mount({ records: [{ ...common, kind: 'weekly', time: '09:30:00.000', timeZone: 'UTC', weekdays: [1, 5] }] },

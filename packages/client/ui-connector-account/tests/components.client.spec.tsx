@@ -21,20 +21,20 @@ const OP = 'op-1' as ConnectorOperationId
 const STARTED: RemoteResult<ConnectorOperationId> = { ok: true, value: OP }
 const REFUSED: RemoteResult<never> = { ok: false, error: new RemoteError('gateway/internal', 'offline', {}) }
 const t = makeTranslate(en)
-const resolveText = (text: LocalizedText): string => typeof text === 'string' ? text : text.zh ?? text.en
+const resolveText = (text: LocalizedText): string => typeof text === 'string' ? text : text.en
 const button = (name: string) => screen.getByRole('button', { name })
 const disabled = (): boolean[] => screen.getAllByRole('button').map(element => (element as HTMLButtonElement).disabled)
 const click = async (name: string) => { await act(async () => { fireEvent.click(button(name)) }) }
 
 const DISCONNECTED: ConnectorAccountDisplay = {
-  phase: 'disconnected', status: { en: 'Not connected', zh: '未连接' }, badge: '未连接',
-  buttons: [{ label: '连接演示', command: { kind: 'start', operation: 'connect' }, variant: 'primary' }], notes: [],
+  phase: 'disconnected', status: { en: 'Not connected' }, badge: 'Not connected',
+  buttons: [{ label: 'Connect fixture', command: { kind: 'start', operation: 'connect' }, variant: 'primary' }], notes: [],
 }
 
 function entry(display: ConnectorAccountDisplay = DISCONNECTED, extra: Partial<ConnectorAccountEntry> = {}): ConnectorAccountEntry {
   return {
     key: KEY, packageName: KEY, display,
-    copy: { title: { en: 'Fixture account', zh: '演示账号' }, hint: '与终端共用。', activation: { title: '连接演示', body: '插件已开启。', connect: '连接演示' } },
+    copy: { title: { en: 'Fixture account' }, hint: 'Shared with the terminal.', activation: { title: 'Connect fixture', body: 'The plugin is on.', connect: 'Connect fixture' } },
     ...extra,
   }
 }
@@ -57,14 +57,14 @@ const prompt = (props: ReturnType<typeof face>, onDismiss = vi.fn(), onOpenDetai
 
 it('shows the registrant title, status, detail, notes, and hint, and starts each button\'s operation on the Host', async () => {
   const props = sectionOf({
-    ...DISCONNECTED, detail: '先关联一个应用。',
-    notes: [{ text: '应用：cli_a', button: { label: '更换', command: { kind: 'start', operation: 'link-app' }, variant: 'ghost' } }, { text: '普通说明' }],
+    ...DISCONNECTED, detail: 'Link an app first.',
+    notes: [{ text: 'App: cli_a', button: { label: 'Change', command: { kind: 'start', operation: 'link-app' }, variant: 'ghost' } }, { text: 'Plain note' }],
   })
   const { container } = render(<ConnectorAccountSectionEntry {...props} />)
-  for (const text of ['演示账号', '未连接', '先关联一个应用。', '普通说明', '与终端共用。']) expect(screen.getByText(text)).toBeTruthy()
+  for (const text of ['Fixture account', 'Not connected', 'Link an app first.', 'Plain note', 'Shared with the terminal.']) expect(screen.getByText(text)).toBeTruthy()
   expect(container.querySelector('[data-connector-account="disconnected"][data-connector-account-key="@acme/fixture"]')).toBeTruthy()
-  await click('连接演示')
-  await click('更换')
+  await click('Connect fixture')
+  await click('Change')
   expect(props.start.mock.calls).toEqual([[KEY, 'connect'], [KEY, 'link-app']])
   expect(props.follow.mock.calls).toEqual([[KEY, OP], [KEY, OP]])
 })
@@ -74,7 +74,7 @@ it('disables the buttons while a call is pending or the Host stream is down', as
   const answer = Promise.withResolvers<RemoteResult<ConnectorOperationId>>()
   props.start.mockReturnValueOnce(answer.promise)
   render(<ConnectorAccountSectionEntry {...props} />)
-  fireEvent.click(button('连接演示'))
+  fireEvent.click(button('Connect fixture'))
   expect(disabled()).toEqual([true])
   await act(async () => { answer.resolve(STARTED) })
   expect(disabled()).toEqual([false])
@@ -86,46 +86,46 @@ it('disables the buttons while a call is pending or the Host stream is down', as
 
 it('asks before a button that changes the account outside DSH and starts it only after the user accepts', async () => {
   const props = sectionOf({
-    phase: 'connected', status: '已连接', notes: [],
-    buttons: [{ label: '退出登录', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: '退出演示？', body: '终端也会退出。', label: '确认退出' } }],
+    phase: 'connected', status: 'Connected', notes: [],
+    buttons: [{ label: 'Sign out', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: 'Sign out of the fixture?', body: 'The terminal signs out too.', label: 'Confirm sign-out' } }],
   })
   render(<ConnectorAccountSectionEntry {...props} />)
-  fireEvent.click(button('退出登录'))
-  expect(screen.getByRole('dialog', { name: '退出演示？' })).toBeTruthy()
-  expect(screen.getByText('终端也会退出。')).toBeTruthy()
+  fireEvent.click(button('Sign out'))
+  expect(screen.getByRole('dialog', { name: 'Sign out of the fixture?' })).toBeTruthy()
+  expect(screen.getByText('The terminal signs out too.')).toBeTruthy()
   fireEvent.click(button(en['action.cancel']))
   expect(screen.queryByRole('dialog')).toBeNull()
-  fireEvent.click(button('退出登录'))
-  await click('确认退出')
+  fireEvent.click(button('Sign out'))
+  await click('Confirm sign-out')
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(props.start.mock.calls).toEqual([[KEY, 'sign-out']])
 })
 
 it('disables an open confirmation and the activation prompt\'s Connect while the Host stream is down', () => {
   const display: ConnectorAccountDisplay = {
-    phase: 'connected', status: '已连接', notes: [],
-    buttons: [{ label: '退出登录', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: '退出演示？', body: '终端也会退出。', label: '确认退出' } }],
+    phase: 'connected', status: 'Connected', notes: [],
+    buttons: [{ label: 'Sign out', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: 'Sign out of the fixture?', body: 'The terminal signs out too.', label: 'Confirm sign-out' } }],
   }
   const { rerender } = render(<ConnectorAccountSectionEntry {...sectionOf(display)} />)
-  fireEvent.click(button('退出登录'))
+  fireEvent.click(button('Sign out'))
   // The stream drops while the confirmation is open.
   const down = sectionOf(display, { linked: false })
   rerender(<ConnectorAccountSectionEntry {...down} />)
-  fireEvent.click(button('确认退出'))
-  expect((button('确认退出') as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(button('Confirm sign-out'))
+  expect((button('Confirm sign-out') as HTMLButtonElement).disabled).toBe(true)
   expect(down.start).not.toHaveBeenCalled()
   cleanup()
   const offline = sectionOf({ ...DISCONNECTED, connect: { kind: 'start', operation: 'connect' } }, { linked: false })
   render(prompt(offline))
-  fireEvent.click(button('连接演示'))
-  expect((button('连接演示') as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(button('Connect fixture'))
+  expect((button('Connect fixture') as HTMLButtonElement).disabled).toBe(true)
   expect(offline.start).not.toHaveBeenCalled()
 })
 
 it.each<[string, ConnectorAccountDisplay['failure'], string]>([
-  ['the guidance, then its diagnostic items', { text: '失败。', details: ['login', 'exit 3', 'internal'] }, '失败。 排障信息：login · exit 3 · internal'],
-  ['the guidance alone without diagnostic items', { text: '失败。' }, '失败。'],
-  ['the guidance alone for an empty diagnostic list', { text: '失败。', details: [] }, '失败。'],
+  ['the guidance, then its diagnostic items', { text: 'Failed.', details: ['login', 'exit 3', 'internal'] }, 'Failed. Diagnostic: login · exit 3 · internal'],
+  ['the guidance alone without diagnostic items', { text: 'Failed.' }, 'Failed.'],
+  ['the guidance alone for an empty diagnostic list', { text: 'Failed.', details: [] }, 'Failed.'],
 ])('reports %s', (_name, failure, expected) => {
   render(<ConnectorAccountSectionEntry {...sectionOf({ ...DISCONNECTED, ...failure === undefined ? {} : { failure } })} />)
   expect(screen.getByRole('alert').textContent).toBe(expected)
@@ -135,10 +135,10 @@ it('reports a start whose result is a failure or whose call rejected, without fo
   const props = face()
   props.start.mockResolvedValueOnce(REFUSED).mockRejectedValueOnce(new Error('Remote method is no longer mounted'))
   render(<ConnectorAccountSectionEntry {...props} />)
-  await click('连接演示')
+  await click('Connect fixture')
   expect(props.failed).toHaveBeenCalledOnce()
   expect(disabled()).toEqual([false])
-  await click('连接演示')
+  await click('Connect fixture')
   expect(props.failed).toHaveBeenCalledTimes(2)
   expect(props.follow).not.toHaveBeenCalled()
 })
@@ -147,24 +147,24 @@ it('cancels the operation in progress and opens its authorization page again on 
   const windowOpen = vi.spyOn(window, 'open').mockReturnValue(null)
   onTestFinished(() => { windowOpen.mockRestore() })
   const display: ConnectorAccountDisplay = {
-    phase: 'connecting', status: '等待浏览器', notes: [],
-    buttons: [{ label: '打开授权页', command: { kind: 'open' } }, { label: '取消', command: { kind: 'cancel' }, variant: 'ghost' }],
+    phase: 'connecting', status: 'Waiting for the browser', notes: [],
+    buttons: [{ label: 'Open authorization page', command: { kind: 'open' } }, { label: 'Cancel', command: { kind: 'cancel' }, variant: 'ghost' }],
   }
   const props = face({}, [entry(display, { operation: { id: OP, authorizationUrl: 'https://example.com/a' } })])
   render(<ConnectorAccountSectionEntry {...props} />)
-  fireEvent.click(button('打开授权页'))
+  fireEvent.click(button('Open authorization page'))
   expect(windowOpen).toHaveBeenCalledWith('https://example.com/a', '_blank', 'noopener,noreferrer')
-  await click('取消')
+  await click('Cancel')
   expect(props.cancel).toHaveBeenCalledWith(KEY, OP)
   expect(props.failed).not.toHaveBeenCalled()
   props.cancel.mockResolvedValueOnce(REFUSED)
-  await click('取消')
+  await click('Cancel')
   expect(props.failed).toHaveBeenCalledOnce()
   // A cancel button with no operation in progress calls nothing.
   cleanup()
   const idle = sectionOf(display)
   render(<ConnectorAccountSectionEntry {...idle} />)
-  await click('取消')
+  await click('Cancel')
   expect(idle.cancel).not.toHaveBeenCalled()
 })
 
@@ -180,12 +180,12 @@ it('tags only the enabled bundle that owns an account, with the display\'s tag',
   const row: PluginsSubject = { kind: 'row', pkg: pkg(KEY), row: { rowId: 'fixture', moduleName: '@acme/fixture-row', enabled: true } }
   const tag = (props: ReturnType<typeof face>, subject: PluginsSubject) => <ConnectorAccountBadgeEntry {...props} subject={subject} />
   const { rerender } = render(tag(face(), page(KEY)))
-  expect(screen.getByText('未连接')).toBeTruthy()
+  expect(screen.getByText('Not connected')).toBeTruthy()
   rerender(tag(face(), row))
-  expect(screen.getByText('未连接')).toBeTruthy()
+  expect(screen.getByText('Not connected')).toBeTruthy()
   for (const [props, subject] of [
     [face(), page(KEY, false)], [face(), page('@acme/other')], [face(), { kind: 'item', id: 'fixture-item' }],
-    [sectionOf({ phase: 'checking', status: '检查中', buttons: [], notes: [] }), page(KEY)],
+    [sectionOf({ phase: 'checking', status: 'Checks running', buttons: [], notes: [] }), page(KEY)],
   ] as const) {
     rerender(tag(props, subject))
     expect(document.body.textContent).toBe('')
@@ -201,8 +201,8 @@ it('prompts to connect only while disconnected, waits while checking or connecti
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(onDismiss).not.toHaveBeenCalled()
   rerender(at('disconnected'))
-  expect(screen.getByRole('dialog', { name: '连接演示' })).toBeTruthy()
-  expect(screen.getByText('插件已开启。')).toBeTruthy()
+  expect(screen.getByRole('dialog', { name: 'Connect fixture' })).toBeTruthy()
+  expect(screen.getByText('The plugin is on.')).toBeTruthy()
   fireEvent.click(button(en['activation.later']))
   expect(onDismiss).toHaveBeenCalledOnce()
   rerender(at('connected'))
@@ -214,12 +214,12 @@ it('connects from the prompt through the operation the display names, or only op
   const onOpenDetails = vi.fn()
   const named = sectionOf({ ...DISCONNECTED, connect: { kind: 'start', operation: 'link-app' } })
   const { rerender } = render(prompt(named, vi.fn(), onOpenDetails))
-  await click('连接演示')
+  await click('Connect fixture')
   expect(onOpenDetails).toHaveBeenCalledOnce()
   expect(named.start).toHaveBeenCalledWith(KEY, 'link-app')
   const bare = face()
   rerender(prompt(bare, vi.fn(), onOpenDetails))
-  fireEvent.click(button('连接演示'))
+  fireEvent.click(button('Connect fixture'))
   expect(onOpenDetails).toHaveBeenCalledTimes(2)
   expect(bare.start).not.toHaveBeenCalled()
 })
@@ -229,8 +229,8 @@ it('starts once for a second click before the first call answers', async () => {
   const answer = Promise.withResolvers<RemoteResult<ConnectorOperationId>>()
   props.start.mockReturnValueOnce(answer.promise)
   render(prompt(props))
-  fireEvent.click(button('连接演示'))
-  fireEvent.click(button('连接演示'))
+  fireEvent.click(button('Connect fixture'))
+  fireEvent.click(button('Connect fixture'))
   await act(async () => { answer.resolve(STARTED) })
   expect(props.start).toHaveBeenCalledOnce()
   expect(props.follow).toHaveBeenCalledOnce()
@@ -240,8 +240,8 @@ it('shows the latest notice with the registrant text or the shared failure copy'
   const toast = (notice: ConnectorAccountsState['notice']) => <ConnectorAccountToastEntry {...face({ notice })} />
   const { rerender } = render(toast(undefined))
   expect(document.body.textContent).toBe('')
-  rerender(toast({ seq: 1, kind: 'succeeded', text: { en: 'Connected', zh: '演示已连接' } }))
-  expect(screen.getByText('演示已连接')).toBeTruthy()
+  rerender(toast({ seq: 1, kind: 'succeeded', text: { en: 'Fixture connected' } }))
+  expect(screen.getByText('Fixture connected')).toBeTruthy()
   rerender(toast({ seq: 2, kind: 'action-failed' }))
   expect(screen.getByText(en['notice.action-failed'])).toBeTruthy()
 })
@@ -249,10 +249,10 @@ it('shows the latest notice with the registrant text or the shared failure copy'
 it('shows an account by key as its section or only its status line, and nothing before the Host lists it', () => {
   const props = face()
   const { container, rerender } = render(<ConnectorAccountFactory {...props} presentation="section" />)
-  expect(screen.getByText('演示账号')).toBeTruthy()
+  expect(screen.getByText('Fixture account')).toBeTruthy()
   rerender(<ConnectorAccountFactory {...props} presentation="status" />)
-  expect(screen.queryByText('演示账号')).toBeNull()
-  expect(container.querySelector('[data-connector-account="disconnected"][data-connector-account-key="@acme/fixture"]')?.textContent).toBe('未连接')
+  expect(screen.queryByText('Fixture account')).toBeNull()
+  expect(container.querySelector('[data-connector-account="disconnected"][data-connector-account-key="@acme/fixture"]')?.textContent).toBe('Not connected')
   rerender(<ConnectorAccountFactory {...face({}, [])} presentation="status" />)
   expect(document.body.textContent).toBe('')
 })

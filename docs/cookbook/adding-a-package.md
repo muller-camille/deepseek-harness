@@ -155,7 +155,7 @@ The Install view still uses npm registry information from `pnpm view`, not local
 Verify the result:
 
 1. Run `pnpm run verify-package-meta` from the repository root to check fields, resource exports, and publication coverage.
-2. Switch an installed plugin's applicable Plugin Manager and Settings entries between English and Chinese; check the title, description, per-field fallback, and Settings-only compact technical names.
+2. Open an installed plugin's applicable Plugin Manager and Settings entries; check the title, description, per-field fallback, and Settings-only compact technical names.
 
 ## 6. Verify
 

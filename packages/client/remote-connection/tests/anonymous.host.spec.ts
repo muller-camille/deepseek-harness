@@ -79,7 +79,7 @@ it('keeps credentials out of the DOM, polls the mounted application, and signs i
   expect(ticket.secret).toMatch(/^[A-Za-z0-9_-]{43}$/u)
   expect(document.body.innerHTML).not.toContain(ticket.secret)
   expect(document.getElementById('auth-pair-retry')).toBeNull()
-  expect(button('request').textContent).toBe('重新申请')
+  expect(button('request').textContent).toBe('Request again')
   expect(button('request').disabled).toBe(false)
   expect(url(f.request.mock.calls[0]?.[0])).toBe('https://host.example/tools/dsh/pairing/request')
   f.approve()

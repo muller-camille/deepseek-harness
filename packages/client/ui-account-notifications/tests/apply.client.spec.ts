@@ -266,19 +266,20 @@ it('refreshes consumed notification content on a locale change without reading t
   const id = '4c1b0000-0000-4000-8000-000000000000'
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(id)))
   c.mock.remote.account.reportNotificationEvent.mockResolvedValue(ok(true))
-  c.mock.remote.account.getNotificationContent.mockResolvedValue(ok(notification(id, { title: '公告', body: '新的中文内容' })))
+  c.mock.remote.account.getNotificationContent.mockResolvedValue(ok(notification(id, { title: 'Avviso', body: 'Ricevuti 5,00' })))
   c.mock.streams.push('account/watch', { type: 'snapshot', state: stored })
   await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.id).toBe(id) })
   notificationOperations(c).shown(id as AccountNotificationId)
   await vi.waitFor(() => { expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledTimes(1) })
   const reads = c.mock.remote.account.getNotifications.mock.calls.length
   c.mock.remote.settings.mutate.mockResolvedValue(ok({
-    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'zh' },
+    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'it' },
     applies: 'live', secrets: [], revision: 1,
   }))
-  c.ctx.locale.setLocale('zh')
-  await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('新的中文内容') })
-  expect(c.mock.remote.account.getNotificationContent).toHaveBeenCalledWith( id, expect.objectContaining({ locale: 'zh' }))
+  c.ctx.locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+  c.ctx.locale.setLocale('it')
+  await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('Ricevuti 5,00') })
+  expect(c.mock.remote.account.getNotificationContent).toHaveBeenCalledWith(id, expect.objectContaining({ locale: 'it' }))
   expect(c.mock.remote.account.getNotifications).toHaveBeenCalledTimes(reads)
   expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledTimes(1)
 }, 60_000)
@@ -292,10 +293,11 @@ it('retains notification content when the localization RPC is refused', async ({
   c.mock.streams.push('account/watch', { type: 'snapshot', state: stored })
   await c.flush()
   c.mock.remote.settings.mutate.mockResolvedValue(ok({
-    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'zh' },
+    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'it' },
     applies: 'live', secrets: [], revision: 1,
   }))
-  c.ctx.locale.setLocale('zh')
+  c.ctx.locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+  c.ctx.locale.setLocale('it')
   await vi.waitFor(() => { expect(output).toHaveBeenCalledWith('[deepseek-account] notification content read failed') })
   expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('Awarded 5.00')
 }, 60_000)

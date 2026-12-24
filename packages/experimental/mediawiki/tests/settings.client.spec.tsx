@@ -49,7 +49,6 @@ describe('mediawiki browser plugin', () => {
     form.publish({ status: 'ready', value: SECTION, base: SECTION, user: {}, writable: true, revision: 1 })
     expect(hooks.listPage.getSnapshot().list.rows.map(row => row.cells.id?.text)).toEqual(['enwiki'])
     expect(ctx.locale.bind(NS)('summary.other', { count: 2 })).toBe('2 wikis')
-    ctx.locale.setLocale('zh')
     expect(ctx.locale.bind(NS)('summary.other', { count: 2 })).toBe(en['summary.other'].replace('{count}', '2'))
 
     await fiber.dispose()

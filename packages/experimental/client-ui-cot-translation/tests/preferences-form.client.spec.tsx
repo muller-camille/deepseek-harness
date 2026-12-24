@@ -43,12 +43,11 @@ it('stages provider and language together, rejects malformed codes, and resets t
   expect(scope.listenerCount()).toBe(0)
 })
 
-it('uses the shared unavailable and read-only states and supplies both dictionaries', () => {
+it('uses the shared unavailable and read-only states and supplies the English form labels', () => {
   const scope = stubConfigForm<CotTranslationPreferences>()
   const form = new TranslationPreferencesForm(scope.scope), { hooks, ...actions } = form.inject()
   try {
-    expect(Object.keys(en)).toEqual(Object.keys(en))
-    expect(formLabels(makeTranslate(en)).save).toBe('保存')
+    expect(formLabels(makeTranslate(en)).save).toBe('Save')
     const props = { view: 'page' as const, ...actions,
       refreshProviders: vi.fn(), useAvailableProviders: bindSnapshotSelector(
         createSnapshotStore<readonly TranslationProvider[]>(['bing', 'google'])), useTranslationForm: bindSnapshotSelector(hooks.translationForm),
@@ -61,7 +60,6 @@ it('uses the shared unavailable and read-only states and supplies both dictionar
     expect(view.getByLabelText(en.provider)).toHaveProperty('disabled', true)
   } finally { form.dispose() }
 })
-
 
 it('reports provider overrides, rejects an invalid draft, and resets to the inherited choice', async () => {
   const scope = stubConfigForm<CotTranslationPreferences>()
@@ -119,9 +117,6 @@ it.each(['bing', 'google'] as const)('previews the model cost but keeps the acti
     expect(en.modelNotice).toContain('Each uncached fragment is sent in a separate request to the translation model you choose on this page')
     expect(en.modelNotice).toContain('The model provider may charge for these requests')
     expect(en.modelNotice).toContain('Reopening reasoning reuses saved results')
-    expect(en.modelNotice).toContain('每个未缓存片段都会单独发送给本页选定的翻译模型')
-    expect(en.modelNotice).toContain('模型提供商可能会收费')
-    expect(en.modelNotice).toContain('重新展开会复用已保存的译文')
     expect(view.queryByText(en.anonymousNotice)).toBeNull()
     expect(scope.mutate).not.toHaveBeenCalled()
     scope.mutate.mockResolvedValueOnce(false)

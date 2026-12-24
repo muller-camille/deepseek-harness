@@ -20,7 +20,7 @@ export interface SessionCommandsConfig {
   passthrough: string[]
   /** Session owners `/clear` and `/new` may reset (the default dispatch session is owned by `dispatcher`). */
   resettable: string[]
-  /** Reply language; `zh` by default. */
+  /** Reply language; `en` is the only value and the default. */
   locale: SessionCommandsLocale
   /** How long recorded command receipts (`done` and `pending`) are kept before pruning (ms). */
   retentionMs: number

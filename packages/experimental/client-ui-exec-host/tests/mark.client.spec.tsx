@@ -40,7 +40,6 @@ type Selection = { readonly id: string; readonly cwd: string } | null | undefine
 function renderMark(selection: Selection, options: {
   readonly hosts?: readonly ExecHostOptionHost[]
   readonly status?: ExecHostListStatus
-  readonly dictionary?: Record<ExecHostLocaleKey, string>
   /** Render the mark alone, outside any button. */
   readonly bare?: boolean
 } = {}) {
@@ -53,7 +52,7 @@ function renderMark(selection: Selection, options: {
     useProjection: (key: string) => key === 'workingDirectoryHost' ? current.selection : undefined,
     useExecHosts: bindSnapshotSelector(hosts),
     useExecHostsStatus: bindSnapshotSelector(status),
-    t: translator(options.dictionary ?? en),
+    t: translator(en),
   } as ExecHostMarkProps
   const control = () => options.bare === true
     ? <ExecHostMark {...props} />
@@ -106,9 +105,6 @@ it('states the host once in the control\'s name, whole, whatever the row leaves 
   renderMark(ON_BUILD)
   // The visible name is hidden from assistive technology, so the name reads the statement and then the control's own label.
   expect(screen.getByRole('button', { name: 'Runs on Build machine Choose workspace' })).toBeTruthy()
-  cleanup()
-  renderMark(ON_BUILD, { dictionary: en })
-  expect(screen.getByRole('button', { name: '在 Build machine 上运行 Choose workspace' })).toBeTruthy()
 })
 
 it('is content of the control\'s one button: nothing in it takes focus or a click of its own', () => {

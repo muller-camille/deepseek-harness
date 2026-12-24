@@ -1,4 +1,4 @@
-/** English first-run copy with the same keys as the Chinese dictionary. */
+/** English first-run copy. */
 export const onboardingEn = {
   onboardingArtworkLocale: 'en',
   onboardingWelcome: 'Welcome to',

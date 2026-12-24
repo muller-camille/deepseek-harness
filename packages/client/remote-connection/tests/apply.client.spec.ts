@@ -124,7 +124,6 @@ async function bench(call: ConnectionHandle['rpc']['call'], beforeMount?: (ctx: 
   }, Root)
   onTestFinished(disposeRoot)
   const locale = new LocaleRuntime(ctx)
-  locale.setLocale('zh')
   ctx.provide('locale', locale)
   slots.installLocale(locale)
   await beforeMount?.(ctx)
@@ -135,7 +134,7 @@ async function bench(call: ConnectionHandle['rpc']['call'], beforeMount?: (ctx: 
     generation.set({ id: ++generationId, host: { home: '/home/test' } })
     ctx.emit('connection/reset')
   }
-  return { ctx, slots, locale, fiber, close, generation, reconnect }
+  return { ctx, slots, fiber, close, generation, reconnect }
 }
 
 describe('remote connection settings registration', () => {
@@ -160,13 +159,13 @@ describe('remote connection settings registration', () => {
     }))
     const { ctx, slots } = await bench(call, undefined, action => allowed && (action === 'deviceHub/list' || action === 'deviceHub/requestLogout'))
     render(slots.renderSlot('root', {}))
-    const region = () => screen.queryByRole('region', { name: '设备管理' })
+    const region = () => screen.queryByRole('region', { name: 'Device management' })
     expect(region()).toBeNull()
-    expect(screen.getByRole('button', { name: '生成二维码' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Create QR code' })).toBeTruthy()
     const hub = ctx.plugin(deviceHub)
     await act(async () => { await hub.await() })
     if (allowed) {
-      await screen.findByText('当前设备')
+      await screen.findByText('This device')
       expect(region()).toBeTruthy()
       act(() => { ctx.emit('connection/reset') })
       await vi.waitFor(() => { expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'deviceHub/list')).toHaveLength(2) })
@@ -187,21 +186,21 @@ describe('remote connection settings registration', () => {
     }))
     const { ctx, slots, fiber } = await bench(call)
     render(createElement(Fragment, null, slots.renderSlot('root', {})))
-    await screen.findByRole('button', { name: '生成二维码' })
-    expect(await screen.findByRole('region', { name: '配对申请' })).toBeTruthy()
+    await screen.findByRole('button', { name: 'Create QR code' })
+    expect(await screen.findByRole('region', { name: 'Pairing requests' })).toBeTruthy()
     expect(screen.getByRole('region', { name: en.qrTitle })).toBeTruthy()
     expect(screen.getByRole('region', { name: en.addressTitle })).toBeTruthy()
     expect(slots.entries('settings.section')).toHaveLength(1)
     const replacement = ctx.plugin(replacementPlugin)
     await act(async () => { await replacement.await() })
-    expect(screen.queryByRole('region', { name: '配对申请' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Pairing requests' })).toBeNull()
     expect(screen.queryByRole('region', { name: en.addressTitle })).toBeNull()
-    expect(screen.queryByRole('button', { name: '生成二维码' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Create QR code' })).toBeNull()
     expect(screen.getByRole('region', { name: 'Custom connection' })).toBeTruthy()
     expect(slots.entries('settings.section')).toHaveLength(1)
     await act(async () => { await replacement.dispose() })
-    expect(await screen.findByRole('region', { name: '配对申请' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '生成二维码' })).toBeTruthy()
+    expect(await screen.findByRole('region', { name: 'Pairing requests' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Create QR code' })).toBeTruthy()
     expect(screen.getByRole('region', { name: en.addressTitle })).toBeTruthy()
     await act(async () => { await fiber.dispose() })
     expect(slots.entries('settings.remoteConnection.content')).toEqual([])
@@ -211,7 +210,7 @@ describe('remote connection settings registration', () => {
   it('registers localized content and removes the section and generated namespace when unloaded', async () => {
     const status = vi.fn<ConnectionHandle['rpc']['call']>().mockImplementation(async (_channel, endpoint) => ({ ok: true, value: endpoint === 'remoteConnection/loginUrl'
       ? 'https://host.example/?token=private' : { url: 'https://host.example/', availability: 'available', loginUrlAllowed: true, ticket: 'none', pollIntervalMs: 1000 } }))
-    const { ctx, slots, locale, fiber } = await bench(status)
+    const { ctx, slots, fiber } = await bench(status)
     await vi.waitFor(() => { expect(status).toHaveBeenCalledWith('/api', 'remoteConnection/status', { args: { id: null } }, expect.any(AbortSignal)) })
     const entry = slots.entries('settings.section')[0]!
     expect(entry.options.id).toBe('remote-connection')
@@ -224,15 +223,7 @@ describe('remote connection settings registration', () => {
     expect(typeof face?.decide).toBe('function')
     expect(face?.hooks).toBeDefined()
     expect(slots.spec('settings.remoteConnection.extensions')?.inject).toBe(face)
-    for (const [language, title] of Object.entries({
-      zh: '远程连接', en: 'Remote connection',
-    })) {
-      if (language !== 'zh' && language !== 'en') {
-        onTestFinished(locale.addLanguage({ id: language, label: language, fallback: 'en' }))
-      }
-      locale.setLocale(language)
-      expect(resolveSlotLabel(entry.options.label)).toBe(title)
-    }
+    expect(resolveSlotLabel(entry.options.label)).toBe('Remote connection')
     expect(ctx.get('remote:remoteConnection')).toBeDefined()
     expect(slots.entries('shell.overlay')).toHaveLength(2)
     await fiber.dispose()
@@ -365,8 +356,8 @@ describe('remote connection settings registration', () => {
     })
     const { ctx, slots, close } = await bench(call)
     render(createElement(Fragment, null, slots.renderSlot('root', {})))
-    fireEvent.click(await screen.findByRole('button', { name: '生成二维码' }))
-    await screen.findByRole('img', { name: '一次性登录二维码' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Create QR code' }))
+    await screen.findByRole('img', { name: 'One-time login QR code' })
     const extension = ctx.plugin(extensionPlugin('Connection options', 0))
     await act(async () => { await extension.await() })
     const options = screen.getByRole('region', { name: 'Connection options' })
@@ -375,7 +366,7 @@ describe('remote connection settings registration', () => {
     const replacement = ctx.plugin(replacementPlugin)
     await act(async () => { await replacement.await() })
     const custom = screen.getByRole('region', { name: 'Custom connection' })
-    expect(screen.queryByRole('region', { name: '远程连接' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Remote connection' })).toBeNull()
     expect(slots.entries('settings.section')).toHaveLength(1)
     expect(custom.dataset).toMatchObject({ phase: 'pending', ticket: 'invitation-a', seconds: '120' })
     expect(screen.getByRole('region', { name: 'Connection options' })).toBe(options)
@@ -389,8 +380,8 @@ describe('remote connection settings registration', () => {
 
     await act(async () => { await replacement.dispose() })
     expect(screen.queryByRole('region', { name: 'Custom connection' })).toBeNull()
-    expect(screen.getByRole('img', { name: '一次性登录二维码' })).toBeTruthy()
-    expect(screen.getByRole('timer').textContent).toBe('115 秒后过期')
+    expect(screen.getByRole('img', { name: 'One-time login QR code' })).toBeTruthy()
+    expect(screen.getByRole('timer').textContent).toBe('Expires in 115s')
     expect(within(options).getByRole('textbox')).toHaveProperty('value', 'Keep this draft')
     expect(slots.entries('settings.section')).toHaveLength(1)
     expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'remoteConnection/create')).toHaveLength(1)
@@ -734,8 +725,7 @@ describe('remote connection settings registration', () => {
     await vi.waitFor(() => { expect(face.hooks.loginLink.getSnapshot().url).toBe(`${local}?token=local`) })
   })
 
-  it.each(['en', 'zh'] as const)('copies the clean address after a credential read fails and reports clipboard outcomes in %s', async (language) => {
-    const copy = en
+  it('copies the clean address after a credential read fails and reports clipboard outcomes', async () => {
     const write = vi.fn<(text: string) => Promise<void>>().mockRejectedValueOnce(new Error('clipboard permission')).mockResolvedValue(undefined)
     const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: write } })
@@ -751,28 +741,27 @@ describe('remote connection settings registration', () => {
       return { ok: true, value: endpoint === 'remoteConnection/pairingRequests' ? { requests: [], pollIntervalMs: 60_000 }
         : { url, availability: 'available', loginUrlAllowed: true, ticket: 'none', pollIntervalMs: 1000 } }
     })
-    const { slots, locale } = await bench(call)
-    locale.setLocale(language)
+    const { slots } = await bench(call)
     render(slots.renderSlot('root', {}))
     const face = slots.spec('settings.remoteConnection.content')!.inject
     await vi.waitFor(() => { expect(face.hooks.loginLink.getSnapshot().phase).toBe('error') })
-    const address = within(screen.getByRole('region', { name: copy.addressTitle }))
-    const action = address.getByRole('button', { name: copy.copyLink })
+    const address = within(screen.getByRole('region', { name: en.addressTitle }))
+    const action = address.getByRole('button', { name: en.copyLink })
     expect(address.getByText(url)).toBeTruthy()
     expect(address.queryByRole('alert')).toBeNull()
-    expect(address.queryByRole('button', { name: copy.retry })).toBeNull()
+    expect(address.queryByRole('button', { name: en.retry })).toBeNull()
     expect(action).toHaveProperty('disabled', false)
     fireEvent.click(action)
-    await screen.findByText(copy.copyFailed)
+    await screen.findByText(en.copyFailed)
     expect(write).toHaveBeenLastCalledWith(url)
-    expect(screen.queryByText(copy.linkWarning)).toBeNull()
+    expect(screen.queryByText(en.linkWarning)).toBeNull()
     fireEvent.click(action)
-    await screen.findByText(copy.linkCopied)
+    await screen.findByText(en.linkCopied)
     expect(write).toHaveBeenCalledTimes(2)
     expect(write).toHaveBeenLastCalledWith(url)
-    expect(address.getByRole('button', { name: copy.copyLink })).toBe(action)
-    expect(screen.queryByText(copy.linkWarning)).toBeNull()
-    expect(screen.getByRole('button', { name: copy.generate })).toHaveProperty('disabled', false)
+    expect(address.getByRole('button', { name: en.copyLink })).toBe(action)
+    expect(screen.queryByText(en.linkWarning)).toBeNull()
+    expect(screen.getByRole('button', { name: en.generate })).toHaveProperty('disabled', false)
     expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'remoteConnection/loginUrl')).toHaveLength(1)
   })
 
@@ -870,7 +859,7 @@ it('shares owner approval with appended options across panel replacement', async
   expect(call).toHaveBeenCalledWith('/api', 'remoteConnection/decidePairing', { args: { id: 'request-one', decision: 'allow' } }, expect.any(AbortSignal))
   const replacement = ctx.plugin(replacementPlugin)
   await act(async () => { await replacement.await() })
-  expect(screen.queryByRole('region', { name: '配对申请' })).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Pairing requests' })).toBeNull()
   expect(options.getByRole('status', { name: 'Approval status' }).textContent).toBe('approved')
   fireEvent.click(options.getByRole('button', { name: 'Dismiss approval' }))
   expect(screen.queryByText(en['pairing.approved'])).toBeNull()
@@ -889,10 +878,10 @@ it('preserves QR navigation while refusing pairing controls and reads without ow
   const { ctx, slots, fiber } = await bench(call, undefined, false)
   await ctx.plugin(pairingExtensionPlugin).await()
   render(createElement(Fragment, null, slots.renderSlot('root', {})))
-  await screen.findByRole('button', { name: '生成二维码' })
+  await screen.findByRole('button', { name: 'Create QR code' })
   expect(slots.entries('settings.section')).toHaveLength(1)
   expect(slots.entries('shell.overlay').map(entry => entry.options.id)).toEqual(['remote-connection-copy'])
-  expect(screen.queryByRole('region', { name: '配对申请' })).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Pairing requests' })).toBeNull()
   const options = within(screen.getByRole('region', { name: 'Pairing extension' }))
   expect(options.getByRole('status', { name: 'Approval status' }).textContent).toBe('unavailable')
   expect(options.getByRole('button', { name: 'Approve request' }).hasAttribute('disabled')).toBe(true)

@@ -88,7 +88,6 @@ describe('compaction-progress row page', () => {
     b.remote.provideNamespaces({ credentials: credentials() })
     await vi.waitFor(() => { expect(b.entry()?.component).toBe(ProgressSettings) })
     expect(b.ctx.locale.bind(NS)('summary.other', { count: 3 })).toBe('3 servers')
-    b.ctx.locale.setLocale('zh')
     expect(b.ctx.locale.bind(NS)('summary.other', { count: 3 })).toBe(en['summary.other'].replace('{count}', '3'))
     await b.ctx.fiber.dispose()
   })

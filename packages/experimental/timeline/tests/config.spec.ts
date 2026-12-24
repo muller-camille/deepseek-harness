@@ -37,9 +37,9 @@ describe('fixed report limits', () => {
           'task-tree content only',
         )
       }
-      value = { preference: 'ja' }
+      value = { preference: 'en' }
       const prompt = await f.ctx.systemPrompt.assemble({ agent: f.agent, scope: f.agent })
-      expect(prompt.sections.find(section => section.name === 'timeline:planning')?.text).toContain('简体中文')
+      expect(prompt.sections.find(section => section.name === 'timeline:planning')?.text).toContain('discussion replies in English.')
       await integrated.dispose()
       standalone.disabled = false
       await expect(f.ctx.plugin(Timeline, {})).rejects.toThrow('Disable the standalone Timeline')
@@ -87,7 +87,7 @@ describe('fixed report limits', () => {
       expect(liveConfig(Config({ language })).language).toBe(language)
       expect(liveConfig(Config({}), () => language).uiLanguage).toBe(language)
     }
-    expect(liveConfig(Config({ language: 'ja' })).language).toBe('ja')
+    expect(liveConfig(Config({ language: 'en' })).language).toBe('en')
     expect(liveConfig(Config({ language: 'ui' })).language).toBe('ui')
     expect(liveConfig(Config({ language: 'chat' })).language).toBe('chat')
     for (const progressDecimals of [0, 1, 2, 3] as const)

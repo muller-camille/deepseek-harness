@@ -32,5 +32,5 @@ export const en = {
   'terminal.expandAria': 'Expand {n} collapsed output lines',
 }
 
-/** Key domain of the `job` namespace (zh is the source of truth). */
+/** Key domain of the `job` namespace. */
 export type JobKey = keyof typeof en

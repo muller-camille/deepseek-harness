@@ -103,7 +103,7 @@ describe('shared-session origin chain', () => {
       matched: { subjectId: 'subject-42' }, t: translate(),
     } as never))
     expect(view.container.querySelector('[data-liveshare-origin="subject-42"]')?.textContent)
-      .toBe('来自会话分享【subject-42】')
+      .toBe('From a shared session [subject-42]')
     view.unmount()
     const named = render(createElement(SharedSessionOrigin, {
       matched: { subjectId: 'subject-42', displayName: '许翰翔' }, t: translate(),
@@ -141,7 +141,6 @@ async function renderBench() {
   const runtime = await SlotTestRuntime.create()
   onTestFinished(() => runtime.dispose())
   const locale = new LocaleRuntime(runtime.ctx)
-  locale.setLocale('zh')
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
   // The test runtime owns the Remote double; the face only needs its mount and

@@ -693,8 +693,11 @@ describe('code.viewer factory and keyboard forwarding', () => {
       { code: 'ArrowDown', modifiers: ['shift'] }, { code: 'Enter', modifiers: [] }, { code: 'Escape', modifiers: [] }] as const) {
       expect(shortcuts.describeBinding(binding).conflicts, binding.code).toEqual([])
     }
-    await act(async () => { h.locale.setLocale('zh') })
-    expect(shortcuts.fixedCatalog.getSnapshot()[0]?.label).toBe('在文件中查找')
+    h.locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+    const disposeItalian = h.locale.register('codeViewer', 'it', { search: 'Trova nel file' })
+    await act(async () => { h.locale.setLocale('it') })
+    expect(shortcuts.fixedCatalog.getSnapshot()[0]?.label).toBe('Trova nel file')
+    disposeItalian()
     const observer = h.observer()
     const content = h.editor(0).contentDOM
     await h.feature.dispose()

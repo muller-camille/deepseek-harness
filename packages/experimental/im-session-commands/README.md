@@ -33,7 +33,7 @@ Mount `@deepseek-ai/dsh-im-session-commands` alongside `@deepseek-ai/dsh-im`. Be
     admins: []
     passthrough: [compact]
     resettable: [dispatcher]
-    locale: zh
+    locale: en
     retentionMs: 604800000
 ```
 
@@ -43,23 +43,23 @@ Mount `@deepseek-ai/dsh-im-session-commands` alongside `@deepseek-ai/dsh-im`. Be
 | `admins` | `[]` | Sender ids allowed when `allow: 'admins'`: a platform user id (`ou_xxx`) or `botId\|userId` |
 | `passthrough` | `['compact']` | Command names forwarded to `ctx.commands` |
 | `resettable` | `['dispatcher']` | Session `owner` names that `/clear` and `/new` are allowed to reset |
-| `locale` | `'zh'` | Reply language (`'zh'` or `'en'`) |
+| `locale` | `'en'` | Reply language; `'en'` is the only value |
 | `retentionMs` | 7 days | Minimum age before recorded command receipts expire |
 
 See the generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-im-session-commands) for the complete schema.
 
 ### Commands
 
-| Command | Behavior | Default `zh` reply |
+| Command | Behavior | Reply |
 |---|---|---|
-| `/stop` | Cancel running sessions whose default `chat` is this chat (or thread chat), plus the admitting source's dispatcher session when active | `已停止 {count} 个会话。` |
-| `/clear` | Reset sessions whose default `chat` is this chat and whose `owner` is listed in `resettable` | `已重置 {count} 个会话，下一轮对话将使用新的上下文。` |
-| `/new` | Alias for `/clear` | `已重置 {count} 个会话，下一轮对话将使用新的上下文。` |
-| `/status` | Report the primary session's id, model, run state, queued inbox count, and time since last activity (among sessions whose default `chat` is this chat) | Five `标签：值` lines |
-| `/help` | List the built-in commands followed by registered `passthrough` commands | `可用命令：` plus one line per command |
-| `<passthrough>` | Execute the named command in `ctx.commands` against the primary session whose default `chat` is this chat | The command's output text, or `已完成。` |
+| `/stop` | Cancel running sessions whose default `chat` is this chat (or thread chat), plus the admitting source's dispatcher session when active | `Stopped {count} session(s).` |
+| `/clear` | Reset sessions whose default `chat` is this chat and whose `owner` is listed in `resettable` | `Reset {count} session(s); the next turn starts from a fresh context.` |
+| `/new` | Alias for `/clear` | `Reset {count} session(s); the next turn starts from a fresh context.` |
+| `/status` | Report the primary session's id, model, run state, queued inbox count, and time since last activity (among sessions whose default `chat` is this chat) | Five `Label: value` lines |
+| `/help` | List the built-in commands followed by registered `passthrough` commands | `Commands:` plus one line per command |
+| `<passthrough>` | Execute the named command in `ctx.commands` against the primary session whose default `chat` is this chat | The command's output text, or `Done.` |
 
-When no matching session is active or present, the plugin replies with `没有正在运行的会话。`, `没有可重置的会话。`, or `当前聊天还没有会话。`. Senders rejected by `allow: 'admins'` receive `你没有权限执行这个命令。`. If a side-effecting command was interrupted before its receipt could settle, a replayed retry replies with `该命令此前已开始执行，但结果未能落盘（结果未知，未重复执行）。`. `/status` and `/help` are always permitted for all senders because they do not modify session state.
+When no matching session is active or present, the plugin replies with `No session is running.`, `No session to reset.`, or `This chat has no session yet.`. Senders rejected by `allow: 'admins'` receive `You are not allowed to run this command.`. If a side-effecting command was interrupted before its receipt could settle, a replayed retry replies with `This command was already started before its result could be recorded (outcome unknown; not re-run).`. `/status` and `/help` are always permitted for all senders because they do not modify session state.
 
 ### Command matching rules
 
@@ -83,7 +83,7 @@ Because threads are modeled as separate child chats, `ctx.im.sessions.forChat(ch
 |---|---|
 | [`src/index.ts`](src/index.ts) | Plugin entry; registers the prepended `im/message` listener, opens `im_session_commands`, and aborts in-flight passthrough calls on dispose |
 | [`src/commands.ts`](src/commands.ts) | Permission checks, target session selection, durable command receipts, built-in command handlers, and passthrough execution |
-| [`src/locale.ts`](src/locale.ts) | `zh` and `en` reply templates, `{count}` substitution, and relative time formatting |
+| [`src/locale.ts`](src/locale.ts) | `en` reply templates, `{count}` substitution, and relative time formatting |
 | [`src/config.ts`](src/config.ts) | Configuration schema and defaults |
 
 </details>
@@ -120,9 +120,9 @@ The following constraints apply to `@deepseek-ai/dsh-im-session-commands`:
 - **`/clear` and `/new` are identical** — both reset the session generation immediately without archiving or exporting the prior transcript.
 - **Only `resettable` owners are reset** — with the default `resettable: ['dispatcher']`, sessions owned by other plugins are not reset by `/clear` or `/new`. A shared dispatcher session's default `chat` is the first chat it heard, so only that chat can reset it.
 - **Resetting a session changes its `sessionId`** — any background tasks started by the previous `sessionId` remain linked to the old id and will not appear in the new session's `task_list`.
-- **`/status` requires a session whose default `chat` is the current chat** — if `ctx.im.sessions.forChat(chat)` returns no session, `/status` replies `当前聊天还没有会话。`; for a session whose agent is not currently loaded in memory, `queued` reports `0`.
+- **`/status` requires a session whose default `chat` is the current chat** — if `ctx.im.sessions.forChat(chat)` returns no session, `/status` replies `This chat has no session yet.`; for a session whose agent is not currently loaded in memory, `queued` reports `0`.
 - **Unregistered `passthrough` names fall through** — if a command name in `passthrough` is not registered in `ctx.commands`, the message is passed to downstream routing strategies as regular text.
-- **Built-in replies support `zh` and `en` only** — `locale` selects between the two built-in string tables.
+- **Built-in replies are English only** — `locale` accepts only `en`, the one built-in string table.
 - **`admins` matches user ids only** — administrator checks compare `message.sender.id` and `${bot}|${message.sender.id}`, never display names.
 
 <a id="dev-note"></a>
@@ -131,6 +131,6 @@ The following constraints apply to `@deepseek-ai/dsh-im-session-commands`:
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-`/status` and `/help` are intentionally unprivileged. Adding a built-in command requires updating `BUILTIN_ORDER`, `describe`, and both locale tables in [`src/locale.ts`](src/locale.ts).
+`/status` and `/help` are intentionally unprivileged. Adding a built-in command requires updating `BUILTIN_ORDER`, `describe`, and the `en` table in [`src/locale.ts`](src/locale.ts).
 
 </details>

@@ -9,12 +9,10 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import type { CuaOperationPrepareEvent, CuaOperationSubmitEvent } from '@deepseek-ai/dsh-cua'
 import type { CuaApplicationId } from '@deepseek-ai/dsh-cua/types'
 import { SessionSeq, type Session, type SessionId, type TurnEndReason } from '@deepseek-ai/dsh-session'
-import type { SettingsNamespace } from '@deepseek-ai/dsh-settings'
 import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
 import { afterEach, expect, test, vi } from 'vitest'
 import * as Animations from '../src/index.ts'
 import { animatorExecutable } from '../src/animator.ts'
-import { resolveHintLocale } from '../src/locales.ts'
 import { processes } from './process.ts'
 
 // Whether this package holds a built animator depends on the machine; each test decides it.
@@ -547,73 +545,4 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   expect(await fourth.at(1)).toEqual({ id: 19, method: 'settle', owner: session, window: '42' })
   fourth.answer(18)
   fourth.answer(19)
-})
-
-test('hint copy follows the Harness locale setting and updates live for running and paused agents', async () => {
-  expect(resolveHintLocale(undefined)).toBe('en')
-  expect(resolveHintLocale('zh-CN')).toBe('zh')
-  expect(resolveHintLocale('ko-KR')).toBe('en')
-
-  const { ctx, p, submit } = await fixture()
-  const agent = { id: session } as Agent
-  let localeValue: Record<string, unknown> | null = { preference: 'zh-CN' }
-  const settings = {
-    describe: () => (localeValue === null ? [] : [{ ns: 'locale', value: localeValue }]),
-  } as never as Context['settings']
-  ctx.provide('settings', settings)
-  await Promise.resolve()
-
-  // Pause before starting the animator; startup sends both the localized defaultHint and paused hint.
-  ctx.emit('agent/paused', { agent, id: brandString<AgentPauseId>('p1') })
-  submit('screenshot', notes)
-  const animator = await p.animator(0)
-  expect(await animator.at(0)).toEqual({
-    id: 1, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness 正在操作', defaultShortHint: '操作中',
-  })
-  expect(await animator.at(1)).toEqual({
-    id: 2, method: 'hint', owner: session, text: 'DeepSeek Harness 已暂停', shortText: '已暂停', paused: true,
-  })
-  expect(await animator.at(2)).toEqual({ id: 3, method: 'settle', owner: session, window: '42' })
-  animator.answer(1)
-  animator.answer(2)
-  animator.answer(3)
-
-  // Unrelated namespace updates are ignored.
-  ctx.emit('settings/document-updated', 'ui-theme' as SettingsNamespace, 1)
-  expect(animator.received).toHaveLength(3)
-
-  // Switching locale live updates both defaultHint and active paused owners.
-  localeValue = { preference: 'ja' }
-  ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 2)
-  expect(await animator.at(3)).toEqual({
-    id: 4, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness が操作中です', defaultShortHint: '操作中',
-  })
-  expect(await animator.at(4)).toEqual({
-    id: 5, method: 'hint', owner: session, text: 'DeepSeek Harness は一時停止中です', shortText: '一時停止中', paused: true,
-  })
-  animator.answer(4)
-  animator.answer(5)
-
-  // Emitting with the same resolved locale is a no-op.
-  ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 3)
-  expect(animator.received).toHaveLength(5)
-
-  // Missing preference falls back to the system locale.
-  const resolvedSpy = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
-    locale: 'fr-FR', calendar: 'gregory', numberingSystem: 'latn', timeZone: 'UTC',
-  })
-  localeValue = null
-  ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 4)
-  expect(await animator.at(5)).toEqual({
-    id: 6, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness opère', defaultShortHint: 'Opère',
-  })
-  expect(await animator.at(6)).toEqual({
-    id: 7, method: 'hint', owner: session, text: 'DeepSeek Harness est en pause', shortText: 'En pause', paused: true,
-  })
-  animator.answer(6)
-  animator.answer(7)
-  resolvedSpy.mockRestore()
 })

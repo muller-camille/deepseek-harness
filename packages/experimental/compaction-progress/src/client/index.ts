@@ -61,7 +61,7 @@ export function apply(ctx: ClientContext): void {
   }
   const formatCount = (value: number): string => {
     const active = ctx.locale.getLocale().active
-    return new Intl.NumberFormat(active === 'zh' ? 'zh-CN' : active).format(value)
+    return new Intl.NumberFormat(active).format(value)
   }
   ctx.slots.inject('conversation.chat.compaction.progress', () => ctx.slots.register({
     name: 'conversation.chat.compaction.progress',

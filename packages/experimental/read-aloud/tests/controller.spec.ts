@@ -224,18 +224,15 @@ it('saves the voice through the synthesis registry', async () => {
   expect(configure).toHaveBeenCalledExactlyOnceWith({ voice: 'high' })
 })
 
-it('speaks the Host\'s sample sentence in the requested voice and language', async () => {
+it('speaks the Host\'s English sample sentence in the requested voice for every language', async () => {
   const { api, spoken, voices } = fixture()
-  const audio = await frames(api.sample({ voice: 'high', language: 'zh' }, never))
+  const audio = await frames(api.sample({ voice: 'high', language: 'en' }, never))
   expect(audio.map(frame => frame.byteLength)).toEqual([400, 400, 200])
+  // Another language, and a name inherited from Object, hear the same sentence.
   await frames(api.sample({ voice: 'low', language: 'ja' }, never))
-  // A language without a sentence of its own, and a name inherited from Object, hear the English sentence.
-  await frames(api.sample({ voice: 'low', language: 'de' }, never))
   await frames(api.sample({ voice: 'low', language: 'constructor' }, never))
-  expect(spoken).toEqual([
-    '你好，这是语音朗读的试听。', 'こんにちは、読み上げの試聴です。', 'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.',
-  ])
-  expect(voices).toEqual(['high', 'low', 'low', 'low'])
+  expect(spoken).toEqual(Array.from({ length: 3 }, () => 'Hello, this is how read aloud sounds.'))
+  expect(voices).toEqual(['high', 'low', 'low'])
 })
 
 it('reports a refused voice and a missing provider as audition failures and propagates cancellation', async () => {

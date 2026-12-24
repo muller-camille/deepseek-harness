@@ -40,7 +40,6 @@ afterEach(cleanup)
 // The seat's key domain is workspace ∪ common; the stub mirrors the real
 // lookup chain (namespace, then common vocabulary, then the key).
 const t: PropsLocale<'workspace'>['t'] = makeTranslate(en, commonEn)
-const tEn: PropsLocale<'workspace'>['t'] = makeTranslate(en, commonEn)
 
 const sid = (id: string) => id as SessionId
 /** Selector hook over one fixed snapshot: how the renderer binds a standard or injected `hooks` source. */
@@ -109,12 +108,12 @@ describe('pin action', () => {
   it('row button toggles the pin', () => {
     const pin = pinShare()
     const view = render(<PinSessionRowButton {...actionRow} {...pin} />)
-    fireEvent.click(screen.getByRole('button', { name: '置顶会话' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pin session' }))
     expect(pin.pinSession).toHaveBeenCalledWith(sid('one'))
     expect(pin.unpinSession).not.toHaveBeenCalled()
 
     view.rerender(<PinSessionRowButton {...actionRow} {...pin} usePinned={hook(idSet('one'))} />)
-    fireEvent.click(screen.getByRole('button', { name: '取消置顶' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Unpin session' }))
     expect(pin.unpinSession).toHaveBeenCalledWith(sid('one'))
     expect(pin.pinSession).toHaveBeenCalledOnce()
   })
@@ -127,7 +126,7 @@ describe('pin action', () => {
     // A pinned row asks for its unpin endpoint instead.
     const pinned = render(<PinSessionRowButton {...actionRow} {...pinShare(['one'])} useSessionAccess={useSessionAccess} />)
     expect(useSessionAccess).toHaveBeenLastCalledWith(sid('one'), 'workspace/unpinSession')
-    expect(pinned.getByRole('button', { name: '取消置顶' })).toBeTruthy()
+    expect(pinned.getByRole('button', { name: 'Unpin session' })).toBeTruthy()
   })
 
   it('offers nothing on an archived Session', () => {
@@ -155,10 +154,10 @@ describe('archive action', () => {
   it('row button archives and restores', () => {
     const archive = archiveShare()
     const view = render(<ArchiveSessionRowButton {...actionRow} {...archive} />)
-    fireEvent.click(screen.getByRole('button', { name: '归档会话' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Archive session' }))
     expect(archive.archiveSession).toHaveBeenCalledWith(sid('one'))
     view.rerender(<ArchiveSessionRowButton {...actionRow} {...archive} useArchived={hook(idSet('one'))} />)
-    fireEvent.click(screen.getByRole('button', { name: '取消归档' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Unarchive session' }))
     expect(archive.unarchiveSession).toHaveBeenCalledWith(sid('one'))
     expect(archive.archiveSession).toHaveBeenCalledOnce()
   })
@@ -198,7 +197,7 @@ describe('SessionRenameDialog', () => {
     composer.setSelectionRange(5, 9)
 
     ask('one', 'Session title')
-    const firstInput = screen.getByLabelText<HTMLInputElement>('会话名称')
+    const firstInput = screen.getByLabelText<HTMLInputElement>('Session name')
     expect(document.activeElement).toBe(firstInput)
     expect([firstInput.selectionStart, firstInput.selectionEnd]).toEqual([0, 'Session title'.length])
     fireEvent.keyDown(firstInput, { key: 'Escape' })
@@ -208,7 +207,7 @@ describe('SessionRenameDialog', () => {
     expect(renameSession).not.toHaveBeenCalled()
 
     ask('one', 'Session title')
-    const secondInput = screen.getByLabelText<HTMLInputElement>('会话名称')
+    const secondInput = screen.getByLabelText<HTMLInputElement>('Session name')
     expect(document.activeElement).toBe(secondInput)
     fireEvent.change(secondInput, { target: { value: 'Renamed session' } })
     await act(async () => { fireEvent.keyDown(secondInput, { key: 'Enter' }) })
@@ -224,23 +223,23 @@ describe('SessionRenameDialog', () => {
     const renameSession = vi.fn(() => pending.promise)
     const { settleSessionRename, ask } = renameDialog(renameSession)
     ask('one', '旧标题')
-    expect(screen.getByRole('dialog', { name: '重命名会话' })).toBeTruthy()
-    const input = screen.getByLabelText<HTMLInputElement>('会话名称')
+    expect(screen.getByRole('dialog', { name: 'Rename session' })).toBeTruthy()
+    const input = screen.getByLabelText<HTMLInputElement>('Session name')
     expect(input.value).toBe('旧标题')
     // Confirming the current title is allowed (that gesture pins an automatic
     // title); a blank draft is not, by button or by Enter.
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: '重命名' }).disabled).toBe(false)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Rename' }).disabled).toBe(false)
     fireEvent.change(input, { target: { value: '   ' } })
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: '重命名' }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Rename' }).disabled).toBe(true)
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(renameSession).not.toHaveBeenCalled()
     fireEvent.change(input, { target: { value: '  新标题  ' } })
-    fireEvent.click(screen.getByRole('button', { name: '重命名' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }))
     expect(renameSession).toHaveBeenCalledWith(sid('one'), '新标题')
     // While the Host call is pending the input locks and closing is blocked.
     expect(input.disabled).toBe(true)
     fireEvent.keyDown(document, { key: 'Escape' })
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(settleSessionRename).not.toHaveBeenCalled()
     await act(async () => { pending.resolve(undefined) })
     expect(settleSessionRename).toHaveBeenCalledOnce()
@@ -251,7 +250,7 @@ describe('SessionRenameDialog', () => {
     const renameSession = vi.fn(async () => {})
     const { ask } = renameDialog(renameSession)
     ask('one', 'Old')
-    const input = screen.getByLabelText<HTMLInputElement>('会话名称')
+    const input = screen.getByLabelText<HTMLInputElement>('Session name')
     fireEvent.change(input, { target: { value: 'New' } })
     // Enter that commits a composition must not submit.
     fireEvent.compositionStart(input)
@@ -269,51 +268,51 @@ describe('SessionRenameDialog', () => {
       .mockRejectedValueOnce('denied')
     const { settleSessionRename, ask } = renameDialog(renameSession)
     ask('one', 'Old')
-    const input = screen.getByLabelText<HTMLInputElement>('会话名称')
+    const input = screen.getByLabelText<HTMLInputElement>('Session name')
     fireEvent.change(input, { target: { value: 'New' } })
-    fireEvent.click(screen.getByRole('button', { name: '重命名' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }))
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('title write failed') })
     expect(input.disabled).toBe(false)
     expect(settleSessionRename).not.toHaveBeenCalled()
     fireEvent.change(input, { target: { value: 'Newer' } })
     expect(screen.queryByRole('alert')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '重命名' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }))
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('denied') })
-    expect(screen.getByRole('dialog', { name: '重命名会话' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Rename session' })).toBeTruthy()
   })
 
   it('Cancel, Escape, and Close settle without renaming; a request for another Session starts a fresh draft', () => {
     const renameSession = vi.fn(async () => {})
     const { settleSessionRename, ask } = renameDialog(renameSession)
     ask('one', 'Old')
-    fireEvent.change(screen.getByLabelText('会话名称'), { target: { value: 'Draft' } })
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.change(screen.getByLabelText('Session name'), { target: { value: 'Draft' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(settleSessionRename).toHaveBeenCalledOnce()
     expect(screen.queryByRole('dialog')).toBeNull()
     ask('one', 'Old')
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(settleSessionRename).toHaveBeenCalledTimes(2)
     ask('one', 'Old')
-    fireEvent.click(screen.getByRole('button', { name: '关闭' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(settleSessionRename).toHaveBeenCalledTimes(3)
     expect(renameSession).not.toHaveBeenCalled()
 
     ask('one', 'First')
-    fireEvent.change(screen.getByLabelText('会话名称'), { target: { value: 'Edited' } })
+    fireEvent.change(screen.getByLabelText('Session name'), { target: { value: 'Edited' } })
     ask('two', 'Second')
-    expect(screen.getByLabelText<HTMLInputElement>('会话名称').value).toBe('Second')
+    expect(screen.getByLabelText<HTMLInputElement>('Session name').value).toBe('Second')
   })
 })
 
 describe('SessionArchiveConfirmDialog', () => {
   /** The dialog over a test-owned request source; settling clears the request the way apply does. */
-  function archiveDialog(stopAndArchiveSession: SessionArchiveConfirmInjected['stopAndArchiveSession'], translate = t) {
+  function archiveDialog(stopAndArchiveSession: SessionArchiveConfirmInjected['stopAndArchiveSession']) {
     const request = createSnapshotStore<SessionArchiveConfirmRequest | null>(null)
     const settleSessionArchive = vi.fn(() => { request.set(null) })
     render(
       <SessionArchiveConfirmDialog
         {...overlay}
-        t={translate}
+        t={t}
         useArchiveRequest={bindSnapshotSelector(request)}
         settleSessionArchive={settleSessionArchive}
         stopAndArchiveSession={stopAndArchiveSession}
@@ -340,20 +339,20 @@ describe('SessionArchiveConfirmDialog', () => {
       { kind: 'job', items: [{ id: 'bash-1', label: 'pnpm run build' }] },
       { kind: 'schedule', items: [{ id: 'schedule-1', label: 'check the build' }] },
     ])
-    const dialog = screen.getByRole('dialog', { name: '停止并归档此会话？' })
-    expect(dialog.textContent).toContain('“Busy session”仍有正在进行的工作')
-    const lines = [...screen.getByRole('list', { name: '将被停止的工作' }).querySelectorAll('li')].map(li => li.textContent)
+    const dialog = screen.getByRole('dialog', { name: 'Stop and archive this session?' })
+    expect(dialog.textContent).toContain('“Busy session” still has work in progress')
+    const lines = [...screen.getByRole('list', { name: 'Work that will be stopped' }).querySelectorAll('li')].map(li => li.textContent)
     expect(lines).toEqual([
-      '进行中的回合',
-      '2 个运行中的子智能体：reviewer、child-2',
-      '1 个后台任务：pnpm run build',
-      '1 条定时提醒：check the build',
+      'The turn in progress',
+      '2 running subagents: reviewer, child-2',
+      '1 background job: pnpm run build',
+      '1 scheduled reminder: check the build',
     ])
-    fireEvent.click(screen.getByRole('button', { name: '停止并归档' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and archive' }))
     expect(stopAndArchiveSession).toHaveBeenCalledWith(sid('one'))
     // While the Host call is pending, closing is blocked and the status shows.
-    expect(screen.getByRole('status').textContent).toBe('正在停止并归档…')
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    expect(screen.getByRole('status').textContent).toBe('Stopping and archiving…')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(settleSessionArchive).not.toHaveBeenCalled()
     await act(async () => { pending.resolve(undefined) })
     expect(settleSessionArchive).toHaveBeenCalledOnce()
@@ -365,10 +364,10 @@ describe('SessionArchiveConfirmDialog', () => {
       .mockRejectedValueOnce(new Error('stop exploded'))
     const { settleSessionArchive, ask } = archiveDialog(stopAndArchiveSession)
     ask([{ kind: 'turn' }])
-    fireEvent.click(screen.getByRole('button', { name: '停止并归档' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and archive' }))
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('stop exploded') })
     expect(settleSessionArchive).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(settleSessionArchive).toHaveBeenCalledOnce()
     expect(stopAndArchiveSession).toHaveBeenCalledOnce()
   })
@@ -379,7 +378,7 @@ describe('SessionArchiveConfirmDialog', () => {
       .mockReturnValueOnce(pending.promise)
     const { settleSessionArchive, ask } = archiveDialog(stopAndArchiveSession)
     ask([{ kind: 'turn' }])
-    fireEvent.click(screen.getByRole('button', { name: '停止并归档' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and archive' }))
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(settleSessionArchive).not.toHaveBeenCalled()
     await act(async () => { pending.reject('plain failure') })
@@ -391,12 +390,12 @@ describe('SessionArchiveConfirmDialog', () => {
   it('describes a family merged by another provider with the generic line', () => {
     const { ask } = archiveDialog(vi.fn(async () => {}))
     ask([{ kind: 'probe', items: [{ id: 'probe-1' }] }])
-    const lines = [...screen.getByRole('list', { name: '将被停止的工作' }).querySelectorAll('li')].map(li => li.textContent)
-    expect(lines).toEqual(['1 项其他工作（probe）'])
+    const lines = [...screen.getByRole('list', { name: 'Work that will be stopped' }).querySelectorAll('li')].map(li => li.textContent)
+    expect(lines).toEqual(['1 other item of work (probe)'])
   })
 
   it('selects the singular or plural English line by item count', () => {
-    const { ask } = archiveDialog(vi.fn(async () => {}), tEn)
+    const { ask } = archiveDialog(vi.fn(async () => {}))
     ask([
       { kind: 'subagent', items: [{ id: 'child-1', label: 'reviewer' }] },
       { kind: 'job', items: [{ id: 'bash-1' }, { id: 'bash-2' }] },
@@ -444,7 +443,6 @@ describe('RowActionToast', () => {
   /** The notice surface over a test-owned notice source; dismissal clears the notice the way apply does. */
   async function toastSurface(
     viewState: { archivedFilter?: 'default' | 'show' | 'only' } = { archivedFilter: 'default' },
-    translate = t,
   ) {
     const toast = createSnapshotStore<RowToastState | null>(null)
     const instance = createWorkspaceViewStore().create()
@@ -461,8 +459,8 @@ describe('RowActionToast', () => {
     const runtime = await SlotTestRuntime.create()
     onTestFinished(() => runtime.dispose())
     const locale = new LocaleRuntime(runtime.ctx)
-    locale.setLocale(translate === tEn ? 'en' : 'zh')
-    locale.register('workspace', { en  })
+    locale.setLocale('en')
+    locale.register('workspace', { en })
     runtime.ctx.provide('locale', locale)
     runtime.slots.installLocale(locale)
     await runtime.root.declare({ 'shell.overlay': { kind: 'list', scope: 'root' } }, ToastFrame)
@@ -486,17 +484,17 @@ describe('RowActionToast', () => {
     const notify = (notice: RowToast): void => {
       act(() => { toast.set({ ...notice, seq: ++seq }) })
     }
-    return { dismissToast, undoArchive, showArchived, openForkSource, notify, locale, view }
+    return { dismissToast, undoArchive, showArchived, openForkSource, notify, view }
   }
 
-  it('updates locale and archive actions without restarting the same notice', async () => {
-    const { notify, locale, view, dismissToast } = await toastSurface()
+  it('updates archive actions without restarting the same notice', async () => {
+    const { notify, view, dismissToast } = await toastSurface()
     vi.useFakeTimers()
     try {
       notify({ kind: 'archived', sessionId: sid('one') })
       const alert = screen.getByRole('alert')
       act(() => { vi.advanceTimersByTime(3000) })
-      act(() => { locale.setLocale('en'); view.set({ ...view.getSnapshot(), archivedFilter: 'show' }) })
+      act(() => { view.set({ ...view.getSnapshot(), archivedFilter: 'show' }) })
       expect(screen.getByRole('alert')).toBe(alert)
       expect(alert.textContent).toContain('Session archived')
       expect(screen.queryByRole('button', { name: 'filter archived sessions' })).toBeNull()
@@ -515,19 +513,16 @@ describe('RowActionToast', () => {
     expect(document.body.textContent).toBe('')
   })
 
-  it.each([
-    ['zh', t, '请先打开原会话完成迁移，再创建分支', '打开原会话'],
-    ['en', tEn, 'Open the original session to complete migration before creating a branch.', 'Open original session'],
-  ] as const)('keeps the %s fork notice after menu unmount and opens only on its action', async (_locale, translate, message, action) => {
-    const { dismissToast, openForkSource, notify } = await toastSurface(undefined, translate)
+  it('keeps the fork notice after menu unmount and opens only on its action', async () => {
+    const { dismissToast, openForkSource, notify } = await toastSurface()
     const forkSession = vi.fn((sessionId: SessionId) => { notify({ kind: 'forkRequiresOpen', sessionId }) })
     forkSession(ROW.sessionId)
 
     expect(screen.queryByRole('menuitem')).toBeNull()
-    expect(screen.getByRole('alert').textContent).toContain(message)
+    expect(screen.getByRole('alert').textContent).toContain(en['toast.forkRequiresOpen'])
     expect(openForkSource).not.toHaveBeenCalled()
     expect(forkSession).toHaveBeenCalledOnce()
-    fireEvent.click(screen.getByRole('button', { name: action }))
+    fireEvent.click(screen.getByRole('button', { name: en['toast.openForkSource'] }))
     expect(dismissToast).toHaveBeenCalledOnce()
     expect(openForkSource).toHaveBeenCalledExactlyOnceWith(sid('one'))
     expect(callOrder(dismissToast)).toBeLessThan(callOrder(openForkSource))
@@ -535,29 +530,29 @@ describe('RowActionToast', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it.each([t, tEn])('reports an unknown reading write outcome', async (translate) => {
-    const { notify } = await toastSurface(undefined, translate)
+  it('reports an unknown reading write outcome', async () => {
+    const { notify } = await toastSurface()
     notify({ kind: 'readingFailed' })
-    expect(screen.getByRole('alert').textContent).toBe(translate('toast.readingFailed'))
+    expect(screen.getByRole('alert').textContent).toBe(t('toast.readingFailed'))
   })
 
-  it.each([t, tEn])('reports clipboard success and failure through the global toast', async (translate) => {
-    const { notify } = await toastSurface(undefined, translate)
+  it('reports clipboard success and failure through the global toast', async () => {
+    const { notify } = await toastSurface()
     notify({ kind: 'sessionIdCopied' })
-    expect(screen.getByRole('alert').textContent).toBe(translate('toast.sessionIdCopied'))
+    expect(screen.getByRole('alert').textContent).toBe(t('toast.sessionIdCopied'))
     notify({ kind: 'sessionIdCopyFailed' })
-    expect(screen.getByRole('alert').textContent).toBe(translate('toast.sessionIdCopyFailed'))
+    expect(screen.getByRole('alert').textContent).toBe(t('toast.sessionIdCopyFailed'))
   })
 
-  it.each([t, tEn])('replaces other notices with plain shortcut fork failures and only keeps the latest', async (translate) => {
-    const { dismissToast, notify } = await toastSurface(undefined, translate)
+  it('replaces other notices with plain shortcut fork failures and only keeps the latest', async () => {
+    const { dismissToast, notify } = await toastSurface()
     vi.useFakeTimers()
     try {
       notify({ kind: 'archived', sessionId: sid('one') })
       act(() => { vi.advanceTimersByTime(1000) })
       notify({ kind: 'shortcutForkFailed', reason: 'unavailable' })
       const first = screen.getByRole('alert')
-      expect(first.textContent).toBe(translate('shortcut.noCompletedTurn'))
+      expect(first.textContent).toBe(t('shortcut.noCompletedTurn'))
       expect(first.querySelector('svg')).toBeNull()
       expect(first.querySelector('button')).toBeNull()
       act(() => { vi.advanceTimersByTime(3000) })
@@ -565,7 +560,7 @@ describe('RowActionToast', () => {
       notify({ kind: 'shortcutForkFailed', reason: 'failed' })
       const retry = screen.getByRole('alert')
       expect(retry).not.toBe(first)
-      expect(retry.textContent).toBe(translate('shortcut.forkFailed'))
+      expect(retry.textContent).toBe(t('shortcut.forkFailed'))
       expect(retry.querySelector('svg')).toBeNull()
       act(() => { vi.advanceTimersByTime(3999) })
       expect(screen.getAllByRole('alert')).toEqual([retry])
@@ -578,7 +573,7 @@ describe('RowActionToast', () => {
       act(() => { vi.advanceTimersByTime(1000) })
       notify({ kind: 'sessionIdCopied' })
       const latest = screen.getByRole('alert')
-      expect(latest.textContent).toBe(translate('toast.sessionIdCopied'))
+      expect(latest.textContent).toBe(t('toast.sessionIdCopied'))
       act(() => { vi.advanceTimersByTime(3000) })
       expect(screen.getAllByRole('alert')).toEqual([latest])
       expect(dismissToast).toHaveBeenCalledOnce()
@@ -592,13 +587,13 @@ describe('RowActionToast', () => {
   it('the stopped-and-archived notice offers the same undo and filter actions under its own wording', async () => {
     const { dismissToast, undoArchive, showArchived, notify } = await toastSurface()
     notify({ kind: 'stoppedAndArchived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('已停止并归档，可撤销或筛选已归档会话')
-    fireEvent.click(screen.getByRole('button', { name: '撤销' }))
+    expect(screen.getByRole('alert').textContent).toBe('Session stopped and archived. You can undo or filter archived sessions')
+    fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
     expect(callOrder(dismissToast)).toBeLessThan(callOrder(undoArchive))
 
     notify({ kind: 'stoppedAndArchived', sessionId: sid('two') })
-    fireEvent.click(screen.getByRole('button', { name: '筛选已归档会话' }))
+    fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
     expect(dismissToast).toHaveBeenCalledTimes(2)
     expect(showArchived).toHaveBeenCalledOnce()
     expect(callOrder(dismissToast, 1)).toBeLessThan(callOrder(showArchived))
@@ -609,20 +604,20 @@ describe('RowActionToast', () => {
 
   it.each(['archived', 'stoppedAndArchived'] as const)('renders a %s follow-up in the same toast with undo', async (kind) => {
     const { notify, undoArchive } = await toastSurface()
-    notify({ kind, sessionId: sid('one'), message: '已归档，工作树将被清理', tone: 'success' })
+    notify({ kind, sessionId: sid('one'), message: 'Archived; the worktree will be cleaned up', tone: 'success' })
     expect(screen.getAllByRole('alert')).toHaveLength(1)
-    expect(screen.getByRole('alert').textContent).toContain('已归档，工作树将被清理')
-    notify({ kind, sessionId: sid('one'), message: '已归档，工作树清理失败', tone: 'warning' })
+    expect(screen.getByRole('alert').textContent).toContain('Archived; the worktree will be cleaned up')
+    notify({ kind, sessionId: sid('one'), message: 'Archived; worktree cleanup failed. The branch is retained. Check the worktree.', tone: 'warning' })
     expect(screen.getAllByRole('alert')).toHaveLength(1)
-    fireEvent.click(screen.getByRole('button', { name: '撤销' }))
+    fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
   })
 
   it('the archived notice takes itself down, then undoes the archive or shows the archived rows', async () => {
     const { dismissToast, undoArchive, showArchived, notify } = await toastSurface()
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('会话已归档，可撤销或筛选已归档会话')
-    fireEvent.click(screen.getByRole('button', { name: '撤销' }))
+    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo or filter archived sessions')
+    fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(dismissToast).toHaveBeenCalledOnce()
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
     expect(callOrder(dismissToast)).toBeLessThan(callOrder(undoArchive))
@@ -630,7 +625,7 @@ describe('RowActionToast', () => {
     expect(screen.queryByRole('alert')).toBeNull()
 
     notify({ kind: 'archived', sessionId: sid('two') })
-    fireEvent.click(screen.getByRole('button', { name: '筛选已归档会话' }))
+    fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
     expect(dismissToast).toHaveBeenCalledTimes(2)
     expect(showArchived).toHaveBeenCalledOnce()
     expect(callOrder(dismissToast, 1)).toBeLessThan(callOrder(showArchived))
@@ -641,9 +636,9 @@ describe('RowActionToast', () => {
   it('reports a Workspace archive count with the filter action and no undo', async () => {
     const { dismissToast, showArchived, notify } = await toastSurface()
     notify({ kind: 'workspaceSessionsArchived', count: 3 })
-    expect(screen.getByRole('alert').textContent).toBe('已归档 3 个会话，可筛选已归档会话')
-    expect(screen.queryByRole('button', { name: '撤销' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '筛选已归档会话' }))
+    expect(screen.getByRole('alert').textContent).toBe('Archived 3 sessions. You can filter archived sessions')
+    expect(screen.queryByRole('button', { name: 'undo' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
     expect(dismissToast).toHaveBeenCalledOnce()
     expect(showArchived).toHaveBeenCalledOnce()
   })
@@ -651,13 +646,13 @@ describe('RowActionToast', () => {
   it('treats a view without a persisted filter as hidden for the Workspace archive notice', async () => {
     const { notify } = await toastSurface({})
     notify({ kind: 'workspaceSessionsArchived', count: 2 })
-    expect(screen.getByRole('alert').textContent).toBe('已归档 2 个会话，可筛选已归档会话')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 2 sessions. You can filter archived sessions')
   })
 
   it.each(['show', 'only'] as const)('omits the Workspace archive filter action while the %s filter shows archived rows', async (archivedFilter) => {
     const { notify } = await toastSurface({ archivedFilter })
     notify({ kind: 'workspaceSessionsArchived', count: 2 })
-    expect(screen.getByRole('alert').textContent).toBe('已归档 2 个会话')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 2 sessions')
     expect(screen.queryByRole('button')).toBeNull()
   })
 
@@ -668,7 +663,7 @@ describe('RowActionToast', () => {
     [{ kind: 'workspaceSessionsActive', count: 2 } as const, '2 sessions are still running. Stop them and try again.'],
     [{ kind: 'workspaceSessionsArchiveFailed' } as const, 'Archive failed. Try again later.'],
   ])('renders the Workspace archive notice %o in English', async (notice, text) => {
-    const { notify } = await toastSurface(undefined, tEn)
+    const { notify } = await toastSurface()
     notify(notice)
     expect(screen.getByRole('alert').textContent).toBe(text)
   })
@@ -676,22 +671,22 @@ describe('RowActionToast', () => {
   it('treats a view without a persisted filter as the hidden default and keeps the filter action', async () => {
     const { notify } = await toastSurface({})
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('会话已归档，可撤销或筛选已归档会话')
+    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo or filter archived sessions')
   })
 
   it.each(['show', 'only'] as const)('omits the filter action while the %s filter already shows archived rows', async (archivedFilter) => {
     const { notify } = await toastSurface({ archivedFilter })
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('会话已归档，可撤销')
-    expect(screen.queryByRole('button', { name: '筛选已归档会话' })).toBeNull()
-    expect(screen.getByRole('button', { name: '撤销' })).toBeTruthy()
+    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo')
+    expect(screen.queryByRole('button', { name: 'filter archived sessions' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'undo' })).toBeTruthy()
   })
 
   it.each([
-    ['pinFailed', '置顶失败，请稍后重试'],
-    ['unpinFailed', '取消置顶失败，请稍后重试'],
-    ['archivedNotOpenable', '已归档对话暂时无法查看，请取消归档后查看'],
-    ['defaultWorkspaceFailed', '无法创建默认工作区，请通过“选择工作区”选择文件夹'],
+    ['pinFailed', 'Pin failed. Try again later.'],
+    ['unpinFailed', 'Unpin failed. Try again later.'],
+    ['archivedNotOpenable', 'Archived sessions cannot be opened. Unarchive it to view.'],
+    ['defaultWorkspaceFailed', 'Unable to create default workspace. Use Choose workspace to select a folder.'],
   ] as const)('shows the %s warning and takes it down when its hold ends', async (kind, text) => {
     const { dismissToast, notify } = await toastSurface()
     vi.useFakeTimers()
@@ -714,7 +709,7 @@ describe('RowActionToast', () => {
     try {
       notify({ kind: 'createFailed', message: 'agent-preset/invalid: agent-presets: preset "broken" failed to mount' })
       const alert = screen.getByRole('alert')
-      expect(alert.textContent).toBe('新建会话失败：agent-preset/invalid: agent-presets: preset "broken" failed to mount')
+      expect(alert.textContent).toBe('New session failed: agent-preset/invalid: agent-presets: preset "broken" failed to mount')
       expect(alert.querySelector('button')).toBeNull()
       act(() => { vi.advanceTimersByTime(4000) })
       expect(dismissToast).not.toHaveBeenCalled()

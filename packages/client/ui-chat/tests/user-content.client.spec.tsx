@@ -47,9 +47,9 @@ async function bench() {
   onTestFinished(() => runtime.dispose())
   const locale = new LocaleRuntime(runtime.ctx)
   runtime.ctx.provide('locale', locale)
-  locale.register('common', { en: commonEn, zh: commonEn })
-  locale.register(NS, { en  })
-  locale.register('reference', { en: referenceEn, zh: referenceEn })
+  locale.register('common', { en: commonEn })
+  locale.register(NS, { en })
+  locale.register('reference', { en: referenceEn })
   locale.setLocale('en')
   runtime.slots.installLocale(locale)
   const imageCalls: PropsRuntime<'conversation.chat.user.images'>[] = []
@@ -211,11 +211,18 @@ describe('user Content Factory', () => {
     expect(view.container.querySelector('pre')?.textContent).toContain(
       `… truncated, ${JSON.stringify(block, null, 2).length} characters total`,
     )
-    act(() => { b.locale.setLocale('zh') })
-    expect(view.getByText('引用会话 · Alpha、Beta')).toBeTruthy()
-    expect(view.getByRole('button', { name: '▾ 附加内容块' })).toBeTruthy()
+    b.locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+    b.locale.register(NS, 'it', {
+      'message.referenceSummary': 'Sessione citata · {labels}',
+      'message.referenceSeparator': ' e ',
+      'message.extraBlock': 'Blocco aggiuntivo',
+      'json.truncated': '… troncato, {total} caratteri',
+    })
+    act(() => { b.locale.setLocale('it') })
+    expect(view.getByText('Sessione citata · Alpha e Beta')).toBeTruthy()
+    expect(view.getByRole('button', { name: '▾ Blocco aggiuntivo' })).toBeTruthy()
     expect(view.container.querySelector('pre')?.textContent).toContain(
-      `… 已截断，共 ${JSON.stringify(block, null, 2).length} 字符`,
+      `… troncato, ${JSON.stringify(block, null, 2).length} caratteri`,
     )
   })
 

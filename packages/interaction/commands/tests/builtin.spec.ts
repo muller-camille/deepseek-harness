@@ -13,7 +13,7 @@ const definitions = [
 ] as const
 
 describe('builtin command resolution', () => {
-  it.each(definitions)('follows the %s identity through canonical, Chinese and renamed input', (name, id) => {
+  it.each(definitions)('follows the %s identity through canonical and renamed input', (name, id) => {
     const descriptor: CommandDescriptor = {
       name: `renamed-${name}`, definitionId: brandString<CommandDefinitionId>(id), description: 'Renamed command',
     }
@@ -32,7 +32,7 @@ describe('builtin command resolution', () => {
     }
     expect(resolveCommand('plan', [builtin, replacement])).toBe(replacement)
     expect(builtinCommandName(replacement)).toBeUndefined()
-    expect(resolveCommand('计划', [builtin, replacement])).toBe(builtin)
+    expect(resolveCommand('plan', [builtin])).toBe(builtin)
     expect(resolveCommand('missing', [builtin])).toBeUndefined()
     expect(resolveCommand('plan', [])).toBeUndefined()
   })

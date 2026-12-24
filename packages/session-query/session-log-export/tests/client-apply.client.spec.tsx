@@ -138,8 +138,6 @@ describe('session-log-download browser plugin', () => {
     const face = injectedOf(b.slots.entries('shell.overlay')[0]) as SessionMarkdownCopyToastInjected
     expect(face.hooks.sessionMarkdownCopy.getSnapshot().notice?.kind).toBe('preparationFailed')
     expect(b.failed).not.toHaveBeenCalled()
-    b.ctx.locale.setLocale('zh')
-    expect(menu.source.getSnapshot()[0]?.label).not.toBe('Copy Session as Markdown')
   })
 
   it('downloads only for an export execution acknowledged by this browser client', async () => {

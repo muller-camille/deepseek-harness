@@ -8,14 +8,14 @@ import { en } from '../src/client/task-manager-locales.ts'
 afterEach(cleanup)
 
 it.each([
-  { dictionary: en, seconds: 7200, interval: '2 hours' },
-  { dictionary: en, seconds: 3600, interval: '1小时' },
-  { dictionary: en, seconds: 5400, interval: '90 minutes' },
-  { dictionary: en, seconds: 90, interval: '90 seconds' },
-])('shows $seconds seconds using the configured limit and locale', async ({ dictionary, seconds, interval }) => {
-  const t = makeTranslate(dictionary)
+  { seconds: 7200, interval: '2 hours' },
+  { seconds: 3600, interval: '1 hour' },
+  { seconds: 5400, interval: '90 minutes' },
+  { seconds: 90, interval: '90 seconds' },
+])('shows $seconds seconds using the configured limit', async ({ seconds, interval }) => {
+  const t = makeTranslate(en)
   render(<NewSessionLimit load={async () => seconds} t={t} />)
-  expect(screen.getByRole('status', { name: dictionary['host.limitsLoading'] })).toBeDefined()
+  expect(screen.getByRole('status', { name: en['host.limitsLoading'] })).toBeDefined()
   await screen.findByText(t('host.newSessionInterval', { interval }))
 })
 

@@ -21,24 +21,27 @@ function mount(attempt: AccountView['attempt'], copy: typeof en = en, colorSchem
   render(<SignInDialog {...props} />)
   return props
 }
-it.each([en, en])('offers sign in or the existing API key editor', async (copy) => {
+it('offers sign in or the existing API key editor', async () => {
+  const copy = en
   const props = mount(null, copy)
-  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot(`./expected/login-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot('./expected/login-en.txt')
   fireEvent.click(screen.getByRole('button', { name: copy.addApiKey }))
   expect(props.useApiKey).toHaveBeenCalledOnce()
   expect(props.start).not.toHaveBeenCalled()
 })
-it.each([en, en])('requires a user action after timeout', async (copy) => {
+it('requires a user action after timeout', async () => {
+  const copy = en
   const props = mount({ id, phase: 'expired', errorCode: 'expired' }, copy)
   expect(props.start).not.toHaveBeenCalled()
-  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot(`./expected/login-timeout-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot('./expected/login-timeout-en.txt')
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: copy.retry })) })
   expect(props.start).toHaveBeenCalledOnce()
 })
-it.each([en, en])('shows waiting actions and cancels before dismissing', async (copy) => {
+it('shows waiting actions and cancels before dismissing', async () => {
+  const copy = en
   const props = mount({ id, phase: 'waiting-browser', authorizeUrl: 'https://platform.deepseek.com/dsh/authorize?state=example' }, copy)
   expect(screen.getByRole('button', { name: copy.waiting }).hasAttribute('disabled')).toBe(true)
-  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot(`./expected/login-waiting-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot('./expected/login-waiting-en.txt')
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: copy.cancel })) })
   expect(props.cancel).toHaveBeenCalledExactlyOnceWith(id)
   expect(props.close).toHaveBeenCalledOnce()
@@ -51,7 +54,8 @@ it('keeps an admitted credential commit open on Escape and close', () => {
   expect(props.cancel).not.toHaveBeenCalled()
 })
 
-it.each([en, en])('restores the copy label two seconds after the latest successful copy', async (copy) => {
+it('restores the copy label two seconds after the latest successful copy', async () => {
+  const copy = en
   const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
   const writeText = vi.fn(async () => {})
   vi.useFakeTimers()
@@ -96,7 +100,8 @@ it('copies the authorization link with the palette of the current render', async
   }
 })
 
-it.each([en, en])('shows a temporary copy failure without interrupting sign-in', async (copy) => {
+it('shows a temporary copy failure without interrupting sign-in', async () => {
+  const copy = en
   const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
   vi.useFakeTimers()
   try {
@@ -107,7 +112,7 @@ it.each([en, en])('shows a temporary copy failure without interrupting sign-in',
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: copy.copyLink })) })
     expect(screen.getByRole('dialog', { name: copy.browserTitle })).toBeTruthy()
     expect(screen.getByRole('button', { name: copy.copyFailed })).toBeTruthy()
-    await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot(`./expected/login-copy-failed-${copy === en ? 'en' : 'zh'}.txt`)
+    await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot('./expected/login-copy-failed-en.txt')
     act(() => { vi.advanceTimersByTime(1000) })
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: copy.copyFailed })) })
@@ -125,14 +130,15 @@ it.each([en, en])('shows a temporary copy failure without interrupting sign-in',
   }
 })
 
-it.each([en, en])('shows an error during an active attempt and waits for cancellation before retrying', async (copy) => {
+it('shows an error during an active attempt and waits for cancellation before retrying', async () => {
+  const copy = en
   const props = mount({ id, phase: 'waiting-browser' }, copy)
   cleanup()
   props.account.failed = true
   render(<SignInDialog {...props} />)
   expect(screen.getByRole('dialog', { name: copy.failureTitle })).toBeTruthy()
   expect(screen.queryByRole('button', { name: copy.waiting })).toBeNull()
-  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot(`./expected/login-active-error-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot('./expected/login-active-error-en.txt')
   const cancelled = Promise.withResolvers<undefined>()
   props.cancel.mockReturnValueOnce(cancelled.promise)
   fireEvent.click(screen.getByRole('button', { name: copy.retry }))
@@ -192,9 +198,10 @@ it('does not report workspace login views or login choices', async () => {
   expect(track).not.toHaveBeenCalled()
 })
 
-it.each([en, en])('shows network advice only when the login request received no response', async (copy) => {
+it('shows network advice only when the login request received no response', async () => {
+  const copy = en
   const props = mount({ id, phase: 'failed', errorCode: 'no-response' }, copy)
-  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot(`./expected/login-no-response-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('dialog').textContent}\n`).toMatchFileSnapshot('./expected/login-no-response-en.txt')
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: copy.retry })) })
   expect(props.start).toHaveBeenCalledOnce()
 })

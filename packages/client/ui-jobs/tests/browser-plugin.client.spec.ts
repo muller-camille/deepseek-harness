@@ -74,7 +74,6 @@ async function bench(options: { withAccess?: boolean; provideSession?: boolean }
   ctx.provide('remote', { $on: () => () => {} } as never)
   ctx.provide('configForms', { developerTools: { enabled: createSnapshotStore(true) }, get: () => stubConfigForm().scope } as never)
   await ctx.plugin({ inject: localeInject, apply: applyLocale }).await()
-  ctx.locale.setLocale('zh')
   const fiber = ctx.plugin({ inject: [...inject], apply })
   await fiber.await()
   return {
@@ -213,10 +212,6 @@ describe('ui-jobs browser half', () => {
     expect(translate('list.aria')).toBe(en['list.aria'])
     await fiber.dispose()
     expect(translate('list.aria')).not.toBe(en['list.aria'])
-  })
-
-  it('keeps the English dictionary key-identical to the Chinese source of truth', () => {
-    expect(Object.keys(en).sort()).toEqual(Object.keys(en).sort())
   })
 })
 

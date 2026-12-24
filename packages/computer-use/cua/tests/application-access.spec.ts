@@ -261,15 +261,12 @@ it.each([
       : 'Once allowed, the agent can view and operate this app for this session.',
     intent: { kind: 'approval', approve: 'Allow for this session', reject: 'Deny',
       subject: { name: 'Test application' }, display: {
-        question: { en: 'Allow agent to control this application via computer use?',
-          zh: '允许智能体自动操作此应用吗？' },
+        question: { en: 'Allow agent to control this application via computer use?' },
         detail: writable
-          ? { en: 'Once allowed, the agent can view and operate this app. You can manage app permissions anytime in plugin settings.',
-            zh: '允许后，智能体将能够查看并操作此应用。你可随时在插件设置中管理应用权限。' }
-          : { en: 'Once allowed, the agent can view and operate this app for this session.',
-            zh: '允许后，智能体将能在本会话内查看并操作此应用。' },
+          ? { en: 'Once allowed, the agent can view and operate this app. You can manage app permissions anytime in plugin settings.' }
+          : { en: 'Once allowed, the agent can view and operate this app for this session.' },
         ...(writable ? {} : {
-          approve: { en: 'Allow for this session', zh: '本会话允许' },
+          approve: { en: 'Allow for this session' },
         }),
       },
     },

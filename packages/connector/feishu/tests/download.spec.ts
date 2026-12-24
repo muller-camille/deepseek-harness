@@ -23,8 +23,8 @@ const APP = 'cli_a' as FeishuAppId
 const SIGNED_OUT: CliReply = { stdout: JSON.stringify({ appId: APP, identities: { user: { status: 'missing', available: false } } }) }
 const CHECK = { kind: 'start', operation: 'check' } as const
 
-/** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: FeishuTextKey): Partial<Record<string, string>> => ({ zh: en[key], en: en[key] })
+/** The key's text as an English browser resolves it. */
+const say = (key: FeishuTextKey): Partial<Record<string, string>> => ({ en: en[key] })
 
 let host: FeishuHost
 let ctx: Context

@@ -94,9 +94,9 @@ function installPrivacyRelay(owner: FixtureWorld, reader: PrivacyOwnerReader) {
 
 describe('Assembled viewer page global configuration privacy', () => {
   it.each([
-    { authority: 'loopback', origin: 'http://localhost:3000', language: 'en-US', locale: 'en', send: 'Send message', earlier: 'Load earlier' },
-    { authority: 'public', origin: 'https://viewer.example.test', language: 'zh-CN', locale: 'zh', send: '发送消息', earlier: '加载更早' },
-  ])('keeps $authority settings private without losing Session grants or presentation', async ({ authority, origin, language, locale, send, earlier }) => {
+    { authority: 'loopback', origin: 'http://localhost:3000', language: 'en-US' },
+    { authority: 'public', origin: 'https://viewer.example.test', language: 'zh-CN' },
+  ])('keeps $authority settings private without losing Session grants or presentation', async ({ authority, origin, language }) => {
     // Vitest's jsdom environment exposes its JSDOM instance; reconfigure changes the actual page authority.
     const jsdom = Reflect.get(globalThis, 'jsdom') as { reconfigure(options: { url: string }): void }
     const savedUrl = location.href
@@ -187,10 +187,10 @@ describe('Assembled viewer page global configuration privacy', () => {
       expect(JSON.stringify(forms.describe().getSnapshot())).not.toContain(sentinel)
       expect(document.body.textContent).not.toContain(sentinel)
     }
-    expect(screen.queryByRole('button', { name: /^(设置|Settings)$/u })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull()
     expect(context.get('theme')?.getTheme().preference).toBe('system')
-    expect(context.get('locale')?.getLocale().active).toBe(locale)
-    expect(document.documentElement.lang).toBe(locale === 'zh' ? 'zh-CN' : 'en')
+    expect(context.get('locale')?.getLocale().active).toBe('en')
+    expect(document.documentElement.lang).toBe('en')
     expect(document.documentElement.style.colorScheme).toMatch(/^(light|dark)$/u)
     expect(document.body.style.getPropertyValue('--dsh-content-font-size')).toBe('14px')
     expect(document.body.textContent).toContain('问题 51：fixture 历史消息')
@@ -203,16 +203,15 @@ describe('Assembled viewer page global configuration privacy', () => {
         image.src.startsWith('data:image/png') || image.src.startsWith('blob:'))).toBe(true)
     }, { timeout: 15_000 })
     await waitFor(() => { expect(document.querySelector('[data-liveshare-viewer-seat="model"]')?.textContent).toMatch(/deepseek/iu) })
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: earlier })) })
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Load earlier' })) })
     await waitFor(() => { expect(document.body.textContent).toContain('问题 50') }, { timeout: 15_000 })
     expect(relay.ordinaryCalls).toEqual(expect.arrayContaining(['session/events', 'session/attachment', 'models/catalog']))
 
     expect(context.get('remoteAccess')?.source('session', 'fx-alpha', 'session/prompt').getSnapshot()).toBe(true)
-    const stopLabel = locale === 'zh' ? '停止生成' : 'Stop generating'
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: stopLabel })) })
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Stop generating' })) })
     await waitFor(() => { expect(owner?.cancellations).toEqual(['fx-alpha']) })
     const text = `privacy ${authority}: real input sender remains granted`
-    await input.send('fx-alpha', text, send)
+    await input.send('fx-alpha', text, 'Send message')
     await waitFor(() => { expect(owner?.prompts).toHaveLength(1) })
     const request = owner.prompts[0]
     if (request === undefined) throw new Error('scripted Owner received no prompt')

@@ -2989,7 +2989,7 @@ export interface SessionCommandsConfig {
   passthrough: string[]
   /** Session owners `/clear` and `/new` may reset (the default dispatch session is owned by `dispatcher`). */
   resettable: string[]
-  /** Reply language; `zh` by default. */
+  /** Reply language; `en` is the only value and the default. */
   locale: SessionCommandsLocale
   /** How long recorded command receipts (`done` and `pending`) are kept before pruning (ms). */
   retentionMs: number
@@ -3000,10 +3000,10 @@ export type SessionCommandAllow = 'all' | 'admins'
 
 /**
  * Reply strings of the session-commands plugin: every reply the plugin publishes goes through one table so an operator
- * can switch language with `config.locale` (`zh` by default).
+ * can switch language with `config.locale` (`en`, the only language).
  */
 
-export type SessionCommandsLocale = 'zh' | 'en'
+export type SessionCommandsLocale = 'en'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-im-session-commands -->
 

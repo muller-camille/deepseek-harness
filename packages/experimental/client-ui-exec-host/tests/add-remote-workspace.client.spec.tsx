@@ -88,7 +88,6 @@ const workspaceFailed = (): RemoteFailure =>
 function renderAction(script: {
   readonly busy?: boolean
   readonly hosts?: readonly ExecHostOptionHost[]
-  readonly dictionary?: Record<ExecHostLocaleKey, string>
   readonly defined?: boolean
   readonly connect?: Connect
   readonly listDirectories?: AddRemoteWorkspaceFace['listDirectories']
@@ -113,7 +112,7 @@ function renderAction(script: {
   // The connect call the renderer injects now; `connectAgain` replaces it.
   let injected: Connect = connect
   const seats = {
-    t: translator(script.dictionary ?? en),
+    t: translator(en),
     useExecHosts: bindSnapshotSelector(hosts),
     listDirectories, createWorkspace,
     renderFactorySlot: factories(script.defined ?? true),
@@ -196,12 +195,12 @@ it('renders one plain icon button, named for what it adds, and no dialog until i
   expect(action.listDirectories).not.toHaveBeenCalled()
 })
 
-it('explains the button in a tooltip while a pointer rests on it, in the page\'s language', () => {
+it('explains the button in a tooltip while a pointer rests on it', () => {
   vi.useFakeTimers()
   // The tooltip asks whether the device has a pointer that can hover.
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
   try {
-    const action = renderAction({ dictionary: en })
+    const action = renderAction()
     const button = action.view.getByRole('button', { name: en.flowTitle })
     fireEvent.pointerEnter(button, { pointerType: 'mouse' })
     expect(screen.queryByRole('tooltip')).toBeNull()
@@ -488,9 +487,8 @@ it('reports in the list of hosts that the only host\'s folder could not be added
   expect(action.addWorkspace).not.toHaveBeenCalled()
 })
 
-it('names in the directory browser the folder that could not be read below the home directory, in the page\'s language', async () => {
+it('names in the directory browser the folder that could not be read below the home directory', async () => {
   const action = renderAction({
-    dictionary: en,
     listDirectories: async (_handle, path) => path === undefined ? { ok: true, value: HOME } : { ok: false, error: unavailable() },
   })
   fireEvent.click(action.view.getByRole('button', { name: en.flowTitle }))
@@ -525,14 +523,14 @@ it.each<[string, RemoteFailure, ExecHostLocaleKey, Record<string, string>]>([
   expect((await confirmable()).disabled).toBe(false)
 })
 
-it('says that this machine could not create its folder, without advice about the host, in the page\'s language', async () => {
-  const action = renderAction({ dictionary: en, createWorkspace: async () => ({ ok: false, error: workspaceFailed() }) })
+it('says that this machine could not create its folder, without advice about the host', async () => {
+  const action = renderAction({ createWorkspace: async () => ({ ok: false, error: workspaceFailed() }) })
   fireEvent.click(action.view.getByRole('button', { name: en.flowTitle }))
   fireEvent.click(screen.getByRole('button', { name: 'Build host' }))
   fireEvent.click(await confirmable())
   const alert = await screen.findByRole('alert')
   expect(alert.textContent).toBe(fill(en.workspaceLocalFailed, { path: '/home/build', host: 'Build host' }))
-  expect(alert.textContent).toContain('本机')
+  expect(alert.textContent).toContain('on this machine')
   expect(alert.textContent).not.toBe(fill(en.workspaceFailed, { path: '/home/build', host: 'Build host' }))
   expect(screen.getByRole('dialog', { name: en.flowTitle }).textContent).toContain(en.flowRetry)
 })
@@ -768,10 +766,10 @@ it('shows why a host could not be opened, with the log of the attempt and only i
   expect(action.listDirectories).not.toHaveBeenCalled()
 })
 
-it('names in the page\'s language what a connection failed for, with a fallback when the cause is unknown', async () => {
+it('names what a connection failed for, with a fallback when the cause is unknown', async () => {
   const failure = new RemoteError('execHostOption/unavailable', 'Node executable node was not found', { host: 'build', reason: 'nodeNotFound' })
-  const chinese = renderAction({ dictionary: en, connect: async () => ({ ok: false, error: failure }) })
-  fireEvent.click(chinese.view.getByRole('button', { name: en.flowTitle }))
+  const named = renderAction({ connect: async () => ({ ok: false, error: failure }) })
+  fireEvent.click(named.view.getByRole('button', { name: en.flowTitle }))
   fireEvent.click(screen.getByRole('button', { name: 'Build host' }))
   const dialog = await screen.findByRole('dialog', { name: fill(en.connectFailedTitle, { host: 'Build host' }) })
   expect(dialog.querySelector('[role="alert"]')?.textContent).toBe(fill(en.nodeNotFound, { host: 'Build host' }))

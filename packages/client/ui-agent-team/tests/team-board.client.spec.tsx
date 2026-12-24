@@ -90,15 +90,15 @@ describe('teamActivities', () => {
     expect(rows[0]!.details).toEqual({
       title: 'Blocked',
       statusText: en.blocked,
-      description: [`负责人：${en.unowned}`],
+      description: [`Owner: ${en.unowned}`],
     })
     expect(rows[1]!.details).toEqual({
       title: 'Pending',
       statusText: en['status.pending'],
-      description: ['负责人：lead', baseTask.description],
+      description: ['Owner: lead', baseTask.description],
     })
-    expect(rows[4]!.text).toBe('任务记录无效：revision is not contiguous')
-    expect(rows[4]!.details).toEqual({ title: '任务记录无效：revision is not contiguous' })
+    expect(rows[4]!.text).toBe('Invalid persisted task record: revision is not contiguous')
+    expect(rows[4]!.details).toEqual({ title: 'Invalid persisted task record: revision is not contiguous' })
   })
 })
 

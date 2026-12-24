@@ -28,7 +28,7 @@ function mount(step: DesktopOnboardingState['progress']['step'] = 'welcome', bal
       progress: { version: 1, step, purpose: null, process: null, completion: null, usage: 'compact', developerTools: false },
     })
     changeStatus = (value) => { setState(current => ({ ...current, status: value })) }
-    return <DesktopOnboarding track={track} locale={copy === en ? 'zh' : 'en'} colorScheme={colorScheme} state={state} t={key => copy[key]} complete={complete} retry={retry}
+    return <DesktopOnboarding track={track} locale={'en'} colorScheme={colorScheme} state={state} t={key => copy[key]} complete={complete} retry={retry}
       reducedMotion={reducedMotion}
       update={async (change) => {
         setState(current => ({ ...current, status: 'saving' }))
@@ -177,7 +177,8 @@ it.each(['welcome', 'credit', 'purpose', 'process'] as const)('records English %
     .toMatchFileSnapshot(`./expected/onboarding-${step}-en.txt`)
 })
 
-it.each([en, en])('offers Continue and recharge for a balance confirmed before entry', async (copy) => {
+it('offers Continue and recharge for a balance confirmed before entry', async () => {
+  const copy = en
   const operations = mount('credit', 'positive', 'ready', copy, true)
   expect(screen.queryByRole('button', { name: copy.onboardingLater })).toBeNull()
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: copy.onboardingFundedTopUp })) })
@@ -194,7 +195,8 @@ it('continues directly from funded credit', async () => {
   expect(operations.openPlatformPage).not.toHaveBeenCalled()
 })
 
-it.each([en, en])('keeps purpose descriptions unchanged when selecting and deselecting cards', async (copy) => {
+it('keeps purpose descriptions unchanged when selecting and deselecting cards', async () => {
+  const copy = en
   mount('purpose', 'zero', 'ready', copy)
   for (const name of [copy.onboardingOffice, copy.onboardingDevelopment]) {
     for (let click = 0; click < 2; click++) {

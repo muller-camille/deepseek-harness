@@ -3,15 +3,11 @@ import { pageTextFor } from '../src/page-text.ts'
 import { escapeHtml, fileHeaders, htmlPage, noticeResponse, pageHeaders, pageNonce, renderMarkdown } from '../src/page.ts'
 
 describe('pageTextFor', () => {
-  it('chooses the first listed language with a dictionary, else English', () => {
-    expect(pageTextFor(null).lang).toBe('en')
-    expect(pageTextFor('').lang).toBe('en')
-    expect(pageTextFor('fr-CA,fr;q=0.9,en;q=0.8').lang).toBe('fr')
-    expect(pageTextFor('it-IT, ZH-Hans;q=0.5').lang).toBe('zh')
-    expect(pageTextFor('constructor, toString').lang).toBe('en')
-    for (const lang of ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt']) {
-      const text = pageTextFor(lang)
-      expect(text.lang).toBe(lang)
+  it('chooses English for every Accept-Language header', () => {
+    for (const header of [null, '', 'fr-CA,fr;q=0.9,en;q=0.8', 'it-IT, ZH-Hans;q=0.5', 'constructor, toString', 'en-GB']) {
+      const text = pageTextFor(header)
+      expect(text.lang).toBe('en')
+      expect(text.parentFolder).toBe('Parent folder')
       expect(text.moreEntries).toContain('{count}')
       expect(Object.values(text).every((value: string) => value.length > 0)).toBe(true)
     }
@@ -53,9 +49,9 @@ describe('page rendering', () => {
   })
 
   it('writes the page shell with an optional detail and nonce-bearing script', () => {
-    const text = pageTextFor('de')
+    const text = pageTextFor('en')
     const bare = htmlPage({ text, title: '<t>', banner: 'b', body: '<p>x</p>', nonce: 'n' })
-    expect(bare).toContain('<html lang="de">')
+    expect(bare).toContain('<html lang="en">')
     expect(bare).toContain('<title>&#60;t&#62;</title>')
     expect(bare).toContain('<style nonce="n">')
     expect(bare).not.toContain('<script')
@@ -67,7 +63,7 @@ describe('page rendering', () => {
   })
 
   it('answers a notice page with its status', async () => {
-    const response = noticeResponse(pageTextFor('ja'), 'gone', 404)
+    const response = noticeResponse(pageTextFor('en'), 'gone', 404)
     expect(response.status).toBe(404)
     expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8')
     expect(await response.text()).toContain('<p class="notice">gone</p>')
