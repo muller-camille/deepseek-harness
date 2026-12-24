@@ -1,6 +1,6 @@
 - region "Remote connection":
   - heading "Remote connection" [level=2]
-  - paragraph: Use the methods below to sign in to DeepSeek Harness on another device.
+  - paragraph: Use the methods below to sign in to Harness on another device.
   - region "Access address":
     - heading "Access address" [level=3]
     - code: {{access-address}}?token={{login-token}}

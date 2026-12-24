@@ -64,7 +64,7 @@ async function assertAddressLayout(section: Locator, available: boolean): Promis
   })).toEqual({ fontSize: '16px', lineHeight: '24px', fontWeight: '500' })
   const address = section.getByRole('region', { name: 'Access address', exact: true })
   if (available) {
-    const intro = section.getByText('Use the methods below to sign in to DeepSeek Harness on another device.', { exact: true })
+    const intro = section.getByText('Use the methods below to sign in to Harness on another device.', { exact: true })
     expect(await intro.evaluate((element) => {
       const style = getComputedStyle(element)
       return { fontSize: style.fontSize, lineHeight: style.lineHeight }
@@ -619,7 +619,7 @@ describe('web e2e: one-use QR browser login', () => {
         if (screenshots !== undefined) await page.screenshot({ path: join(screenshots, `typography-presets-${suffix}.png`) })
         await dialog.getByRole('button', { name: 'Remote connection', exact: true }).click()
         const section = dialog.getByRole('region', { name: 'Remote connection', exact: true })
-        await section.getByText('Use the methods below to sign in to DeepSeek Harness on another device.', { exact: true }).waitFor()
+        await section.getByText('Use the methods below to sign in to Harness on another device.', { exact: true }).waitFor()
         expect(await headingTypography(section.getByRole('heading', { name: 'Remote connection', level: 2, exact: true }), 12)).toEqual(models)
         await assertAddressLayout(section, true)
         if (screenshots !== undefined) await page.screenshot({ path: join(screenshots, `typography-remote-${suffix}.png`) })

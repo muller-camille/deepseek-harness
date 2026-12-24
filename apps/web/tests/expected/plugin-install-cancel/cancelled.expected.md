@@ -7,5 +7,5 @@
     - text: slow-package
   - button "Install guide and examples"
   - button "Registry Default registry"
-  - note: "Install only plugins you trust: they run with your permissions and can damage DeepSeek Harness or leak your data. On-demand official plugins offer Update when their version differs from DSH. To update other plugins, uninstall and reinstall them."
+  - note: "Install only plugins you trust: they run with your permissions and can damage Harness or leak your data. On-demand official plugins offer Update when their version differs from DSH. To update other plugins, uninstall and reinstall them."
   - button "Install"

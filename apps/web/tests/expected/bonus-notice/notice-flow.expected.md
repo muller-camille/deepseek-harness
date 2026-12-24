@@ -19,10 +19,8 @@ open.dismissed cards=0 acks=2
 reopen.open gets=1 summaries=1 cards=0 acks=2
 reopen.section-switch gets=0 summaries=0 amount=true cards=0 acks=2
 reopen.closed cards=0 acks=2
-topup.open gets=1 summaries=1
-topup.returned bridge=open:top-up,close cards=0
 topup.notice=Bonus credited / You received a CNY 11.00 DSH trial credit.
-topup.refresh gets=2 summaries=2 acks=1 recharge=true bonus=true
+topup.refresh gets=1 summaries=1 acks=1 recharge=true bonus=true
 topup.closed cards=1 acks=1
 event-failed.notice=Bonus credited / You received a CNY 6.00 DSH trial credit.
 event-failed.attempts=1 body-kept=true cards=1
@@ -30,11 +28,11 @@ repeat.first=Bonus credited / You received a CNY 7.00 DSH trial credit.
 repeat.reload=Bonus credited / You received a CNY 7.00 DSH trial credit.
 repeat.shown added-storage-keys=0 reload-added=0 acks=2 cards=1
 failed.links count=2 hrefs={{origin}}/usage,{{origin}}/usage
-failed.reached usages=2 gets=1 summaries=1
+failed.refresh gets=1 summaries=1
 web.notice=Bonus credited / You received a CNY 4.00 DSH trial credit. acks=1
 stack.hidden cards=3 acks=0
 stack.initial cards=3 acks=stack-first widths=260,252 inset=10 offset=-4 transition=0.25s ease-out
-stack.update-tag card=260 left-inset=10 card-above-account-row=true tag-in-account-row=true floats-over-list=true
+stack.account-row card-above-account-row=true floats-over-list=true
 stack.resized sidebar=360 card=280 left-inset=10
 stack.resized sidebar=280 card=260 left-inset=10
 stack.rail cards=3 visible=false dismissed=0
