@@ -478,13 +478,21 @@ describe('math among other Markdown', () => {
     const openers = ['$x ', '$$x$$$ ', '$$$\n', '- $$\n  x\n\n', '> $$\n> x\n\n', 'text\n$$\nx\n\n', '\\(x ', '\\[\nx\n\n']
     openers.push('- a\n$$\nx\n\n', '- a\n\\[\nx\n\\[\n')
     openers.push('$\\frac{$ x ', '$$\\frac{$$ ', '$$\n\\frac{\n$$\n\n', '\\(\\frac{\\) ')
-    for (const opener of openers) {
-      // The parsing thread's CPU time, unlike wall time, excludes waiting for a core while other test workers run.
+    // CPU time of the parsing thread, which excludes waiting for a core while other test workers run.
+    const cpuMs = (input: string): number => {
       const startedAt = process.threadCpuUsage()
-      expect(formulas(opener.repeat(6_400))).toEqual([])
+      expect(formulas(input)).toEqual([])
       const { user, system } = process.threadCpuUsage(startedAt)
-      expect((user + system) / 1_000).toBeLessThan(3_000)
+      return (user + system) / 1_000
     }
-    // The bound is per opener; coverage instrumentation takes the whole loop past the default test timeout.
+    for (const opener of openers) {
+      cpuMs(opener.repeat(400))
+      const small = cpuMs(opener.repeat(1_600))
+      const large = cpuMs(opener.repeat(6_400))
+      // Four times the input costs about four times the work when parsing is linear and sixteen times when quadratic;
+      // the ratio cancels the runner's speed and coverage instrumentation, which an absolute bound would measure.
+      expect(large / Math.max(small, 1), JSON.stringify(opener)).toBeLessThan(8)
+    }
+    // Coverage instrumentation takes the whole loop past the default test timeout.
   }, 30_000)
 })
