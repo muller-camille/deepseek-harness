@@ -1,0 +1,11 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="9" width="24" height="18" rx="3.5" fill="url(#email-notifications-panel)" fill-opacity="0.85" />
+  <path d="M10 13.5L18 19.25L26 13.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10.5 23H15.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+  <defs>
+    <linearGradient id="email-notifications-panel" x1="18" y1="9" x2="18" y2="27" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC98A" />
+      <stop offset="1" stop-color="#E07B2F" />
+    </linearGradient>
+  </defs>
+</svg>

@@ -139,6 +139,10 @@ The Web UI includes **LDAP sign-in**, off by default, which replaces the printed
 
 Open the Web UI address in a private window, sign in with a listed account, then turn the token link off with `- id: authentication-token` and `disabled: true` in `~/.dsh/profiles/web/cordis.patch.yml` and restart dsh. Removing a user or switching sign-in off signs those users out at once. Every allowed user has full owner access, and with `ldap://` passwords cross the network unencrypted. The [LDAP sign-in reference](../../../packages/host/authentication-ldap/README.md) covers profile-file settings, Active Directory filters, StartTLS, and recovery.
 
+## Get an email when a turn ends
+
+The Web UI includes **Email results**, off by default, which emails the answer or the error each time a turn ends in a conversation you choose. Open **Settings → Email results**, enter your SMTP server, its port and connection security, the account and password if the server needs a sign-in, the sender, and the recipients, then save and choose **Send test email**. Turn on **Enable result emails** and save, then choose **Email me the result** in a conversation's menu; **Stop emailing results** in the same menu stops it. A turn you stop sends nothing. Harness connects only to the SMTP server you entered, and a failed email never affects the conversation. The [Email results reference](../../../packages/host/email-notifications/README.md) lists every setting and which turn endings send an email.
+
 ## Browse with your own Chrome
 
 The agent can open, read, and operate pages in the Chrome on your computer, with your signed-in sessions, through the bundled browser extension. The extension connects through the Web UI tab, so nothing listens on your computer.

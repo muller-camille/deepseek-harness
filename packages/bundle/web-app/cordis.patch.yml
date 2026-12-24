@@ -274,6 +274,11 @@
     - id: authentication-ldap
       name: '@deepseek-ai/dsh-host-authentication-ldap'
 
+    # Result emails stay off until Settings, or `enabled: true` on this row,
+    # switches them on; only then does the row connect to its SMTP server.
+    - id: email-notifications
+      name: '@deepseek-ai/dsh-host-email-notifications'
+
     # Raw Blob and ReadableStream uploads run independently of Connection's
     # RPC and generation service.
     - id: file-upload

@@ -6,6 +6,7 @@
     - button "Agent presets"
     - button "Remote connection"
     - button "LDAP sign-in"
+    - button "Email results"
   - button "Open configuration file"
   - button "Close"
   - heading "General" [level=2]

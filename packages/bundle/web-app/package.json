@@ -68,6 +68,7 @@
     "@deepseek-ai/dsh-cua-animations": "workspace:*",
     "@deepseek-ai/dsh-host-authentication-token": "workspace:*",
     "@deepseek-ai/dsh-host-authentication-ldap": "workspace:*",
+    "@deepseek-ai/dsh-host-email-notifications": "workspace:*",
     "@deepseek-ai/dsh-agent-instructions": "workspace:*",
     "@deepseek-ai/dsh-agent-preset": "workspace:*",
     "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",

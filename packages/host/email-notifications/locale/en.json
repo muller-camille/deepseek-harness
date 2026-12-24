@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Email results",
+    "description": "Email the answer or error when a turn ends in the conversations you switch on, through your own SMTP server."
+  }
+}

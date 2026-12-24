@@ -1,0 +1,30 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.host.tsbuildinfo"
+  },
+  "files": [
+    "src/config.ts",
+    "src/index.ts",
+    "src/mailer.ts",
+    "src/message.ts",
+    "src/outbox.ts",
+    "src/patterns.ts",
+    "src/routes.ts",
+    "src/store.ts",
+    "src/turns.ts",
+    "src/types.ts"
+  ],
+  "references": [
+    { "path": "../../../vendor/cordis" },
+    { "path": "../../../vendor/schemastery" },
+    { "path": "../../client/connection/tsconfig.host.json" },
+    { "path": "../../core/session" },
+    { "path": "../../credentials/credentials" },
+    { "path": "../../session/session-title" },
+    { "path": "../../storage/storage-domain" },
+    { "path": "../../util/brand" }
+  ]
+}
