@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-script-realm
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use this package when a Client extension needs a named script-environment provider. Registration does not create an environment; creation returns an instance whose caller owns cleanup. The default Web roster loads the registry as an ordinary entry, and application startup waits for it only when a package requests script isolation. The module loader keeps its own Main execution environment and uses a registered provider only for packages that request script isolation.

@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-experimental-terminal-bundle
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Register six experimental terminal tools globally, plus two read-only tools for the user’s own terminals. The bundle owns an isolated terminal registry whose backend opens each terminal as a sidebar tab the person can watch and take over. It ships switched off in Web and Desktop and appears under Plugins → More, immediately after Timeline.

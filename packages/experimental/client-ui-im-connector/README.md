@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-im-connector
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Add, edit, check and remove the run-time bots of the [IM connector](../im-connector/README.md) on the Bots page, opened from its sidebar entry. A bot is created in the Add bot dialog by scanning a QR code on the platform or from an application ID and secret the user already has. The page edits who may talk to each bot and which agent preset, model and working directory answer its messages. Secrets go to the Host's credential store and never come back to the browser.

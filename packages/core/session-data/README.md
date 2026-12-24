@@ -5,8 +5,6 @@ kind: "package-library"
 
 # @deepseek-ai/dsh-session-data
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-session-data` defines what a Session is built from: `ReadonlySessionData` and `SessionData` carry one Session's header, inherited cut, and event log, plus the write handle that stores appended events. Any data reads the states registered on its service, folded incrementally over its own log, and forks child data at an inclusive event. `SessionDataService` is the abstract `ctx.sessionData` service whose provider creates and opens data. The package is a library with no plugin row; it also augments the `Session` interface with `readonlyView` and the `SessionStore` interface with `prepare`.

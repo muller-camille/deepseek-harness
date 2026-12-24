@@ -1,7 +1,5 @@
 # P: Prompt
 
-English | [中文](prompt.zh.md)
-
 Rules for model-visible text, such as [system prompt sections](../subsystems/system-prompt.md) and tool descriptions.
 
 <a id="p1"></a>

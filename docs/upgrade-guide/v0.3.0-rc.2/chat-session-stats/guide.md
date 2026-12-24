@@ -4,8 +4,6 @@ description: "Chat removes ChatSnapshot.legacy and hides activity figures when s
 ---
 # Chat plugins use keyed nodes and Session statistics
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-client-ui-chat/client` removes `ChatSnapshot.legacy` and the exported `LegacyConversationSlice` type. Chat also removes `timing` from `AssistantChatData.finalNode` and `FinalAssistantChatData.finalNode`. The shared `AssistantMessageNode` type still supports timing for Trajectory.

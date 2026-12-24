@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-react
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Mount this row and every browser plugin of a Web composition receives one shared React, React DOM, and TanStack Virtual when it requires them. The Web shell bundles none of these libraries, so a custom `cordis.yml` that replaces the built-in Web composition must list this row: without it, every plugin that requires one of the ids fails to import with `require("react/jsx-runtime") missed the module table`, and the boot page lists them. Replace the row with another package that provides the same module ids to run the composition on a different React build. Reload an open page after rebuilding the row.

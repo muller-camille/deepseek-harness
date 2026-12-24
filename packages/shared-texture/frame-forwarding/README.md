@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-frame-forwarding
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 A Host plugin that renders in its own native process can show those frames in the Desktop document without copying pixels. The `frameForwarding` Host service opens single-producer channels with transferable producer credentials, enforces frame and byte budgets, and has Desktop present accepted textures; the `frameForwarding` Client service connects the renderer to a channel and lends each frame to the consumer's drawing callback. The LibreOffice Kit is the first producer.

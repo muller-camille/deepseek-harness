@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-plugin-recommendations
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Users discover a relevant built-in plugin when they discuss a need or ask how to do something in DSH, and an app's official connector, such as Feishu's, when a task needs that app. The Agent answers first, then offers one card after the completed Turn: open details, Enable, or Not now; for a connector the profile lacks, Install and enable. Enabling changes the whole profile and persists across restarts. The Agent learns the result with the next request; a click starts no model turn. An enabled connector's card offers Connect account, which opens its page in Plugins.

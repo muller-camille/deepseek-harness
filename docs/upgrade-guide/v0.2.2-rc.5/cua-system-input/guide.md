@@ -5,8 +5,6 @@ description: "CUA system input replaces the system-pointer option and approval s
 
 # CUA system input
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 CUA replaces `useSystemPointer` with `useSystemInput`, the `systemPointer` capability with `systemInput`, and `requireSystemPointerApproval` with `requireSystemInputApproval`. macOS supports the option on `mouseMove`, `toggleMouse`, `click`, `drag`, `pressKey`, and `sendKeyEvent`. Explicit system clicks and drags send keyboard modifier down and up events as well as mouse events. Omitted or false retains the default input route. Windows does not expose this capability yet.

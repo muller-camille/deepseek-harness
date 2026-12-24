@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-12-21-response-identifiers
 
-English | [中文](2026-12-21-response-identifiers.zh.md)
-
 ## Summary
 
 Adds two optional diagnostic identifiers of a provider response: `requestId` and `traceId` on the `finish` stream chunk embedded in `assistant/message` and `assistant/attempt`, and `traceId` beside the existing `requestId` on `LlmFailure`, which `assistant/attempt`, `llm/retry`, and `turn/end` embed.

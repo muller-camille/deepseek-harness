@@ -5,8 +5,6 @@ description: "Creating a Session with an explicitly empty seed and no fork linea
 
 # An empty seed creates a fresh Session
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Previously, creating a Session with an explicitly empty `seed` (`[]`) and no fork lineage (`meta.isSeeded` false or omitted) appended an ordinary `session/end-seed {}` marker at seq 0, while a creation without a seed appended nothing. Both now leave the log empty. The calls are `ctx.sessionData.create(buildSessionHeader(id), { seed: [] })` with `Session.fromData(data, { mode: 'create' })` or `ctx.sessions.prepare(data, { mode: 'create' })`, and `ctx.agents.create({ sessionId, seed: [] })`.

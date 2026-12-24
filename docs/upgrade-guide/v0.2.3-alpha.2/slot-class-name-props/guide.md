@@ -5,8 +5,6 @@ description: "The contextMenu.button Factory and the conversation.hero.brand.mar
 
 # Class names removed from the menu button and the hero brand mark
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, a caller could pass its own CSS class through `renderFactorySlot('contextMenu.button', { className })`, and the [Conversation](../../../../packages/client/ui-conversation/README.md) blank home passed a `className` to the occupant of `conversation.hero.brand.mark`. A class from one package does not reach another package's DOM once [package style isolation](../../../../packages/client/ui-renderer/README.md#package-style-isolation) applies, so both props are removed. TypeScript rejects `className` in either call.

@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-23-bundle-plugin-rows-load-bundle-selected-packages.zh.md)
-
 ## Problem
 
 A profile composes several bundle layers into one root config tree, and the Loader imports every row by name from that tree's single base URL, the profile directory. For a request from inside a profile, the runtime resolution reads the physical copies in the profile directory before the entries of the interception layer ([lookup order](2026-09-19-profile-resolution-lookup-order.md)). A profile is installed with a hoisted layout, so when a third-party plugin pins an old release of a DSH package in its `dependencies`, the old copy lands in `<profile>/node_modules` and the row that `@deepseek-ai/dsh-base` inserts under the same name loads it. The compatibility admission then disables that row, the services that depend on it wait forever, and DSH still starts (#8476).

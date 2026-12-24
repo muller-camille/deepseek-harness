@@ -5,8 +5,6 @@ description: "The execution environment speaks wire protocol 1.0 and installs it
 
 # Execution environment daemons speak protocol 1.0
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.3, `@deepseek-ai/dsh-environment` identified its wire protocol with the single integer `3`, which both ends had to match, and `@deepseek-ai/dsh-environment-ssh` installed its daemon at remote `~/.cache/dsh/environment/daemon.js`.

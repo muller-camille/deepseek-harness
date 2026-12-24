@@ -5,8 +5,6 @@ description: "The pi-ai 1.8.0 catalog removes 310 model IDs, lowers some model c
 
 # pi-ai 1.8.0 model catalog changes
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The pi-ai dependency changes from 1.3.0 to 1.8.0. Its catalog removes 310 chat model IDs and adds 362. Stored `modelOverrides` for a removed ID report missing-catalog diagnostics; new overrides are rejected. Explicit `models` entries lose their catalog defaults.

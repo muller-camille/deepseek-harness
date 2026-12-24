@@ -2,8 +2,6 @@
 
 Status: proposed
 
-English | [中文](2026-06-11-deterministic-and-stress-testing.zh.md)
-
 ## Problem
 
 [Recorded scenarios](../../../../docs/testing.md) cover selected Session histories. A loop test can exercise a new event ordering without comparing the resulting conversation with a fresh replay. A single execution can also miss ordering-dependent inbox failures.

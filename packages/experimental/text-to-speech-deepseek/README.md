@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-text-to-speech-deepseek
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This provider registers `deepseek-tts` with `text-to-speech` and sends each text to the DeepSeek speech synthesis API, `POST /v1/tools/tts`, which streams 24 kHz 16-bit mono PCM back. [`ctx.deepseekAuth`](../../account/deepseek-auth/README.md) authenticates each request with the DeepSeek account sign-in or, without one, the DeepSeek API key. Activation sends no text and contacts no service.

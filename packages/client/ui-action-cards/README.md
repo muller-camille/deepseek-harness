@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-action-cards
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Users see an optional action card below a completed answer: its title, a brief that folds when long, and the controls of the feature that proposed it. The answer's `action-card` block that offers the card is never shown. A card whose experiment provides no controls in this browser, or whose fields those controls cannot read, offers only Not now. Showing, expanding and folding cards make no model request.

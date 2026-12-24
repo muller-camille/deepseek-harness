@@ -5,8 +5,6 @@ description: "Tests that use `AgentRegistry.register()` must migrate to `registe
 
 # Register test Agents with the Agent loop testkit
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-agent` no longer exposes `ctx.agents.register(agent)`. Production callers create or resume Agents through `ctx.agents.create()`, `ctx.agents.resume()`, or `ctx.agents.createFromData()` and receive an `AgentHandle`. Tests and structural fixtures that registered an already-constructed Agent use `registerTestAgent(ctx, agent)` from `@deepseek-ai/dsh-agent-loop-testkit`, which preserves the `startup` announcement and caller-scoped disposal behavior.

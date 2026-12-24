@@ -5,8 +5,6 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { collectConfigCatalog, render, type CatalogEntry } from './gen-config-catalog.ts'
-import { computeTranslationPairingRecord, translationPairPaths } from './translation-pairing-record.ts'
-import { generatedRegions } from './translation-pairing.ts'
 
 const roots: string[] = []
 const sharedSchema = `
@@ -295,30 +293,20 @@ describe('config catalog rendering', () => {
     },
     { pkg: '@deepseek-ai/dsh-plain', dir: 'packages/demo/plain', entry: 'packages/demo/plain/src/index.ts', kind: 'no-config', inject },
   ]
-  const paths = translationPairPaths('docs/config-catalog.md')
-  const record = (inject: string[]) => computeTranslationPairingRecord(
-    paths,
-    render(entries(inject), 'en'),
-    render(entries(inject), 'zh'),
-    { repoRoot: process.cwd(), isTranslationPairSource: () => false },
-  )
-
-  it('keeps package data in generated regions shared by both languages', () => {
-    const en = generatedRegions(render(entries(['jobs']), 'en')).map(region => region.text)
-    expect(en.map(region => region.split('\n')[0])).toEqual([
+  it('keeps package data in marker-delimited generated regions', () => {
+    const page = render(entries(['jobs']))
+    expect(page.split('\n').filter(line => line.startsWith('<!-- BEGIN GENERATED '))).toEqual([
       '<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-demo -->',
       '<!-- BEGIN GENERATED config-catalog:no-config -->',
       '<!-- BEGIN GENERATED config-catalog:seam -->',
       '<!-- BEGIN GENERATED config-catalog:library -->',
     ])
-    expect(generatedRegions(render(entries(['jobs']), 'zh')).map(region => region.text)).toEqual(en)
-    expect(en[0]).toContain('- `inject`: `jobs`')
-    expect(en[0]).toContain('- `source`: [`packages/demo/demo/src/index.ts`](../packages/demo/demo/src/index.ts)')
-    expect(en[0]).not.toContain('index.ts:3')
-  })
-
-  it('leaves the consistency record unchanged when only package data changes', () => {
-    expect(record(['jobs', 'typert'])).toEqual(record(['jobs']))
-    expect([...record(['jobs']).keys()].some(key => key.includes('dsh-demo'))).toBe(false)
+    const demo = page.slice(
+      page.indexOf('<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-demo -->'),
+      page.indexOf('<!-- END GENERATED config-catalog:@deepseek-ai/dsh-demo -->'),
+    )
+    expect(demo).toContain('- `inject`: `jobs`')
+    expect(demo).toContain('- `source`: [`packages/demo/demo/src/index.ts`](../packages/demo/demo/src/index.ts)')
+    expect(demo).not.toContain('index.ts:3')
   })
 })

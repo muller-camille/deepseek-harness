@@ -5,8 +5,6 @@ description: "LiveShare offers share viewers no plugin method until the plugin m
 
 # LiveShare plugin methods wait for the plugin manager's bundle list
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.3, the LiveShare owner host read the plugin manager's bundle list once, at mount, and only when the plugin manager was already running. On a Host where it was not, every registered plugin method except the excluded core namespaces was offered to share viewers, including methods of components that the core profile bundles mount, and the share dialog listed each such method under its namespace. The host now reads the bundle list whenever a plugin manager is available, offers no plugin method until the list arrives, and never offers a component of a core profile bundle.

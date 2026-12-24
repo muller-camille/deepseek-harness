@@ -1,7 +1,5 @@
 # Execution hosts
 
-English | [中文](exec-host.zh.md)
-
 The [`dsh-exec-host`](../../packages/experimental/exec-host/README.md) service exposes `ctx.execHosts`: a registry of provider-contributed execution hosts that runs defined functions in them.
 
 ## Registry

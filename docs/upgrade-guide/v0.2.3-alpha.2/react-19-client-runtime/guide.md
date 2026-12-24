@@ -5,8 +5,6 @@ description: "The Web and Desktop clients run React 19 instead of React 18, so c
 
 # Client plugins run on React 19
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, the Web and Desktop shells put React 18.3 into the browser module table, and DSH packages compiled against `@types/react` 18.3. They now provide React 19.3 and compile against `@types/react` 19.3. DSH no longer supports React 18.

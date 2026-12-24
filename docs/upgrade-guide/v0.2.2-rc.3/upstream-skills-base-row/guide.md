@@ -5,8 +5,6 @@ description: "The base profile bundle gains the `upstream-skills` row, which sta
 
 # Upstream skills base row
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The base profile bundle gains the row `upstream-skills` (`@deepseek-ai/dsh-upstream-skills`), a Host Service that injects `skills`. A composition that keeps the `skill` row is not affected. A `cordis.yml`, patch, or overlay that disables the `skill` row and leaves `upstream-skills` enabled keeps the new row pending, and every boot prints two more lines on stderr:

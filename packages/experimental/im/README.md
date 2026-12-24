@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-im
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Admit IM chats by rule, store every admitted message with a per-chat sequence number, and dispatch messages on the `im/message` waterfall so mounted plugins can route them to hosted agent sessions. The package manages session records, child thread chats, `im/resolve-chat` chat access resolution, durable inbox deliveries, outbound publication receipts, message formatting, history queries, the `im_*` tools, and per-turn activity snapshots for output renderers. It also gives each admission rule an optional dispatcher session for the addressed messages that no routing plugin claims. Use the [IM profile](../im-bundle/README.md) for a complete deployment, or mount this package directly when composing custom IM automation.

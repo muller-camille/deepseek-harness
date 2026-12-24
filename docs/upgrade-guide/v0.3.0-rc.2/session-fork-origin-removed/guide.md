@@ -5,8 +5,6 @@ description: "`session.fork` no longer accepts `origin`; side conversations are 
 
 # `session.fork` takes no `origin`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.3.0-rc.2, the `session.fork` Remote method accepted `origin: 'side'`. The child then recorded `origin: 'side'` and the source as `parentSession`, but kept the input its source had queued, its todo list, its plan mode, and its goal. The `sidechat.fork` method of the optional `@deepseek-ai/dsh-client-ui-sidechat` plugin created the same kind of child and cleared all four.

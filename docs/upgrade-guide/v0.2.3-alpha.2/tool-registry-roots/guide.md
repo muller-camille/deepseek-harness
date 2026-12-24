@@ -5,8 +5,6 @@ description: "Tool executor packages become root tool registries that ctx.tools 
 
 # Tool executors become root tool registries
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-tool-executor-native` and `-ptc` become `@deepseek-ai/dsh-tool-registry-native` and `-ptc`, with plugin names `native-tool-registry` and `ptc-tool-registry` and Loader rows `tool-registry-native` and `tool-registry-ptc`. Configuration fields are unchanged.

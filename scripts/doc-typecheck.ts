@@ -2,7 +2,6 @@
  * Typecheck Markdown `ts` fences against the workspace API. `ignore-check` fences are reported as
  * opt-outs; generated catalog fragments and source-equivalence blocks are skipped here because their
  * owning gates verify them. Frozen upgrade guides retain their release-specific examples.
- * Byte-identical `.zh.md` copies reuse their unsuffixed sibling's check.
  * Client fences compile separately from Host fences; a build-coordinated mode consumes existing
  * declarations without emit.
  */
@@ -13,7 +12,6 @@ import { join, relative, resolve } from 'node:path'
 import ts from 'typescript'
 import { builtDeclarationPath, isFrozenUpgradeGuidePath } from './doc-typecheck-paths.ts'
 import { markdownFences } from './markdown.ts'
-import { partitionPairedMarkdownDerivatives } from './paired-markdown-derivatives.ts'
 import { isArchivedAgentNotePath } from './repo-files.ts'
 import { implementationArgs, resolveCommandCompiler } from './typescript-compiler.ts'
 import type { TypeScriptCompiler } from './typescript-compiler.ts'
@@ -252,12 +250,7 @@ function main(): void {
   }
   files.sort()
 
-  const extracted = files.flatMap(file => extractBlocks(file))
-  const { primary: all, derivatives } = partitionPairedMarkdownDerivatives(
-    extracted,
-    block => block.file,
-    block => `${block.kind}\0${block.code}`,
-  )
+  const all = files.flatMap(file => extractBlocks(file))
   const checked = all.filter(b => b.kind === 'check' || b.kind === 'client')
   const ignored = all.filter(b => b.kind === 'ignore')
   // Only compile-eligible fences belong in the opt-out ratio; every other skipped
@@ -279,7 +272,7 @@ function main(): void {
 
   const ratio = ignored.length / ratioDenominator
   const skipped = all.length - ratioDenominator
-  console.log(`doc-typecheck: ${checked.length} block(s) compiled, ${ignored.length} ignored (${(ratio * 100).toFixed(0)}% opt-out), ${skipped} type-equiv/catalog (checked elsewhere), ${derivatives.length} paired derivative(s).`)
+  console.log(`doc-typecheck: ${checked.length} block(s) compiled, ${ignored.length} ignored (${(ratio * 100).toFixed(0)}% opt-out), ${skipped} type-equiv/catalog (checked elsewhere).`)
   // Guard against the escape hatch becoming the norm.
   if (ratioDenominator >= 4 && ratio > 0.5) {
     console.error(`doc-typecheck: too many blocks opt out of checking (${ignored.length}/${ratioDenominator}). Make them compile or delete them.`)

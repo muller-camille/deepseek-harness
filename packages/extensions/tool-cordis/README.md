@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-tool-cordis
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Inspect Host and Client runtime APIs before writing plugin code. The Desktop Standard and Creator modes and the SDK profile provide this read-only tool alongside Plugin Manager, which owns persistent profile changes. The Cordis host runner supplies the inspection registry and the Host providers; browser queries need a connected page.

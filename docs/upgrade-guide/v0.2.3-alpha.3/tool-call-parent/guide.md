@@ -5,8 +5,6 @@ description: ToolExecutionInput.parent is now an object holding the enclosing ex
 
 # Read the enclosing execution's token from `parent.token`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In `@deepseek-ai/dsh-tools`, `ToolExecutionInput.parent`, and therefore `ToolExecution.parent`, was the `ToolExecutionToken` of the enclosing program execution. It is now a `ToolCallParent`: `{ token, environment }`, where `token` is that same `ToolExecutionToken` and `environment` is the target the enclosing execution was prepared with, which the nested call inherits. A program call still carries `parent` and a model-direct call still leaves it undefined.

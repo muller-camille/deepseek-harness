@@ -44,7 +44,7 @@ function generated(p: string): boolean {
     return /^(?:sessions\/--dsh-workspace--\/[^/]+\/session\.v\d+\.jsonl|storages\/[^/]+\.json)$/.test(file)
   }
   return (
-    /^(THIRD_PARTY_NOTICES\.md|docs\/(cli-help[^/]*|cordis-api\/[^/]+|agent-lifecycle)(\.zh)?\.md)$/.test(p) ||
+    /^(THIRD_PARTY_NOTICES\.md|docs\/(cli-help[^/]*|cordis-api\/[^/]+|agent-lifecycle)\.md)$/.test(p) ||
     /^packages\/(core\/session\/src\/known-event-types|session\/session-format-catalog\/src\/generated)\.ts$/.test(p) ||
     /\.i18n\.yaml$|^packages\/.*\/(api|slot)-catalog\.ts$/.test(p) ||
     /^docs\/(persistence-schema\.json|(.+-)?(config|tool|persistence)-catalog\.)/.test(p) ||

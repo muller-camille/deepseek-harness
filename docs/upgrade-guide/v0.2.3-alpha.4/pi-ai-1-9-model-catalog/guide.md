@@ -5,8 +5,6 @@ description: "The pi-ai 1.9.0 catalog removes 22 chat model IDs, including three
 
 # pi-ai 1.9.0 model catalog changes
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The pi-ai dependency changes from 1.8.0 to 1.9.0. Its catalog removes 22 chat model IDs and adds 55 on the providers DSH lists. Stored `modelOverrides` for a removed ID report missing-catalog diagnostics; new overrides are rejected. Explicit `models` entries lose their catalog defaults.

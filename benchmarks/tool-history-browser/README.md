@@ -1,7 +1,5 @@
 # Tool history browser benchmark
 
-English | [中文](README.zh.md)
-
 The required Chromium case in [tool-history.bench.ts](tool-history.bench.ts) opens a synthetic 120-turn Session with 1,920 Tool results, loads every older page, and samples the JavaScript heap allocations that Cordis makes meanwhile. The shipped Web scaffold owns the isolated home, persistence, and loopback listener; Chromium loads the built Web artifacts.
 
 ## Run

@@ -5,8 +5,6 @@ description: "Plugins that relied on the Session panel toggle to turn their outp
 
 # Draw indicators on the Session panel toggle
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, a plugin registered in `conversation.session.panel.indicator` could set a background on an element and provide status text: the toggle sized the element, rounded it, and drew its ring. After upgrading, the toggle positions a shared 6×6 px container at the icon's top-right corner. It does not style the elements inside, so a background alone may leave no visible dot.

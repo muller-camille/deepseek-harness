@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-workspace
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use this package to keep an ordered, persistent list of projects, the sessions grouped under each, and the saved environment each project starts its sessions in. A project owns one environment, an ordered list of directories on this machine; new sessions start in the first, and a session stays in its project whatever directory it works in. Hosts can build project sidebars, hide sessions without deleting histories, and remove projects without deleting folders, files, or sessions. It adds no model-visible surface of its own (the optional [listing tools](../../session-query/tool-session-list/README.md) expose Workspace metadata to models), but requires session persistence and storage backends.

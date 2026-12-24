@@ -5,8 +5,6 @@ kind: "package-group"
 
 # packages/shared-texture
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Shared textures transfer GPU-backed frames from a Host process to its presentation document without copying pixels through JavaScript. This group defines the abstract Host `ctx.sharedTexture` service, the Client plugin that provides the renderer bridge as the Client `ctx.sharedTexture`, and the pure renderer bridge types shared across Host, preload, and browser plugins.

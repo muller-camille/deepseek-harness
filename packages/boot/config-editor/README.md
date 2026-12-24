@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-config-editor
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Save plugin configuration in the active profile patch. If the Harness home patch overrides the config of an entry declared by a bundle or the profile patch, the editor saves it to the home patch instead. Callers can also add a row, remove a row that the profile patch added, and replace the config of a row that is switched off or failed.

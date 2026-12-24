@@ -1,7 +1,5 @@
 # IM automation
 
-English | [中文](im.zh.md)
-
 IM stores every message accepted by an admission rule and dispatches it on the `im/message` waterfall. Mounted plugins may handle a message first: [`session-commands`](../../packages/experimental/im-session-commands/README.md) answers slash commands before any other listener. An addressed message that no plugin handles goes to the dispatcher session of its admission rule (`dispatch`), and is ignored when the rule has none. Plugins provide every admission rule at run time through `ctx.im.sources.provide`; [`im-connector`](../../packages/experimental/im-connector/README.md) uses it for the bots it creates at run time. The host manages session records, message storage, outbound publication with durable receipts, and per-turn activity for output renderers. See the [service README](../../packages/experimental/im/README.md) for host configuration and the [profile README](../../packages/experimental/im-bundle/README.md) for deployment.
 
 ## References and results

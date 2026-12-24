@@ -5,8 +5,6 @@ description: "ForgeFailure.code and ForgeReadiness.state gain tool-missing, whic
 
 # `ForgeFailure.code` and `ForgeReadiness.state` gain `tool-missing`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `ForgeFailure['code']` and `ForgeReadiness['state']` from `@deepseek-ai/dsh-experimental-forge` add `'tool-missing'`: the command-line tool the provider runs was not found on the host machine, so every read fails until it is installed. [forge-github](../../../../packages/experimental/forge-github/README.md#use-this-package) returns it when the machine finds no program at `ghCommand`, with the message `gh was not found: <ghCommand>`, and [forge-gitlab](../../../../packages/experimental/forge-gitlab/README.md#use-this-package) when it finds none at `glabCommand`. Both reported `unavailable` before, with a message that repeated the whole command line. Readiness checks, status polls, check reads, review reads, diffs, file reads, viewer lists, and descriptions can all carry it.

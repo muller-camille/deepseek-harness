@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-read-aloud
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `ctx.readAloud` serves the experimental `readAloud` Remote namespace. It locates one finalized assistant message in the stored Session log, reduces its Markdown to the text a voice reads, cuts that text into segments of about 30 seconds, and synthesizes one segment per call through `ctx.textToSpeech`. The Client asks for the next segment only as playback approaches the end of the audio it holds, so text the listener has not reached is never submitted. Read-aloud adds no Session event and no model input.

@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-19-conversation-file-references-after-directory-moves.zh.md)
-
 ## Problem
 
 A Session's directory moves during its life: `enter_worktree`, `exit_worktree`, and Host operations each record a `workspace-root/change` ([Session working directory](../../../../docs/subsystems/working-directory.md)). Tool rows, produced-file mentions, presented files, and changed-file cards store the absolute path of the operation that produced them, so they keep naming their file. References that stored only relative text did not:

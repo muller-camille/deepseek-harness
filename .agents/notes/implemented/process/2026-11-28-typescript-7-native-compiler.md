@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-28-typescript-7-native-compiler.zh.md)
-
 ## Problem
 
 The TypeScript 6 compiler is slow. With its time as 100%, a native compiler on 12 cores needs 15% to 19% for a cold `pnpm run typecheck`, 20% to 25% for a cold `pnpm run build`, and 29% to 41% for the incremental `typecheck` that the pre-push hook runs after a change to a widely imported package. The build mode of TypeScript 6 compares a project only with the declarations of its direct references, so a project that reaches a changed package through `paths` or a transitive reference is treated as current: one such change left hundreds to thousands of diagnostics unreported until the next cold build.

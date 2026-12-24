@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-read-aloud
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This Client plugin adds a Read aloud control to the action row under each finalized assistant reply. A click reads the reply through the [`readAloud` Remote](../read-aloud/README.md) and plays the audio in the browser. The plugin requests one segment at a time, each only when little of the received audio is still unplayed, so stopping early leaves the later segments unsynthesized and unbilled.

@@ -5,8 +5,6 @@ description: "The Execution Host bundle replaces the New Session option that sel
 
 # The Execution Host bundle adds host folders as workspaces
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Before, the [Execution Host bundle](../../../../packages/experimental/client-ui-exec-host/README.md) added an option above the composer of a new Session that selected an execution host and a directory for that Session.

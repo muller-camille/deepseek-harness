@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-dingtalk
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 The DingTalk plugin lets conversations use DingTalk through the official DingTalk Workspace CLI, `dws`. It downloads that CLI and the official DingTalk skills from one pinned release into the DSH cache, gives the model the absolute path of `dws` in runtime context, and registers one `dingtalk` skill indexing those skills. It registers the account with the [connector account registry](../../client/ui-connector-account/README.md), whose Plugins page section checks the sign-in, signs in through the browser, signs out, and cancels. The CLI keeps the sign-in in `~/.dws` and the system keychain, shared with the user's terminal. Only macOS and Windows x64 are supported.

@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-07-session-environment-profiles.zh.md)
-
 ## Problem
 
 A workspace was one local directory ([registry decision](2026-07-24-domain-kv-storage-and-workspace.md)): it owned the Sessions whose header `cwd` equaled its path, and that directory was the only `workspace-write` root. A project spread over several repositories could only use a common parent directory or full access (Issue #7397). Membership by path comparison meant a Session could not move between groups, and a combination of directories had no place to be saved.

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-product-analytics
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Desktop and Web report interactions and Session compaction by default, regardless of DeepSeek sign-in. Both include available Host identity and environment fields. Desktop also generates native events.

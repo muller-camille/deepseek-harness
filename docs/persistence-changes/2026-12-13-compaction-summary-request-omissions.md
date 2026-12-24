@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-12-13-compaction-summary-request-omissions
 
-English | [中文](2026-12-13-compaction-summary-request-omissions.zh.md)
-
 ## Summary
 
 Adds optional `omittedSeqs` and `toolResultLimits` to `compaction/summary`: the replaced nodes a summary request left out, and the character budgets its long tool results were cut to, when the request did not fit the summary model.

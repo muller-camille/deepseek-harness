@@ -5,8 +5,6 @@ description: "Component Factories now wrap their output and caller-selected loca
 
 # DOM roots for Component Factories
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, the renderer added no element around a Component Factory or its local components. After upgrading, rendering a registered Factory adds a root such as `[data-slot-factory="Tree"]`, even if the Factory returns `null`. With no definition, `renderFactorySlot()` renders the caller's `fallback` unchanged, or `null` if omitted, without a Factory root.

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-office-kit
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Render Office documents as PDFs or PNG images, convert them between formats, and recalculate workbooks on the Host computer. Conversions use the native LibreOffice engine declared by the kit for the target (`linux-<arch>-glibc` on Linux); targets without a declared engine install no engine package. Previews accept DOC, DOCX, XLS, XLSX, PPT, and PPTX; operations also accept the OpenDocument formats, and image rendering accepts PDF, which it renders with Poppler's `pdftoppm` when the subprocess provider finds it. OOXML operations return missing-font names; binary Office operations return an empty list.

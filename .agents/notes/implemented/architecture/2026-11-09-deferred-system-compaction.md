@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-09-deferred-system-compaction.zh.md)
-
 ## Problem
 
 Compaction must choose whether resumed conversation uses instructions from the selected historical endpoint or current registered sources. Historical reconstruction requires separate interpretations of canonical records for endpoint presentation and latest committed state, and cannot include uncommitted source changes.

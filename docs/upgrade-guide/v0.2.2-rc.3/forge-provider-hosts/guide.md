@@ -5,8 +5,6 @@ description: "ForgeProvider must list its hosts and name itself, ForgeReadiness 
 
 # Forge providers declare hosts, names, sign-in, and review decisions
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `ForgeProvider` gains three required members: `hosts`, the lowercase host names the provider serves; `label`, the product name readers know those hosts by, such as `GitHub`; and `changeRequestNoun`, `'pull-request'` or `'merge-request'`. `ctx.forge.register` now throws when a provider lists a host, compared without case, that an already registered provider lists. `ctx.forge.describe(forge)` returns the `ForgeDescription` the panel uses to name the code host in its copy.

@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-11-20-side-session-origin
 
-English | [中文](2026-11-20-side-session-origin.zh.md)
-
 ## Summary
 
 Adds the `side` value to the Session header `origin`, recorded on side conversations that `/side` forks.

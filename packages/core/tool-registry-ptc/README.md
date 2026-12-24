@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-tool-registry-ptc
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use this root registry when models should call tools through `run_code` programs, or include a named program tool whose programs call only the tools you bind. Mount a compatible PTC runtime and tool registry first. Scoped restrictions determine the generated SDK; only the program entry is directly callable. Configure the total tool-call limit per program and concurrency for parallel-safe subcalls.

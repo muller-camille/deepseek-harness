@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-12-23-max-tokens-lowered-cap
 
-English | [中文](2026-12-23-max-tokens-lowered-cap.zh.md)
-
 ## Summary
 
 Adds an optional `maxTokens` to the `max-tokens` finish reason on the `finish` stream chunk embedded in `assistant/message` and `assistant/attempt`: the output cap the adapter received when `LlmRuntime` lowered it below the request's cap to fit the context window.

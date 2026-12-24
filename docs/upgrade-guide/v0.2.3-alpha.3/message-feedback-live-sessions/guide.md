@@ -5,8 +5,6 @@ description: "Message feedback operations now need a live Session; cold feedback
 
 # List, rate, and retract message feedback through live Sessions
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `messageFeedback/put` and `messageFeedback/delete` used to write directly to a Session's stored log while no Agent was running. Each material cold write emitted `feedback/committed`, and the OTel backend uploaded it as a committed snapshot. `messageFeedback/list` answered from stored data without activating anything.

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-fs-exec-host
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use `dsh-fs-exec-host` to read, list, write, edit, patch, delete, and move files in a registered execution host. An exec host may be the local host itself or another machine, so callers name a handle rather than a local path. The operations apply the file rules of `dsh-util-file-operations`, which `dsh-fs-local` also runs, on the machine where the files are; this keeps the two providers from diverging.

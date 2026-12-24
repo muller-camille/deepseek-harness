@@ -5,8 +5,6 @@ description: "A Session reaches only the execution hosts added for it, and the `
 
 # A Session uses only the execution hosts added for it
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Before, every registered execution host was available to every Session; the `allowHostSwitch` setting gated `list_host` and `change_host` in the `switch` style.

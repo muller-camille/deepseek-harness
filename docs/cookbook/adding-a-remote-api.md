@@ -1,7 +1,5 @@
 # Cookbook: adding a Remote API
 
-English | [中文](adding-a-remote-api.zh.md)
-
 Adding or changing a `ctx.remote` endpoint takes the five steps on this page: declare the method, declare its failures, register it on the package, consume it on the Client, and test it. Decorator semantics, lookup resolution, the generation pipeline, and the `/api` route are the mechanism and belong to the [API Gateway reference](../api-gateway.md); this page gives the action for each step and the conventions it must satisfy.
 
 ## 1. Declare the API

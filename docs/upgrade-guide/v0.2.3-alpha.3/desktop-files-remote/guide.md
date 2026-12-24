@@ -5,8 +5,6 @@ description: Desktop file actions move to the desktopFiles Remote namespace unde
 
 # Migrate native desktop file actions
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Native file operations leave the `session` Remote namespace. Clients and access rules now call `desktopFiles/canOpen`, `desktopFiles/open`, and `desktopFiles/applications` in place of `session/canOpenWorkspacePath`, `session/openWorkspacePath`, and `session/workspacePathApplications`; arguments and results are unchanged. The `workspace-files` plugin owns the `nativeOpen` option. A `nativeOpen` value left on the `session-controller` row now fails configuration loading instead of being ignored. Custom clients, access policies, profiles, overlays, and Host plugins that use these surfaces are affected.

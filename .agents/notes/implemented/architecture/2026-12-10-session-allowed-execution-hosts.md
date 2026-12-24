@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-10-session-allowed-execution-hosts.zh.md)
-
 ## Problem
 
 Every registered execution host is reachable from every Session. The SSH configuration provider registers one host for each alias in the user's SSH configuration, so a Session whose user chose one machine can still be moved to any other alias. A person has no way to state which machines a Session may use, and a child Agent starts on the local machine even when its parent runs on another host.

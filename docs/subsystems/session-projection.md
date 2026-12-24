@@ -1,7 +1,5 @@
 # Session Projections
 
-English | [中文](session-projection.zh.md)
-
 Domain plugins register synchronous state transitions and optional Client views with the [Session projection registry](../../packages/session/session-projection/README.md). Host readers that require projected state await registration during activation. `sessionData` maintains state from committed events. The Session controller delivers complete view values in the follow baseline and subsequent updates. The [Session projection decision](../../.agents/notes/implemented/architecture/2026-07-27-session-projection-and-command-log.md) explains why the Host computes these values.
 
 Source: [`packages/session/session-projection/src/index.ts`](../../packages/session/session-projection/src/index.ts)

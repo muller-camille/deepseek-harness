@@ -3047,15 +3047,10 @@
   },
   "scripts/persistence-changes.ts": {
     "027ad1e4f4d715226ddd379e34ee6ee16fa366f19eb743dd590acd5000f460f5": 1,
-    "42e651171a8e2e6eb385ec498678c290a85fa01de89ad0b99449070c6b0a15b7": 1,
-    "d86294e0d4338d5d0cfba963dd55befb4f0996c41f8e7d8a9c2622957155a730": 1
+    "42e651171a8e2e6eb385ec498678c290a85fa01de89ad0b99449070c6b0a15b7": 1
   },
   "scripts/persistence-finalization.ts": {
     "76b1ae71385a799fec32596431c5f00a9c0f319bfbe89268502c02d0f6419384": 1
-  },
-  "scripts/persistence-format-facts.ts": {
-    "c21b39f40549432ff6f7fc640a68bb9882cd3ce1761156164d0d7dc5a3ec1c67": 1,
-    "e18c1794c87cb9ab0572beda7aa017eba65bec3d5600537e567cad087a8c7fae": 1
   },
   "scripts/persistence-formats.spec.ts": {
     "372f2f7e2a2eac9a41b6eed360011c083ff54d6e973efa1c77bf6fd609b767e3": 4,
@@ -3093,7 +3088,6 @@
     "b7081a6fa4918c6283732bcc82f7a40858bc0cf9e426685d9db57278788d3661": 1
   },
   "scripts/project-doc-site.ts": {
-    "f14fe1e364de60fec871c12d11169108533d82ab7e9047028497be3e047f96fd": 1,
     "f1afdb9384ebb88e367db4cde072e3ff25d46c3922c1a700efdfd7d0e9cae5db": 1
   },
   "scripts/python-runtime-download.spec.ts": {
@@ -3132,15 +3126,6 @@
   "scripts/test-official-listing-guard.ts": {
     "cbf56365de322657750836d04644c035d23a623dc0c842898ca5e7372a7e1b40": 1
   },
-  "scripts/translation-brief.ts": {
-    "ad1f0cb9932de4bb142c90535376f3ffd15ddf54302fe91ec1b28df4ec00df8b": 1
-  },
-  "scripts/translation-links.ts": {
-    "8ee4a38f119d3d0c810f2432db1d18e423ddc9c0bbd0b451c2efef34c8b51caf": 1
-  },
-  "scripts/translation-pairing-record.ts": {
-    "dbedf79bdd7ce9417d46cca73b0d4f0ea9f09f57acf7953d856ca9a75e41b5aa": 1
-  },
   "scripts/verify-client-ui-i18n.ts": {
     "994175ace9f75074529fa05fd14831a43f84d129b38ccdbbb80f6189a2992293": 1
   },
@@ -3173,11 +3158,6 @@
   },
   "scripts/verify-runtime-closure.spec.ts": {
     "b673e1cff3cd08cf67b15151dd19ee51773454bd07dfb18e3c7d6838eac91b57": 1
-  },
-  "scripts/verify-translation-pairing.ts": {
-    "7e2311c6a7ff29b080339e4a4843c8596b7a2dfe49ecd384abe88e6af1a45781": 1,
-    "92cb12ab458eadb935a1893a8e59525454ccb31fcc3f8cf0be7275eb410a637b": 1,
-    "ebf7ffa669fec458269cc9349fad53aa7498f7ff689296568e5faf8fcf77977b": 1
   },
   "scripts/verify-type-equiv.ts": {
     "42ad95f9596502a5cb1bc1b41d9b74f52a744f0d879bdac9ee658ac324d03c22": 1
@@ -3223,9 +3203,6 @@
   },
   "website/.vitepress/theme/media-viewer.ts": {
     "0708fe10231f46d7984b89b9a3dbfb4373053ad761857b78fa4d91efd2589565": 1
-  },
-  "website/docs.ts": {
-    "5eb713dbcb1ca948a79a05955a06c15ebf9846537f8c5d99dfd4220bae88bef4": 1
   },
   "website/raw-markdown.ts": {
     "11a7e4521282948b7ce717a00e42a7e326b20c809d0d124b9d628b157c5938db": 1

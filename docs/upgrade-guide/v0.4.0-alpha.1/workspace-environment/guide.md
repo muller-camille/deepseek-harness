@@ -5,8 +5,6 @@ description: "The `workspace` storage domain moves to version 3: a workspace own
 
 # A workspace owns an environment instead of a directory
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The `workspace` storage domain (`<DSH_HOME>/storages/workspace.json` by default) is now version 3. A workspace record holds `title`, `defaultEnvironmentId`, and `sessionIds`; its former `path` moves into a new `environments` table, where the record that `defaultEnvironmentId` names is the workspace's environment: an ordered list of `{ kind: 'dir', path }` resources, directories on this machine, the first being the main directory. At its first start the registry gives every version 2 record a new environment with one resource, keeps id, title, Sessions, and order, and stamps the file as version 3. An earlier release refuses that file with `version-mismatch`, so its Web application does not start the workspace registry. It also refuses a Session log that holds the new `environment/change` event, written at a workspace Session's first turn ([type acknowledgement](../../../persistence-changes/2026-12-10-environment-change-event.md)).

@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-12-07-workspace-root-change-host
 
-English | [中文](2026-12-07-workspace-root-change-host.zh.md)
-
 ## Summary
 
 Renames the optional `environment` object `{ id, cwd }` on `workspace-root/change` to `host` as part of renaming tool execution environments to execution hosts.

@@ -5,8 +5,6 @@ description: "The shipped composition no longer fixes a search provider, so web 
 
 # Search on DeepSeek models defaults to legacy Messages search
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Previously, the shared base composition set `web.searchProvider` to `deepseek-search-api`, so every search was one DeepSeek Search API request. Now the base sets no `searchProvider`, and `dsh-web` selects per model provider route. A search made for a model request on the `deepseek-official` or `deepseek-account` route runs the `deepseek-official` search provider: an auxiliary Messages request to `web-search-deepseek`'s endpoint, which has no per-search charge and is billed as model tokens, and which appends a `web/deepseek-search-llm-request` event to the Session log. A search on any other route, or outside a model request, still runs `deepseek-search-api`.

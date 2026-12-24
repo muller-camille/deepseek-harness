@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-15-liveshare-viewer-upload.zh.md)
-
 ## Problem
 
 The composer uploads images and files as soon as they are added. PR #6831 sends each upload through the owner's raw `POST /api/session/uploadFileBinary` HTTP route, and that route is an exact Connection Fetch route, reachable only by owner Peers. A LiveShare viewer page reaches its owner through the Relay read channel, so the composer's uploads could not reach the Session even though the share-viewer policy allowed the `fileUploads/upload` Remote and the docs promised attachment upload on every visible Session. A single viewer RPC also cannot carry a whole prompt image because the Relay caps one forwarded request body at 4 MiB.

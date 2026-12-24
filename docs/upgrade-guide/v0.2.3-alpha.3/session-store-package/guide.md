@@ -5,8 +5,6 @@ description: "`@deepseek-ai/dsh-session` is no longer a plugin: compositions mou
 
 # Mount `@deepseek-ai/dsh-session-store` to provide `ctx.sessions`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-session` was both the plugin that provides `ctx.sessions` and the library that other packages import. It is now two packages:

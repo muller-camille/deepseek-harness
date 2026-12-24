@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-shared-texture
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use `@deepseek-ai/dsh-shared-texture` to present or receive shared GPU-backed frames through `ctx.sharedTexture` without depending on Electron or Desktop internals. Its Host entry defines the abstract `SharedTexture` service, which a presentation host such as Desktop Host subclasses to grant exclusive claims (`claim()`). Its Client half is a plugin that provides the host shell's `SharedTextureClientExport` as the Client `ctx.sharedTexture`, and preload or IPC modules import the renderer types from the Cordis-free `./types` subpath.

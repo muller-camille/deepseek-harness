@@ -5,8 +5,6 @@ description: "A profile whose `credentials` entry cannot activate now stops at s
 
 # The `credentials` entry is required at startup
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The Loader entry with id `credentials` joins the entries that must activate at startup. Before, a `credentials` entry that failed to activate produced one warning and the process kept running; in the shipped `web` profile it then never printed its address, because token authentication waits for the credential store. Now `dsh` prints `startup failed`, lists `credentials (required)` with the provider's error, saves the startup diagnostics, and exits with code 1. Desktop shows its startup recovery dialog.

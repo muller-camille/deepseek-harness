@@ -5,8 +5,6 @@ description: "Computer Use profiles must now opt in before requesting system mou
 
 # Explicit system input requires opt-in
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 On macOS and Windows, profiles that omit `blockSystemInput` now block explicit system input. The model no longer sees `useSystemInput`, and programs that pass this option fail before the agent can request permission. This also applies to profiles with `requireSystemInputApproval: false`.

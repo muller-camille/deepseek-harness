@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-progress-updates
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Ask the agent to tell the user what it just found or finished and what it will do next.

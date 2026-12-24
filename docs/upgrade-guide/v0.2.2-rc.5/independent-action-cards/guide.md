@@ -5,8 +5,6 @@ description: "Earlier action cards stay available when a later turn offers anoth
 
 # Action cards stay available across turns
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 A later proposal used to mark earlier unstarted cards as `replaced`. When you reopen a Session, those cards offer their actions again. Each card keeps its own recorded decisions, including dismissals and work already started. Each turn still admits only its first valid `action-card` block.

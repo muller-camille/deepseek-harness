@@ -5,8 +5,6 @@ description: "Plugins that listen to agent/request-error must listen to agent/re
 
 # `agent/request-finish` replaces `agent/request-error`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The agent loop dispatches one waterfall, `agent/request-finish`, after every model-request attempt, whatever its finish reason. `agent/request-error`, which ran only for failed attempts, is removed together with the `RequestErrorAction` type of `@deepseek-ai/dsh-agent`. Plugins and runtime extensions that listen to `agent/request-error` are affected: their listener is no longer called.

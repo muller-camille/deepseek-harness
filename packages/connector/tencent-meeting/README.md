@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-tencent-meeting
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 The Tencent Meeting plugin lets conversations use Tencent Meeting through the official `tmeet` CLI. It installs a pinned `@tencentcloud/tmeet`, gives the model the absolute path of its platform executable in runtime context, and registers one `tencent-meeting` skill whose guide is the official `tmeet-skill`, downloaded from the CLI's GitHub repository. It registers the account with the [connector account registry](../../client/ui-connector-account/README.md), whose Plugins page section checks the sign-in, signs in through the CLI's authorization page, signs out, and cancels. The CLI keeps the sign-in in its default configuration, which the user's own terminal shares. Only macOS and Windows x64 are supported.

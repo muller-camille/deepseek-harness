@@ -5,8 +5,6 @@ description: "Custom Node PTC bootstraps configured via launch.bootstrapPath mus
 
 # PTC bootstrap protocol 6
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `PROGRAM_PROTOCOL_VERSION` in `@deepseek-ai/dsh-ptc-runtime-node` changes from `5` to `6` to carry the optional `disableNodeApi?: boolean` field on `ProgramBootData`. `ProgramWorker` rejects bootstraps announcing protocol `5` or earlier with `bootstrap protocol mismatch; upgrade launch.bootstrapPath with the host` before dispatching program code. The bootstrap bundled with the host updates automatically; standalone bootstraps (including custom `launch.bootstrapPath` scripts and separately installed SSH helper executables) do not update with the host and must be replaced with matching protocol-6 artifacts.

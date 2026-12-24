@@ -5,8 +5,6 @@ description: "macOS Computer Use reports system-pointer input over a covered poi
 
 # macOS Computer Use reports obscured pointer targets
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In v0.2.3-alpha.3, the macOS helper returned `FOREGROUND_REQUIRED` whenever system-pointer input missed the selected window, including when the Dock or another window covered the target point. Activating the application cannot uncover a point under the Dock, so callers that activated and retried received the same error again.

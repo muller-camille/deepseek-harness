@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-skill-manager
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Enable the Skills page to add a **Skills** entry to the Web or Desktop sidebar. The page lists every skill the skill registry resolves, with where each comes from and who can invoke it, and searches them. It creates, edits, and deletes skills in the user skill folder, `$DSH_HOME/skills`, which the filesystem skill provider already reads, so a saved skill reaches new and running conversations through the existing skill catalog. Skills from projects, shared folders, and plugins stay read-only. Shipped profiles leave the bundle disabled.

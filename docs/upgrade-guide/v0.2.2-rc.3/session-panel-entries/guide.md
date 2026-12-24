@@ -5,8 +5,6 @@ description: "Background jobs, subagents, and forge change requests move from th
 
 # Session header entries move into the Session panel
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The Web and Desktop Session header used to show a background-jobs button, a subagents button whose menu ended with the `conversation.session.header.actions.subagent.footer` slot, and, with the forge bundle, a change requests button that opened the `forge-panel` right-sidebar tab. These entries now live in the [Session panel](../../../../packages/client/ui-session-panel/README.md) that the header toggle opens:

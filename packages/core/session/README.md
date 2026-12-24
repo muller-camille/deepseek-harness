@@ -5,8 +5,6 @@ kind: "package-library"
 
 # @deepseek-ai/dsh-session
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-session` gives every package one definition of Session data: the event, header, and sequence types, the `Session` and `SessionStore` interfaces behind `ctx.sessions`, and the validators for one event or for one header with its seed. Code that reads or names Session data imports it to narrow events, check stored records, build a fork seed, or close an interrupted turn. Host code imports the package root; Client code imports `/types`. The package is a library with no composition row: [`dsh-session-store`](../session-store/README.md) provides `ctx.sessions` and owns live sessions.

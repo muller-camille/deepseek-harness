@@ -1,7 +1,5 @@
 # Typert remote calls
 
-English | [中文](typert.zh.md)
-
 Types shared by generated Remote artifacts, the Host Gateway, and consumer API assemblies. The [API Gateway reference](../api-gateway.md) owns the architecture and transport model; this page records the literal public contracts from [`dsh-typert-protocol`](../../packages/typert/protocol/src/types.ts) and [`dsh-api-gateway`](../../packages/api/gateway/src/types.ts).
 
 ## Lookup and Context declarations

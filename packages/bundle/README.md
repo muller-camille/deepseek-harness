@@ -5,8 +5,6 @@ kind: "package-group"
 
 # bundle/ — profile plugin bundles
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This group maps the installable patch layers used by `dsh --profile`. Each package declares `dsh.bundle.patch`; the launcher stacks those patch documents to assemble a named profile. See [`@deepseek-ai/dsh-official-bundles`](../util/official-bundles/README.md) for the shipped profile list and bundle tuples, and [CLI profile boot](../../apps/cli/reference/README.md#profile-boot) for layer precedence and live-reload defaults. Domain packages can also declare standalone layers outside this directory (such as [`dsh-cua-mcp`](../computer-use/cua-mcp/README.md)).

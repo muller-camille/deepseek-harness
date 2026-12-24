@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-10-21-system-section-admissions
 
-English | [中文](2026-10-21-system-section-admissions.zh.md)
-
 ## Summary
 
 System messages attribute canonical text and optional notices to source IDs. Active records carry order and contentIndex, including empty text; retirement records omit both. After compaction, the next model attempt clears later system messages and resets the initial system message through ordinary single-node replacements.

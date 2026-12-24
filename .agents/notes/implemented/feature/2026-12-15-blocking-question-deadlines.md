@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-15-blocking-question-deadlines.zh.md)
-
 ## Problem
 
 An unattended Computer Use approval can block a Turn indefinitely. A foreground question already has a timer, but its answer remains valid after the agent continues. An expired approval must reject late answers.

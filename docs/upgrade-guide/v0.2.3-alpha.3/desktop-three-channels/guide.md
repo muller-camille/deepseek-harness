@@ -5,8 +5,6 @@ description: "Desktop exposes Development separately from hidden Nightly and lim
 
 # Desktop adds a public Development channel
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 General Settings now offers Stable (`stable`) and Development (`develop`) directly. The hidden option is Nightly (`nightly`), intended for daily builds. Previously, the Development label selected `nightly`. An existing valid version-1 unlock remains valid; locked or unversioned legacy `nightly` settings still use Stable. After installation or upgrade, if you have no saved channel, a develop package checks Development and other packages check Stable.

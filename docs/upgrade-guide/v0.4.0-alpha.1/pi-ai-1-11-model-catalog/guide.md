@@ -5,8 +5,6 @@ description: "The pi-ai 1.11.0 catalog removes 57 chat model entries, lowers the
 
 # pi-ai 1.11.0 model catalog changes
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Upgrading pi-ai from 1.10.0 to 1.11.0 removes the following entries from the built-in chat catalog. DSH reports missing entries in stored `modelOverrides` and rejects new overrides for these IDs.

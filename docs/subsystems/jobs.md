@@ -1,7 +1,5 @@
 # Background Job Runtime
 
-English | [中文](jobs.zh.md)
-
 Types shared by long-running producers, `ctx.jobs`, and job controls. The [runtime reference](../../packages/jobs/jobs/README.md) owns the seam contract; this page records the exact fields and variants from [`packages/jobs/jobs/src/types.ts`](../../packages/jobs/jobs/src/types.ts) and the client-safe [`view.ts`](../../packages/jobs/jobs/src/view.ts) leaf.
 
 ## Ids and status

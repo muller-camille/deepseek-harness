@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-file-reference-local
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Agents and host UIs can complete `@file` mentions with ranked paths from each agent's local workspace or selected execution host, with bounded discovery that stays responsive in large repositories. Results refresh after tool activity without blocking completion, and directory symlinks are never followed. The model also receives stable guidance for interpreting referenced paths with the `read` tool. Choose this package when `read` operates on the Harness host filesystem or an `execHosts` execution host; virtual namespaces need matching discovery.

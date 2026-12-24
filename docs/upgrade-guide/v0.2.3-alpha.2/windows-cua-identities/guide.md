@@ -5,8 +5,6 @@ description: "Windows Computer Use shares application consent between selections
 
 # Windows application permissions
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Windows Computer Use retains its window AUMID, package process AUMID and executable-path rules for `cua.listApps()`, `cua.findApps()` and `cua.getApp()` IDs, and the `windows-aumid` authorization-key algorithm is unchanged. `getApp` additionally reports [permission attributes](../../../../packages/computer-use/cua-windows/README.md#permission-attributes): AUMIDs, including Shell-resolved ones, and executable paths. A saved decision applies to any selection sharing one attribute value, so Feishu's Start menu entry, launcher and runtime share one grant through `com.electron.Feishu`.

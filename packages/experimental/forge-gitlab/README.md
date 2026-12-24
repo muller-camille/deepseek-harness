@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-forge-gitlab
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Read and write GitLab.com and self-managed GitLab merge requests for `ctx.forge` with the GitLab CLI that is already signed in on the host. Each poll reads state, changed lines, head pipeline jobs, reviewers and approvals, mergeability, unresolved discussions, and closing issues for every due merge request; the changes view reads the diff pinned to the head, the commits, and the review threads with their positions at the head and where they were last seen. It writes comments as discussions and draft notes, resolves discussions, submits and approves reviews, marks drafts ready, merges, retries pipelines, requests reviews, and rebases.

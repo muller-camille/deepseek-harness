@@ -5,8 +5,6 @@ description: "Time-context log text gains a system-reminder frame."
 
 # Time-context reminder records
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 New `user/message` records with `source.kind: 'time-context'` wrap their three-line reading in `<system-reminder>` and `</system-reminder>` lines, so the model reads the reading as injected context rather than user input. `source.sections[0].text` keeps the reading without the frame. Existing records are not rewritten, so a resumed Session log can contain both framed and unframed readings. Session format is unchanged.

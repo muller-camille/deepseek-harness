@@ -2,8 +2,6 @@
 
 Status: proposed
 
-English | [中文](2026-11-15-client-config-sync-migration.zh.md)
-
 ## Problem
 
 Before [browser plugin configuration sync](../../../../packages/client/config/README.md), every package whose browser face needs Host configuration implemented its own read. These reads take effect only at page load, duplicate injection code, or use the settings editing channel as a runtime read channel. This Note inventories them and plans their migration; nothing runs before the architecture lands.

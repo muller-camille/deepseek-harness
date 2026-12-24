@@ -1,7 +1,5 @@
 # Todo
 
-English | [中文](todo.zh.md)
-
 The Todo subsystem is owned by [`@deepseek-ai/dsh-tool-todo`](../../packages/todo/tool-todo/README.md). The model-facing tool replaces one agent session's whole list; the package also owns the event declaration, replay projection, and optional stale-list update reminders. Tool and reminder behavior, configuration, and model-visible text are on the [package README](../../packages/todo/tool-todo/README.md).
 
 Source: [`packages/todo/tool-todo/src/types.ts`](../../packages/todo/tool-todo/src/types.ts)

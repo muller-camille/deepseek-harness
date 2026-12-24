@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-mcp-account
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 MCP connector plugins such as Linear and Notion register their OAuth server with `ctx.mcpAccounts` to show its account on the Plugins page. The service registers the account with the [connector account registry](../../client/ui-connector-account/README.md) and maps the [MCP manager](../mcp-manager/README.md)'s view of the server to the section: its status, the authorization in progress, and the buttons that apply. Connecting, cancelling, signing out, and retrying run through the manager on the Host. Each connector supplies only the text that names its service. The Web and Desktop compositions load it through [`dsh-web-app`](../../bundle/web-app/README.md).

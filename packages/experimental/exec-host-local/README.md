@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-exec-host-local
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Run execution-host functions in a local Node process while origin callbacks stay in dsh. This provider contributes a stable handle, display name and transport to the shared registry. Filesystem and process operations use the configured local working directory and the execution process's permissions. The execution process starts on first use and is reused until disconnection or provider removal. This package is experimental and requires explicit composition.

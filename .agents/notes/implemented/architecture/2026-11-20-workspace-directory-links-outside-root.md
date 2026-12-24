@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-20-workspace-directory-links-outside-root.zh.md)
-
 ## Problem
 
 `list` and `changes` judged a directory only by its resolved target: `ctx.fs.contains(root, target)` had to hold. A directory link in the workspace that resolves outside the root therefore appeared in its parent's listing as a directory and failed with `workspace-file/outside-workspace` when opened. The files under it stayed readable: `read`, `readBytes`, and `stat` follow the Session filesystem backend's read authority, which the [workspace file read authority](2026-09-09-workspace-file-read-authority.md) does not limit to the workspace. The refusal withheld only the names under the link, and the reader had to ask the Agent for a link to each file.

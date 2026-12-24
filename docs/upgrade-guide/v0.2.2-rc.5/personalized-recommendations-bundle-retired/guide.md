@@ -5,8 +5,6 @@ description: "The Personalized recommendations optional bundle is removed; the W
 
 # Personalized recommendations bundle removed
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.2-rc.4, switching on Personalized recommendations in the Plugins page appended `@deepseek-ai/dsh-personalized-recommendations` to `dsh.profile.bundles` in `$DSH_HOME/profiles/<name>/package.json`. That bundle inserted the `action-cards`, `client-ui-action-cards`, `creation-recommendations`, `client-ui-creation-recommendations`, `plugin-recommendations`, and `client-ui-plugin-recommendations` rows; profiles without it offered no cards.

@@ -5,8 +5,6 @@ description: "The LDAP sign-in optional bundle is removed; the Web composition m
 
 # LDAP sign-in is built into the Web UI
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.3, switching on LDAP sign-in in the Plugins page appended `@deepseek-ai/dsh-authentication-ldap` to `dsh.profile.bundles` in `$DSH_HOME/profiles/<name>/package.json`. That bundle inserted the `authentication-ldap` row, which required `url`, `bindDn`, and `baseDn` and governed Web access whenever it was mounted; its settings were edited on the Plugins page.

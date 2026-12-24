@@ -5,8 +5,6 @@ description: "The agent package no longer exports agentCarrier for scoped Cordis
 
 # Replace `agentCarrier(agent)` with `scopeTarget(agent, agent)`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-agent` no longer exports `agentCarrier`. Plugins using `agentEvents(ctx, agent)` already get the same event target.

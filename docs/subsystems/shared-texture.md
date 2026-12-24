@@ -1,7 +1,5 @@
 # Shared textures
 
-English | [中文](shared-texture.zh.md)
-
 The shared-texture seam transfers GPU-backed frames from a Host process to its presentation document without copying pixels through JavaScript. [`@deepseek-ai/dsh-shared-texture`](../../packages/shared-texture/shared-texture/README.md) defines the abstract Host Cordis service `SharedTexture`, a Client plugin that provides the renderer export as `ctx.sharedTexture`, and the renderer types (`SharedTextureClientExport`, `SharedTextureHostExport`, `SharedTextureLease`).
 
 ## Host and Client entry points

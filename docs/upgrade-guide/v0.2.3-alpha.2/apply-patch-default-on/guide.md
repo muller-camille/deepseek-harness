@@ -5,8 +5,6 @@ description: "tool-fs.applyPatch now defaults to the edit value, so every tool-f
 
 # `apply_patch` follows `edit` by default
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, `tool-fs.applyPatch` defaulted to `false`, the shipped `tool-fs` rows that set it stated `applyPatch: false`, and the [PTC overlay](../../../../apps/cli/config/examples/ptc.yml) set the same, so no default composition offered `apply_patch`. An unset `applyPatch` now takes the resolved `edit` value, and the shipped rows state no `applyPatch`: the model sees `apply_patch` and its guidance beside `edit`, as a JSON tool under native execution and as a `run_code` binding under PTC.

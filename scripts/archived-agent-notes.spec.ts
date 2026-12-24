@@ -38,6 +38,14 @@ describe('archived Agent Notes', () => {
     expect(validateArchiveArtifacts(fixture())).toEqual([])
   })
 
+  it('accepts an English-only archived note and validates its archive metadata', () => {
+    const note = (metadata: string): Map<string, Buffer> => new Map([
+      ['process/2026-07-26-example.md', Buffer.from(`# Agent Note: Example\n\n${metadata}\n\n## Problem\n\nExample.\n`)],
+    ])
+    expect(validateArchiveArtifacts(note('Status: implemented\nArchived: 2026-07-26'))).toEqual([])
+    expect(validateArchiveArtifacts(note('Status: implemented\nArchived: 2026-07-25')).join('\n')).toMatch(/predates the note filename/)
+  })
+
   it.each(['# Agent Note：示例', '# Historical decision'])('preserves historical formatting: %s', (title) => {
     const artifacts = fixture()
     const base = '2026-07-26-example'

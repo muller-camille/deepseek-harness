@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-10-19-plugin-reference-source
 
-English | [中文](2026-10-19-plugin-reference-source.zh.md)
-
 ## Summary
 
 Adds a plugin-reference user-message source kind for Host-injected plugin context.

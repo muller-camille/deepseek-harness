@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-experimental-translator
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Translate text with Bing, Google or a selected model and reuse saved results when you reopen the Session. Bing is the default. Both Bing and Google work without a login or API key. To use model translation, select `llm` and supply an existing durable Session. This experimental plugin is off by default.

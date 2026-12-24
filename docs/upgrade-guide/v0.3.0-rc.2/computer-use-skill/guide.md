@@ -5,8 +5,6 @@ description: "Native Computer Use providers now offer the built-in computer-use 
 
 # Computer Use offers the `computer-use` skill by default
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.3.0-rc.2, `offerSkill` defaulted to `false`. It now defaults to `true` on macOS and Windows. When the native provider runs with a skill registry, the [built-in skill](../../../../packages/computer-use/cua/README.md#computer-use-skill-switch) takes precedence over a same-name skill from a user or custom directory in the same registry layer. A project skill still takes precedence over the built-in skill.

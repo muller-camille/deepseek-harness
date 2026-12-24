@@ -5,8 +5,6 @@ description: "`session.fork` no longer inherits the turn closer a cold read adds
 
 # `session.fork` cuts only at stored events
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 A Session whose process stopped inside a turn has a stored log that ends in that open turn. Reading it without resuming it closes the turn in memory with a `turn/end` whose reason is `interrupted`; the stored log gains that event only when the Session is next opened for writing, which resuming it does.

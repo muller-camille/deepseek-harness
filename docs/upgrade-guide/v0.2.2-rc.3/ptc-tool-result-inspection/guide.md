@@ -5,8 +5,6 @@ description: "Direct inspection of unchanged PTC object and array tool results u
 
 # PTC tool-result inspection and bootstrap protocol 5
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 PTC tools keep their declared JSON return values. With or without inspection metadata, field access, copying, and JSON serialization operate on the original data; the host-only descriptor is not exposed to the program. Previously, `inspect(result)` formatted an object or array with Node's generic object formatter. It now displays the tool's final rendered text when the original result is unchanged and its output contains only text. The text includes completed output-policy changes; inspection neither reruns the tool nor calls `output.render` again. Log-only replacements do not affect it.

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-app-cast
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Desktop automatically displays a headerless floating preview when the current Session’s Agent accesses a window through CUA. Each independent work window has its own movable, resizable preview. On macOS, siblings have separate previews until their parent is in use. A hidden child reappears when the parent preview closes if the child is still in use. On Windows, menus and attached panels reuse their document’s preview. On macOS, a menu, sheet or popover with no identifiable document opens no preview.

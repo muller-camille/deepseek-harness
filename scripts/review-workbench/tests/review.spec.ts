@@ -144,7 +144,7 @@ test('full object names and stack pagination fail independently of missing membe
 
 test('generated source, catalogs and snapshots have distinct roles', () => {
   for (const p of [
-    'THIRD_PARTY_NOTICES.md', 'docs/cli-help.md', 'docs/cli-help.zh.md',
+    'THIRD_PARTY_NOTICES.md', 'docs/cli-help.md',
     'docs/cordis-api/context.md', 'docs/agent-lifecycle.md',
     'packages/core/session/src/known-event-types.ts', 'packages/session/session-format-catalog/src/generated.ts',
   ]) expect(role(p)).toBe('generated')
@@ -263,7 +263,7 @@ test.each([
   ['.agents/notes/archived/manifest.json', 'generated'],
   ['vitest.expected.config.ts', 'config'],
   ['vitest.e2e.config.ts', 'config'],
-  ['scripts/translation-prompt.expected.spec.ts', 'tests'],
+  ['scripts/example.expected.spec.ts', 'tests'],
   ['scripts/snapshots/python-sdk-single-exe/minimal/result.json', 'output'],
   ['snapshots/session/headless.snapshot.ts', 'tests'],
   ['snapshots/session/example/cordis.snapshot.yml', 'tests'],
