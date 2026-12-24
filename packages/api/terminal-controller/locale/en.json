@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "api-terminal-controller"
+    "title": "api-terminal-controller",
+    "description": "Let clients create, write to, read, and restore Session terminals."
   }
 }

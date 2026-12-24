@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "file-upload"
+    "title": "file-upload",
+    "description": "Upload files from the browser to the current Session for messages and tools."
   }
 }

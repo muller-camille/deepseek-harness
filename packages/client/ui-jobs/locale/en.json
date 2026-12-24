@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-jobs"
+    "title": "ui-jobs",
+    "description": "View the background job list, status, and live output in a Session."
   }
 }

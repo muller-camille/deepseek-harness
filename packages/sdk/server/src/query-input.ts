@@ -1,11 +1,11 @@
-/** Desktop text-input recognition for the SDK; command execution stays with the native registry. */
+/** Web text-input recognition for the SDK; command execution stays with the native registry. */
 
 import type { CommandDescriptor } from '@deepseek-ai/dsh-commands/types'
 import { builtinCommandName, resolveCommand } from '@deepseek-ai/dsh-commands/builtin'
 
 /**
  * Recognize compact, explicit permission changes, plan, and goal by their definition identities.
- * Canonical and Chinese aliases follow the effective registered name; unrelated exact names remain prompts.
+ * English command spellings follow the effective registered name; unrelated exact names remain prompts.
  * Other text remains a prompt.
  * @param text - original input; the caller preserves it on the ordinary-prompt path.
  * @param commands - exact receiving Agent's current command descriptors.

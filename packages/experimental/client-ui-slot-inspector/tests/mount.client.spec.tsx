@@ -37,14 +37,14 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-async function createRuntime(): Promise<{ runtime: SlotTestRuntime; locale: LocaleRuntime }> {
+async function createRuntime(): Promise<{ runtime: SlotTestRuntime }> {
   const runtime = await SlotTestRuntime.create()
   runtimes.push(runtime)
   const locale = new LocaleRuntime(runtime.ctx)
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
   locale.setLocale('en')
-  return { runtime, locale }
+  return { runtime }
 }
 
 async function setup() {
@@ -57,7 +57,7 @@ async function setup() {
   Object.defineProperty(content, 'scrollIntoView', { configurable: true, value: scrollIntoView })
   document.body.append(anchor)
 
-  const { runtime, locale } = await createRuntime()
+  const { runtime } = await createRuntime()
   await runtime.declare({
     'devtools.bottom.tab': { kind: 'list', scope: 'root' },
     'sidebar': { kind: 'single', scope: 'root' },
@@ -65,11 +65,11 @@ async function setup() {
   const feature = await runtime.mount({ inject, apply })
   const tab = runtime.renderSlot('devtools.bottom.tab', {})
   await act(async () => { await Promise.resolve() })
-  return { runtime, locale, feature, tab, container: tab.container, anchor, content, scrollIntoView }
+  return { runtime, feature, tab, container: tab.container, anchor, content, scrollIntoView }
 }
 
 it('registers one labeled Slots tab and no bottom-panel entry', async () => {
-  const { runtime, locale, container } = await setup()
+  const { runtime, container } = await setup()
   const sidebarRow = container.querySelector('[data-slot-tree-key="slot:sidebar"]')
   expect(sidebarRow?.querySelector('[data-tree-count="registrations"]')?.getAttribute('aria-label')).toBe('Registered entries: 0')
   expect(sidebarRow?.querySelector('[data-tree-count="registrations"]')?.getAttribute('role')).toBe('img')
@@ -81,13 +81,11 @@ it('registers one labeled Slots tab and no bottom-panel entry', async () => {
   expect(entries[0]?.locale).toBe('slotInspector')
   expect(resolveSlotLabel(entries[0]?.options.label)).toBe('Slots')
   expect(runtime.slots.entries('shell.bottom')).toHaveLength(0)
-  act(() => { locale.setLocale('zh') })
-  expect(resolveSlotLabel(entries[0]?.options.label)).toBe('插槽')
 
   const root = container.querySelector<HTMLElement>('[data-slot-inspector-panel]')
   expect(root).not.toBeNull()
-  expect(root?.getAttribute('aria-label')).toBe('插槽')
-  expect(container.querySelector('[role="tree"]')?.getAttribute('aria-label')).toBe('Slot 树')
+  expect(root?.getAttribute('aria-label')).toBe('Slots')
+  expect(container.querySelector('[role="tree"]')?.getAttribute('aria-label')).toBe('Slot tree')
   expect(container.querySelector('button[aria-label="Close panel"]')).toBeNull()
   expect(container.querySelector('[role="separator"][aria-label="Resize the panel"]')).toBeNull()
 })

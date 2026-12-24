@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-projection"
+    "title": "session-projection",
+    "description": "Derive information such as titles and status from Session logs for other features."
   }
 }

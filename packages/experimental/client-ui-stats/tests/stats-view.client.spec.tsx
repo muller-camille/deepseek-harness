@@ -17,7 +17,7 @@ import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client
 import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { StatsView } from '../src/client/StatsView.tsx'
 import { COLUMNS, turnRows } from '../src/client/StatsTable.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { createStatsPreferences, type StatsPreferences } from '../src/client/stats-preferences.ts'
 import css from '../src/client/stats.module.css'
 import {
@@ -31,10 +31,10 @@ import type {
   LoadOlderResult,
 } from '../src/client/stats-contract.ts'
 
-const t = makeTranslate(zh)
+const t = makeTranslate(en)
 
 /** Translate one dictionary key with its interpolation params. */
-function say(key: keyof typeof zh, params?: Record<string, unknown>): string {
+function say(key: keyof typeof en, params?: Record<string, unknown>): string {
   return t(key, params)
 }
 
@@ -371,9 +371,18 @@ function stepRows(): HTMLTableRowElement[] {
   return bodyRows().filter(row => STEP_LABEL.test(row.textContent ?? ''))
 }
 
+/** Whether a row's first cell starts with the label of this step number and no further digit, so `Step 1` never matches `Step 10`. */
+function isStepRow(row: HTMLTableRowElement, stepNumber: number): boolean {
+  const label = say('step.label', { step: stepNumber })
+  const text = cellsOf(row)[0]?.textContent ?? ''
+  return text.startsWith(label) && !/^\d/u.test(text.slice(label.length))
+}
+
 /** The row of one step number. */
 function stepRow(stepNumber: number): HTMLTableRowElement {
-  return rowWithPrefix(say('step.label', { step: stepNumber }))
+  const row = bodyRows().find(candidate => isStepRow(candidate, stepNumber))
+  if (row === undefined) throw new Error(`no row is step ${stepNumber}`)
+  return row
 }
 
 /** The expanded detail row of a step. */
@@ -1711,7 +1720,7 @@ describe('step rows', () => {
     const firstDid = cellsOf(stepRow(1))[2] as HTMLTableCellElement
     expect(within(firstDid).getByText('×2')).toBeTruthy()
     expect(within(firstDid).getByText(say('did.lines', { lines: '3' }))).toBeTruthy()
-    expect(within(firstDid).getByText('+2 行')).toBeTruthy()
+    expect(within(firstDid).getByText('+2 lines')).toBeTruthy()
     expect(within(firstDid).getByText('/a')).toBeTruthy()
     expect(within(firstDid).getByText(say('did.chars', { chars: formatChars(300) }))).toBeTruthy()
     expect(within(firstDid).getAllByText('·')).toHaveLength(2)
@@ -1720,8 +1729,8 @@ describe('step rows', () => {
     const mixed = cellsOf(stepRow(2))[2] as HTMLTableCellElement
     expect(within(mixed).getByText('+1')).toBeTruthy()
     expect(within(mixed).getByText('−2')).toBeTruthy()
-    expect(within(cellsOf(stepRow(3))[2] as HTMLTableCellElement).getByText('+3 行')).toBeTruthy()
-    expect(within(cellsOf(stepRow(4))[2] as HTMLTableCellElement).getByText('−4 行')).toBeTruthy()
+    expect(within(cellsOf(stepRow(3))[2] as HTMLTableCellElement).getByText('+3 lines')).toBeTruthy()
+    expect(within(cellsOf(stepRow(4))[2] as HTMLTableCellElement).getByText('−4 lines')).toBeTruthy()
 
     const zero = cellsOf(stepRow(5))[2] as HTMLTableCellElement
     expect(within(zero).getByText('mystery')).toBeTruthy()
@@ -2215,7 +2224,7 @@ describe('step filters', () => {
     expect(screen.getByText(say('steps.total', { total: 25 }))).toBeTruthy()
     expect(stepRows()).toHaveLength(24)
     expect(stepRow(2)).toBeTruthy()
-    expect(bodyRows().some(row => (row.textContent ?? '').startsWith(say('step.label', { step: 1 })))).toBe(false)
+    expect(bodyRows().some(row => isStepRow(row, 1))).toBe(false)
 
     const readChip = (): HTMLElement => screen.getByRole('button', { name: 'read ×2' })
     expect(readChip().getAttribute('aria-pressed')).toBe('false')

@@ -52,7 +52,7 @@ function displayTitle(node: SessionNode, t: RowTranslate): string {
   return node.blank ? t('session.new') : (node.title || t('session.untitled'))
 }
 
-/** Localized compact relative time ("刚刚"/"5分钟" in zh, "now"/"5min" in en). */
+/** Localized compact relative time, such as "now" or "5min" in English. */
 function timeLabel(updatedAt: number, now: number, t: RowTranslate): string {
   const { unit, n } = relativeTime(updatedAt, now)
   return unit === 'now' ? t('time.now') : t(`time.${unit}`, { n })
@@ -557,7 +557,7 @@ export function SessionNodeItem({
   const dragPreview = useRowDragPreview(css.dragPreview as string, DRAG_PREVIEW_PROPERTIES)
   const rowRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLSpanElement>(null)
-  // A browser or desktop shell may withhold the click that activates the window, and the next
+  // A browser may withhold the click that activates the window, and the next
   // click then arrives with detail 2 and fires dblclick, so rename requires a
   // detail-1 press on this title since the window last lost focus.
   const renameArmed = useRef(false)

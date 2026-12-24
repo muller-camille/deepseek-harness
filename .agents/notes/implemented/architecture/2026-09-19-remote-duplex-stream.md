@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-09-19-remote-duplex-stream.zh.md)
-
 ## Problem
 
 ### Current state
@@ -578,8 +576,6 @@ for await (const reply of stream) replies.push(reply)   // ['> a', '> b']
 **A native HTTP request body stream.** A one-shot request body with no association to the downlink stream, bypassing Typert descriptors, and browser support for full-duplex fetch cannot be relied on.
 
 **One dedicated WebSocket per duplex stream.** Loses the authentication, heartbeat, and multiplexing shared with the existing downlink streams, and every feature manages its own socket lifecycle.
-
-**WebTransport or HTTP/2 bidirectional streams.** They have per-stream flow control, but support on the browser and Node sides, proxy traversal, and the Electron carrier are all immature; adding two frames to the existing mux is orders of magnitude cheaper than replacing the transport layer.
 
 ## Consequences
 

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-subagent"
+    "title": "ui-subagent",
+    "description": "View and open subagent conversations, continue them, and reference them with @."
   }
 }

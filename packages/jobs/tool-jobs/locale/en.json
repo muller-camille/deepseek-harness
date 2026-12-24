@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-jobs"
+    "title": "tool-jobs",
+    "description": "Let the AI view background jobs, read their output, or stop them."
   }
 }

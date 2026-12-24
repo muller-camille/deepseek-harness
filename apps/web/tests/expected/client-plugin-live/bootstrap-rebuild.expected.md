@@ -1,3 +1,3 @@
 - alert:
-  - button "部分插件未同步"
-- button "重试本页面同步": 重试
+  - button "Some plugins didn’t sync"
+- button "Retry this page": Retry

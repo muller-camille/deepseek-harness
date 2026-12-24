@@ -1,40 +1,40 @@
 ---
 name: wecom
-description: 企业微信插件：通过 wecom-cli 使用企业微信的通讯录、消息、日程、在线会议、待办、邮件、微盘、文档、在线表格、智能表格、智能文档和 PPT。用户提到企业微信或这些功能，或给出 doc.weixin.qq.com、drive.weixin.qq.com 链接时，先加载本技能，再按索引读取对应子指南。
+description: "WeCom plugin: use WeCom through wecom-cli for contacts, messages, calendar, online meetings, to-dos, mail, WeDrive, docs, online sheets, smart sheets, smart docs, and PPT. When the user mentions WeCom or these features, or gives a doc.weixin.qq.com or drive.weixin.qq.com link, load this skill first, then read the matching guide from the index."
 ---
 
-# 企业微信插件
+# WeCom plugin
 
-## DSH 指引
+## DSH guidance
 
-- 在面向用户的回复中，把这项集成称为“企业微信插件”。`wecom-cli` 由企业微信插件安装，按当前 runtime context 给出的绝对路径运行，不要直接按名称运行。不要执行 `npm install -g @wecom/cli`，也不要用其他方式另装或升级 `wecom-cli`。
-- `wecom-cli` 的授权保存在这台电脑的默认配置目录，与用户自己终端里的 `wecom-cli` 共用。
-- 首次运行业务命令前，先读 `wecomcli-shared` 子指南并按它检查授权。本节与该子指南冲突时以本节为准：它 Step 1 的版本检查不需要安装或升级；它 Step 3 的初始化改为下一条。
-- 未授权时，先请用户在「插件」中打开企业微信插件页面，点击“连接企业微信”并用企业微信扫码授权；用户完成后重新检查授权。只有用户要求在本次对话中完成授权时，才执行 `wecom-cli auth init --noninteractive`：它会输出扫码链接和二维码，并最多等待 5 分钟扫码，把扫码链接告诉用户。它会把凭据写到工作区之外，保存被拒绝时这次扫码也会作废：第一次运行就把 Shell 工具的 `sandbox_permissions` 设为能写工作区之外的最窄模式，并填写 `justification`。
-- 其他 `wecom-cli` 命令在现有沙箱中运行；只有凭据、缓存或日志写入被拒绝时，才设置 `sandbox_permissions`。
-- 命令返回 `errcode` 853004，也就是 `cli token expired` 时，通常是 `wecom-cli` 换到了新 token，却写不进工作区之外的配置目录，于是返回了原错误：授权没有失效，也不需要升级。不要向用户转述返回里的 `help_message`，也不要请用户重新授权，设置 `sandbox_permissions` 和 `justification` 重跑同一条命令。重跑后仍返回 853004，才请用户在企业微信插件页面重新授权。
-- 不要索取或输出 Bot Secret、token 等凭据。
+- In user-facing replies, call this integration the WeCom plugin (企业微信插件 in Chinese). The WeCom plugin installs `wecom-cli`; run it by the absolute path that the current runtime context gives, not by name. Do not run `npm install -g @wecom/cli`, and do not install or upgrade `wecom-cli` any other way.
+- The `wecom-cli` authorization is saved in the default configuration directory on this computer and is shared with `wecom-cli` in the user's own terminal.
+- Before the first business command, read the `wecomcli-shared` guide and check the authorization as it describes. Where this section conflicts with that guide, this section applies: the version check in its Step 1 needs no installation or upgrade, and the next item replaces the initialization in its Step 3.
+- When `wecom-cli` is not authorized, first ask the user to open the WeCom plugin page in Plugins, select Connect WeCom, and authorize by scanning the QR code with WeCom; check the authorization again after the user finishes. Run `wecom-cli auth init --noninteractive` only when the user asks to finish the authorization within this conversation: it prints a scan link and a QR code, then waits up to 5 minutes for the scan; give the user the scan link. It writes credentials outside the workspace, and a denied save also voids that scan: on the first run, set the Shell tool's `sandbox_permissions` to the narrowest mode that can write outside the workspace, with a `justification`.
+- Run other `wecom-cli` commands in the existing sandbox; set `sandbox_permissions` only when a credential, cache, or log write is denied.
+- When a command returns `errcode` 853004, that is, `cli token expired`, `wecom-cli` usually obtained a new token but could not write it to the configuration directory outside the workspace, so it returned the original error: the authorization is still valid, and no upgrade is needed. Do not relay the `help_message` in the response to the user, and do not ask the user to authorize again; rerun the same command with `sandbox_permissions` and `justification` set. Only if the rerun still returns 853004, ask the user to authorize again on the WeCom plugin page.
+- Do not ask for or print credentials such as the Bot Secret or a token.
 
-## 子指南索引
+## Guide index
 
-- `wecomcli-shared`：授权检查和所有子指南共用的输出约束（ID 类字段不外露）；首次运行 `wecom-cli` 业务命令前先读。
-- `wecomcli-contact`：按姓名、拼音、英文名或别名搜索通讯录，查询 userid、部门和职务。
-- `wecomcli-message`：查询可以发消息的会话，向单聊或群聊发送文本、Markdown、图片、文件、语音或视频。
-- `wecomcli-calendar`：不含在线会议链接的日程、会议室预订和查忙闲；用户只说“开会”“约个会”时，先按本指南或 `wecomcli-meeting` 的消歧流程追问，不要直接创建。
-- `wecomcli-meeting`：含会议号或入会链接的在线会议的创建、查询、纪要、转写、更新和取消；消歧规则同上。
-- `wecomcli-todo`：待办的创建、完成、查询筛选和修改。
-- `wecomcli-email`：邮件的收发、搜索和详情；只有用户明确提到邮箱或邮件时，才用它发送日程或会议邀请。
-- `wecomcli-disk`：微盘（网盘、共享空间）中文件的列出、搜索、元信息、位置、上传、下载和重命名；在线文档的内容读写交给对应的文档子指南。
-- `wecomcli-media`：按 media_id 下载媒体文件，或上传本地文件换取 media_id；只搬运文件，不解析内容。
-- `wecomcli-doc-manage`：各类文档的搜索（含最近浏览）、改名、成员权限和加入规则。
-- `wecomcli-smartpage`：智能文档；用户只说“文档”“新建文档”“整理成文档”等未指定类型时使用，也负责把 .md 导入为文档。
-- `wecomcli-doc`：doc 文档；仅当用户明确说 doc、docx、word、在线文档或 office 文档，或给出 `doc.weixin.qq.com/doc/` 链接时使用。
-- `wecomcli-smartsheet`：智能表格的记录、字段、视图、图表和样式；用户没有明确说“在线表格”时默认使用。
-- `wecomcli-sheet`：在线表格的单元格读写、子表、行列、样式、筛选和版本历史，以及本地 Excel、CSV、TSV 文件的读取、分析和编辑；用户明确说“在线表格”或“excel 表格”、要导入或处理 CSV、Excel 文件，或给出 `doc.weixin.qq.com/sheet/` 链接时使用。
-- `wecomcli-pptx`：生成、编辑在线 PPT，或把本地 .ppt、.pptx 导入为在线文档；只读取本地 PPT 内容时改用 `wecomcli-media`。
+- `wecomcli-shared`: the authorization check and the output rules that every guide shares (ID fields stay hidden); read it before the first `wecom-cli` business command.
+- `wecomcli-contact`: search contacts by name, pinyin, English name, or alias, and look up userids, departments, and titles.
+- `wecomcli-message`: list the conversations that can receive messages, and send text, Markdown, images, files, voice, or video to one-on-one or group chats.
+- `wecomcli-calendar`: events without an online meeting link, meeting room booking, and free/busy; when the user only says to meet or set up a meeting, ask follow-up questions with the disambiguation flow in this guide or in `wecomcli-meeting` before creating anything.
+- `wecomcli-meeting`: creating, querying, updating, and canceling online meetings that have a meeting number or join link, with their minutes and transcripts; disambiguation works as above.
+- `wecomcli-todo`: creating, completing, filtering, and changing to-dos.
+- `wecomcli-email`: sending, receiving, searching, and reading mail; use it to send event or meeting invitations only when the user explicitly mentions a mailbox or email.
+- `wecomcli-disk`: listing, searching, metadata, location, upload, download, and renaming of files in WeDrive (cloud drive and shared spaces); reading and writing online doc content belongs to the matching doc guide.
+- `wecomcli-media`: download a media file by media_id, or upload a local file to get a media_id; it only moves files and does not parse their content.
+- `wecomcli-doc-manage`: searching all doc types (including recently viewed), renaming, member permissions, and join rules.
+- `wecomcli-smartpage`: smart docs; use it when the user only says doc, new doc, or organize into a doc without naming a type, and to import a .md file as a doc.
+- `wecomcli-doc`: doc documents; use it only when the user explicitly says doc, docx, word, online doc, or office doc, or gives a `doc.weixin.qq.com/doc/` link.
+- `wecomcli-smartsheet`: records, fields, views, charts, and styles of smart sheets; the default unless the user explicitly says online sheet.
+- `wecomcli-sheet`: cell reads and writes, subsheets, rows and columns, styles, filters, and version history of online sheets, and reading, analyzing, and editing local Excel, CSV, and TSV files; use it when the user explicitly says online sheet or Excel sheet, wants to import or process a CSV or Excel file, or gives a `doc.weixin.qq.com/sheet/` link.
+- `wecomcli-pptx`: generate and edit online PPT, or import a local .ppt or .pptx file as an online doc; to only read the content of a local PPT, use `wecomcli-media` instead.
 
-## 打开子指南
+## Opening guides
 
-- 子指南不是独立的 skill，不要用 `skill` 工具加载；用文件读取工具打开本技能目录下的 `skills/<名字>/SKILL.md`。
-- 子指南正文按名字提到的技能（例如“wecomcli-shared 技能”“改用 wecomcli-meeting 技能”）就是 `skills/<名字>/SKILL.md`，同样用文件读取工具打开。
-- 子指南中的相对路径（例如 `references/...`、`../wecomcli-calendar/...`）相对该子指南自己的目录 `skills/<名字>/`。
+- A guide is not a standalone skill; do not load it with the `skill` tool. Open `skills/<name>/SKILL.md` in this skill's directory with the file read tool.
+- A skill that a guide's text names (for example, when a guide refers to the wecomcli-shared skill or says to use the wecomcli-meeting skill instead) is `skills/<name>/SKILL.md`; open it the same way with the file read tool.
+- Relative paths in a guide (for example `references/...` or `../wecomcli-calendar/...`) are relative to that guide's own directory, `skills/<name>/`.

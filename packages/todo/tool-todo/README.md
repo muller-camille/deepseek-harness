@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-tool-todo
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-tool-todo` gives the agent a structured task list to plan with: break multi-step work into concrete tasks, mark active work, and check items off as they finish. The list survives across turns and reopened sessions, so the agent and UI always see the latest plan. One flag controls parallel `in_progress` items, and an opt-in `reminder` policy (disabled by default) injects a bounded excerpt of the current list centered on the first unfinished item after unchanged assistant steps. Each update replaces the whole list, and only the owning agent session can change it.

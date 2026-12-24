@@ -11,7 +11,7 @@ import {
 } from '@deepseek-ai/cordis-plugin-im-core'
 
 /** Truncation notice appended when body content is structurally trimmed to satisfy platform limits. */
-export const TRUNCATION_NOTICE = '…（内容超出平台上限，已截断）'
+export const TRUNCATION_NOTICE = '…(truncated)'
 
 /** Root envelope tags kept intact ahead of trimmed body content. */
 const ENVELOPE_TAGS: ReadonlySet<string> = new Set(['quote', 'title'])

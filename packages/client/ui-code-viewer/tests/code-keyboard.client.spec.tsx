@@ -14,8 +14,7 @@ import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
-import type { ShortcutCommandId, ShortcutFixedInput, ShortcutGesture } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { initialShortcutConfig, type ShortcutConfigSnapshot, type ShortcutRevision } from '@deepseek-ai/dsh-client-shortcuts/protocol'
+import type { ShortcutFixedInput, ShortcutGesture } from '@deepseek-ai/dsh-client-shortcuts/client'
 import ShortcutsService from '@deepseek-ai/dsh-client-shortcuts/src/client/index.ts'
 import { apply, inject } from '../src/client/index.ts'
 import { apply as hostApply } from '../src/index.ts'
@@ -41,8 +40,6 @@ afterEach(async () => {
   runtime = undefined
   restoreGeometry()
   vi.restoreAllMocks()
-  delete document.documentElement.dataset.platform
-  Reflect.deleteProperty(window, 'dshDesktop')
   Reflect.deleteProperty(navigator, 'clipboard')
   localStorage.clear()
 })
@@ -495,123 +492,6 @@ describe('code.viewer factory and keyboard forwarding', () => {
     }
   })
 
-  it('yields Mod+F to a user-saved shortcut override and restores Find in file once the override clears', async () => {
-    const rt = await SlotTestRuntime.create()
-    runtime = rt
-    const locale = new LocaleRuntime(rt.ctx)
-    rt.ctx.provide('locale', locale)
-    rt.slots.installLocale(locale)
-    locale.setLocale('en')
-    document.documentElement.dataset.platform = 'darwin'
-    let currentSnapshot: ShortcutConfigSnapshot = {
-      ...initialShortcutConfig(),
-      revision: 'rev-1' as ShortcutRevision,
-      sequence: 1,
-      status: 'ready',
-      error: null,
-      usingDefaults: false,
-      document: {
-        schemaVersion: 2,
-        profiles: {
-          'desktop:macos': {
-            'custom.chord': { code: 'KeyA', secondCode: 'KeyF', modifiers: ['meta'] },
-          },
-        },
-      },
-    }
-    let publishConfig: ((next: ShortcutConfigSnapshot) => void) | undefined
-    Object.defineProperty(window, 'dshDesktop', {
-      configurable: true,
-      value: {
-        keyboard: { closeWindow: vi.fn(), subscribe: vi.fn(() => () => {}) },
-        shortcuts: {
-          get: vi.fn(async () => currentSnapshot),
-          edit: vi.fn(async (edit: { type: string }) => {
-            currentSnapshot = edit.type === 'set'
-              ? {
-                ...currentSnapshot,
-                revision: 'rev-2' as ShortcutRevision,
-                sequence: 2,
-                document: {
-                  schemaVersion: 2,
-                  profiles: { 'desktop:macos': { 'custom.find': { code: 'KeyF', modifiers: ['meta'] } } },
-                },
-              }
-              : {
-                ...currentSnapshot,
-                revision: 'rev-3' as ShortcutRevision,
-                sequence: 3,
-                document: { schemaVersion: 2, profiles: {} },
-              }
-            publishConfig?.(currentSnapshot)
-            return { status: 'saved' as const, snapshot: currentSnapshot }
-          }),
-          recording: vi.fn(async () => {}),
-          subscribe: vi.fn((listener: (next: ShortcutConfigSnapshot) => void) => {
-            publishConfig = listener
-            return () => { publishConfig = undefined }
-          }),
-        },
-      },
-    })
-    await rt.mount(ShortcutsService, syncedConfig({}))
-    const shortcuts = rt.ctx.get('shortcuts')!
-    for (const id of ['custom.chord', 'custom.find'] as const) {
-      shortcuts.register({
-        id: id as ShortcutCommandId,
-        label: () => id,
-        aliases: [],
-        defaults: {},
-        regions: ['page', 'editable'],
-        modals: [],
-        resolve: () => ({ status: 'handled', run: () => {} }),
-      })
-    }
-    await rt.mount({ inject: [...inject], apply })
-    function Frame({ renderFactorySlot }: PropsRenderFactories) {
-      return renderFactorySlot('code.viewer', {
-        code: '--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-const a = 1\n+const a = 2',
-        path: 'change.diff',
-        onLoadFailure: vi.fn(),
-      })
-    }
-    await rt.root.declare({}, Frame)
-    const view = rt.renderRoot()
-    await waitFor(() => {
-      expect(shortcuts.catalog.getSnapshot().find(row => row.id === ('custom.chord' as ShortcutCommandId))?.modified).toBe(true)
-    })
-    expect(shortcuts.fixedCatalog.getSnapshot()).toEqual([])
-    expect(shortcuts.catalog.getSnapshot().find(row => row.id === ('custom.chord' as ShortcutCommandId))?.conflicts).toEqual([])
-    await act(async () => {
-      await shortcuts.edit(
-        { type: 'set', id: 'custom.find' as ShortcutCommandId, binding: { code: 'KeyF', modifiers: ['meta'] } },
-        shortcuts.config.getSnapshot().revision,
-      )
-    })
-    expect(shortcuts.fixedCatalog.getSnapshot()).toEqual([])
-    const findButton = view.getByRole('button', { name: 'Find in file' })
-    expect(findButton.hasAttribute('aria-keyshortcuts')).toBe(false)
-    const cm = EditorView.findFromDOM(view.container.querySelector<HTMLElement>('.cm-editor')!)!
-    cm.focus()
-    expect(press(cm.contentDOM, 'KeyF', { metaKey: true })).toBe(false)
-    expect(view.queryByRole('textbox', { name: 'Find' })).toBeNull()
-    // Toolbar search button still opens the panel, and Mod+F inside the open panel still yields to the user command.
-    fireEvent.click(findButton)
-    const input = view.getByRole('textbox', { name: 'Find' })
-    expect(press(input, 'KeyF', { metaKey: true })).toBe(false)
-
-    // Resetting the user's custom Mod+F overrides restores the fixed Find in file shortcut.
-    const revision = shortcuts.config.getSnapshot().revision
-    await act(async () => {
-      await shortcuts.edit({ type: 'reset-all' }, revision)
-    })
-    expect(shortcuts.fixedCatalog.getSnapshot().map(row => row.id)).toEqual([FIND_ID])
-    expect(findButton.getAttribute('aria-keyshortcuts')).toBe('Meta+F')
-    cm.focus()
-    expect(press(cm.contentDOM, 'KeyF', { metaKey: true })).toBe(true)
-    expect(document.activeElement).toBe(view.getByRole('textbox', { name: 'Find' }))
-  })
-
   it('skips composing, locally handled, and modal input', async () => {
     const h = await open(['alpha beta'])
     const cm = h.editor(0)
@@ -693,8 +573,11 @@ describe('code.viewer factory and keyboard forwarding', () => {
       { code: 'ArrowDown', modifiers: ['shift'] }, { code: 'Enter', modifiers: [] }, { code: 'Escape', modifiers: [] }] as const) {
       expect(shortcuts.describeBinding(binding).conflicts, binding.code).toEqual([])
     }
-    await act(async () => { h.locale.setLocale('zh') })
-    expect(shortcuts.fixedCatalog.getSnapshot()[0]?.label).toBe('在文件中查找')
+    h.locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+    const disposeItalian = h.locale.register('codeViewer', 'it', { search: 'Trova nel file' })
+    await act(async () => { h.locale.setLocale('it') })
+    expect(shortcuts.fixedCatalog.getSnapshot()[0]?.label).toBe('Trova nel file')
+    disposeItalian()
     const observer = h.observer()
     const content = h.editor(0).contentDOM
     await h.feature.dispose()

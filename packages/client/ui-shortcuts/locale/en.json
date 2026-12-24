@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-shortcuts"
+    "title": "ui-shortcuts",
+    "description": "View, record, and change keyboard shortcuts."
   }
 }

@@ -5,8 +5,6 @@ kind: "package-group"
 
 # util/ — shared utilities
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 The `util/` group gives capability packages shared mechanical primitives instead of duplicate implementations. It covers atomic writes, branded ids, deques, lossless JSON values, UUIDs, Harness-home paths, launch environments, outbound proxy policy, native commands, Bubblewrap arguments, file-operation rules, packaged ripgrep execution, output retention, in-memory search filtering, time-zone, instant, and span vocabulary, and timeout handling. Every root entry here is a library: it registers no product service or event, and the consuming capability keeps the business semantics. The exception is `official-bundles`: instead of a mechanical primitive, it holds the installation's and the plugin manager's official package lists as data their consumers apply.
@@ -44,7 +42,7 @@ Each package provides one primitive or one data set; open a package page for how
 | [`native-command/`](native-command/README.md) | Runs host-native commands directly, never through a shell string |
 | [`bwrap/`](bwrap/README.md) | Builds the Bubblewrap arguments and diagnostics that confine a Linux command's file writes to a sandbox policy |
 | [`file-operations/`](file-operations/README.md) | Applies the `FileSystem` file rules — version guards, staged publication, line endings and text checks — through one self-contained function over a machine's `node:fs` |
-| [`file-drag/`](file-drag/README.md) | Shared export filename helpers and native file drag transfer requests for Web and Desktop |
+| [`file-drag/`](file-drag/README.md) | Shared export filename helpers and native file drag transfer requests for Web |
 | [`ripgrep/`](ripgrep/README.md) | Resolves the packaged ripgrep binary, spawns it through the caller's subprocess service, and streams its output records |
 | [`workspace-path/`](workspace-path/README.md) | Provides browser-safe Workspace path and display helpers |
 | [`text-search/`](text-search/README.md) | Filters and ranks in-memory search lists: names fuzzily, longer text as substrings, in every language a value carries |

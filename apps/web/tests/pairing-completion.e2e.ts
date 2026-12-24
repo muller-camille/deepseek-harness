@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode } from './scaffold.ts'
-import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
+import { openSettings } from './support.ts'
 
 it('recognizes a delivered browser session when the pairing result crosses the local deadline', async () => {
   const scaffold = await launchWebScaffold({
@@ -13,17 +13,17 @@ it('recognizes a delivered browser session when the pairing result crosses the l
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
   try {
-    const owner = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const owner = await browser.newPage({ locale: 'en-US' })
     await owner.goto(scaffold.authenticatedUrl)
     await owner.waitForFunction(() => '__DSH_BOOT__' in window)
-    await openSettings(owner, 'zh')
-    await owner.getByRole('dialog', { name: '设置', exact: true })
-      .getByRole('button', { name: '远程连接', exact: true }).click()
-    const approvals = owner.getByRole('region', { name: '远程连接', exact: true })
-      .getByRole('region', { name: '配对申请', exact: true })
+    await openSettings(owner)
+    await owner.getByRole('dialog', { name: 'Settings', exact: true })
+      .getByRole('button', { name: 'Remote connection', exact: true }).click()
+    const approvals = owner.getByRole('region', { name: 'Remote connection', exact: true })
+      .getByRole('region', { name: 'Pairing requests', exact: true })
     await approvals.waitFor()
 
-    const applicant = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const applicant = await browser.newPage({ locale: 'en-US' })
     const errors: string[] = []
     let creations = 0
     applicant.on('pageerror', error => errors.push(error.message))
@@ -61,12 +61,12 @@ it('recognizes a delivered browser session when the pairing result crosses the l
     })
     expect((await applicant.goto(scaffold.baseUrl))?.status()).toBe(401)
     const created = applicant.waitForResponse(response => new URL(response.url()).pathname.endsWith('/pairing/request'))
-    await applicant.getByRole('button', { name: '申请配对', exact: true }).click()
+    await applicant.getByRole('button', { name: 'Request to pair', exact: true }).click()
     const ticket = await (await created).json() as { expiresInMs: number }
     await applicant.locator('#auth-pair-code').waitFor()
     const code = await applicant.locator('#auth-pair-code').innerText()
     await approvals.getByText(code, { exact: true }).waitFor()
-    await approvals.getByRole('button', { name: '批准', exact: true }).click()
+    await approvals.getByRole('button', { name: 'Approve', exact: true }).click()
     await expect.poll(() => applicant.evaluate(() => document.documentElement.dataset.completionHeld), { timeout: 15_000 }).toBe('true')
 
     const delivered = (await applicant.context().cookies()).some(cookie => cookie.name.startsWith('dsh-remote-') && cookie.httpOnly)

@@ -11,7 +11,6 @@ import { readPluginMeta } from '../packages/boot/app-boot/src/package-meta.ts'
 import { bundlePatchPaths, composeEntries, initProfile, readProfileManifest } from '../packages/boot/app-boot/src/profile.ts'
 import { OPTIONAL_BUNDLES, PROFILE_TEMPLATES } from '../packages/util/official-bundles/src/bundles.ts'
 import type { DshBundleManifest } from '../packages/util/package-manifest/src/types.ts'
-import { createPluginProfile } from '../apps/desktop/src/project-manager.ts'
 
 const root = resolve(import.meta.dirname, '..')
 
@@ -20,7 +19,7 @@ interface Manifest {
   dsh?: { bundle?: DshBundleManifest }
 }
 
-const bundles = new Map(globSync(['packages/*/*/package.json', 'apps/desktop-host/package.json'], { cwd: root }).map((path) => {
+const bundles = new Map(globSync(['packages/*/*/package.json'], { cwd: root }).map((path) => {
   const manifest = JSON.parse(readFileSync(resolve(root, path), 'utf8')) as Manifest
   return [manifest.name, { dir: dirname(resolve(root, path)), manifest }]
 }))
@@ -48,21 +47,20 @@ function flattenRows(entries: EntryOptions[]): EntryOptions[] {
   return entries.flatMap(entry => [entry, ...entry.group && Array.isArray(entry.config) ? flattenRows(entry.config as EntryOptions[]) : []])
 }
 
-function profileLayers(surface: 'web' | 'desktop'): ReturnType<typeof loadOverlayPatches>[] {
+function profileLayers(): ReturnType<typeof loadOverlayPatches>[] {
   const directory = mkdtempSync(join(tmpdir(), 'dsh-bundle-compatibility-'))
   onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
-  if (surface === 'desktop') createPluginProfile(directory)
-  else initProfile(directory, PROFILE_TEMPLATES.web.bundles)
+  initProfile(directory, PROFILE_TEMPLATES.web.bundles)
   const names = readProfileManifest('test', directory).dsh?.profile?.bundles
-  if (names === undefined) throw new Error(`${surface} profile has no bundle list`)
+  if (names === undefined) throw new Error('web profile has no bundle list')
   return names.map(name => bundle(name).patches)
 }
 
-describe.each(['web', 'desktop'] as const)('%s optional bundle overrides', (surface) => {
+describe('web optional bundle overrides', () => {
   const selectedNames = ['@deepseek-ai/dsh-experimental-badge-skill-bundle', '@deepseek-ai/dsh-experimental-terminal-bundle']
 
   it('keeps established selectors for later configuration and disabled overrides', () => {
-    const shipped = profileLayers(surface)
+    const shipped = profileLayers()
     const config = { enableRunInBackground: false }
     const warnings: string[] = []
     const entries = composeEntries([...shipped, ...selectedNames.map(name => bundle(name).patches), [
@@ -78,7 +76,7 @@ describe.each(['web', 'desktop'] as const)('%s optional bundle overrides', (surf
 
   it('does not select absent bundles through enable-only row overrides', () => {
     const warnings: string[] = []
-    const entries = composeEntries([...profileLayers(surface), [
+    const entries = composeEntries([...profileLayers(), [
       { id: 'skill-badge', disabled: false },
       { id: 'optional-tool-terminal', disabled: false },
     ]], warning => warnings.push(warning))
@@ -103,9 +101,9 @@ describe('optional bundles', () => {
     expect(OPTIONAL_BUNDLES).not.toContain('@deepseek-ai/dsh-experimental-inspector')
   })
 
-  it.each(['web', 'desktop'] as const)('requires explicit selection of Timeline on %s', (surface) => {
+  it('requires explicit selection of Timeline on web', () => {
     const name = '@deepseek-ai/dsh-timeline'
-    const layers = profileLayers(surface)
+    const layers = profileLayers()
     expect(OPTIONAL_BUNDLES).toContain(name)
     expect(flattenRows(composeEntries(layers)).some(row => row.name === name)).toBe(false)
     expect(flattenRows(composeEntries([...layers, bundle(name).patches])))
@@ -281,26 +279,20 @@ describe('optional bundles', () => {
       || row.name === '@deepseek-ai/dsh-tool-schedule')).toBe(false)
   })
 
-  it.each(OPTIONAL_BUNDLES)('%s resolves a title, description, and icon in both shipped languages', (name) => {
+  it.each(OPTIONAL_BUNDLES)('%s resolves an English title, description, and icon', (name) => {
     const meta = readPluginMeta(name, pathToFileURL(`${bundle(name).dir}/package.json`).href)
     expect(meta?.error).toBeUndefined()
     for (const field of [meta?.title, meta?.description]) {
       expect(typeof field).toBe('object')
-      for (const language of ['en', 'zh']) expect((field as Record<string, string>)[language]).toMatch(/\S/)
+      expect((field as Record<string, string>).en).toMatch(/\S/)
     }
     expect(meta?.icon).toMatch(/^data:image\//)
   })
 })
 
-describe('Desktop remote configuration delivery', () => {
-  it('enables the private row by default and omits it from the Web profile', () => {
-    expect(composeEntries(profileLayers('desktop')).find(row => row.id === 'remote-config'))
-      .toMatchObject({ name: '@deepseek-ai/dsh-remote-config', disabled: false })
-    expect(composeEntries(profileLayers('web')).some(row => row.id === 'remote-config')).toBe(false)
-  })
-  it('allows a profile override to disable retrieval', () => {
-    const entries = composeEntries([...profileLayers('desktop'), [{ id: 'remote-config', disabled: true }]])
-    expect(entries.find(row => row.id === 'remote-config')?.disabled).toBe(true)
+describe('remote configuration delivery', () => {
+  it('omits the remote configuration row from the Web profile', () => {
+    expect(composeEntries(profileLayers()).some(row => row.id === 'remote-config')).toBe(false)
   })
   it('keeps the remote configuration package out of the npm CLI dependency closure', () => {
     const manifests = new Map(globSync(['packages/*/*/package.json', 'apps/*/package.json'], { cwd: root }).map((path) => {
@@ -315,7 +307,5 @@ describe('Desktop remote configuration delivery', () => {
     }
     visit('@deepseek-ai/dsh')
     expect(visited.has('@deepseek-ai/dsh-remote-config')).toBe(false)
-    visit('@deepseek-ai/dsh-desktop-host')
-    expect(visited.has('@deepseek-ai/dsh-remote-config')).toBe(true)
   })
 })

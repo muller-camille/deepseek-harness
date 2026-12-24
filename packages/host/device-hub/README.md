@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-device-hub
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Host plugins can register devices, add attributes to existing devices and query their connection status. Authenticated owners can read device IDs, device types, transport security and plugin attributes from the directory. The Host UUID is the trusted local Peer's ID. It survives Hub reloads and changes when the Host restarts or its Connection service is recreated. Its in-memory directory belongs to the current plugin instance.

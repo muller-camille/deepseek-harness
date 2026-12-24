@@ -1,40 +1,40 @@
-- dialog "设置":
-  - text: 设置
+- dialog "Settings":
+  - text: Settings
   - navigation:
-    - button "通用设置"
-    - button "模型"
-    - button "Agent 预设"
-    - button "远程连接"
-    - button "LDAP 登录"
-  - button "打开配置文件"
-  - button "关闭"
-  - heading "模型" [level=2]
-  - paragraph: 填入各提供商的 API 密钥即可使用其模型。
+    - button "General"
+    - button "Models"
+    - button "Agent presets"
+    - button "Remote connection"
+    - button "LDAP sign-in"
+  - button "Open configuration file"
+  - button "Close"
+  - heading "Models" [level=2]
+  - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
       - text: openrouter
-      - button "编辑 openrouter": 编辑
-      - button "删除 openrouter": 删除
+      - button "Edit openrouter": Edit
+      - button "Delete openrouter": Delete
       - alert: "llm-pi-ai: provider \"openrouter\" cannot serve model \"111\"; the installed catalog does not list it, and this provider's models use more than one API protocol, so its protocol cannot be inferred; add the model through a custom model API instead"
       - paragraph:
-        - link "模型配置指南":
-          - /url: https://deepseek-harness.github.io/deepseek-harness/guide/providers
+        - link "Model configuration guide":
+          - /url: https://deepseek-harness.github.io/deepseek-harness/en/guide/providers
     - listitem:
       - text: zai
-      - button "编辑 zai": 编辑
-      - button "删除 zai": 删除
+      - button "Edit zai": Edit
+      - button "Delete zai": Delete
     - listitem:
-      - text: acme-gateway 自定义
-      - button "编辑 acme-gateway": 编辑
-      - button "删除 acme-gateway": 删除
+      - text: acme-gateway Custom
+      - button "Edit acme-gateway": Edit
+      - button "Delete acme-gateway": Delete
       - alert: "llm-pi-ai: provider \"acme-gateway\" model \"custom-model\" needs an api; the installed catalog does not describe it, so set the route's api to the wire protocol its endpoint speaks"
       - paragraph:
-        - link "模型配置指南":
-          - /url: https://deepseek-harness.github.io/deepseek-harness/guide/providers
-  - button "添加模型提供商"
-  - region "辅助模型":
-    - heading "辅助模型" [level=3]
-    - paragraph: 辅助模型用于生成会话标题、自动审查等任务。你可以在对应插件的设置里为某项任务单独选模型。
-    - text: 默认辅助模型
-    - button "默认辅助模型": 自动
-    - button "默认辅助模型 · 推理等级" [disabled]: 默认
+        - link "Model configuration guide":
+          - /url: https://deepseek-harness.github.io/deepseek-harness/en/guide/providers
+  - button "Add model provider"
+  - region "Auxiliary models":
+    - heading "Auxiliary models" [level=3]
+    - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
+    - text: Default auxiliary model
+    - button "Default auxiliary model": Automatic
+    - button "Default auxiliary model · Reasoning levels" [disabled]: Default

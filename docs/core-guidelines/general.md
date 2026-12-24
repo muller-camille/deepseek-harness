@@ -1,7 +1,5 @@
 # G: General
 
-English | [中文](general.zh.md)
-
 Rules for all code in this repository, and for these guidelines.
 
 <a id="g1"></a>
@@ -35,7 +33,7 @@ No ID. No imperative title. The requirement is buried in the rationale, and noth
 
 ### Note
 
-A rule section is a bilingual pair in this directory other than `README.md`, named for the section, such as `general.md` and `general.zh.md`. Its level-1 heading is `<Letter>: <Name>`, followed by one paragraph that states its scope. `<Letter>` is one or more capital letters, unique among sections. [README.md](README.md) lists every section and rule; add each new rule there in the same change.
+A rule section is a file in this directory other than `README.md`, named for the section, such as `general.md`. Its level-1 heading is `<Letter>: <Name>`, followed by one paragraph that states its scope. `<Letter>` is one or more capital letters, unique among sections. [README.md](README.md) lists every section and rule; add each new rule there in the same change.
 
 A rule is a level-2 heading `<Letter>.<n>: <Title>` in its section file. An `<a id>` anchor, the lowercased ID without the dot, precedes the heading. `<n>` counts from 1 in order of addition. A removed rule's number is never reused.
 
@@ -55,7 +53,7 @@ Write short, direct sentences.
 
 ### Enforcement
 
-Review: flag a rule that deviates from this format. `verify-translation-pairing` rejects a section whose two language versions differ in structure.
+Review: flag a rule that deviates from this format.
 
 <a id="g2"></a>
 ## G.2: Avoid callbacks in public interface parameters

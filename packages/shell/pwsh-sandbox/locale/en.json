@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "pwsh-sandbox"
+    "title": "pwsh-sandbox",
+    "description": "Run PowerShell commands within the current sandbox permissions."
   }
 }

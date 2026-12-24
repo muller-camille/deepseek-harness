@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-agent-preset"
+    "title": "ui-agent-preset",
+    "description": "Choose the Agent preset of the current and new Sessions, and edit the plugins a preset uses."
   }
 }

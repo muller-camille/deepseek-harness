@@ -6,7 +6,7 @@ import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
 import type { ConnectorAccountDisplay, ConnectorOperationId } from '@deepseek-ai/dsh-client-ui-connector-account/types'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import * as Dingtalk from '../src/index.ts'
-import { en, zh, type DingtalkTextKey } from '../src/locales.ts'
+import { en, type DingtalkTextKey } from '../src/locales.ts'
 import type { DingtalkState } from '../src/types.ts'
 import { closeHost, createHost, type DingtalkHost, type DingtalkPage } from './harness.ts'
 
@@ -16,10 +16,10 @@ const CHECK = { kind: 'start', operation: 'check' } as const
 const SIGN_IN = { kind: 'start', operation: 'sign-in' } as const
 const SIGN_OUT = { kind: 'start', operation: 'sign-out' } as const
 
-/** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: DingtalkTextKey): Partial<Record<string, string>> => ({ zh: zh[key], en: en[key] })
-const zhOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.zh : text
-const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => zhOf(button.label))
+/** The key's text as an English browser resolves it. */
+const say = (key: DingtalkTextKey): Partial<Record<string, string>> => ({ en: en[key] })
+const enOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.en : text
+const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => enOf(button.label))
 
 let host: DingtalkHost
 /** What the plugin registered for the Plugins page, with the failure details the CLI account Service adds. */
@@ -58,7 +58,7 @@ it('shows the dws download with its cancel, then offers the next step while sign
 
   shown = presentAccount({ ...SIGNED_OUT, operation: { id: OP, kind: 'sign-in', phase: 'authorizing', cancellable: true } })
   expect(shown).toMatchObject({ phase: 'connecting', status: say('step.authorizing'), badge: say('badge.connecting') })
-  expect(labels(shown)).toEqual([zh['action.cancel']])
+  expect(labels(shown)).toEqual([en['action.cancel']])
   shown = presentAccount({ ...SIGNED_OUT, operation: { id: OP, kind: 'sign-in', phase: 'authorizing', cancellable: true, authorizationUrl: LINK } })
   expect(shown.detail).toMatchObject(say('detail.authorizing'))
   expect(shown.buttons.map(button => button.command)).toEqual([{ kind: 'open' }, { kind: 'cancel' }])
@@ -68,11 +68,11 @@ it('shows the dws download with its cancel, then offers the next step while sign
 })
 
 it.each<[string, DingtalkState['account'], string]>([
-  ['the user and organization', CONNECTED.account, zh['detail.connectedIn'].replace('{name}', '测试用户').replace('{org}', '测试组织')],
-  ['the user', { state: 'connected', userName: '测试用户' }, zh['detail.connectedAs'].replace('{name}', '测试用户')],
-  ['no name', { state: 'connected' }, zh['detail.connected']],
+  ['the user and organization', CONNECTED.account, en['detail.connectedIn'].replace('{name}', '测试用户').replace('{org}', '测试组织')],
+  ['the user', { state: 'connected', userName: '测试用户' }, en['detail.connectedAs'].replace('{name}', '测试用户')],
+  ['no name', { state: 'connected' }, en['detail.connected']],
 ])('names %s that dws reports', (_name, account, detail) => {
-  expect(zhOf(presentAccount({ account }).detail)).toBe(detail)
+  expect(enOf(presentAccount({ account }).detail)).toBe(detail)
 })
 
 it('offers another sign-in while connected and asks before signing out', () => {
@@ -93,7 +93,7 @@ it('offers another sign-in while connected and asks before signing out', () => {
 it('reports a failed sign-in with the CLI access hint and its diagnostic items, and no failure for a cancelled one', () => {
   const shown = presentAccount({ ...SIGNED_OUT, result: { id: OP, kind: 'sign-in', outcome: 'failed', failure: { command: 'auth-login', exitCode: 2 } } })
   expect(shown.failure).toMatchObject({ text: say('failed.signIn'), details: ['auth-login', 'exit 2'] })
-  expect(labels(shown)).toEqual([zh['action.connect']])
+  expect(labels(shown)).toEqual([en['action.connect']])
   expect(presentAccount({ ...SIGNED_OUT, result: { id: OP, kind: 'sign-in', outcome: 'cancelled' } }).failure).toBeUndefined()
 })
 

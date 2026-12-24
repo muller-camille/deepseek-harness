@@ -5,11 +5,9 @@ description: Custom subagent compositions must update model-selection settings a
 
 # Update subagent model selection and control tools
 
-English | [中文](guide.zh.md)
-
 ## Change
 
-`@deepseek-ai/dsh-tool-subagent` replaces `modelSelectionSettings` with `modelSelection`, which controls optional child route fields. Discovery requires `modelDiscovery: true` on one instance per tool scope. Both options default to false. The package has no `/list-models` plugin export. Shipped Web and Desktop presets enable both options on spawn and keep fork route fields disabled; custom fork tools may enable selection. Headless, SDK, and ACP defaults retain their tool sets.
+`@deepseek-ai/dsh-tool-subagent` replaces `modelSelectionSettings` with `modelSelection`, which controls optional child route fields. Discovery requires `modelDiscovery: true` on one instance per tool scope. Both options default to false. The package has no `/list-models` plugin export. Shipped Web presets enable both options on spawn and keep fork route fields disabled; custom fork tools may enable selection. Headless, SDK, and ACP defaults retain their tool sets.
 
 The Host `/model-selection-settings` service records authorization during Agent creation, including Sessions created before delegation tools are mounted. Child Sessions inherit the policy, restored Sessions preserve it, and later tool installation or settings edits do not resample existing Sessions. Without a recorded policy, discovery and explicit selection permit only the current parent route. Enabling the Host setting with an empty allowed-model list rejects every fresh top-level Session, even without delegation tools; the settings UI prevents saving that combination.
 

@@ -1,7 +1,5 @@
 # DeepSeek Account
 
-English | [中文](account.zh.md)
-
 The account service of [dsh-deepseek-account](../../packages/account/deepseek-account) signs the user in through the system browser, stores the resulting grant as a credential record of the [credential seam](credentials.md), and releases per-request account credentials to Host consumers. Consumers name the destination of one request and receive the headers that request carries; they never read the stored token, choose its header, or decide which origin may receive it. Clients observe account state through the `account` Remote namespace, which carries no credential.
 
 Source: [`packages/account/deepseek-account/src/index.ts`](../../packages/account/deepseek-account/src/index.ts)
@@ -44,7 +42,7 @@ Account login, credentials, and client-safe Remote operations.
 /**
  * Query Platform profile independently of wallet balances.
  * A ready result whose stable profile ID first becomes available or changes notifies identity-enabled watch
- * consumers, so they re-read getPlatformSession; repeated IDs stay silent.
+ * consumers, so they re-read getDeviceIdentity; repeated IDs stay silent.
  * @param client - identity of the requesting UI for this call.
  * @returns profile outcome, or null if signed out or the grant changed during the query.
  */
@@ -97,13 +95,6 @@ openChatHistoryExport(client: AccountClientMetadata): ChatHistoryExportAccess
 async getDeviceIdentity(): Promise<{ deviceId?: string; userId?: AccountUserId; osVersion: string }>
 
 /**
- * Read credentials for the configured embedded-page origin, bound to their account environment, and
- * pair them with the account ID from the last successful profile read; no profile request is made.
- * @returns a Host-only snapshot, or null while signed out or when the credential changed during the read.
- */
-async getPlatformSession(): Promise<PlatformSession | null>
-
-/**
  * Release the account credential for one request to `url` as the request
  * carries it, together with its invalidation, which runs on the account
  * service mounted when it is called, and the signal this service aborts
@@ -117,10 +108,9 @@ async resolveRequestCredential(url: string): Promise<AccountRequestCredential | 
  * Join an active attempt or start browser authorization.
  * @param client - identity of the requesting UI; a new attempt captures it, and joining retains the original attempt's identity.
  * @param callbackOrigin - browser-accessible loopback HTTP origin, including any SSH local port.
- * @param loginSource - initiating UI, used to return from a failed exchange.
  * @returns the initial snapshot without waiting for browser approval.
  */
-@Remote async startSignIn(client: AccountClientMetadata, callbackOrigin: string, loginSource: 'web' | 'desktop'): Promise<AccountView>
+@Remote async startSignIn(client: AccountClientMetadata, callbackOrigin: string): Promise<AccountView>
 
 /**
  * Cancel only the named attempt; committing attempts settle before returning.

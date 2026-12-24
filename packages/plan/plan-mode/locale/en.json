@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "plan-mode"
+    "title": "plan-mode",
+    "description": "Let the AI make a plan first and switch to execution after the user reviews it."
   }
 }

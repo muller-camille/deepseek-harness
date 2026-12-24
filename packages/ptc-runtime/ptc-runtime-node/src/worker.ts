@@ -315,7 +315,7 @@ export class ProgramWorker {
     // oxlint-disable-next-line typescript/no-unnecessary-condition -- Confinement may yield while disposal closes the process.
     if (this.closed) return
     const env: NodeJS.ProcessEnv = Object.fromEntries(Object.keys(process.env)
-      .filter(key => !STARTUP_ENVIRONMENT_NAMES.has(key.toUpperCase()) && key.toUpperCase() !== 'ELECTRON_RUN_AS_NODE')
+      .filter(key => !STARTUP_ENVIRONMENT_NAMES.has(key.toUpperCase()))
       .map(key => [key, undefined]))
     if (packaged) {
       env.DSH_PTC_RUNTIME_NODE = '1'

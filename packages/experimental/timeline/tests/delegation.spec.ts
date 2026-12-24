@@ -40,7 +40,7 @@ describe('manager-owned delegated planning', () => {
     }
   })
   it('hides worker planning, keeps user forks independent, and shares bounded assignment references', async () => {
-    const f = await setup({ intervalMs: 86400000, language: 'zh-CN' })
+    const f = await setup({ intervalMs: 86400000, language: 'en' })
     let sequence = 0
     const call = (name: string, args: object) =>
       executeTool(f.ctx, {

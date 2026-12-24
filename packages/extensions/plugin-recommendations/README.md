@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-plugin-recommendations
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Users discover a relevant built-in plugin when they discuss a need or ask how to do something in DSH, and an app's official connector, such as Feishu's, when a task needs that app. The Agent answers first, then offers one card after the completed Turn: open details, Enable, or Not now; for a connector the profile lacks, Install and enable. Enabling changes the whole profile and persists across restarts. The Agent learns the result with the next request; a click starts no model turn. An enabled connector's card offers Connect account, which opens its page in Plugins.
@@ -25,7 +23,7 @@ Users discover a relevant built-in plugin when they discuss a need or ask how to
 <a id="use-this-package"></a>
 ## Use this package
 
-The Web and Desktop composition ([`dsh-web-app`](../../bundle/web-app/README.md)) mounts this package with the shared [action card service](../../interaction/action-cards/README.md) and its browser half. Settings → General → Personalized recommendations turns new cards off. This plugin has no configuration of its own.
+The Web composition ([`dsh-web-app`](../../bundle/web-app/README.md)) mounts this package with the shared [action card service](../../interaction/action-cards/README.md) and its browser half. Settings → General → Personalized recommendations turns new cards off. This plugin has no configuration of its own.
 
 Plugin recommendations keep working when the Personalized pages row (`creation-recommendations`) is disabled, and neither package depends on the other. A Turn shows at most one card across both kinds: the first valid `action-card` block of the Turn becomes the card. For several independent needs, guidance follows an explicit user priority and otherwise prefers an existing plugin over a new page; other needs stay in the answer.
 
@@ -51,7 +49,7 @@ The plugin registers the `enable_official_plugin` kind with the shared [action c
 
 The decision data carries `application: restart-required` when the saved selection waits for a restart, the management `errorCode` of a failed change, or `operation-error` when Plugin Manager rejected the change without one, and `pendingBuilds` with the install scripts awaiting approval when pnpm stopped the installation on them (package failure kind `build-blocked`); any other failure records none, because Plugin Manager lists every undecided script in the profile after any failed run. The status notice reports `application` and `errorCode` only.
 
-Shipped, optional, official plugins are eligible when **Plugins** lists them and they are available, writable and error-free, because the card's details and a later switch-off use the plugin's entry there. The Host applies the page's own rule, [`listedInPlugins`](../../boot/plugin-manager/README.md#use-this-package), and counts as Desktop when its profile is `desktop`. The official connectors are eligible too: one the profile does not hold is installed, and an installed one must be available, writable and error-free. The name is checked when the user acts, not when the model proposes. The Remote `describe(sessionId, cardId)` returns the current title, description and selection of a card's plugin, with `connector: true` for an installed connector, `installable` with the connector catalog's title and description in every shipped language for a connector the profile does not hold, or a refusal.
+Shipped, optional, official plugins are eligible when **Plugins** lists them and they are available, writable and error-free, because the card's details and a later switch-off use the plugin's entry there. The official connectors are eligible too: one the profile does not hold is installed, and an installed one must be available, writable and error-free. The name is checked when the user acts, not when the model proposes. The Remote `describe(sessionId, cardId)` returns the current title, description and selection of a card's plugin, with `connector: true` for an installed connector, `installable` with the connector catalog's title and description in every shipped language for a connector the profile does not hold, or a refusal.
 
 Concurrent actions on one card share one operation, and disposal stops local follow-up without waiting on a profile mutation queued behind its own HMR unload. Plugin Manager owns an accepted mutation; an unconfirmed card rechecks the profile when clicked again. Profile files own installation state; the card decision records only the historical outcome.
 
@@ -81,7 +79,7 @@ The existing `skill` tool loads `official-plugins` when the user asks how to do 
 
 #### Token effect
 
-With recommendations enabled, the skill catalog contains one entry composed from the profile's state: 392 characters when no connector can be offered and up to 482 with all seven apps named, within its 500-character limit. A change to the entry, such as the one enabling a connector causes, appends one replacement catalog, as [tool-skill](../../skill/tool-skill/README.md#model-experience) documents. The Creator preset excludes this entry. A skill load in the Desktop app appends a body of about 9.5K characters: a 4,189-character policy plus the catalog, about 5.3K characters on macOS for 14 eligible plugins and the seven connectors with English titles and descriptions only; the connector entries take 1.3K, and the catalog grows with the number of plugins. A Web Host leaves out the Desktop-only plugin, about 0.2K. A recommendation needs one skill load, and the `action-card` block in its final answer is part of that answer; the replayed block is 237 characters, about 59 tokens at four characters per token. A changed card appends one short status notice to the next request.
+With recommendations enabled, the skill catalog contains one entry composed from the profile's state: 392 characters when no connector can be offered and up to 482 with all seven apps named, within its 500-character limit. A change to the entry, such as the one enabling a connector causes, appends one replacement catalog, as [tool-skill](../../skill/tool-skill/README.md#model-experience) documents. The Creator preset excludes this entry. A recommendation needs one skill load, and the `action-card` block in its final answer is part of that answer; the replayed block is 237 characters, about 59 tokens at four characters per token. A changed card appends one short status notice to the next request.
 
 #### KV Cache effect
 
@@ -95,7 +93,6 @@ The manual real-model input set is in `evaluation/intent-cases.json`; unit tests
 
 - Only shipped, optional, official plugins that **Plugins** lists and the seven official connectors are eligible; third-party registries are excluded.
 - A plugin that is not listed by default and runs only through `cordis.patch.yml` has an entry in **Plugins** but not in the catalog: the plugin manager reports it as switched off, so a card would offer to enable what already runs.
-- The Host decides from its profile whether Desktop-only plugins are eligible, and **Plugins** decides from the window it runs in, so a browser that opens a Desktop Host can show a card for a Desktop-only plugin that its own **Plugins** page does not list.
 - Installing a connector from the card works whenever its package is published to npm at the running DSH version; a build whose version is not published cannot install one from the card.
 - The account is connected on the connector's page in Plugins; the card opens that page and does not show the connection state.
 - Loading the skill reads the plugin manager's full listing, which synchronously reads every bundle's files on the Host. Composing the catalog entry reads only the connectors' records, once per start and per Plugin Manager change. A profile change made outside Plugin Manager, such as a hand edit or a CLI patch, announces nothing, so the entry follows it at the next Plugin Manager change or restart.

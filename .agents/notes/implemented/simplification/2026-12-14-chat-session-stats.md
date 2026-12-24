@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-14-chat-session-stats.zh.md)
-
 ## Problem
 
 Chat can show the last page of a Session with hundreds of steps. A count based on that page grows when the reader loads earlier history. It also misses steps that close without an assistant message. Even with whole-Session totals available, maintaining a second set of message, partial reply, tool and turn indexes adds work to every [Chat snapshot](../../../../packages/client/ui-chat/src/client/conversation-nodes/chat-snapshot-builder.ts).

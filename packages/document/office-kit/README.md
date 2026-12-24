@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-office-kit
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Render Office documents as PDFs or PNG images, convert them between formats, and recalculate workbooks on the Host computer. Conversions use the native LibreOffice engine declared by the kit for the target (`linux-<arch>-glibc` on Linux); targets without a declared engine install no engine package. Previews accept DOC, DOCX, XLS, XLSX, PPT, and PPTX; operations also accept the OpenDocument formats, and image rendering accepts PDF, which it renders with Poppler's `pdftoppm` when the subprocess provider finds it. OOXML operations return missing-font names; binary Office operations return an empty list.
@@ -86,7 +84,7 @@ Until a Kit import succeeds, each converter request passes a lookup that returns
 
 The engine-package resolver is created from the Kit entry; each resolver is independent. A successful call returns an absolute engine `package.json` path. An absent package preserves Node's original `MODULE_NOT_FOUND`, allowing Kit's native-to-WASM fallback. If a package directory exists, including a dangling symlink, but its manifest cannot resolve, the resolver throws an incomplete-installation error with the Node error as `cause`; reinstall that package. Other resolution and filesystem inspection errors propagate unchanged. Kit owns validation of the returned manifest and required assets.
 
-The locate functions call the provider's lookup once per resolution and treat any thrown value as an absent Kit. Native engine paths use one mapping that replaces only the first `.asar` archive segment with `.asar.unpacked`, regardless of whether the process runs in Electron. Already-unpacked paths and paths outside an archive remain unchanged. `@deepseek-ai/libreoffice-kit-wasm` always keeps Node's logical path for archive-aware filesystem access. These functions do not import Kit, load engine code, register services, mutate module resolution, or retain module-level state; [Desktop packaging](../../../apps/desktop/packaging/README.md#runtime-file-selection) owns which packages are unpacked.
+The locate functions call the provider's lookup once per resolution and treat any thrown value as an absent Kit. Already-unpacked paths and paths outside an archive remain unchanged. `@deepseek-ai/libreoffice-kit-wasm` always keeps Node's logical path for archive-aware filesystem access. These functions do not import Kit, load engine code, register services, mutate module resolution, or retain module-level state; the application that packs Kit into an archive owns which packages are unpacked.
 
 Invalid engine metadata, missing required assets, and conversion errors reject the request instead of switching engines. The shared WASM engine uses LibreOffice's CPU image filter. Native conversion uses its separate platform engine.
 

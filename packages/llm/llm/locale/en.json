@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "llm"
+    "title": "llm",
+    "description": "Provide one calling interface for different models."
   }
 }

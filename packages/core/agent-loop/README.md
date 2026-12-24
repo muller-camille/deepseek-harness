@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-agent-loop
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-agent-loop` creates fresh agents or resumes persisted sessions through `ctx.agents`, then drives each turn through model requests, streamed responses, tool execution, and durable session history. Mount it for standard agent compositions. The Agent's selected root tool registry owns dispatch, concurrency, cancellation, and tool logging. Cancellation preserves streamed text already delivered to the user. Choose a custom `Agent` implementation only when the standard "call model, run tools, repeat" lifecycle is insufficient.

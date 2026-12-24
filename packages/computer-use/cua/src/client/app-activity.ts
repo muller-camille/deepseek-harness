@@ -16,11 +16,11 @@ const NO_ITEMS: readonly SessionPanelActivityItem[] = []
 
 /** Localized labels shown for `running`, `done` (idle), and `inactive` (finished) Computer Use applications. */
 export interface AppStatusLabels {
-  /** Label shown while an application is `running` (such as "Active" or "操作中"). */
+  /** Label shown while an application is `running` (such as "Active"). */
   readonly active: string
-  /** Hover-card status label shown while an application still holds a handle but is idle (such as "Idle" or "空闲"). */
+  /** Hover-card status label shown while an application still holds a handle but is idle (such as "Idle"). */
   readonly idle: string
-  /** Label shown once an application has no active handle left (such as "Finished" or "已结束"). */
+  /** Label shown once an application has no active handle left (such as "Finished"). */
   readonly finished: string
 }
 

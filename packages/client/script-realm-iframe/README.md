@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-script-realm-iframe
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use this provider when framework code explicitly needs a separate browser global environment with direct object references. Loading the plugin registers the `iframe` factory without allocating a frame. Application plugins keep the Main environment unless their Loader entry requests script isolation; [Client modules](../modules/README.md) then creates one frame per such package through this factory.

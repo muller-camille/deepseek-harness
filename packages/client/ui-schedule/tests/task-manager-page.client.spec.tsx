@@ -20,7 +20,7 @@ import { createCatalogSource, type CatalogDeleteOutcome, type CatalogSnapshot } 
 import {
   formatScheduleAbsolute, formatScheduleFrequency, formatScheduleNextRun, formatScheduleRelative, zoneLabel,
 } from '../src/client/schedule-format.ts'
-import { en, zh } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 import css from '../src/client/TaskManagerPage.module.css'
 import modalCss from '../../ui-primitives/src/client/Modal.module.css'
 import pluginsCss from '../../ui-plugin-manager/src/client/PluginManagerPage.module.css'
@@ -56,7 +56,7 @@ function installStyles(selectors: Record<string, string | undefined>): void {
 }
 
 type Entry = ScheduleCatalogEntry
-type Dictionary = typeof en | typeof zh
+type Dictionary = typeof en
 
 const alpha = 'session-alpha' as SessionId
 const beta = 'session-beta' as SessionId
@@ -218,20 +218,13 @@ function emptyNewTaskButton(dictionary: Dictionary = en): HTMLElement {
   return within(screen.getByRole('status')).getByRole('button', { name: dictionary['empty.action'] })
 }
 
-function detailViewLabels(dictionary: Dictionary) {
-  return dictionary === en
-    ? {
-      tablist: 'Task detail views', rules: 'Rules', records: 'Records',
-      empty: 'No delivery record available',
-    }
-    : {
-      tablist: '任务详情视图', rules: '规则', records: '任务运行记录',
-      empty: '暂无任务运行记录',
-    }
+const DETAIL_VIEW_LABELS = {
+  tablist: 'Task detail views', rules: 'Rules', records: 'Records',
+  empty: 'No delivery record available',
 }
 
 function expectDetailView(dictionary: Dictionary, active: 'rules' | 'records'): HTMLElement {
-  const labels = detailViewLabels(dictionary)
+  const labels = DETAIL_VIEW_LABELS
   const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
   const tabs = within(detail).getByRole('tablist', { name: labels.tablist })
   expect(within(tabs).getAllByRole('tab')).toHaveLength(2)
@@ -316,8 +309,8 @@ function editorPrompt(root: HTMLElement): string | undefined {
  * the top of the panel, the task name leading the scrolling area, the next-run
  * line directly under it, and the instruction under that.
  */
-function expectDetailOrder(detail: HTMLElement, dictionary: Dictionary, name: string): void {
-  const tabs = within(detail).getByRole('tablist', { name: detailViewLabels(dictionary).tablist })
+function expectDetailOrder(detail: HTMLElement, name: string): void {
+  const tabs = within(detail).getByRole('tablist', { name: DETAIL_VIEW_LABELS.tablist })
   const body = detail.querySelector<HTMLElement>(`.${css.detailScroll}`)!
   const heading = body.querySelector<HTMLElement>(`.${css.detailHeader}`)
   const title = within(body).getByRole('heading', { level: 2 })
@@ -403,68 +396,68 @@ function remoteCatalog() {
   return { ...mounted, list, remove, onDelete }
 }
 
-describe.each([['English', en], ['Chinese', zh]] as const)('original Session availability in %s', (_name, dictionary) => {
+describe('original Session availability', () => {
   it.each([
-    ['Session list pending', { ...sessions, phase: 'pending' as const }, workspaces, 'Loading linked session information.', '正在加载关联会话信息'],
-    ['Workspace list pending', sessions, { ...workspaces, phase: 'pending' as const }, 'Loading linked session information.', '正在加载关联会话信息'],
-    ['archived', sessions, { ...workspaces, archivedSessionIds: [alpha] }, 'The linked session is archived.', '关联会话已归档'],
-    ['missing', { ...sessions, ids: [], byId: {} }, workspaces, 'The linked session is unavailable.', '关联会话当前不可用'],
-    ['archive read failed', sessions, { ...workspaces, state: 'error' as const, error: new RemoteError('gateway/internal', 'Archive unavailable', {}) }, 'The linked session is unavailable.', '关联会话当前不可用'],
-  ] satisfies [string, SessionListState, WorkspaceSnapshot, string, string][])('disables navigation while %s without hiding the task', (_reason, sessionState, workspaceState, english, chinese) => {
-    const { props } = mount({ records: [ended] }, dictionary, {
+    ['Session list pending', { ...sessions, phase: 'pending' as const }, workspaces, 'Loading linked session information.'],
+    ['Workspace list pending', sessions, { ...workspaces, phase: 'pending' as const }, 'Loading linked session information.'],
+    ['archived', sessions, { ...workspaces, archivedSessionIds: [alpha] }, 'The linked session is archived.'],
+    ['missing', { ...sessions, ids: [], byId: {} }, workspaces, 'The linked session is unavailable.'],
+    ['archive read failed', sessions, { ...workspaces, state: 'error' as const, error: new RemoteError('gateway/internal', 'Archive unavailable', {}) }, 'The linked session is unavailable.'],
+  ] satisfies [string, SessionListState, WorkspaceSnapshot, string][])('disables navigation while %s without hiding the task', (_reason, sessionState, workspaceState, english) => {
+    const { props } = mount({ records: [ended] }, en, {
       useSessions: select => select(sessionState), useWorkspaces: select => select(workspaceState),
     })
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
-    const link = screen.getByRole('button', { name: dictionary['detail.openSession'] })
+    const link = screen.getByRole('button', { name: en['detail.openSession'] })
     expect(link.hasAttribute('disabled')).toBe(true)
     fireEvent.click(link)
     expect(props.onOpenSession).not.toHaveBeenCalled()
-    expect(screen.getByText(dictionary === en ? english : chinese)).toBeDefined()
+    expect(screen.getByText(english)).toBeDefined()
     expect(within(link).getByText(alpha)).toBeDefined()
-    openMore(dictionary)
-    expect(screen.getByRole('menuitem', { name: dictionary['delete.action'] }).hasAttribute('disabled')).toBe(false)
+    openMore(en)
+    expect(screen.getByRole('menuitem', { name: en['delete.action'] }).hasAttribute('disabled')).toBe(false)
   })
 
   it('states that a reused conversation starts with the first run until that Session exists', () => {
-    mount({ records: [after] }, dictionary, { useSessions: select => select({ ...sessions, ids: [], byId: {} }) })
+    mount({ records: [after] }, en, { useSessions: select => select({ ...sessions, ids: [], byId: {} }) })
     fireEvent.click(screen.getByRole('button', { name: 'Send summary' }))
-    const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
+    const detail = screen.getByRole('complementary', { name: en['detail.label'] })
     const footer = detail.querySelector('footer')!
-    expect(footer.textContent).toBe(`${dictionary['detail.session']}${dictionary['host.sessionAfterFirstRun']}`)
+    expect(footer.textContent).toBe(`${en['detail.session']}${en['host.sessionAfterFirstRun']}`)
     expect(within(footer).queryByRole('button')).toBeNull()
     expect(within(detail).queryByRole('status')).toBeNull()
   })
 
   it('opens the reused conversation once that Session exists', () => {
-    const { props } = mount({ records: [after] }, dictionary)
+    const { props } = mount({ records: [after] }, en)
     fireEvent.click(screen.getByRole('button', { name: 'Send summary' }))
-    fireEvent.click(screen.getByRole('button', { name: dictionary['detail.openSession'] }))
+    fireEvent.click(screen.getByRole('button', { name: en['detail.openSession'] }))
     expect(props.onOpenSession).toHaveBeenCalledExactlyOnceWith(beta)
   })
 })
 
-describe.each([['English', en], ['Chinese', zh]] as const)('linked-Session control naming in %s', (_name, dictionary) => {
+describe('linked-Session control naming', () => {
   it('names the control by the catalog title after the visible Linked session label', () => {
-    mount({ records: [ended] }, dictionary, {
+    mount({ records: [ended] }, en, {
       useSessions: select => select(sessionsWithTitles({ [alpha]: 'Planning chat' })),
     })
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     const link = screen.getByRole('button', {
-      name: dictionary['detail.openSessionTitle'].replace('{title}', 'Planning chat'),
+      name: en['detail.openSessionTitle'].replace('{title}', 'Planning chat'),
     })
-    const label = within(link.closest('footer')!).getByText(dictionary['detail.session'])
+    const label = within(link.closest('footer')!).getByText(en['detail.session'])
     expect(follows(label, link)).toBe(true)
     expect(link.textContent).toContain('Planning chat')
-    expect(link.getAttribute('aria-label')).toContain(dictionary['detail.session'])
+    expect(link.getAttribute('aria-label')).toContain(en['detail.session'])
   })
 
   it('names the control by the visible Linked session label without a catalog title', () => {
-    mount({ records: [ended] }, dictionary)
+    mount({ records: [ended] }, en)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
-    const link = screen.getByRole('button', { name: dictionary['detail.openSession'] })
-    expect(within(link.closest('footer')!).getByText(dictionary['detail.session'])).toBeDefined()
+    const link = screen.getByRole('button', { name: en['detail.openSession'] })
+    expect(within(link.closest('footer')!).getByText(en['detail.session'])).toBeDefined()
     expect(link.textContent).toContain(alpha)
-    expect(link.getAttribute('aria-label')).toContain(dictionary['detail.session'])
+    expect(link.getAttribute('aria-label')).toContain(en['detail.session'])
   })
 })
 
@@ -583,17 +576,15 @@ describe('Task manager catalog', () => {
 
   it('uses exact frequency units in the list and matching editable controls in the detail', () => {
     const hourly = { ...every, rrule: 'DTSTART;TZID=UTC:20261001T093000\nRRULE:FREQ=HOURLY;INTERVAL=1' }
-    const h = mount({ records: [hourly] })
+    mount({ records: [hourly] })
     expect(screen.getByText('Every 1 hour')).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Check metrics' }))
     expect(within(screen.getByRole('complementary')).getByRole('button', { name: `${en['rule.repeat']} ${en['rule.everyHours']}` })).toBeDefined()
     expect(within(screen.getByRole('complementary')).getByRole('spinbutton', { name: en['host.interval'] }).getAttribute('value')).toBe('1')
-    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(zh)} />)
-    expect(within(screen.getByRole('complementary')).getByRole('button', { name: `${zh['rule.repeat']} ${zh['rule.everyHours']}` })).toBeDefined()
   })
 
   it('describes row frequency and next time without exposing its Session', () => {
-    const h = mount({ records: [every] })
+    mount({ records: [every] })
     const row = screen.getByRole('button', {
       name: 'Check metrics', description: /^Every 5 minutes.*Next scheduled time:/,
     })
@@ -613,14 +604,6 @@ describe('Task manager catalog', () => {
     expect(metadata.textContent).not.toContain(en['status.active'])
     row.focus()
     expect(document.activeElement).toBe(row)
-    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(zh)} />)
-    expect(screen.getByRole('button', {
-      name: 'Check metrics', description: /^每 5 分钟.*下次计划时间：/,
-    })).toBe(row)
-    expect(time.textContent).toBe(absoluteNextRun(every.scheduledAt, zh))
-    expect(relativeText(metadata)).toBe(relativeNextRun(every.scheduledAt, zh))
-    expect(time.parentElement?.textContent)
-      .toBe(`${zh['list.nextPrefix']}${time.textContent} ${relativeNextRun(every.scheduledAt, zh)}`)
   })
 
   it('shortens the stated time remaining as the clock advances', () => {
@@ -652,29 +635,26 @@ describe('Task manager catalog', () => {
     }
   })
 
-  it('states the time remaining until the next run in each locale', () => {
-    // The row and the detail state a duration, not a date: zh reads `2小时后`
-    // and en reads `in 2 hours`, and neither renders a clock time for it.
+  it('states the time remaining until the next run', () => {
+    // The row and the detail state a duration, not a date: `in 2 hours`, with no
+    // clock time for it.
     const soon: Entry = {
       ...at, title: 'Two hours out', prompt: 'Two hours out',
       scheduledAt: new Date(Date.now() + 2 * 3_600_000).toISOString(),
     }
-    for (const dictionary of [en, zh]) {
-      const h = mount({ records: [soon] }, dictionary)
-      const expected = dictionary === en ? 'in 2 hours' : '2小时后'
-      const row = screen.getByRole('button', { name: 'Two hours out' })
-      const summary = row.querySelector<HTMLElement>(`.${css.rowSummary!}`)?.textContent ?? ''
-      expect(summary).toContain(expected)
-      // The distance itself renders no clock; the absolute stamp beside it does.
-      expect(relativeText(row)).toBe(`(${expected})`)
-      expect(relativeText(row) ?? '').not.toMatch(/\d{1,2}:\d{2}/)
-      expect(row.querySelector('time')?.textContent).toBe(absoluteNextRun(soon.scheduledAt, dictionary))
-      fireEvent.click(row)
-      const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
-      expect(nextRunTime(detail)?.textContent).toBe(absoluteNextRun(soon.scheduledAt, dictionary))
-      expect(relativeText(detail)).toBe(`(${expected})`)
-      h.view.unmount()
-    }
+    mount({ records: [soon] })
+    const expected = 'in 2 hours'
+    const row = screen.getByRole('button', { name: 'Two hours out' })
+    const summary = row.querySelector<HTMLElement>(`.${css.rowSummary!}`)?.textContent ?? ''
+    expect(summary).toContain(expected)
+    // The distance itself renders no clock; the absolute stamp beside it does.
+    expect(relativeText(row)).toBe(`(${expected})`)
+    expect(relativeText(row) ?? '').not.toMatch(/\d{1,2}:\d{2}/)
+    expect(row.querySelector('time')?.textContent).toBe(absoluteNextRun(soon.scheduledAt, en))
+    fireEvent.click(row)
+    const detail = screen.getByRole('complementary', { name: en['detail.label'] })
+    expect(nextRunTime(detail)?.textContent).toBe(absoluteNextRun(soon.scheduledAt, en))
+    expect(relativeText(detail)).toBe(`(${expected})`)
   })
 
   it('searches the complete instruction and session ID case-insensitively', () => {
@@ -742,68 +722,65 @@ describe('Task manager catalog', () => {
     expect(taskNames()).toEqual(['Send summary', 'Review release', 'Check metrics'])
   })
 
-  it.each([en, zh])('starts on the active status filter', (dictionary) => {
-    mount({ records: [ended, every, after] }, dictionary, {}, { startAtAll: false })
-    const list = screen.getByRole('list', { name: dictionary['list.label'] })
+  it('starts on the active status filter', () => {
+    mount({ records: [ended, every, after] }, en, {}, { startAtAll: false })
+    const list = screen.getByRole('list', { name: en['list.label'] })
     const names = within(list).queryAllByRole('button')
       .filter(button => button.closest('li') !== null)
       .map(button => button.getAttribute('aria-label'))
-    const statuses = screen.getByRole('group', { name: dictionary['statusFilter.label'] })
-    expect(within(statuses).getByRole('button', { name: dictionary['status.active'] }).getAttribute('aria-pressed')).toBe('true')
-    expect(within(statuses).getByRole('button', { name: dictionary['statusFilter.all'] }).getAttribute('aria-pressed')).toBe('false')
+    const statuses = screen.getByRole('group', { name: en['statusFilter.label'] })
+    expect(within(statuses).getByRole('button', { name: en['status.active'] }).getAttribute('aria-pressed')).toBe('true')
+    expect(within(statuses).getByRole('button', { name: en['statusFilter.all'] }).getAttribute('aria-pressed')).toBe('false')
     expect(names).toEqual(['Send summary', 'Check metrics'])
   })
 
-  it.each([en, zh])('combines all, enabled, paused, and ended status filters with search', (dictionary) => {
-    mount({ records: [ended, every, after, paused] }, dictionary)
-    const list = screen.getByRole('list', { name: dictionary['list.label'] })
+  it('combines all, enabled, paused, and ended status filters with search', () => {
+    mount({ records: [ended, every, after, paused] }, en)
+    const list = screen.getByRole('list', { name: en['list.label'] })
     const names = () => within(list).queryAllByRole('button')
       .filter(button => button.closest('li') !== null)
       .map(button => button.getAttribute('aria-label'))
-    const statuses = screen.getByRole('group', { name: dictionary['statusFilter.label'] })
+    const statuses = screen.getByRole('group', { name: en['statusFilter.label'] })
     const chooseStatus = (name: string) => fireEvent.click(within(statuses).getByRole('button', { name }))
     expect(names()).toEqual(['Send summary', 'Review release', 'Check metrics', 'Paused digest'])
-    expect(within(statuses).getByRole('button', { name: dictionary['statusFilter.all'] }).getAttribute('aria-pressed')).toBe('true')
+    expect(within(statuses).getByRole('button', { name: en['statusFilter.all'] }).getAttribute('aria-pressed')).toBe('true')
     // A paused row names its state in place of the next scheduled time.
     const pausedSummary = within(list).getByRole('button', { name: 'Paused digest' }).querySelector(`.${css.rowSummary!}`)!
-    expect(pausedSummary.textContent).toContain(dictionary['status.paused'])
-    expect(pausedSummary.textContent).not.toContain(dictionary['list.nextPrefix'])
-    chooseStatus(dictionary['status.active'])
+    expect(pausedSummary.textContent).toContain(en['status.paused'])
+    expect(pausedSummary.textContent).not.toContain(en['list.nextPrefix'])
+    chooseStatus(en['status.active'])
     expect(names()).toEqual(['Send summary', 'Check metrics'])
-    chooseStatus(dictionary['status.paused'])
+    chooseStatus(en['status.paused'])
     expect(names()).toEqual(['Paused digest'])
-    chooseStatus(dictionary['status.ended'])
+    chooseStatus(en['status.ended'])
     expect(names()).toEqual(['Review release'])
-    expect(within(statuses).getByRole('button', { name: dictionary['status.ended'] }).getAttribute('aria-pressed')).toBe('true')
-    chooseStatus(dictionary['statusFilter.all'])
+    expect(within(statuses).getByRole('button', { name: en['status.ended'] }).getAttribute('aria-pressed')).toBe('true')
+    chooseStatus(en['statusFilter.all'])
     expect(names()).toHaveLength(4)
-    chooseStatus(dictionary['status.ended'])
+    chooseStatus(en['status.ended'])
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'SESSION-ALPHA' } })
     expect(names()).toEqual(['Review release'])
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nothing matches' } })
     expect(names()).toEqual([])
-    expect(screen.getByRole('status').textContent).toContain(dictionary['list.noMatches'])
+    expect(screen.getByRole('status').textContent).toContain(en['list.noMatches'])
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } })
     expect(names()).toEqual(['Review release'])
-    chooseStatus(dictionary['statusFilter.all'])
+    chooseStatus(en['statusFilter.all'])
     expect(names()).toHaveLength(4)
     expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('')
-    expect(within(statuses).getByRole('button', { name: dictionary['statusFilter.all'] }).getAttribute('aria-pressed')).toBe('true')
+    expect(within(statuses).getByRole('button', { name: en['statusFilter.all'] }).getAttribute('aria-pressed')).toBe('true')
   })
 
-  it.each([
-    { dictionary: en, frequency: 'Daily at 23:00' },
-    { dictionary: zh, frequency: '每天 23:00' },
-  ])('classifies daily wall-clock rules as repeating and omits the device zone: $frequency', ({ dictionary, frequency }) => {
-    mount({ records: [...records, daily] }, dictionary)
-    const list = screen.getByRole('list', { name: dictionary['list.label'] })
+  it('classifies daily wall-clock rules as repeating and omits the device zone', () => {
+    mount({ records: [...records, daily] })
+    const list = screen.getByRole('list', { name: en['list.label'] })
     const dailyRow = within(list).getByRole('button', { name: daily.title })
-    expect(dailyRow.textContent).toContain(frequency)
+    expect(dailyRow.textContent).toContain('Daily at 23:00')
     fireEvent.click(dailyRow)
-    const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
-    expect(within(detail).getByRole('button', { name: `${dictionary['rule.repeat']} ${dictionary['rule.daily']}` })).toBeDefined()
-    expect(within(detail).getByRole('button', { name: dictionary['timing.time'] }).textContent).toBe('23:00')
-    expect(within(detail).queryByText(dictionary['frequency.once'], { exact: true })).toBeNull()
+    const detail = screen.getByRole('complementary', { name: en['detail.label'] })
+    expect(within(detail).getByRole('button', { name: `${en['rule.repeat']} ${en['rule.daily']}` })).toBeDefined()
+    expect(within(detail).getByRole('button', { name: en['timing.time'] }).textContent).toBe('23:00')
+    expect(within(detail).queryByText(en['frequency.once'], { exact: true })).toBeNull()
   })
 
   it.each([
@@ -865,13 +842,6 @@ describe('Task manager catalog', () => {
     expect(h.props.onUseRecommendation).toHaveBeenCalledTimes(RECOMMENDATION_IDS.length)
     expect(h.props.onNewTask).not.toHaveBeenCalled()
     expect(emptyNewTaskButton().textContent).toBe(en['empty.action'])
-  })
-
-  it('shows the recommendations under the empty All view in the active language', () => {
-    mount({ records: [] }, zh)
-    const section = recommendations(zh)!
-    expect(within(section).getByRole('button', { name: zh['recommend.weather.title'] })).toBeDefined()
-    expect(section.textContent).toContain(zh['recommend.weather.schedule'])
   })
 
   it.each([
@@ -953,7 +923,7 @@ describe('clearing inactive tasks', () => {
   }
 
   /** The search row's 36px More trigger. */
-  function moreTrigger(dictionary: typeof en | typeof zh = en): HTMLElement {
+  function moreTrigger(dictionary: typeof en = en): HTMLElement {
     return screen.getByRole('button', { name: dictionary['list.more'] })
   }
 
@@ -963,7 +933,7 @@ describe('clearing inactive tasks', () => {
    * @param count - ended rows the page's complete catalog holds.
    * @returns the confirmation dialog.
    */
-  function openClear(dictionary: typeof en | typeof zh = en, count = 1): HTMLElement {
+  function openClear(dictionary: typeof en = en, count = 1): HTMLElement {
     fireEvent.click(moreTrigger(dictionary))
     fireEvent.click(screen.getByRole('menuitem', { name: dictionary['clear.action'] }))
     return screen.getByRole('dialog', {
@@ -1132,74 +1102,67 @@ describe('clearing inactive tasks', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('complementary', { name: en['detail.label'] })).toBe(detail)
   })
-
-  it('states the cleanup and its confirmation in Chinese', () => {
-    mount({ records: [at, endedTask] }, zh)
-    const dialog = openClear(zh, 1)
-    expect(within(dialog).getByText(zh['clear.description'])).toBeDefined()
-    expect(within(dialog).getByRole('button', { name: zh['clear.confirm'] })).toBeDefined()
-  })
 })
 
-describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in %s', (_name, dictionary) => {
+describe('task detail views', () => {
   it('opens Rules under the selected task and separates rule fields from saved deliveries', async () => {
-    const labels = detailViewLabels(dictionary)
-    const h = mount({ records: [{ ...at, lastDelivery: delivery }] }, dictionary)
-    const list = screen.getByRole('list', { name: dictionary['list.label'] })
+    const labels = DETAIL_VIEW_LABELS
+    const h = mount({ records: [{ ...at, lastDelivery: delivery }] }, en)
+    const list = screen.getByRole('list', { name: en['list.label'] })
     expect(screen.queryByRole('tablist', { name: labels.tablist })).toBeNull()
     const row = within(list).getByRole('button', { name: 'Review release' })
     fireEvent.click(row)
-    const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
+    const detail = screen.getByRole('complementary', { name: en['detail.label'] })
     expect(row.getAttribute('aria-controls')).toBe(detail.id)
     expect(row.getAttribute('aria-expanded')).toBe('true')
     expect(within(list).queryByRole('tablist')).toBeNull()
-    expectDetailOrder(detail, dictionary, 'Review release')
-    const rules = expectDetailView(dictionary, 'rules')
+    expectDetailOrder(detail, 'Review release')
+    const rules = expectDetailView(en, 'rules')
     expect(h.props.loadHistory).not.toHaveBeenCalled()
     expect(editorPrompt(rules)).toBe(at.prompt)
     // One compact next-run line leads the scrolling area under the task name.
     expect(nextRunTime(detail)?.dateTime).toBe(at.scheduledAt)
-    expect(nextRunTime(detail)?.textContent).toBe(absoluteNextRun(at.scheduledAt, dictionary))
-    expect(relativeText(detail)).toBe(relativeNextRun(at.scheduledAt, dictionary))
+    expect(nextRunTime(detail)?.textContent).toBe(absoluteNextRun(at.scheduledAt, en))
+    expect(relativeText(detail)).toBe(relativeNextRun(at.scheduledAt, en))
     // The rule card names the recurrence and the conversation each run uses;
     // the status and the task ID stay out of the detail.
     const card = rules.querySelector<HTMLFieldSetElement>('fieldset')!
-    const ruleTexts = [dictionary['rule.repeat'], dictionary['rule.once'], dictionary['host.target'], dictionary['host.currentConversation']]
+    const ruleTexts = [en['rule.repeat'], en['rule.once'], en['host.target'], en['host.currentConversation']]
     for (const text of ruleTexts) {
       expect(visibleText(card, text)).toHaveLength(1)
     }
-    expect(visibleText(detail, dictionary['status.active'])).toHaveLength(0)
+    expect(visibleText(detail, en['status.active'])).toHaveLength(0)
     expect(visibleText(detail, at.id)).toHaveLength(0)
-    const menu = openMore(dictionary)
+    const menu = openMore(en)
     expect(within(menu).getAllByRole('menuitem').map(item => item.textContent))
-      .toEqual([dictionary['host.run'], dictionary['delete.action']])
+      .toEqual([en['host.run'], en['delete.action']])
     fireEvent.keyDown(menu, { key: 'Escape' })
     expect(screen.queryByRole('menu')).toBeNull()
-    expect(within(detail).queryByRole('region', { name: dictionary['delivery.label'] })).toBeNull()
+    expect(within(detail).queryByRole('region', { name: en['delivery.label'] })).toBeNull()
     expect(visibleText(detail, delivery.messageId)).toHaveLength(0)
     // The linked-Session footer closes the detail outside the scroll region.
     const footer = (): HTMLElement => detail.querySelector('footer')!
-    const link = within(footer()).getByRole('button', { name: dictionary['detail.openSession'] })
+    const link = within(footer()).getByRole('button', { name: en['detail.openSession'] })
     expect(rules.contains(footer())).toBe(false)
     expect(isInaccessible(link)).toBe(false)
     fireEvent.click(link)
     expect(h.props.onOpenSession).toHaveBeenCalledExactlyOnceWith(alpha)
 
     fireEvent.click(within(detail).getByRole('tab', { name: labels.records }))
-    const recordPanel = expectDetailView(dictionary, 'records')
-    const receipt = await within(recordPanel).findByRole('region', { name: dictionary['delivery.label'] })
+    const recordPanel = expectDetailView(en, 'records')
+    const receipt = await within(recordPanel).findByRole('region', { name: en['delivery.label'] })
     expect(h.props.loadHistory).toHaveBeenCalledExactlyOnceWith({ id: at.id, limit: 20 })
-    expect(within(recordPanel).getAllByRole('region', { name: dictionary['delivery.label'] })).toHaveLength(1)
+    expect(within(recordPanel).getAllByRole('region', { name: en['delivery.label'] })).toHaveLength(1)
     expect(receipt.querySelector<HTMLTimeElement>(`.${css.deliveryTime}`)?.dateTime).toBe(delivery.scheduledAt)
     expect(receipt.querySelector('details')).toBeNull()
     // The saved delivery opens the Session that accepted it.
     expect(within(receipt).getAllByRole('button').map(button => button.textContent)).toEqual([alpha])
     expect(visibleText(recordPanel, labels.empty)).toHaveLength(0)
-    for (const text of [dictionary['rule.repeat'], dictionary['host.target'], at.id]) {
+    for (const text of [en['rule.repeat'], en['host.target'], at.id]) {
       expect(visibleText(detail, text)).toHaveLength(0)
     }
     // Records replaces the task name, the next-run line, and the instruction.
-    expect(visibleText(detail, dictionary['detail.nextRun'])).toHaveLength(0)
+    expect(visibleText(detail, en['detail.nextRun'])).toHaveLength(0)
     expect(detail.querySelector(`.${css.readonlyName}`)).toBeNull()
     expect(detail.querySelector(`.${css.nextRun}`)).toBeNull()
     expect(editorPrompt(detail)).toBeUndefined()
@@ -1207,65 +1170,65 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
     expect(recordPanel.querySelectorAll('time')).toHaveLength(1)
     // The linked-Session footer stays under both views.
     expect(recordPanel.contains(footer())).toBe(false)
-    expect(within(footer()).getByRole('button', { name: dictionary['detail.openSession'] })).toBeDefined()
+    expect(within(footer()).getByRole('button', { name: en['detail.openSession'] })).toBeDefined()
 
     fireEvent.click(within(detail).getByRole('tab', { name: labels.rules }))
-    expectDetailView(dictionary, 'rules')
-    expect(within(detail).queryByRole('region', { name: dictionary['delivery.label'] })).toBeNull()
+    expectDetailView(en, 'rules')
+    expect(within(detail).queryByRole('region', { name: en['delivery.label'] })).toBeNull()
     expect(visibleText(detail, delivery.messageId)).toHaveLength(0)
     expect(editorPrompt(detail)).toBe(at.prompt)
   })
 
   it('drops the task name and next-run line on Records and restores them on Rules', async () => {
-    const labels = detailViewLabels(dictionary)
-    mount({ records: [{ ...at, lastDelivery: delivery }] }, dictionary)
+    const labels = DETAIL_VIEW_LABELS
+    mount({ records: [{ ...at, lastDelivery: delivery }] }, en)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
-    const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
+    const detail = screen.getByRole('complementary', { name: en['detail.label'] })
     const name = (): string | null | undefined => detail.querySelector<HTMLElement>(`.${css.readonlyName}`)?.textContent
     expect(name()).toBe('Review release')
     expect(nextRunTime(detail)?.dateTime).toBe(at.scheduledAt)
     fireEvent.click(within(detail).getByRole('tab', { name: labels.records }))
-    const panel = expectDetailView(dictionary, 'records')
-    await within(panel).findByRole('region', { name: dictionary['delivery.label'] })
+    const panel = expectDetailView(en, 'records')
+    await within(panel).findByRole('region', { name: en['delivery.label'] })
     expect(name()).toBeUndefined()
     expect(detail.querySelector(`.${css.nextRun}`)).toBeNull()
-    expect(visibleText(detail, dictionary['detail.nextRun'])).toHaveLength(0)
+    expect(visibleText(detail, en['detail.nextRun'])).toHaveLength(0)
     fireEvent.click(within(detail).getByRole('tab', { name: labels.rules }))
-    expectDetailView(dictionary, 'rules')
+    expectDetailView(en, 'rules')
     expect(name()).toBe('Review release')
     expect(nextRunTime(detail)?.dateTime).toBe(at.scheduledAt)
   })
 
   it.each(['active', 'ended'] as const)('shows the no-record message for a successful empty history of an %s task', async (status) => {
-    const labels = detailViewLabels(dictionary)
-    mount({ records: [{ ...at, status }] }, dictionary)
+    const labels = DETAIL_VIEW_LABELS
+    mount({ records: [{ ...at, status }] }, en)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     fireEvent.click(screen.getByRole('tab', { name: labels.records }))
-    const panel = expectDetailView(dictionary, 'records')
+    const panel = expectDetailView(en, 'records')
     await within(panel).findByText(labels.empty)
     expect(visibleText(panel, labels.empty)).toHaveLength(1)
-    expect(within(panel).queryByRole('region', { name: dictionary['delivery.label'] })).toBeNull()
+    expect(within(panel).queryByRole('region', { name: en['delivery.label'] })).toBeNull()
     expect(panel.querySelector('time')).toBeNull()
     expect(panel.textContent).not.toContain(at.prompt)
   })
 
   it('loads history independently of catalog loading and failure', async () => {
-    const labels = detailViewLabels(dictionary)
+    const labels = DETAIL_VIEW_LABELS
     const pending = Promise.withResolvers<Awaited<ReturnType<TaskManagerPageProps['loadHistory']>>>()
-    const h = mount({ records: [at], status: 'loading' }, dictionary, { loadHistory: vi.fn(() => pending.promise) })
+    const h = mount({ records: [at], status: 'loading' }, en, { loadHistory: vi.fn(() => pending.promise) })
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     fireEvent.click(screen.getByRole('tab', { name: labels.records }))
-    const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
-    const panel = expectDetailView(dictionary, 'records')
+    const detail = screen.getByRole('complementary', { name: en['detail.label'] })
+    const panel = expectDetailView(en, 'records')
     expect(visibleText(detail, labels.empty)).toHaveLength(0)
-    expect(within(panel).getByRole('status', { name: dictionary['delivery.loading'] }).textContent).toBe('')
+    expect(within(panel).getByRole('status', { name: en['delivery.loading'] }).textContent).toBe('')
     // The detail already shows the selected task, so a catalog load adds no
     // indicator of its own there.
-    expect(within(detail).queryByText(dictionary['list.loading'])).toBeNull()
+    expect(within(detail).queryByText(en['list.loading'])).toBeNull()
     h.update({ status: 'error' })
     expect(visibleText(detail, labels.empty)).toHaveLength(0)
-    expect(within(detail).getByRole('alert').textContent).toBe(dictionary['list.error'])
-    fireEvent.click(within(detail).getByRole('button', { name: dictionary['list.retry'] }))
+    expect(within(detail).getByRole('alert').textContent).toBe(en['list.error'])
+    fireEvent.click(within(detail).getByRole('button', { name: en['list.retry'] }))
     expect(h.props.onRetry).toHaveBeenCalledOnce()
     await act(async () => {
       pending.resolve({ ok: true, value: {
@@ -1275,12 +1238,12 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
       await pending.promise
     })
     expect(visibleText(panel, labels.empty)).toHaveLength(1)
-    expect(within(detail).getByRole('alert').textContent).toBe(dictionary['list.error'])
+    expect(within(detail).getByRole('alert').textContent).toBe(en['list.error'])
   })
 
   it('cycles and focuses tabs with arrows and Home or End without intercepting Tab', () => {
-    const labels = detailViewLabels(dictionary)
-    mount({ records: [ended] }, dictionary)
+    const labels = DETAIL_VIEW_LABELS
+    mount({ records: [ended] }, en)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     const rules = screen.getByRole('tab', { name: labels.rules })
     const recordTab = screen.getByRole('tab', { name: labels.records })
@@ -1291,15 +1254,15 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
       ['End', 'records'], ['End', 'records'], ['Home', 'rules'], ['Home', 'rules'],
     ] as const) {
       expect(fireEvent.keyDown(document.activeElement!, { key })).toBe(false)
-      expectDetailView(dictionary, active)
+      expectDetailView(en, active)
       expect(document.activeElement).toBe(active === 'rules' ? rules : recordTab)
     }
     expect(fireEvent.keyDown(rules, { key: 'Tab' })).toBe(true)
-    expectDetailView(dictionary, 'rules')
+    expectDetailView(en, 'rules')
     expect(fireEvent.keyDown(rules, { key: 'Tab', shiftKey: true })).toBe(true)
     fireEvent.keyDown(rules, { key: 'End' })
     expect(fireEvent.keyDown(recordTab, { key: 'Tab' })).toBe(true)
-    expectDetailView(dictionary, 'records')
+    expectDetailView(en, 'records')
     expect(document.activeElement).toBe(recordTab)
     fireEvent.keyDown(recordTab, { key: 'Escape' })
     expect(screen.queryByRole('complementary')).toBeNull()
@@ -1307,80 +1270,80 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
   })
 
   it('resets to Rules when selecting another task or reopening closed details', () => {
-    const labels = detailViewLabels(dictionary)
-    mount({ records: [ended, every] }, dictionary)
+    const labels = DETAIL_VIEW_LABELS
+    mount({ records: [ended, every] }, en)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     fireEvent.click(screen.getByRole('tab', { name: labels.records }))
-    expectDetailView(dictionary, 'records')
+    expectDetailView(en, 'records')
     fireEvent.click(screen.getByRole('button', { name: 'Check metrics' }))
-    expect(editorPrompt(expectDetailView(dictionary, 'rules'))).toBe(every.prompt)
+    expect(editorPrompt(expectDetailView(en, 'rules'))).toBe(every.prompt)
     fireEvent.click(screen.getByRole('tab', { name: labels.records }))
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
-    expect(editorPrompt(expectDetailView(dictionary, 'rules'))).toBe(at.prompt)
+    expect(editorPrompt(expectDetailView(en, 'rules'))).toBe(at.prompt)
     for (const close of ['button', 'Escape'] as const) {
       fireEvent.click(screen.getByRole('tab', { name: labels.records }))
-      if (close === 'button') fireEvent.click(screen.getByRole('button', { name: dictionary['detail.close'] }))
+      if (close === 'button') fireEvent.click(screen.getByRole('button', { name: en['detail.close'] }))
       else fireEvent.keyDown(screen.getByRole('tab', { name: labels.records }), { key: 'Escape' })
       expect(screen.queryByRole('complementary')).toBeNull()
       fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
-      expectDetailView(dictionary, 'rules')
+      expectDetailView(en, 'rules')
     }
   })
 
   it('keeps the unavailable original Session in the footer and deletion available in Records', async () => {
-    const labels = detailViewLabels(dictionary)
+    const labels = DETAIL_VIEW_LABELS
     const pending = Promise.withResolvers<CatalogDeleteOutcome>()
-    const h = mount({ records: [ended] }, dictionary, {
+    const h = mount({ records: [ended] }, en, {
       useSessions: select => select({ ...sessions, ids: [], byId: {} }),
       onDelete: vi.fn<TaskManagerPageProps['onDelete']>(() => pending.promise),
     })
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
-    const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
+    const detail = screen.getByRole('complementary', { name: en['detail.label'] })
     const link = (): HTMLElement => within(detail.querySelector('footer')!)
-      .getByRole('button', { name: dictionary['detail.openSession'] })
+      .getByRole('button', { name: en['detail.openSession'] })
     expect(link().hasAttribute('disabled')).toBe(true)
     // Rules states why the control is unavailable inside its scrolling view.
-    const rules = expectDetailView(dictionary, 'rules')
-    expect(within(rules).getByText(dictionary['detail.sessionUnavailable']).getAttribute('role')).toBe('status')
+    const rules = expectDetailView(en, 'rules')
+    expect(within(rules).getByText(en['detail.sessionUnavailable']).getAttribute('role')).toBe('status')
     fireEvent.click(link())
     expect(h.props.onOpenSession).not.toHaveBeenCalled()
     fireEvent.click(within(detail).getByRole('tab', { name: labels.records }))
-    const panel = expectDetailView(dictionary, 'records')
-    await within(panel).findByRole('region', { name: dictionary['delivery.label'] })
+    const panel = expectDetailView(en, 'records')
+    await within(panel).findByRole('region', { name: en['delivery.label'] })
     // Records keeps the footer control, but the notice belongs to Rules.
     expect(link().hasAttribute('disabled')).toBe(true)
-    expect(visibleText(detail, dictionary['detail.sessionUnavailable'])).toHaveLength(0)
-    const more = within(detail).getByRole('button', { name: dictionary['detail.more'] })
-    chooseDelete(dictionary)
-    const dialog = screen.getByRole('dialog', { name: dictionary['delete.title'] })
+    expect(visibleText(detail, en['detail.sessionUnavailable'])).toHaveLength(0)
+    const more = within(detail).getByRole('button', { name: en['detail.more'] })
+    chooseDelete(en)
+    const dialog = screen.getByRole('dialog', { name: en['delete.title'] })
     // The dialog quotes the stored instruction as plain text before the reader confirms.
     expect(dialog.textContent).toContain(at.prompt)
     expect(dialog.querySelector('img')).toBeNull()
-    expect(dialog.textContent).toContain(dictionary['delete.description'])
+    expect(dialog.textContent).toContain(en['delete.description'])
     // The English copy is two fragments joined into one sentence, so the dialog must
     // not render them run together.
     expect(en['delete.description']).toContain('records. The original session')
     expect(h.props.onDelete).not.toHaveBeenCalled()
     fireEvent.keyDown(dialog, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
-    expectDetailView(dictionary, 'records')
+    expectDetailView(en, 'records')
     expect(document.activeElement).toBe(more)
-    chooseDelete(dictionary)
-    fireEvent.click(screen.getByRole('button', { name: dictionary['delete.cancel'] }))
-    expectDetailView(dictionary, 'records')
+    chooseDelete(en)
+    fireEvent.click(screen.getByRole('button', { name: en['delete.cancel'] }))
+    expectDetailView(en, 'records')
     expect(h.props.onDelete).not.toHaveBeenCalled()
-    chooseDelete(dictionary)
-    fireEvent.click(screen.getByRole('button', { name: dictionary['delete.confirm'] }))
+    chooseDelete(en)
+    fireEvent.click(screen.getByRole('button', { name: en['delete.confirm'] }))
     expect(h.props.onDelete).toHaveBeenCalledExactlyOnceWith(ended.id)
     expect(screen.queryByRole('dialog')).toBeNull()
-    expectDetailView(dictionary, 'records')
+    expectDetailView(en, 'records')
     h.update({ deleting: [ended.id] })
-    openMore(dictionary)
-    expect(screen.getByRole('menuitem', { name: dictionary['delete.action'] }).hasAttribute('disabled')).toBe(true)
+    openMore(en)
+    expect(screen.getByRole('menuitem', { name: en['delete.action'] }).hasAttribute('disabled')).toBe(true)
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
     h.update({ records: [], deleting: [] })
     // The refresh after the deletion drops the row, and the detail keeps the task until the Host answers.
-    expectDetailView(dictionary, 'records')
+    expectDetailView(en, 'records')
     await act(async () => {
       pending.resolve('deleted')
       await pending.promise
@@ -1391,31 +1354,31 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
 })
 
 describe('saved-history task binding', () => {
-  it.each([en, zh])('renders saved prompts rather than the current instruction', async (dictionary) => {
+  it('renders saved prompts rather than the current instruction', async () => {
     const savedPrompt = 'Original saved instruction\n<img src=x onerror=alert(1)>'
     const loadHistory = vi.fn<TaskManagerPageProps['loadHistory']>().mockResolvedValue({ ok: true, value: {
       id: at.id, records: [{ ...delivery, prompt: savedPrompt }], earlierRecordsUnavailable: false,
       earlierRecordsPruned: false, retention: { days: 30, records: 200 },
     } })
-    mount({ records: [ended] }, dictionary, { loadHistory })
+    mount({ records: [ended] }, en, { loadHistory })
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     expect(loadHistory).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('tab', { name: dictionary['detail.records'] }))
-    const record = await screen.findByRole('region', { name: dictionary['delivery.label'] })
+    fireEvent.click(screen.getByRole('tab', { name: en['detail.records'] }))
+    const record = await screen.findByRole('region', { name: en['delivery.label'] })
     expect(record.textContent).toContain(savedPrompt)
     expect(record.textContent).not.toContain(at.prompt)
     expect(record.querySelector('img')).toBeNull()
     expect(record.querySelector<HTMLElement>(`.${css.savedPrompt}`)?.textContent).toBe(savedPrompt)
   })
 
-  it.each([en, zh])('never substitutes the current instruction for a record without a saved prompt', async (dictionary) => {
+  it('never substitutes the current instruction for a record without a saved prompt', async () => {
     const loadHistory = vi.fn<TaskManagerPageProps['loadHistory']>().mockResolvedValue({ ok: true, value: {
       id: at.id, records: [delivery], earlierRecordsUnavailable: false, earlierRecordsPruned: false, retention: { days: 30, records: 200 },
     } })
-    mount({ records: [ended] }, dictionary, { loadHistory })
+    mount({ records: [ended] }, en, { loadHistory })
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
-    fireEvent.click(screen.getByRole('tab', { name: dictionary['detail.records'] }))
-    const record = await screen.findByRole('region', { name: dictionary['delivery.label'] })
+    fireEvent.click(screen.getByRole('tab', { name: en['detail.records'] }))
+    const record = await screen.findByRole('region', { name: en['delivery.label'] })
     expect(record.textContent).not.toContain(at.prompt)
     expect(record.querySelector(`.${css.savedPrompt}`)).toBeNull()
     expect(record.querySelectorAll('p')).toHaveLength(0)
@@ -1475,42 +1438,42 @@ describe('saved-history task binding', () => {
 })
 
 describe('Task manager details', () => {
-  it.each([en, zh])('retains the selected row and detail after an authoritative inactive update with a delivery receipt', async (dictionary) => {
-    const h = mount({ records: [at] }, dictionary)
+  it('retains the selected row and detail after an authoritative inactive update with a delivery receipt', async () => {
+    const h = mount({ records: [at] }, en)
     const row = screen.getByRole('button', { name: 'Review release' })
     fireEvent.click(row)
-    const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
+    const detail = screen.getByRole('complementary', { name: en['detail.label'] })
     expect(nextRunTime(detail)?.dateTime).toBe(at.scheduledAt)
-    expect(within(detail).queryByRole('region', { name: dictionary['delivery.label'] })).toBeNull()
+    expect(within(detail).queryByRole('region', { name: en['delivery.label'] })).toBeNull()
     h.update({ records: [ended] })
     expect(screen.getByRole('complementary')).toBe(detail)
     expect(screen.getByRole('button', { name: 'Review release' })).toBe(row)
     expect(row.getAttribute('aria-expanded')).toBe('true')
     expect(row.querySelector('time')).toBeNull()
-    expect(document.getElementById(row.getAttribute('aria-describedby')!)?.textContent).toContain(dictionary['status.ended'])
-    expect(within(detail).getByText(dictionary['status.ended'])).toBeDefined()
-    expect(visibleText(detail, dictionary['detail.nextRun'])).toHaveLength(0)
+    expect(document.getElementById(row.getAttribute('aria-describedby')!)?.textContent).toContain(en['status.ended'])
+    expect(within(detail).getByText(en['status.ended'])).toBeDefined()
+    expect(visibleText(detail, en['detail.nextRun'])).toHaveLength(0)
     expect(nextRunTime(detail)).toBeNull()
-    expect(row.textContent).not.toContain(dictionary['list.nextPrefix'])
-    expect(detail.textContent).not.toMatch(/execution completed|completed successfully|execution succeeded|执行已完成|执行成功/i)
-    const link = within(detail.querySelector('footer')!).getByRole('button', { name: dictionary['detail.openSession'] })
+    expect(row.textContent).not.toContain(en['list.nextPrefix'])
+    expect(detail.textContent).not.toMatch(/execution completed|completed successfully|execution succeeded/i)
+    const link = within(detail.querySelector('footer')!).getByRole('button', { name: en['detail.openSession'] })
     fireEvent.click(link)
     expect(h.props.onOpenSession).toHaveBeenCalledExactlyOnceWith(alpha)
-    fireEvent.click(within(detail).getByRole('tab', { name: detailViewLabels(dictionary).records }))
-    const receipt = await within(expectDetailView(dictionary, 'records')).findByRole('region', { name: dictionary['delivery.label'] })
+    fireEvent.click(within(detail).getByRole('tab', { name: DETAIL_VIEW_LABELS.records }))
+    const receipt = await within(expectDetailView(en, 'records')).findByRole('region', { name: en['delivery.label'] })
     const occurrence = receipt.querySelector<HTMLTimeElement>(`.${css.deliveryTime}`)
     expect(occurrence?.dateTime).toBe(delivery.scheduledAt)
-    expect(occurrence?.textContent).toBe(deliveryText(delivery.scheduledAt, dictionary))
-    // The occurrence names its month in the active locale and never shows the
-    // retired zero-padded `MM-DD` pair.
-    expect(occurrence?.textContent ?? '').toMatch(/[A-Za-z]{3,}|月/)
+    expect(occurrence?.textContent).toBe(deliveryText(delivery.scheduledAt, en))
+    // The occurrence names its month and never shows the retired zero-padded
+    // `MM-DD` pair.
+    expect(occurrence?.textContent ?? '').toMatch(/[A-Za-z]{3,}/)
     expect(occurrence?.textContent ?? '').not.toMatch(/\d{2}-\d{2}/)
     expect(receipt.querySelector('details')).toBeNull()
     expect(within(receipt).getAllByRole('button').map(button => button.textContent)).toEqual([alpha])
     expect(receipt.querySelectorAll('time')).toHaveLength(1)
-    expect(within(detail).queryByRole('region', { name: /history|历史/i })).toBeNull()
+    expect(within(detail).queryByRole('region', { name: /history/i })).toBeNull()
     // The linked-Session footer stays under Records.
-    expect(within(detail.querySelector('footer')!).getByRole('button', { name: dictionary['detail.openSession'] })).toBeDefined()
+    expect(within(detail.querySelector('footer')!).getByRole('button', { name: en['detail.openSession'] })).toBeDefined()
     expect(h.props.onDelete).not.toHaveBeenCalled()
   })
 
@@ -1535,25 +1498,25 @@ describe('Task manager details', () => {
     expect(visibleText(detail, en['detail.nextRun'])).toHaveLength(0)
     expect(screen.getByRole('list').querySelector('time')).toBeNull()
     expect(detail.querySelector('time')).toBeNull()
-    fireEvent.click(within(detail).getByRole('tab', { name: detailViewLabels(en).records }))
+    fireEvent.click(within(detail).getByRole('tab', { name: DETAIL_VIEW_LABELS.records }))
     const panel = expectDetailView(en, 'records')
-    await within(panel).findByText(detailViewLabels(en).empty)
+    await within(panel).findByText(DETAIL_VIEW_LABELS.empty)
     expect(within(panel).queryByRole('region', { name: en['delivery.label'] })).toBeNull()
     expect(panel.querySelector('time')).toBeNull()
   })
 
-  it.each([en, zh])('preserves Delivery records on same-task refresh and replaces the actual latest receipt separately from the next target', async (dictionary) => {
-    const labels = detailViewLabels(dictionary)
-    const h = mount({ records: [{ ...every, lastDelivery: delivery }] }, dictionary)
+  it('preserves Delivery records on same-task refresh and replaces the actual latest receipt separately from the next target', async () => {
+    const labels = DETAIL_VIEW_LABELS
+    const h = mount({ records: [{ ...every, lastDelivery: delivery }] }, en)
     fireEvent.click(screen.getByRole('button', { name: 'Check metrics' }))
     const detail = screen.getByRole('complementary')
-    const rules = expectDetailView(dictionary, 'rules')
-    const ruleCard = (root: HTMLElement): HTMLElement => within(root).getByRole('region', { name: dictionary['rule.title'] })
+    const rules = expectDetailView(en, 'rules')
+    const ruleCard = (root: HTMLElement): HTMLElement => within(root).getByRole('region', { name: en['rule.title'] })
     expect(nextRunTime(detail)?.dateTime).toBe(every.scheduledAt)
-    expect(visibleText(ruleCard(rules), dictionary['rule.repeat'])).toHaveLength(1)
+    expect(visibleText(ruleCard(rules), en['rule.repeat'])).toHaveLength(1)
     fireEvent.click(within(detail).getByRole('tab', { name: labels.records }))
-    const firstPanel = expectDetailView(dictionary, 'records')
-    await within(firstPanel).findByRole('region', { name: dictionary['delivery.label'] })
+    const firstPanel = expectDetailView(en, 'records')
+    await within(firstPanel).findByRole('region', { name: en['delivery.label'] })
     const nextDelivery: ScheduleDeliveryReceipt = {
       scheduledAt: every.scheduledAt,
       deliveredAt: '2026-10-01T09:30:04.000Z',
@@ -1561,42 +1524,42 @@ describe('Task manager details', () => {
       targetSessionId: gamma,
     }
     h.update({ status: 'loading' })
-    expectDetailView(dictionary, 'records')
+    expectDetailView(en, 'records')
     h.update({ status: 'ready', records: [{ ...every, scheduledAt: '2026-10-01T09:35:01.000Z', lastDelivery: nextDelivery }] })
     expect(screen.getByRole('complementary')).toBe(detail)
-    const panel = expectDetailView(dictionary, 'records')
-    await within(panel).findByText(deliveryText(nextDelivery.scheduledAt, dictionary))
-    const receipt = within(panel).getByRole('region', { name: dictionary['delivery.label'] })
-    expect(within(panel).queryByText(deliveryText(delivery.scheduledAt, dictionary))).toBeNull()
-    expect(within(panel).getAllByRole('region', { name: dictionary['delivery.label'] })).toHaveLength(1)
+    const panel = expectDetailView(en, 'records')
+    await within(panel).findByText(deliveryText(nextDelivery.scheduledAt, en))
+    const receipt = within(panel).getByRole('region', { name: en['delivery.label'] })
+    expect(within(panel).queryByText(deliveryText(delivery.scheduledAt, en))).toBeNull()
+    expect(within(panel).getAllByRole('region', { name: en['delivery.label'] })).toHaveLength(1)
     expect(receipt.querySelector<HTMLTimeElement>(`.${css.deliveryTime}`)?.dateTime).toBe(nextDelivery.scheduledAt)
     // Records shows no next-run line; the line returns with Rules.
-    expect(visibleText(detail, dictionary['detail.nextRun'])).toHaveLength(0)
+    expect(visibleText(detail, en['detail.nextRun'])).toHaveLength(0)
     expect(nextRunTime(detail)).toBeNull()
     fireEvent.click(within(detail).getByRole('tab', { name: labels.rules }))
-    const refreshedRules = expectDetailView(dictionary, 'rules')
-    expect(visibleText(refreshedRules, dictionary['status.active'])).toHaveLength(0)
-    expect(visibleText(ruleCard(refreshedRules), dictionary['rule.repeat'])).toHaveLength(1)
+    const refreshedRules = expectDetailView(en, 'rules')
+    expect(visibleText(refreshedRules, en['status.active'])).toHaveLength(0)
+    expect(visibleText(ruleCard(refreshedRules), en['rule.repeat'])).toHaveLength(1)
     expect(nextRunTime(detail)?.dateTime).toBe('2026-10-01T09:35:01.000Z')
   })
 
-  it.each([en, zh])('keeps the linked Session entry separate from scrolling details and destructive actions', (dictionary) => {
-    const h = mount({ records: [at] }, dictionary)
+  it('keeps the linked Session entry separate from scrolling details and destructive actions', () => {
+    const h = mount({ records: [at] }, en)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
-    const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
+    const detail = screen.getByRole('complementary', { name: en['detail.label'] })
     const footer = detail.querySelector<HTMLElement>('footer')!
-    const link = within(footer).getByRole('button', { name: dictionary['detail.openSession'] })
+    const link = within(footer).getByRole('button', { name: en['detail.openSession'] })
     expect(within(footer).getAllByRole('button')).toEqual([link])
-    expect(within(footer).getByText(dictionary['detail.session'])).toBeDefined()
+    expect(within(footer).getByText(en['detail.session'])).toBeDefined()
     expect(detail.querySelector(`.${css.detailScroll}`)?.contains(footer)).toBe(false)
     // The overflow menu and the close control sit in the top strip, not in the heading row.
     const strip = detail.querySelector(`.${css.detailTabsBar}`)!
     expect(strip.matches(`.${css.createBar}`)).toBe(false)
-    expect(strip.contains(within(detail).getByRole('button', { name: dictionary['detail.more'] }))).toBe(true)
-    expect(strip.contains(within(detail).getByRole('button', { name: dictionary['detail.close'] }))).toBe(true)
+    expect(strip.contains(within(detail).getByRole('button', { name: en['detail.more'] }))).toBe(true)
+    expect(strip.contains(within(detail).getByRole('button', { name: en['detail.close'] }))).toBe(true)
     expect(detail.querySelector('header')?.contains(strip)).toBe(false)
-    const menu = openMore(dictionary)
-    expect(within(menu).getByRole('menuitem', { name: dictionary['delete.action'] })).toBeDefined()
+    const menu = openMore(en)
+    expect(within(menu).getByRole('menuitem', { name: en['delete.action'] })).toBeDefined()
     fireEvent.keyDown(menu, { key: 'Escape' })
     fireEvent.click(link)
     expect(h.props.onOpenSession).toHaveBeenCalledExactlyOnceWith(alpha)
@@ -1736,39 +1699,40 @@ describe('Task manager details', () => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
   })
 
-  it('renders Chinese labels and local time without translating stored user data', () => {
-    mount({}, zh)
-    expect(screen.getByRole('heading', { level: 1, name: '自动化任务' })).toBeDefined()
-    expect(screen.getByRole('searchbox', { name: '搜索任务' })).toBeDefined()
-    const statuses = screen.getByRole('group', { name: '任务状态' })
-    expect(within(statuses).getAllByRole('button')[0]?.textContent).toBe('已开启')
+  it('renders labels and local time without translating stored user data', () => {
+    mount({}, en)
+    expect(screen.getByRole('heading', { level: 1, name: 'Automation tasks' })).toBeDefined()
+    expect(screen.getByRole('searchbox', { name: 'Search tasks' })).toBeDefined()
+    const statuses = screen.getByRole('group', { name: 'Task status' })
+    expect(within(statuses).getAllByRole('button')[0]?.textContent).toBe('Enabled')
     fireEvent.click(screen.getByRole('button', { name: 'Check metrics' }))
-    const detail = screen.getByRole('complementary', { name: '任务详情' })
-    expect(within(detail).getByRole('button', { name: `${zh['rule.repeat']} ${zh['rule.everyMinutes']}` })).toBeDefined()
-    expect(within(detail).getByRole('spinbutton', { name: zh['host.interval'] }).getAttribute('value')).toBe('5')
-    expect(nextRunTime(detail)?.textContent).toBe(absoluteNextRun(every.scheduledAt, zh))
-    expect(relativeText(detail)).toBe(relativeNextRun(every.scheduledAt, zh))
-    chooseDelete(zh)
-    expect(screen.getByRole('dialog', { name: '删除此任务？' })).toBeDefined()
-    expect(screen.getByRole('button', { name: '确认删除' })).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: '关闭删除确认' }))
+    const detail = screen.getByRole('complementary', { name: 'Task details' })
+    expect(within(detail).getByRole('button', { name: `${en['rule.repeat']} ${en['rule.everyMinutes']}` })).toBeDefined()
+    expect(within(detail).getByRole('spinbutton', { name: en['host.interval'] }).getAttribute('value')).toBe('5')
+    expect(nextRunTime(detail)?.textContent).toBe(absoluteNextRun(every.scheduledAt, en))
+    expect(relativeText(detail)).toBe(relativeNextRun(every.scheduledAt, en))
+    chooseDelete(en)
+    expect(screen.getByRole('dialog', { name: 'Delete this task?' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Confirm deletion' })).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Close deletion confirmation' }))
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByRole('button', { name: zh['detail.openSession'] })).toBeDefined()
+    expect(screen.getByRole('button', { name: en['detail.openSession'] })).toBeDefined()
   })
 
-  it('republishes the next-run line in the language of the injected locale', () => {
+  it('republishes the next-run line in the language of the injected dictionary', () => {
     const h = mount({ records: [at] })
     const time = screen.getByRole('list').querySelector('time')
     const row = screen.getByRole('list')
     expect(time?.textContent).toBe(absoluteNextRun(at.scheduledAt, en))
     expect(relativeText(row)).toBe(relativeNextRun(at.scheduledAt, en))
-    // English names the year; the Chinese date form reads month and day only.
     expect(absoluteNextRun(at.scheduledAt, en)).toMatch(/\d{4}/)
-    expect(absoluteNextRun(at.scheduledAt, zh)).not.toMatch(/\d{4}/)
-    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(zh)} />)
-    expect(time?.textContent).toBe(absoluteNextRun(at.scheduledAt, zh))
-    expect(relativeText(row)).toBe(relativeNextRun(at.scheduledAt, zh))
-    expect(screen.getByRole('heading', { level: 1, name: '自动化任务' })).toBeDefined()
+    // A language pack brings its own date locale and relative-time template.
+    const pack: Dictionary = { ...en, 'time.locale': 'de', 'relative.future': '{value} {unit} from now' }
+    expect(absoluteNextRun(at.scheduledAt, pack)).not.toBe(absoluteNextRun(at.scheduledAt, en))
+    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(pack)} />)
+    expect(time?.textContent).toBe(absoluteNextRun(at.scheduledAt, pack))
+    expect(relativeText(row)).toBe(relativeNextRun(at.scheduledAt, pack))
+    expect(relativeText(row)).toContain('from now')
   })
 
   it('states the next run in the device zone even when the rule stores another one', () => {
@@ -1876,15 +1840,11 @@ describe('Task detail metrics', () => {
     const stylesheet = readFileSync(resolve(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
     const bar = /^\.createBar\s*\{([^}]*)\}/m.exec(stylesheet)?.[1] ?? ''
     const heading = /^\.pageHeading\s*\{([^}]*)\}/m.exec(stylesheet)?.[1] ?? ''
-    const darwin = (name: string): string =>
-      new RegExp(`^:global\\(\\[data-platform='darwin'\\]\\) \\.${name}\\s*\\{([^}]*)\\}`, 'm').exec(stylesheet)?.[1] ?? ''
-    // The bar takes the page heading's own top inset, macOS clearance included,
-    // so the panel title shares the page title's row; no rule runs under it.
+    // The bar takes the page heading's own top inset, so the panel title shares
+    // the page title's row; no rule runs under it.
     const inset = /padding-top:\s*([^;]+);/
     expect(inset.exec(bar)?.[1]).toBe('28px')
     expect(inset.exec(heading)?.[1]).toBe('28px')
-    expect(darwin('createBar')).toMatch(/padding-top:\s*calc\(28px \+ var\(--dsh-frame-top-clearance, 0px\)\);/)
-    expect(darwin('createBar')).toBe(darwin('pageHeading'))
     // The bar ends at the title, so the scrolling region's lead-in starts the
     // form on the page heading's own 24px step below that row.
     expect(bar).toMatch(/(?<!-)height:\s*auto;/)
@@ -1968,15 +1928,6 @@ describe('Mock detail metrics shared with the task list', () => {
     // The column's former top inset the row now carries, matching the Plugins head.
     expect(heading).toMatch(/padding-top:\s*28px;/)
     expect(heading).toMatch(/margin-bottom:\s*24px;/)
-    // The Plugins page's macOS head clearance above that same row inset, so the
-    // heading clears the hiddenInset titlebar and keeps the 76px total offset.
-    expect(stylesheet).toMatch(
-      /\[data-platform='darwin'\][^{]*\.pageHeading\s*\{[^}]*padding-top:\s*calc\(28px \+ var\(--dsh-frame-top-clearance, 0px\)\);/,
-    )
-    // The column keeps no top inset of its own, on either platform.
-    expect(stylesheet).not.toMatch(
-      /\[data-platform='darwin'\][^{]*\.pageContent\s*\{/,
-    )
     // The Plugins toolbar's Add-plugin capsule, repeated by the creation action.
     expect(rule('creationActions')).toMatch(/gap:\s*16px;/)
     // The New action and the bulk cleanup share this capsule geometry.
@@ -2580,20 +2531,20 @@ describe('timing pickers', () => {
     expect(document.activeElement).toBe(dateButton())
   })
 
-  it.each([en, zh])('names every picker part in %s', (dictionary) => {
-    mount({ records: [at] }, dictionary)
+  it('names every picker part in %s', () => {
+    mount({ records: [at] }, en)
     openEditor('Review release')
-    fireEvent.click(timeButton(dictionary))
-    expect(screen.getByRole('dialog', { name: dictionary['timing.time'] })).toBeDefined()
+    fireEvent.click(timeButton(en))
+    expect(screen.getByRole('dialog', { name: en['timing.time'] })).toBeDefined()
     for (const key of ['timing.hour', 'timing.minute', 'timing.second'] as const) {
-      expect(screen.getByRole('listbox', { name: dictionary[key] })).toBeDefined()
+      expect(screen.getByRole('listbox', { name: en[key] })).toBeDefined()
     }
-    fireEvent.keyDown(within(clockColumn('timing.hour', dictionary)).getByRole('option', { name: '09' }), { key: 'Escape' })
-    expect(screen.queryByRole('listbox', { name: dictionary['timing.hour'] })).toBeNull()
+    fireEvent.keyDown(within(clockColumn('timing.hour', en)).getByRole('option', { name: '09' }), { key: 'Escape' })
+    expect(screen.queryByRole('listbox', { name: en['timing.hour'] })).toBeNull()
 
-    fireEvent.click(dateButton(dictionary))
-    expect(screen.getByRole('dialog', { name: dictionary['timing.date'] })).toBeDefined()
-    expect(screen.getByRole('button', { name: dictionary['timing.prevMonth'] })).toBeDefined()
-    expect(screen.getByRole('button', { name: dictionary['timing.nextMonth'] })).toBeDefined()
+    fireEvent.click(dateButton(en))
+    expect(screen.getByRole('dialog', { name: en['timing.date'] })).toBeDefined()
+    expect(screen.getByRole('button', { name: en['timing.prevMonth'] })).toBeDefined()
+    expect(screen.getByRole('button', { name: en['timing.nextMonth'] })).toBeDefined()
   })
 })

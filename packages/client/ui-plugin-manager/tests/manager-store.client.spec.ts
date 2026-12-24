@@ -1931,7 +1931,7 @@ it('recognizes the official registry without a trailing slash and with uppercase
 })
 
 
-describe('desktop analytics outcomes', () => {
+describe('analytics outcomes', () => {
   it('redacts authenticated installer URLs from click and failed-result events', async () => {
     const b = bench({ inspect: vi.fn(async () => ok({ status: 'refused', problem: 'not-bundle', reason: 'refused' })) })
     b.face.openInstall()

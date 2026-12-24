@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-stats"
+    "title": "session-stats",
+    "description": "Collect Session statistics such as interaction counts and durations."
   }
 }

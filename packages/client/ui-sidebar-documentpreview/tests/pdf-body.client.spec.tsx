@@ -17,7 +17,7 @@ import type { DocumentBodyOwner } from '../src/client/document/contract.ts'
 import { PdfBody, type PdfBodyProps } from '../src/client/pdf/pdf.tsx'
 import { pdfBodyDefinition } from '../src/client/pdf/index.ts'
 import { createPdfStore, type PdfState } from '../src/client/pdf/store.ts'
-import { en, zh } from '../src/client/pdf/locales.ts'
+import { en } from '../src/client/pdf/locales.ts'
 import { LoadingIndicator } from '../src/client/LoadingIndicator.tsx'
 import { PdfWorkerFailure } from '../src/client/pdf/errors.ts'
 import { TextPreview, type TextPreviewProps } from '../src/client/TextPreview.tsx'
@@ -115,8 +115,8 @@ it('waits for the first page, keeps scroll ownership local, and labels all pages
   expect(viewer.preset).toHaveBeenCalledExactlyOnceWith(0.5)
   expect(screen.getAllByRole('region').map(node => node.getAttribute('aria-label')))
     .toEqual(['PDF page 1', 'PDF page 2', 'PDF page 3'])
-  view.rerender(<h.View t={makeTranslate(zh)} />)
-  expect(screen.getByRole('region', { name: 'PDF 第 2 页' })).toBe(viewer.getPageView(1).div)
+  view.rerender(<h.View t={makeTranslate(en)} />)
+  expect(screen.getByRole('region', { name: 'PDF page 2' })).toBe(viewer.getPageView(1).div)
   view.unmount()
   expectDisposed(viewer, load)
 })
@@ -242,15 +242,15 @@ it('surfaces document-level load, first-page, password, and Worker failures with
   viewer.initialize()
   act(() => { viewer.options.eventBus.dispatch('pagerendered', { pageNumber: 2, error: 'bad stream' }) })
   expect(h.instance.getSnapshot().byTab[h.tabId]?.failedPages).toEqual([2])
-  view.rerender(<h.View t={makeTranslate(zh)} />)
-  expect(viewer.getPageView(1).div.getAttribute('aria-label')).toBe('PDF 第 2 页无法显示')
+  view.rerender(<h.View t={makeTranslate(en)} />)
+  expect(viewer.getPageView(1).div.getAttribute('aria-label')).toBe('PDF page 2 could not be displayed')
   act(() => { open.mock.calls[3]![2](new PdfWorkerFailure(new MessageEvent('messageerror'))) })
-  expect(screen.getByRole('alert').textContent).toContain(zh.workerFailed)
+  expect(screen.getByRole('alert').textContent).toContain(en.workerFailed)
   expect(h.instance.getSnapshot().byTab[h.tabId]?.failedPages).toBeUndefined()
   expectDisposed(viewer, live)
 
   const recovered = nextLoad()
-  fireEvent.click(screen.getByRole('button', { name: zh.retry }))
+  fireEvent.click(screen.getByRole('button', { name: en.retry }))
   const replacement = await recovered.show()
   replacement.initialize()
   expect(open.mock.calls[4]![0]).toBe(open.mock.calls[0]![0])

@@ -173,7 +173,7 @@ it('refreshes the Session list after account import and shows both titles after 
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
     const rows = page.getByRole('treeitem')
     await rows.filter({ has: page.getByText('New Session', { exact: true }) }).waitFor({ timeout: 15_000 })
-    await openSettings(page, 'en')
+    await openSettings(page)
     const settings = page.getByRole('dialog', { name: 'Settings' })
     await settings.getByRole('button', { name: 'General', exact: true }).click()
     await settings.getByText('Import DeepSeek chats', { exact: true }).waitFor({ timeout: 15_000 })
@@ -277,7 +277,7 @@ it('stays in the import dialog while the account signs in from it', async () => 
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
     // Signed out, Settings has no Account section, so it opens on General; no section is chosen by hand.
-    await openSettings(page, 'en')
+    await openSettings(page)
     const settings = page.getByRole('dialog', { name: 'Settings' })
     await settings.getByText('Import DeepSeek chats', { exact: true }).waitFor({ timeout: 15_000 })
     expect(await settings.getByRole('button', { name: 'Account', exact: true }).count()).toBe(0)

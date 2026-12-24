@@ -11,7 +11,7 @@ import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { startHttpMcpFixture, type HttpMcpFixture } from '../../../packages/mcp/mcp-client/tests/http-fixture.ts'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
-import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
+import { connectFreshWorkspace } from './support.ts'
 
 const BUNDLE = '@deepseek-ai/dsh-client-ui-connectors'
 const ROW = 'mcp-server-fixture'
@@ -36,38 +36,38 @@ it('opens the new server form from the Connectors section `+` button, adds a rem
   const patched = async (): Promise<unknown[]> => (yaml.load(await home('profiles', 'scaffold', 'cordis.patch.yml')) as PatchItem[])
     .flatMap(item => item.insert?.filter(row => row.id === ROW) ?? (item.id === ROW ? [item] : []))
   const browser = owned.browser = await chromium.launch()
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: ZH_BROWSER_LOCALE, reducedMotion: 'reduce' })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-US', reducedMotion: 'reduce' })
   await page.goto(scaffold.authenticatedUrl)
-  await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await connectFreshWorkspace(page, scaffold.workspaceCwd)
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
   const panel = page.locator('[data-plugin-panel]')
   const connectorsSection = panel.locator('[data-mine-group="connectors"]')
   await connectorsSection.waitFor()
 
-  await connectorsSection.getByRole('button', { name: '添加 MCP 服务器', exact: true }).click()
+  await connectorsSection.getByRole('button', { name: 'Add MCP server', exact: true }).click()
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/connectors-custom-servers/add-menu.expected.md', import.meta.url)),
     await captureStableAria(page, '[role="menu"]', scaffold.workspaceCwd), webSnapshotMode())
-  await page.getByRole('menuitem', { name: '添加 MCP 服务器', exact: true }).click()
-  const adding = page.getByRole('dialog', { name: '添加 MCP 服务器', exact: true })
+  await page.getByRole('menuitem', { name: 'Add MCP server', exact: true }).click()
+  const adding = page.getByRole('dialog', { name: 'Add an MCP server', exact: true })
   await adding.waitFor()
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/connectors-custom-servers/add-dialog.expected.md', import.meta.url)),
     await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
-  await adding.getByRole('textbox', { name: '名称', exact: true }).fill('fixture')
+  await adding.getByRole('textbox', { name: 'Name', exact: true }).fill('fixture')
   await adding.getByRole('textbox', { name: 'URL', exact: true }).fill(fixture.url)
-  await adding.getByRole('tab', { name: 'Bearer 令牌', exact: true }).click()
-  await adding.getByLabel('令牌', { exact: true }).fill('fixture-token')
-  await adding.getByRole('button', { name: '保存', exact: true }).click()
+  await adding.getByRole('tab', { name: 'Bearer token', exact: true }).click()
+  await adding.getByLabel('Token', { exact: true }).fill('fixture-token')
+  await adding.getByRole('button', { name: 'Save', exact: true }).click()
   await adding.waitFor({ state: 'detached' })
   const serverPage = panel.locator('[data-custom-server-page]')
 
   // Saving selects the new server in the Connectors section as the first entry and switches to its edit page.
-  await serverPage.getByRole('heading', { name: '编辑 fixture' }).waitFor()
+  await serverPage.getByRole('heading', { name: 'Edit fixture' }).waitFor()
   const urlInput = serverPage.getByRole('textbox', { name: 'URL', exact: true })
   const editor = await urlInput.elementHandle()
   await urlInput.fill(`${fixture.url}?draft`)
-  await connectorsSection.getByRole('button', { name: '添加 MCP 服务器', exact: true }).click()
-  await page.getByRole('menuitem', { name: '添加 MCP 服务器', exact: true }).click()
-  await adding.getByRole('button', { name: '关闭', exact: true }).click()
+  await connectorsSection.getByRole('button', { name: 'Add MCP server', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Add MCP server', exact: true }).click()
+  await adding.getByRole('button', { name: 'Close', exact: true }).click()
   expect(await editor!.evaluate(element => element.isConnected)).toBe(true)
   expect(await urlInput.inputValue()).toBe(`${fixture.url}?draft`)
   await urlInput.fill(fixture.url)
@@ -108,7 +108,7 @@ it('opens the new server form from the Connectors section `+` button, adds a rem
   expect(await home('.credentials.yaml')).toContain('MCP_FIXTURE_TOKEN: fixture-token')
 
   await row.hover()
-  const enabled = (checked: boolean) => row.getByRole('switch', { name: '启用 fixture', exact: true, checked })
+  const enabled = (checked: boolean) => row.getByRole('switch', { name: 'Enable fixture', exact: true, checked })
   await enabled(true).click()
   await enabled(false).waitFor()
   expect(await patched()).toEqual([added, { id: ROW, disabled: true }])
@@ -116,12 +116,12 @@ it('opens the new server form from the Connectors section `+` button, adds a rem
   await enabled(true).waitFor()
   expect(await patched()).toEqual([added])
 
-  await serverPage.getByRole('button', { name: '测试连接', exact: true }).click()
-  await serverPage.getByText('连接成功，共 1 个工具').waitFor()
+  await serverPage.getByRole('button', { name: 'Test connection', exact: true }).click()
+  await serverPage.getByText('Connected, 1 tools').waitFor()
   expect(fixture.authorization).toContain('Bearer fixture-token')
 
-  await serverPage.getByRole('button', { name: '删除', exact: true }).click()
-  await page.getByRole('dialog', { name: '删除 fixture？' }).getByRole('button', { name: '删除', exact: true }).click()
+  await serverPage.getByRole('button', { name: 'Delete', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Delete fixture?' }).getByRole('button', { name: 'Delete', exact: true }).click()
   await rowButton.waitFor({ state: 'detached' })
   expect(await patched()).toEqual([])
   // The removal deletes the token after the row, so the list can be empty before the token is gone.

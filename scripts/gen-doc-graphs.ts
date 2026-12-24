@@ -108,14 +108,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Associates authenticated Peers with device identities and counts live browser streams for the owner’s device list.',
   },
   {
-    key: 'remoteConfig',
-    pkg: 'remote-config',
-    title: 'Remote configuration',
-    mode: 'core',
-    consumers: [],
-    note: 'Retrieves and persists validated configuration by default on Desktop; consumers own the resulting product behavior.',
-  },
-  {
     key: 'remoteConnection',
     pkg: 'client-remote-connection',
     title: 'Remote browser login',
@@ -289,7 +281,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'client-connection',
     title: 'Connection authentication provider registry',
     mode: 'seam',
-    implementations: ['host-authentication-token', 'host-authentication-desktop'],
+    implementations: ['host-authentication-token'],
     consumers: ['client-connection'],
     note: 'Tries scope-owned credential verifiers in registration order and returns the first live Peer; transport source policy and business authorization stay with their consumers.',
   },
@@ -395,24 +387,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     key: 'cuaPrograms', pkg: 'cua', title: 'Computer Use program environments',
     mode: 'core', consumers: ['cua-mcp'],
     note: 'The provider owns the retained cua_run_code runtime; a host without a model releases one Agent\'s environment and reads the configured screenshot request target through it.',
-  },
-  {
-    key: 'cuaCompanionLauncher', pkg: 'cua', title: 'Computer Use companion launch',
-    mode: 'seam', implementations: ['cua-macos'], consumers: ['app-cast'],
-    note: 'The macOS helper application starts its bundled app-cast companion so previews use its Screen Recording grant.',
-  },
-  {
-    key: 'appCastOverlays', pkg: 'app-cast', title: 'Application preview overlays',
-    mode: 'seam', implementations: ['cua-animations'], consumers: ['app-cast'],
-    note: 'Plugins publish independent snapshots for keyed Client overlays. The animator supplies pointer motion.',
-  },
-  {
-    key: 'sharedTexture',
-    pkg: 'shared-texture',
-    title: 'Shared-texture presentation',
-    mode: 'seam',
-    consumers: ['frame-forwarding'],
-    note: 'Desktop Host implements the exclusive Host claim that submits GPU-backed frames to Desktop; the Client half of the package provides the Desktop preload bridge as the Client service. Consumers never touch Mach ports, Win32 handles, or Electron.',
   },
   {
     key: 'officeKit', pkg: 'office-kit', title: 'Office rendering, conversion, and recalculation',
@@ -714,9 +688,9 @@ const SERVICE_ROLES: ServiceRole[] = [
   {
     key: 'productAnalytics',
     pkg: 'client-product-analytics',
-    title: 'Desktop interaction collection',
+    title: 'Product interaction collection',
     mode: 'service',
-    note: 'Accepts selected Desktop events, enriches available login identity, and observes live compaction under the live Host collection policy.',
+    note: 'Accepts selected product events, enriches available login identity, and observes live compaction under the live Host collection policy.',
   },
   {
     key: 'otel',
@@ -1825,8 +1799,6 @@ function renderEventRelations(pkgs: Pkg[], events: readonly EventEntry[]): strin
   const lines = generatedHeader('Event Producer And Consumer Matrix', 'pnpm run gen-doc-graphs --print event-producer-consumer')
   lines.push(
     'This matrix shows which packages dispatch each harness-owned event and which packages listen to it. Events are many-to-many, so the dense relation data is presented as a table rather than one large graph. Receiver and event-name types also cover contained dispatch sites that deliberately bypass `ctx.emit`, such as subagent lifecycle containment.',
-    '',
-    'Application listeners are outside this package matrix. Desktop Host subscribes to `plugin-manager/operation` through [`installOperationDiagnostics`](../apps/desktop-host/src/operation-diagnostics.ts) and forwards bounded records to the shell.',
     '',
   )
   const rows = ['| Event | Mode | Declared in | Dispatchers | Listeners |', '| --- | --- | --- | --- | --- |']

@@ -5,8 +5,6 @@ description: "Custom presets and profiles must replace @deepseek-ai/dsh-agent-to
 
 # Mount the tool registry directly
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 DSH no longer ships `@deepseek-ai/dsh-agent-tool-presentation`. Custom profiles, presets and plugins that use the selector must name the registry directly. With the selector, a PTC preset could use inherited native tools while the runtime was missing. The direct PTC row keeps the preset unavailable until the runtime arrives.
@@ -31,4 +29,4 @@ If a preset disappears from the new session picker, open **Agent presets** in se
 3. When replacing a row, remove `config.mode` and change `name` in the declaration or `insert` that creates it. An override can check `name` but cannot rename the plugin. Update or remove patches that refer to the old ID, name or mode.
 4. Replace the selector dependency in `package.json` with the registry packages your bundle or plugin loads. Match the installed DSH version. Keep `@deepseek-ai/dsh-tools` on the host. It rejects the `mode` field.
 5. For PTC, the host must supply `systemPrompt` and a TypeScript `ptcRuntime`. Programs that run for an agent also need `workingDirectory`. The base bundle provides these services through `@deepseek-ai/dsh-system-prompt`, `@deepseek-ai/dsh-ptc-runtime-node` and `@deepseek-ai/dsh-working-directory`.
-6. Restart the profile. If a preset reports `waiting for ptcRuntime`, enable the provider on the host. Reload the Web page or restart Desktop to refresh the preset list before retrying. Run a tool and verify a direct call for native or a `run_code` call for PTC.
+6. Restart the profile. If a preset reports `waiting for ptcRuntime`, enable the provider on the host. Run a tool and verify a direct call for native or a `run_code` call for PTC.

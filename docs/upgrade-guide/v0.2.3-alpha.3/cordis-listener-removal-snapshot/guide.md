@@ -5,8 +5,6 @@ description: "A listener unregistered before its turn in an active dispatch no l
 
 # A removed listener no longer runs in an active dispatch
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Previously each dispatch took a snapshot of the listeners and called every one of them even when it had been unregistered during the same dispatch; removal only affected later dispatches. The `ctx.on()` disposer now marks the listener removed, and `ctx.emit()`, `ctx.parallel()`, `ctx.serial()`, `ctx.bail()`, `ctx.waterfall()`, and `ctx.events.dispatch()` skip a listener removed before its turn. A `waterfall` chain continues at the next listener, and a `ctx.events.dispatch('waterfall', …)` callback whose listener was removed calls its `next` argument instead. An `internal/update` listener removed during an active update delegates to `next` instead of running.

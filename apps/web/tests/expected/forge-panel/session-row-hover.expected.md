@@ -1,1 +1,1 @@
-- text: "#7 Add the pull request panel 需要处理 · 检查失败"
+- text: "#7 Add the pull request panel Needs attention · Checks failed"

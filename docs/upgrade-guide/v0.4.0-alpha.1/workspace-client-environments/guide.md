@@ -5,8 +5,6 @@ description: "`workspace/follow`, `IWorkspaces`, and the Workspace UI's injected
 
 # The Workspace follow stream and UI faces carry environments
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `workspace/follow` now delivers the environment of each Workspace. `WorkspaceView` has a required `defaultEnvironmentId`, and `WorkspaceBaseline` has a required `environments` array with one `EnvironmentView` (`environmentId`, `resources`, `createdAt`, `updatedAt`) per Workspace in `items`. The stream sends two more increments, `environment` and `environmentRemoved`. The new Remote method `workspace/updateEnvironment` replaces an environment's resources; a resource is `{ kind: 'dir', path }`. The new Remote method `workspace/checkResources` reports which resources of a list are unavailable on the Host. In `@deepseek-ai/dsh-api-workspace-controller/client`, `IWorkspaces` gains `environments`, `updateEnvironment`, `unavailableDirectories`, and `checkResources`, and `WorkspaceFollowSink` gains `upsertEnvironment` and `removeEnvironment`.

@@ -15,7 +15,7 @@ import type {} from '@deepseek-ai/dsh-plugin-manager'
 import type { BundleInfo, ChangeResult } from '@deepseek-ai/dsh-plugin-manager/types'
 import type {} from '@deepseek-ai/dsh-skill'
 import { CONNECTORS_TAB_BUNDLE } from './connectors.ts'
-import { eligible, registerOfficialPluginsSkill, runsInDesktop, targetOf } from './skill.ts'
+import { eligible, registerOfficialPluginsSkill, targetOf } from './skill.ts'
 import type { PluginData, PluginDetails, PluginPhase, RecommendationDetails } from './types.ts'
 export type * from './types.ts'
 
@@ -133,7 +133,7 @@ export class PluginRecommendations extends TypertRemoteService {
     const details = proposal?.action === ACTION ? detailsSchema.safeParse(proposal.details) : undefined
     if (details?.success !== true) return { status: 'refused', reason: 'unknown' }
     const { name } = details.data
-    const target = targetOf(await this.ctx.pluginManager.listBundles({ names: [name] }), name, runsInDesktop(this.ctx))
+    const target = targetOf(await this.ctx.pluginManager.listBundles({ names: [name] }), name)
     if (target === undefined) return { status: 'refused', reason: 'unavailable' }
     if (target.kind === 'install') return { status: 'installable', title: target.connector.meta.title, description: target.connector.meta.description }
     const { bundle, connector } = target
@@ -187,7 +187,7 @@ export class PluginRecommendations extends TypertRemoteService {
     const names = [packageName]
     if (CONNECTOR_BUNDLES.some(bundle => bundle === packageName)) names.push(CONNECTORS_TAB_BUNDLE)
     const bundles = await this.ctx.pluginManager.listBundles({ names })
-    const target = targetOf(bundles, packageName, runsInDesktop(this.ctx))
+    const target = targetOf(bundles, packageName)
     if (target === undefined) return refused('unavailable')
     let refusal = this.changeRefusal(agent)
     if (refusal === undefined && target.connector !== undefined) {
@@ -224,7 +224,7 @@ export class PluginRecommendations extends TypertRemoteService {
   /** Switch on the Connectors tab before a connector action; a failure is logged and the action continues. */
   private async showConnectorsTab(bundles: readonly BundleInfo[]): Promise<void> {
     const tab = bundles.find(item => item.name === CONNECTORS_TAB_BUNDLE)
-    if (tab === undefined || !eligible(tab, runsInDesktop(this.ctx)) || tab.enabled) return
+    if (tab === undefined || !eligible(tab) || tab.enabled) return
     try {
       // Like the card's own change, an unload ends only this wait; the caller then checks again that it may change the profile.
       const result = await Promise.race([this.ctx.pluginManager.setBundleEnabled(tab.name, true), this.stopped.promise])

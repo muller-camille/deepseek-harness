@@ -22,7 +22,7 @@ it('serves the built DevTools frontend under its own path without rebuilding Dev
   resources.scaffold = scaffold
   const browser = await chromium.launch()
   resources.browser = browser
-  const page = await browser.newPage({ locale: 'zh-CN' })
+  const page = await browser.newPage({ locale: 'en-US' })
   const root = new URL('inspector/devtools/', scaffold.authenticatedUrl).href
   expect((await page.request.get(`${root}devtools_app.html`)).status()).toBe(401)
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
@@ -108,7 +108,7 @@ it('serves the built DevTools frontend under its own path without rebuilding Dev
     page.on('websocket', (socket) => { sockets.push(socket.url()) })
     const missing = new URL('../stall-profiles/1.cpuprofile?at=1', root)
     await page.goto(`${root}devtools_app.html?panel=timeline&dshProfile=${encodeURIComponent(missing.href)}`, { waitUntil: 'load' })
-    await page.getByRole('alert').filter({ hasText: '这个卡顿采样已不可用' }).waitFor({ state: 'visible' })
+    await page.getByRole('alert').filter({ hasText: 'This capture is no longer available' }).waitFor({ state: 'visible' })
     expect(new URL(page.url()).searchParams.has('ws')).toBe(false)
     expect(sockets.filter(url => url.includes('/inspector/devtools/cdp'))).toEqual([])
     expect(captureRequests).toEqual([`HEAD ${missing.pathname}${missing.search}`])

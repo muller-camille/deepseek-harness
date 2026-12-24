@@ -25,7 +25,6 @@ export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
 export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
   '@deepseek-ai/dsh-base',
   '@deepseek-ai/dsh-web-app',
-  '@deepseek-ai/dsh-desktop-host',
   '@deepseek-ai/dsh-headless',
   '@deepseek-ai/dsh-sdk-app',
   '@deepseek-ai/dsh-sdk-preset',
@@ -34,11 +33,6 @@ export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
   '@deepseek-ai/dsh-cua-mcp',
   '@deepseek-ai/dsh-experimental-tool-worktree',
   '@deepseek-ai/dsh-client-ui-exec-host',
-])
-
-/** Bundles whose plugin manager cards and details require the Desktop renderer. */
-export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
 ])
 
 /**
@@ -64,7 +58,6 @@ export const MORE_BUNDLES: readonly string[] = [
   '@deepseek-ai/dsh-experimental-session-search',
   '@deepseek-ai/dsh-experimental-session-titles-bundle',
   '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
   '@deepseek-ai/dsh-session-auto-resume',
   '@deepseek-ai/dsh-subagent-codex',
   '@deepseek-ai/dsh-subagent-claude-code',
@@ -96,5 +89,4 @@ export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
   '@deepseek-ai/dsh-share-links',
   '@deepseek-ai/dsh-compaction-progress',
   '@deepseek-ai/dsh-skill-manager',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
 ])

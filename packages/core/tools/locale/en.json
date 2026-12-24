@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tools"
+    "title": "tools",
+    "description": "Manage the available tools and how their calls run."
   }
 }

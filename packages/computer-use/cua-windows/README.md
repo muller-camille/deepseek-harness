@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-cua-windows
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Discover Windows applications, obtain consent, then inspect and operate their windows through the shared [Computer Use API](../cua/README.md). Simulated keyboard and mouse input are available, including typing, pasting, key presses, individual key events, pointer movement, clicking, scrolling, and dragging. Application selection, window selection, accessibility observation, and foreground activation are separate actions. Use this page for Windows-specific semantics and safe interaction rules.
@@ -23,7 +21,7 @@ Discover Windows applications, obtain consent, then inspect and operate their wi
 <a id="setup"></a>
 ## Setup and configuration
 
-Windows x64 Desktop and npm installations include the helper under `native/bin/win-x64`. In a native Windows source checkout, activation uses the .NET 10 SDK on PATH to build the helper for the current architecture under `native/bin/win-<arch>`. Set `helperPath` to the absolute path of an existing executable to use it instead, such as an ARM64 build on an installed Windows ARM64 Host. For a manual build, run `pnpm run build:native:x64` or `pnpm run build:native:arm64` in this package. To use the standalone win-x64 ZIP, extract the entire archive and point `helperPath` at its exe. The framework-dependent `build:native` output in `native/bin/local` requires a matching Windows .NET runtime and an explicit `helperPath`.
+In a native Windows source checkout, activation uses the .NET 10 SDK on PATH to build the helper for the current architecture under `native/bin/win-<arch>`. Set `helperPath` to the absolute path of an existing executable to use it instead, such as an ARM64 build on an installed Windows ARM64 Host. For a manual build, run `pnpm run build:native:x64` or `pnpm run build:native:arm64` in this package. To use the standalone win-x64 ZIP, extract the entire archive and point `helperPath` at its exe. The framework-dependent `build:native` output in `native/bin/local` requires a matching Windows .NET runtime and an explicit `helperPath`.
 
 The shared service joins a named kill-on-close Job before accepting connections, and Windows ends the service when the last handle to that Job closes, including for a `helperPath` outside the installation directory. A `--serve` connector starts the service with explicit breakaway from the connector's subprocess Job. A Windows Host process receives a handle when it starts a connector and keeps it until the process exits or is terminated, so closing the last remaining handle ends the service after every such Host exits. A WSL Host cannot hold Windows handles, so its connector holds one until the connector exits. A service without connections also exits after `connectTimeoutMs`.
 

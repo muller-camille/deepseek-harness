@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "command-goal"
+    "title": "command-goal",
+    "description": "Set and manage the current Session's goal with a user command."
   }
 }

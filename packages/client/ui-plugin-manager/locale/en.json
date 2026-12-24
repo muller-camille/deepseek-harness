@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-plugin-manager"
+    "title": "ui-plugin-manager",
+    "description": "View and install plugin bundles, and enable, disable, or retry them."
   }
 }

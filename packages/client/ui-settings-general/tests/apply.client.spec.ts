@@ -17,9 +17,6 @@ import { inject } from '../src/client/index.ts'
 import type { DeveloperToolsRowInjected } from '../src/client/DeveloperToolsRow.tsx'
 import { HostReleasePrompt, type HostReleasePromptInjected } from '../src/client/HostReleasePrompt.tsx'
 import { CloseLabel, HeaderContent, TriggerContent } from '../src/client/chrome.tsx'
-import type { CurrentVersionRowInjected } from '../src/client/CurrentVersionRow.tsx'
-import type { DesktopChannelRowInjected, DesktopChannelToastInjected } from '../src/client/DesktopChannelRow.tsx'
-import type { DesktopChannelBridge } from '../src/types.ts'
 import { GeneralSection } from '../src/client/GeneralSection.tsx'
 import { SettingsDocumentAction } from '../src/client/SettingsDocumentAction.tsx'
 import type { SettingsDocumentActionInjected } from '../src/client/SettingsDocumentAction.tsx'
@@ -31,6 +28,8 @@ const it = createClientTest({ roster: webApp })
 const COLD_BOOT_TIMEOUT_MS = 60_000
 /** Dictionary namespace this plugin owns; every seat it fills declares it. */
 const NS = 'settings'
+/** Test-only second language: the Web app registers English alone, so a language change needs a registered pack. */
+const FRENCH = { id: 'fr', label: 'Français', fallback: 'en' } as const
 
 /** The seats this plugin fills for a loopback browser (slot name → expected component). */
 const SEATS = [
@@ -56,8 +55,11 @@ function localeView(preference: string, revision = 0): SettingsNamespaceView {
 
 async function client(mock: RemoteMock, start: () => Promise<TestClient>, hasDocument = false) {
   const settings = mock.remote.settings
-  settings.describe.mockResolvedValue(ok({ writable: true, hasDocument, namespaces: [localeView('zh')] }))
+  settings.describe.mockResolvedValue(ok({ writable: true, hasDocument, namespaces: [localeView('fr')] }))
   const c = await start()
+  // The French pack translates only the nav label; other keys fall back to English.
+  c.ctx.locale.addLanguage(FRENCH)
+  c.ctx.locale.register(NS, FRENCH.id, { 'general.nav': 'Général' })
   // The locale adopts the Host preference once the describe mirror holds the document.
   await c.ctx.configForms.describe().ensure()
   return { c, settings }
@@ -104,19 +106,18 @@ describe('ui-settings-general apply', () => {
 
   it('fills the five seats of the shell it declares, with the locale-following General label', async ({ mock, start }) => {
     const { c } = await client(mock, start)
-    expect(c.ctx.locale.getSnapshot().active).toBe('zh')
+    expect(c.ctx.locale.getSnapshot().active).toBe('fr')
     expectSeated(c)
     const entry = generalEntry(c)
     expect(entry.options).toMatchObject({ id: 'general', order: 0 })
     // The nav label is a locale-following thunk; owners resolve at read time.
-    expect(generalLabel(c)).toBe('通用设置')
+    expect(generalLabel(c)).toBe('Général')
     expect(c.ctx.slots.spec('settings.general.item')).toEqual({ kind: 'list', scope: 'root' })
     // The shared developer-tool control belongs to General; onboarding remains feature-owned.
     expect(c.ctx.slots.spec('settings.general.group')).toEqual({ kind: 'list', scope: 'root' })
     expect(c.ctx.slots.entries('settings.general.group.display.item').filter(row => row.locale === NS).map(row => row.options.id)).toEqual(['developer-tools'])
     const updatesRows = c.ctx.slots.entries('settings.general.group.updates.item').filter(row => row.locale === NS)
     expect(updatesRows.map(row => row.options.id)).toEqual(['current-version'])
-    expect(updatesRows[0]!.inject!().unlock).toBeUndefined()
     expect(c.ctx.slots.entries('settings.onboarding').filter(row => row.locale === NS)).toEqual([])
     const developer = developerToolsRowOf(c)
     expect(developer.hooks.developerTools).toBe(c.ctx.configForms.developerTools.enabled)
@@ -188,18 +189,17 @@ describe('ui-settings-general apply', () => {
     expect(track).toHaveBeenLastCalledWith('code_work_view_toggle', { is_enabled: false }, 300)
   })
 
-  it('registers all eight settings dictionaries and frees the seats when its row unloads', async ({ mock, start }) => {
+  it('registers the English settings dictionary and frees its seat when its row unloads', async ({ mock, start }) => {
     const { c, settings } = await client(mock, start)
     const english = localeView('en', 1)
     settings.mutate.mockResolvedValueOnce(ok(english))
     const t = c.ctx.locale.bind(NS)
-    for (const locale of ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const) {
-      expect(() => { c.ctx.locale.register(NS, locale, {}) }).toThrow(`already has locale "${locale}"`)
-    }
-    expect(t('title')).toBe('设置')
-    expect(t('connection.error')).toBe('连接异常，刷新重试')
-    expect(t('connection.connecting')).toBe('重新连接中')
-    expect(t('connection.connected')).toBe('连接成功')
+    expect(() => { c.ctx.locale.register(NS, 'en', {}) }).toThrow('already has locale "en"')
+    // Keys the French pack lacks resolve through the English dictionary.
+    expect(t('title')).toBe('Settings')
+    expect(t('connection.error')).toBe('Disconnected')
+    expect(t('connection.connecting')).toBe('Reconnecting')
+    expect(t('connection.connected')).toBe('Connected')
     c.ctx.locale.setLocale('en')
     expect(t('close')).toBe('Close')
     expect(t('connection.reconnect')).toBe('Disconnected, reconnect now')
@@ -212,81 +212,35 @@ describe('ui-settings-general apply', () => {
     })
     await c.unload(SELF)
     await c.flush()
-    // The (ns, locale) seats are free again — the dictionary disposer ran.
-    for (const locale of ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const) {
-      expect(() => { c.ctx.locale.register(NS, locale, {})() }).not.toThrow()
-    }
-  })
-
-  it('removes the Desktop channel row and shell subscription when its plugin unloads', async ({ mock, start }) => {
-    const unsubscribe = vi.fn()
-    let state = { channel: 'stable' as 'nightly' | 'stable' | 'develop', unlocked: false, changing: false }
-    const save = vi.fn(async (channel: 'nightly' | 'stable' | 'develop') => {
-      state = { ...state, channel, unlocked: true }
-      return { kind: 'applied' as const, state }
-    })
-    const channels: DesktopChannelBridge = { get: async () => state, set: save, unlockNightly: () => save('nightly'),
-      subscribe: () => unsubscribe }
-    const open = vi.fn(async () => {})
-    vi.stubGlobal('dshDesktop', { protocolVersion: 1, updates: { channels,
-      status: async () => ({ phase: 'idle' }), open, subscribe: () => () => {} } })
-    onTestFinished(() => { vi.unstubAllGlobals() })
-    const { c } = await client(mock, start)
-    const versionRow = c.ctx.slots.entries('settings.general.group.updates.item').find(row => row.options.id === 'current-version')!
-    const versionInjected = versionRow.inject!()
-    const versionHooks = versionInjected.hooks as CurrentVersionRowInjected['hooks']
-    const unlock = versionInjected.unlock as CurrentVersionRowInjected['unlock']
-    expect(versionHooks.channel).toBeDefined()
-    expect(unlock).toBeDefined()
-    await unlock!()
-    expect(save).toHaveBeenCalledWith('nightly')
-    const row = c.ctx.slots.entries('settings.general.group.updates.item').find(row => row.options.id === 'desktop-update-channel')!
-    expect(row.options.order).toBe(100)
-    expect(c.ctx.slots.entries('shell.overlay').some(entry => entry.options.id === 'desktop-channel-toast')).toBe(true)
-    const select = row.inject!().select as DesktopChannelRowInjected['select']
-    await select('stable')
-    expect(save).toHaveBeenCalledWith('stable')
-    const toast = c.ctx.slots.entries('shell.overlay').find(entry => entry.options.id === 'desktop-channel-toast')!
-    const injected = toast.inject!()
-    const hooks = injected.hooks as DesktopChannelToastInjected['hooks']
-    const dismiss = injected.dismiss as DesktopChannelToastInjected['dismiss']
-    const openConfiguration = injected.openConfiguration as DesktopChannelToastInjected['openConfiguration']
-    openConfiguration()
-    expect(open).toHaveBeenCalledOnce()
-    expect(hooks.channel.getSnapshot().notice?.outcome).toBe('applied')
-    dismiss(2)
-    expect(hooks.channel.getSnapshot().notice).toBeUndefined()
-    await c.unload(SELF)
-    await c.flush()
-    expect(unsubscribe).toHaveBeenCalledOnce()
-    expect(c.ctx.slots.entries('shell.overlay').some(entry => entry.options.id === 'desktop-channel-toast')).toBe(false)
+    // The (ns, locale) seat is free again — the dictionary disposer ran.
+    expect(() => { c.ctx.locale.register(NS, 'en', {})() }).not.toThrow()
   })
 
   it('the nav label thunk follows the active locale without re-registration', async ({ mock, start }) => {
     const { c, settings } = await client(mock, start)
     const english = localeView('en', 1)
-    const chinese = localeView('zh', 2)
-    settings.mutate.mockResolvedValueOnce(ok(english)).mockResolvedValueOnce(ok(chinese))
-    const zhVersions = SEATS.map(([name]) => c.ctx.slots.getVersion(name))
+    const french = localeView('fr', 2)
+    settings.mutate.mockResolvedValueOnce(ok(english)).mockResolvedValueOnce(ok(french))
+    const frVersions = SEATS.map(([name]) => c.ctx.slots.getVersion(name))
     c.ctx.locale.setLocale('en')
     // No ledger churn: freshness rides the thunk (and the renderer's locale
     // subscription), not re-registration.
     SEATS.forEach(([name], i) => {
-      expect(c.ctx.slots.getVersion(name)).toBe(zhVersions[i]!)
+      expect(c.ctx.slots.getVersion(name)).toBe(frVersions[i]!)
       expect(ownEntries(c, name)).toHaveLength(1)
     })
     expect(generalLabel(c)).toBe('General')
     await vi.waitFor(() => {
       expect(c.ctx.configForms.describe().getSnapshot().view?.namespaces).toEqual([english])
     })
-    c.ctx.locale.setLocale('zh')
-    expect(generalLabel(c)).toBe('通用设置')
+    c.ctx.locale.setLocale('fr')
+    expect(generalLabel(c)).toBe('Général')
     await vi.waitFor(() => {
       expect(settings.mutate.mock.calls).toEqual([
         [LOCALE_SETTINGS_NAMESPACE, [{ op: 'set', path: ['preference'], value: 'en' }], 0],
-        [LOCALE_SETTINGS_NAMESPACE, [{ op: 'set', path: ['preference'], value: 'zh' }], 1],
+        [LOCALE_SETTINGS_NAMESPACE, [{ op: 'set', path: ['preference'], value: 'fr' }], 1],
       ])
-      expect(c.ctx.configForms.describe().getSnapshot().view?.namespaces).toEqual([chinese])
+      expect(c.ctx.configForms.describe().getSnapshot().view?.namespaces).toEqual([french])
     })
   })
 
@@ -312,7 +266,7 @@ describe('ui-settings-general apply', () => {
     expect(c.connection.isLoopback).toBe(false)
     // The stored Host locale applies off-loopback; only the native document
     // action stays loopback-only.
-    expect(c.ctx.locale.getSnapshot().active).toBe('zh')
+    expect(c.ctx.locale.getSnapshot().active).toBe('fr')
     expect(ownEntries(c, 'settings.action')).toEqual([])
     const english = localeView('en', 1)
     settings.mutate.mockResolvedValueOnce(ok(english))
@@ -333,7 +287,7 @@ describe('ui-settings-general apply', () => {
     onTestFinished(() => { setPageUrl(originalUrl) })
     const { c, settings } = await client(mock, start)
     expect(c.connection.isLoopback).toBe(false)
-    expect(c.ctx.locale.getSnapshot().active).toBe('zh')
+    expect(c.ctx.locale.getSnapshot().active).toBe('fr')
     settings.describe.mockResolvedValue(ok({
       writable: true, hasDocument: false, namespaces: [localeView('en', 1)],
     }))
@@ -346,13 +300,13 @@ describe('ui-settings-general apply', () => {
       expect(generalLabel(c)).toBe('General')
     })
     settings.describe.mockResolvedValue(ok({
-      writable: true, hasDocument: false, namespaces: [localeView('zh', 2)],
+      writable: true, hasDocument: false, namespaces: [localeView('fr', 2)],
     }))
     c.connection.reconnect()
     await c.mock.streams.opened('$events', 2)
     await vi.waitFor(() => {
-      expect(c.ctx.locale.getSnapshot().active).toBe('zh')
-      expect(generalLabel(c)).toBe('通用设置')
+      expect(c.ctx.locale.getSnapshot().active).toBe('fr')
+      expect(generalLabel(c)).toBe('Général')
     })
     expect(settings.mutate).not.toHaveBeenCalled()
   })
@@ -374,18 +328,18 @@ describe('ui-settings-general apply', () => {
     expect(c.ctx.slots.entries('settings.general.group.updates.item').filter(row => row.locale === NS).map(row => row.options.id)).toEqual(['current-version'])
     // The recovered registrations still ride the locale path.
     const english = localeView('en', 1)
-    const chinese = localeView('zh', 2)
-    settings.mutate.mockResolvedValueOnce(ok(english)).mockResolvedValueOnce(ok(chinese))
+    const french = localeView('fr', 2)
+    settings.mutate.mockResolvedValueOnce(ok(english)).mockResolvedValueOnce(ok(french))
     c.ctx.locale.setLocale('en')
     expect(generalLabel(c)).toBe('General')
-    c.ctx.locale.setLocale('zh')
-    expect(generalLabel(c)).toBe('通用设置')
+    c.ctx.locale.setLocale('fr')
+    expect(generalLabel(c)).toBe('Général')
     await vi.waitFor(() => {
       expect(settings.mutate.mock.calls).toEqual([
         [LOCALE_SETTINGS_NAMESPACE, [{ op: 'set', path: ['preference'], value: 'en' }], 0],
-        [LOCALE_SETTINGS_NAMESPACE, [{ op: 'set', path: ['preference'], value: 'zh' }], 1],
+        [LOCALE_SETTINGS_NAMESPACE, [{ op: 'set', path: ['preference'], value: 'fr' }], 1],
       ])
-      expect(c.ctx.configForms.describe().getSnapshot().view?.namespaces).toEqual([chinese])
+      expect(c.ctx.configForms.describe().getSnapshot().view?.namespaces).toEqual([french])
     })
   })
 

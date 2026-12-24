@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-title-first-prompt-llm"
+    "title": "session-title-first-prompt-llm",
+    "description": "Generate a title with the model from the first message of a Session."
   }
 }

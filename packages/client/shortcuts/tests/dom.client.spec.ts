@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { fireEvent } from '@testing-library/dom'
-import { installKeyboard, detectEnvironment } from '../src/client/dom.ts'
+import { installKeyboard, detectPlatform } from '../src/client/dom.ts'
 import { ShortcutRegistry } from '../src/client/registry.ts'
 import type { ShortcutFixedInput } from '../src/client/types.ts'
 import type { ShortcutCommandId } from '../src/protocol.ts'
@@ -9,14 +9,11 @@ import type { ShortcutCommandId } from '../src/protocol.ts'
 let dispose: (() => void) | undefined
 afterEach(() => { dispose?.(); document.body.replaceChildren(); vi.restoreAllMocks() })
 
-function mount(runtime: 'desktop' | 'web' = 'web', platform: 'macos' | 'windows' = 'windows') {
-  const registry = new ShortcutRegistry(runtime, platform)
+function mount(platform: 'macos' | 'windows' = 'windows') {
+  const registry = new ShortcutRegistry(platform)
   const run = vi.fn()
   registry.register({ id: 'shortcuts.open' as ShortcutCommandId, label: () => 'Shortcuts', aliases: [],
     defaults: {
-      'desktop:macos': { code: 'Slash', modifiers: ['primary'] },
-      'desktop:windows': { code: 'Slash', modifiers: ['primary'] },
-      'desktop:linux': { code: 'Slash', modifiers: ['primary'] },
       'web:macos': { code: 'Slash', modifiers: ['primary'] },
       'web:windows': { code: 'Slash', modifiers: ['primary'] },
       'web:linux': { code: 'Slash', modifiers: ['primary'] },
@@ -32,32 +29,13 @@ const press = (target: EventTarget, extra: KeyboardEventInit = {}) => {
   return event
 }
 
-it.each(['macos', 'windows'] as const)('leaves configurable %s shortcuts to native input while retaining DOM fixed-action observation', (platform) => {
-  const { registry, input, run } = mount('desktop', platform)
-  dispose?.()
-  const fixed = vi.fn<(input: ShortcutFixedInput) => void>()
-  dispose = installKeyboard(window, registry, fixed, true)
-  expect(press(input, { ctrlKey: platform === 'windows', metaKey: platform === 'macos' }).defaultPrevented).toBe(false)
-  registry.configure({ ...registry.config.getSnapshot(), revision: 'pair' as never,
-    document: { schemaVersion: 2, profiles: { [`desktop:${platform}`]: {
-      'shortcuts.open': { code: 'KeyF', secondCode: 'KeyG', modifiers: [] },
-    } } } })
-  press(input, { code: 'KeyF', key: 'f', ctrlKey: false })
-  press(input, { code: 'KeyG', key: 'g', ctrlKey: false })
-  expect(run).not.toHaveBeenCalled()
-  expect(fixed.mock.lastCall?.[0]).toMatchObject({ type: 'keydown', gesture: { code: 'KeyG' } })
-})
-
 const optionCommandN = { key: 'Dead', code: 'KeyN', ctrlKey: false, altKey: true, metaKey: true } as const
 const commandSlash = { ctrlKey: false, metaKey: true } as const
 function mountMacNewSession() {
-  const fixture = mount('web', 'macos')
+  const fixture = mount('macos')
   const newSession = vi.fn()
   const unregister = fixture.registry.register({ id: 'session.new' as ShortcutCommandId, label: () => 'New session', aliases: [],
     defaults: {
-      'desktop:macos': { code: 'KeyN', modifiers: ['primary'] },
-      'desktop:windows': { code: 'KeyN', modifiers: ['primary'] },
-      'desktop:linux': { code: 'KeyN', modifiers: ['primary'] },
       'web:macos': { code: 'KeyN', modifiers: ['primary', 'alt'] },
     }, regions: ['page', 'editable'], modals: [],
     resolve: () => ({ status: 'handled', run: newSession }) })
@@ -110,8 +88,8 @@ it('keeps real composition, composition-ending input, legacy IME, AltGraph and a
   expect(newSession).not.toHaveBeenCalled()
 })
 
-it.each([['desktop', 'macos'], ['web', 'windows']] as const)('keeps Dead key protection in %s on %s', (runtime, platform) => {
-  const { input, run } = mount(runtime, platform)
+it.each(['macos', 'windows'] as const)('keeps Dead key protection on %s', (platform) => {
+  const { input, run } = mount(platform)
   const keys = { metaKey: platform === 'macos', ctrlKey: platform === 'windows' }
   expect(press(input, { ...keys, key: 'Dead' }).defaultPrevented).toBe(false)
   expect(press(input, keys).defaultPrevented).toBe(false)
@@ -120,18 +98,10 @@ it.each([['desktop', 'macos'], ['web', 'windows']] as const)('keeps Dead key pro
   expect(run).toHaveBeenCalledOnce()
 })
 
-it('detects the client OS and separates Web from the preload marker', () => {
-  expect(detectEnvironment(document, { platform: 'MacIntel' } as Navigator)).toEqual({ runtime: 'web', platform: 'macos' })
-  expect(detectEnvironment(document, { platform: 'Win32' } as Navigator)).toEqual({ runtime: 'web', platform: 'windows' })
-  const html = document.documentElement
-  const previous = html.dataset.platform
-  try {
-    html.dataset.platform = 'linux'
-    expect(detectEnvironment(document, navigator)).toEqual({ runtime: 'desktop', platform: 'linux' })
-  } finally {
-    if (previous === undefined) delete html.dataset.platform
-    else html.dataset.platform = previous
-  }
+it('detects the client OS', () => {
+  expect(detectPlatform({ platform: 'MacIntel' } as Navigator)).toBe('macos')
+  expect(detectPlatform({ platform: 'Win32' } as Navigator)).toBe('windows')
+  expect(detectPlatform({ platform: 'Linux x86_64' } as Navigator)).toBe('linux')
 })
 
 it('passes browser navigation/editing and local consumption; disposes the listener', () => {
@@ -195,7 +165,7 @@ it('blocks background commands during dialogs and gives terminal input ownership
 it('updates shortcut ownership when a mounted popup opens and closes', () => {
   const popup = document.createElement('div')
   document.body.append(popup)
-  const registry = new ShortcutRegistry('web', 'windows')
+  const registry = new ShortcutRegistry('windows')
   const fixed = vi.fn<(input: ShortcutFixedInput) => void>()
   dispose = installKeyboard(window, registry, fixed)
 

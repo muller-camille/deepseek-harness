@@ -73,18 +73,18 @@ function userTexts(request: GenerateOptions | undefined): string[] {
 
 describe('latest-reminder', () => {
   it('appends one framed line behind the user input and records it under its own source', async () => {
-    const { adapter, agent } = await harness({ language: 'zh', timeZone: 'UTC' }, [textResponse('ok')])
+    const { adapter, agent } = await harness({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
 
-    await send(agent, userInput('今天几号？'))
+    await send(agent, userInput('What is the date today?'))
 
     expect(userTexts(adapter.requests[0])).toEqual([
-      '今天几号？',
-      '<system-reminder>\n2026-07-14,星期二,,Web,中文\n</system-reminder>',
+      'What is the date today?',
+      '<system-reminder>\n2026-07-14,Tuesday,,Web,English\n</system-reminder>',
     ])
     const events = agent.session.snapshotEvents().filter(event => event.type === 'user/message')
     expect(events.map(event => event.data.source)).toEqual([
       { kind: 'user' },
-      { kind: 'latest-reminder', form: 'snapshot', sections: [{ name: 'latest-reminder', text: '2026-07-14,星期二,,Web,中文' }] },
+      { kind: 'latest-reminder', form: 'snapshot', sections: [{ name: 'latest-reminder', text: '2026-07-14,Tuesday,,Web,English' }] },
     ])
   })
 
@@ -111,7 +111,7 @@ describe('latest-reminder', () => {
 
   it('adds a line for every turn and none for a tool-result step', async () => {
     const script: StreamChunk[][] = [toolCallResponse('call-1', 'echo', { text: 'hi' }), textResponse('done'), textResponse('again')]
-    const { ctx, adapter, agent } = await harness({ language: 'de', timeZone: 'Europe/Berlin' }, script)
+    const { ctx, adapter, agent } = await harness({ language: 'en', timeZone: 'Europe/Berlin' }, script)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
       description: 'echo',
@@ -124,7 +124,7 @@ describe('latest-reminder', () => {
     await send(agent, userInput('second'))
 
     expect(adapter.requests).toHaveLength(3)
-    expect(recorded(agent)).toEqual(['2026-07-15,Mittwoch,,Web,Deutsch', '2026-07-16,Donnerstag,,Web,Deutsch'])
+    expect(recorded(agent)).toEqual(['2026-07-15,Wednesday,,Web,English', '2026-07-16,Thursday,,Web,English'])
   })
 
   it('adds nothing when no entering message comes from a person', async () => {
@@ -153,14 +153,14 @@ describe('latest-reminder', () => {
     expect(recorded(agent)).toEqual([])
   })
 
-  it('uses the Host process language and zone when the row configures neither', async () => {
+  it('uses the Host process zone, and English for a Host language without an entry, when the row configures neither', async () => {
     const host = new Intl.DateTimeFormat().resolvedOptions()
     vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ ...host, locale: 'ja-JP', timeZone: 'Asia/Tokyo' })
     const { agent } = await harness({}, [textResponse('ok')])
 
     await send(agent, userInput('こんにちは'))
 
-    expect(recorded(agent)).toEqual(['2026-07-15,水曜日,,Web,日本語'])
+    expect(recorded(agent)).toEqual(['2026-07-15,Wednesday,,Web,English'])
   })
 
   it('rejects a zone the platform does not know and a language without an entry at load', async () => {

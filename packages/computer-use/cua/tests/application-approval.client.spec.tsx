@@ -7,7 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { ApprovalCardInput } from '@deepseek-ai/dsh-client-ui-approval/client'
 import { PendingQuestion, createWaterfallRequest } from '@deepseek-ai/dsh-client-ui-user-questions/src/client/contract/slots.ts'
 import { ApplicationApproval, selectApplicationApproval, type ApplicationApprovalProps } from '../src/client/ApplicationApproval.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 type AskUserQuestionItem = PendingQuestion['questions'][number]
 type ApprovalIntent = Extract<NonNullable<AskUserQuestionItem['intent']>, { kind: 'approval' }>
@@ -45,13 +45,13 @@ it.each(['allow', 'reject', 'rememberAllow', 'rememberReject'] as const)('return
   pending.attachWaterfall(request.channel)
   const factory = vi.fn((_name: string, _input: ApprovalCardInput) => null)
   render(<ApplicationApproval {...{ ...questionProps(pending), renderFactorySlot: factory,
-    t: makeTranslate(zh), resolveText: text => text.zh ?? text.en } as ApplicationApprovalProps} />)
+    t: makeTranslate(en), resolveText: text => text.zh ?? text.en } as ApplicationApprovalProps} />)
   const [name, card] = factory.mock.calls[0]!
   expect(name).toBe('conversation.approval.card')
   expect(card).toMatchObject({ title: '允许吗？', description: '本次任务', subject: { name: 'Calculator' } })
   expect(card).not.toHaveProperty('allowLabel')
   expect(card.canAnswer()).toBe(true)
-  expect(card.warning).toEqual({ label: zh.approvalRisks, title: zh.approvalRiskTitle, detail: zh.approvalRiskNotice })
+  expect(card.warning).toEqual({ label: en.approvalRisks, title: en.approvalRiskTitle, detail: en.approvalRiskNotice })
   await ({
     allow: card.onAllow,
     reject: card.onReject,
@@ -110,7 +110,7 @@ it('shows the mouse interruption and expiry with only session approval and refus
     detail: display.detail.en, intent: { kind: 'approval', approve: display.approve.en, reject: 'Deny', display } }])
   const factory = vi.fn((_name: string, _input: ApprovalCardInput) => null)
   render(<ApplicationApproval {...{ ...questionProps(pending), renderFactorySlot: factory,
-    t: makeTranslate(zh), resolveText: text => text.zh } as ApplicationApprovalProps} />)
+    t: makeTranslate(en), resolveText: text => text.zh } as ApplicationApprovalProps} />)
   const card = factory.mock.calls[0]![1]
   expect(card).toMatchObject({ title: display.question.zh, description: display.detail.zh, allowLabel: display.approve.zh })
   expect(card.remember).toBeUndefined()

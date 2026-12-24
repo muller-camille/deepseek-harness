@@ -1,7 +1,5 @@
 # Workspaces
 
-English | [中文](workspace.zh.md)
-
 A workspace is a persistent group of sessions: a stable id, a display title, the ordered account of sessions that belong to it, and the saved environment its new sessions start in. A saved environment is an ordered list of resources, each a directory on this machine; every workspace owns exactly one, which its record names as the default environment, and the record itself names no directory. The subsystem is one package ([dsh-workspace](../../packages/workspace/workspace), `ctx.workspaceRegistry`) — an optional host-side capability, not part of the agent-loop spine, and adds no model-visible surface of its own (no tools, no prompt text, no session events); the optional [listing tools](../../packages/session-query/tool-session-list) expose Workspace IDs, titles, and main directories to models that are granted them. It stores its records through the [storage domain form](storage.md) and lists only accounted sessions that exist, so `storageDomain` and `sessionPersistence` are mandatory startup dependencies: an unavailable persistence peer leaves the plugin pending rather than being mistaken for an empty history. Design records: [domain KV storage Agent Note](../../.agents/notes/implemented/architecture/2026-07-24-domain-kv-storage-and-workspace.md); environments and membership by id: [Session environment decision](../../.agents/notes/implemented/architecture/2026-12-07-session-environment-profiles.md); bootstrap and GUI ordering: [Workspace UI product-flow Agent Note](../../.agents/notes/archived/feature/2026-07-25-workspace-ui-product-flow.md).
 
 Source: [`packages/workspace/workspace/src/types.ts`](../../packages/workspace/workspace/src/types.ts)
@@ -306,7 +304,7 @@ interface SessionActivity {
 
 [`dsh-workspace-controller`](../../packages/api/workspace-controller) serves workspace CRUD and the environment resource write to GUI clients over `ctx.workspaceRegistry`, and [`dsh-session-controller`](../../packages/api/session-controller) performs the create-session-then-attach flow above. [dsh-agent-instructions](../../packages/context/agent-instructions) is **not** a consumer despite the name: it discovers AGENTS.md-style instruction files under an agent's own cwd and never touches `ctx.workspaceRegistry` — the shared word refers to the user's working directory, not to this registry's entities.
 
-## Desktop file actions
+## Native file actions
 
 A Session-aware Client resolves relative paths against its current working directory before sending the Host path to `desktopFiles`. The service verifies the path mapping before opening the file, revealing it in the file manager, or querying its registered applications. See the [workspace files service](../../packages/api/workspace-files/README.md).
 

@@ -5,8 +5,6 @@ kind: "package-group"
 
 # client/ — web-GUI browser half
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 The `client/` group provides the browser experience for the dsh web GUI, including conversation, navigation, settings, approvals, file access, and other interactive features. Choose packages from this family when adding browser-visible behavior; use [`host/`](../host/README.md) for server-side page delivery and host integration. Packages cover both the shared browser foundation and focused UI features, while each child README owns its configuration and behavior. Authoring rules live in [AGENTS.md](AGENTS.md), and the related documentation below explains cross-package composition.
@@ -31,7 +29,7 @@ The kernel packages boot and serve the page; the UI feature packages present it.
 | [`config/`](config/README.md) | Types for reading live Host-synced plugin configuration in the browser | `ctx.config` |
 | [`connection/`](connection/README.md) | Maintains browser-host RPC communication and event delivery | `ctx.connection` |
 | [`remote-connection/`](remote-connection/README.md) | QR login, private login links, and owner-approved browser pairing | `ctx.remoteConnection` |
-| [`product-analytics/`](product-analytics/README.md) | Desktop product event collection and authenticated Host reporting | `ctx.productAnalytics` |
+| [`product-analytics/`](product-analytics/README.md) | Product event collection and authenticated Host reporting | `ctx.productAnalytics` |
 | [`script-realm/`](script-realm/README.md) | Named script-environment provider registry for caller-owned Realm instances | `ctx.scriptRealms` |
 | [`script-realm-iframe/`](script-realm-iframe/README.md) | Optional same-origin iframe script-environment provider | registers on `ctx.scriptRealms` |
 | [`file-upload/`](file-upload/README.md) | Sends raw Blob and byte-stream request bodies outside the page thread | `ctx.fileUpload` |
@@ -104,10 +102,10 @@ The kernel packages boot and serve the page; the UI feature packages present it.
 | [`ui-plugin-recommendations/`](ui-plugin-recommendations/README.md) | Shows the official plugin card body with catalog text and enabling | — |
 | [`ui-message-feedback/`](ui-message-feedback/README.md) | Provides message ratings and feedback dialogs opened from ratings, `/feedback`, or the Session Header menu | `ctx.feedbackUi` |
 | [`ui-directory-picker-browse/`](ui-directory-picker-browse/README.md) | Provider of the `directory.browser.web` Factory: the in-app Select folder dialog | — |
-| [`ui-directory-picker-native/`](ui-directory-picker-native/README.md) | Provider of the `directory.browser.native` Factory: the renderless desktop or Host OS chooser driver | — |
+| [`ui-directory-picker-native/`](ui-directory-picker-native/README.md) | Provider of the `directory.browser.native` Factory: the renderless Host OS chooser driver | — |
 | [`ui-open-in-app/`](ui-open-in-app/README.md) | Session-header split button opening the workspace directory in an installed application, and the document preview's default-application controls for one file | — |
 | [`ui-context-menu/`](ui-context-menu/README.md) | Typed, plugin-extensible right-click context menus with captured targets | `ctx.contextMenus` |
-| [`ui-file-actions/`](ui-file-actions/README.md) | Original-file download/save and image clipboard actions for Web and Desktop | `ctx.fileActions` |
+| [`ui-file-actions/`](ui-file-actions/README.md) | Original-file download/save and image clipboard actions for Web | `ctx.fileActions` |
 | [`ui-file-drag/`](ui-file-drag/README.md) | Application-scoped file drag transfers and localized failure feedback | `ctx.fileDrag` |
 
 -----

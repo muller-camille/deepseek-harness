@@ -1,9 +1,9 @@
 /**
  * Reply strings of the session-commands plugin: every reply the plugin publishes goes through one table so an operator
- * can switch language with `config.locale` (`zh` by default).
+ * can switch language with `config.locale` (`en`, the only language).
  */
 
-export type SessionCommandsLocale = 'zh' | 'en'
+export type SessionCommandsLocale = 'en'
 
 /** Command names the plugin answers itself; the same order `/help` lists them in. */
 export type BuiltinCommandName = 'stop' | 'clear' | 'new' | 'status' | 'help'
@@ -28,7 +28,7 @@ export interface SessionCommandStrings {
   interrupted: string
   /** Header line of `/help`. */
   helpTitle: string
-  /** Label separator (full-width colon in Chinese). */
+  /** Separator between a `/status` label and its value. */
   colon: string
   /** One description per built-in command. */
   describe: Record<BuiltinCommandName, string>
@@ -44,36 +44,6 @@ export interface SessionCommandStrings {
   }
   /** Turn-age fragments (`{count}` seconds/minutes/hours ago). */
   age: { seconds: string; minutes: string; hours: string }
-}
-
-const zh: SessionCommandStrings = {
-  stopped: '已停止 {count} 个会话。',
-  nothingToStop: '没有正在运行的会话。',
-  reset: '已重置 {count} 个会话，下一轮对话将使用新的上下文。',
-  nothingToReset: '没有可重置的会话。',
-  noSession: '当前聊天还没有会话。',
-  denied: '你没有权限执行这个命令。',
-  done: '已完成。',
-  interrupted: '该命令此前已开始执行，但结果未能落盘（结果未知，未重复执行）。',
-  helpTitle: '可用命令：',
-  colon: '：',
-  describe: {
-    stop: '停止正在运行的会话',
-    clear: '清空会话（重置上下文）',
-    new: '开启新会话（重置上下文）',
-    status: '查看会话状态',
-    help: '显示这个帮助',
-  },
-  status: {
-    session: '会话',
-    model: '模型',
-    state: '状态',
-    queued: '排队消息',
-    activity: '最近活动',
-    running: '运行中',
-    idle: '空闲',
-  },
-  age: { seconds: '{count} 秒前', minutes: '{count} 分钟前', hours: '{count} 小时前' },
 }
 
 const en: SessionCommandStrings = {
@@ -106,7 +76,7 @@ const en: SessionCommandStrings = {
   age: { seconds: '{count}s ago', minutes: '{count}m ago', hours: '{count}h ago' },
 }
 
-const tables: Record<SessionCommandsLocale, SessionCommandStrings> = { zh, en }
+const tables: Record<SessionCommandsLocale, SessionCommandStrings> = { en }
 
 /**
  * Reply strings of one locale.

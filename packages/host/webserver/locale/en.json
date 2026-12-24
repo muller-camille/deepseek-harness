@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "webserver"
+    "title": "webserver",
+    "description": "Register web page and API routes and serve HTTP."
   }
 }

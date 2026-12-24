@@ -221,13 +221,13 @@
 }
 
 @position-try --dsh-schedule-catalog-above {
-  top: max(16px, var(--dsh-frame-overlay-top, 16px));
+  top: 16px;
   bottom: max(16px, calc(anchor(top) + 5px));
   align-self: end;
 }
 
 @position-try --dsh-schedule-catalog-wide-above {
-  top: max(16px, var(--dsh-frame-overlay-top, 16px));
+  top: 16px;
   bottom: max(16px, calc(anchor(top) + 5px));
   left: 16px;
   right: 16px;
@@ -236,7 +236,7 @@
 }
 
 @position-try --dsh-schedule-catalog-window {
-  top: max(16px, var(--dsh-frame-overlay-top, 16px));
+  top: 16px;
   bottom: 16px;
   margin: 0;
   align-self: safe end;
@@ -244,7 +244,7 @@
 
 @position-try --dsh-schedule-catalog-viewport {
   position-area: none;
-  inset: max(16px, var(--dsh-frame-overlay-top, 16px)) 16px 16px;
+  inset: 16px 16px 16px;
   margin: 0;
   align-self: safe end;
   justify-self: safe end;

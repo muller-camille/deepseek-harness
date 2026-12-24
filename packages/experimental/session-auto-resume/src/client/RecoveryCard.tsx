@@ -284,7 +284,7 @@ export function RecoveryCard({ useAutoResume, useLocale, decide, openSession, t 
   let announced = ''
   if (progress.length > 0) announced = progressText
   else if (awaiting.length > 0) announced = askText
-  const dateFormat = new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : language, { dateStyle: 'medium', timeStyle: 'short' })
+  const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' })
   return (
     <section ref={panel} tabIndex={-1} className={css.panel} aria-label={t('panel.label')}>
       <span className={css.visuallyHidden} role="status">{announced}</span>

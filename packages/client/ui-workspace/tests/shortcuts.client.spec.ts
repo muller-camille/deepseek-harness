@@ -12,7 +12,7 @@ import type { PanelInfo, MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/c
 import { ShortcutRegistry } from '../../shortcuts/src/client/registry.ts'
 import { provideSessionStatus } from './session-status.client.ts'
 import { createWorkspaceShortcutControls, installWorkspaceShortcuts } from '../src/client/shortcuts.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 const sid = (value: string) => value as SessionId
 const context = { region: 'page', modal: null, target: null } as const
@@ -24,10 +24,10 @@ const row = (id: string, main = false): SessionSummary => ({
   id: sid(id), title: id, displayTitle: id, cwd: `/workspace/${id}`, blank: false,
   running: false, updatedAt: 0, retainedBy: main ? { mainView: 1 } : {},
 })
-async function bench(runtime: 'web' | 'desktop' = 'desktop', platform: ShortcutPlatform = 'macos') {
+async function bench(platform: ShortcutPlatform = 'macos') {
   const ctx = new Context()
   onTestFinished(async () => { await ctx.fiber.dispose() })
-  const registry = new ShortcutRegistry(runtime, platform)
+  const registry = new ShortcutRegistry(platform)
   const commands = new Map<string, ShortcutCommand>()
   ctx.provide('shortcuts', { register: (command: ShortcutCommand) => {
     commands.set(command.id, command)
@@ -53,7 +53,7 @@ async function bench(runtime: 'web' | 'desktop' = 'desktop', platform: ShortcutP
   const directory = createSnapshotStore(true)
   ctx.provide('slots', { entries: () => directory.getSnapshot() ? [{}] : [], subscribe: (_name: string, listener: () => void) => directory.subscribe(listener) })
   const locale = new LocaleRuntime(ctx)
-  locale.register('workspace', { en, zh })
+  locale.register('workspace', { en  })
   locale.setLocale('en')
   ctx.provide('locale', locale)
   const navigation = {
@@ -91,22 +91,21 @@ describe('workspace shortcut ownership', () => {
     ['session.new', 'KeyN'], ['session.search', 'KeyK'], ['workspace.add', 'KeyO'],
     ['session.rename', 'KeyG'], ['session.fork', 'KeyF'], ['session.archive', 'KeyA'],
   ])('allows %s from the drawer and blocks it behind another dialog', async (id, code) => {
-    const b = await bench('web')
+    const b = await bench()
     const gesture = key(code, { alt: code !== 'KeyF', shift: code === 'KeyF' })
     expect(b.registry.dispatch(gesture, { ...context, modal: 'settings' }, vi.fn()).status).toBe('blocked')
     expect(b.registry.dispatch(gesture, { ...context, modal: 'sidebar' }, vi.fn()).status).toBe('handled')
     expect(b.commands.get(id)!.modals).toContain('sidebar')
   })
 
-  it('registers commands with Desktop and Web defaults and removes registrations with the plugin', async () => {
+  it('registers commands with Web defaults and removes registrations with the plugin', async () => {
     const b = await bench()
     expect(b.registry.catalog.getSnapshot().map(row => row.id)).toEqual([
       'session.new', 'session.search', 'workspace.add', 'session.rename', 'session.fork', 'session.archive',
       'session.toggleRead',
     ])
     expect(b.registry.catalog.getSnapshot().every(row => row.keys.length > 0)).toBe(true)
-    const web = await bench('web')
-    expect(web.registry.catalog.getSnapshot().map(row => row.aria)).toEqual([
+    expect(b.registry.catalog.getSnapshot().map(row => row.aria)).toEqual([
       'Alt+Meta+N', 'Alt+Meta+K', 'Alt+Meta+O', 'Alt+Meta+G', 'Shift+Meta+F', 'Alt+Meta+A',
       'Shift+Meta+U',
     ])
@@ -114,11 +113,8 @@ describe('workspace shortcut ownership', () => {
     expect(b.registry.catalog.getSnapshot()).toEqual([])
   })
 
-  it.each([
-    { runtime: 'web', platform: 'macos' }, { runtime: 'web', platform: 'windows' },
-    { runtime: 'desktop', platform: 'macos' }, { runtime: 'desktop', platform: 'windows' },
-  ] as const)('uses the shared three-key rename binding on $runtime/$platform', async ({ runtime, platform }) => {
-    const b = await bench(runtime, platform)
+  it.each(['macos', 'windows'] as const)('uses the shared three-key rename binding on %s', async (platform) => {
+    const b = await bench(platform)
     const primary = { meta: platform === 'macos', control: platform === 'windows' }
     const consume = vi.fn()
     for (const shift of [false, true]) {
@@ -130,8 +126,8 @@ describe('workspace shortcut ownership', () => {
     expect(b.controls.state.getSnapshot().renameTarget?.sessionId).toBe('a')
   })
 
-  it.each(['web', 'desktop'] as const)('renames only a nonblank main Conversation without an obscuring modal on %s', async (runtime) => {
-    const b = await bench(runtime)
+  it('renames only a nonblank main Conversation without an obscuring modal', async () => {
+    const b = await bench()
     const gesture = key('KeyG', { alt: true })
     const invoke = (modal: string | null = null) => b.registry.dispatch(gesture, { ...context, modal }, vi.fn())
     b.list.set({ ...b.list.getSnapshot(), byId: { [sid('a')]: { ...row('a', true), blank: true } } })
@@ -148,26 +144,27 @@ describe('workspace shortcut ownership', () => {
     expect(b.controls.state.getSnapshot().renameTarget?.sessionId).toBe('a')
   })
 
-  it('uses the owner for new/search/add from terminals and modals while preserving repeat and directory occupancy', async () => {
+  it('uses the owner for new/search/add, leaves terminals and foreign dialogs alone, and preserves repeat and directory occupancy', async () => {
     const b = await bench()
     const consume = vi.fn()
-    expect(b.registry.dispatch(key('KeyN'), context, consume).status).toBe('handled')
-    b.registry.dispatch(key('KeyN', { repeat: true }), context, consume)
+    const alt = { alt: true }
+    expect(b.registry.dispatch(key('KeyN', alt), context, consume).status).toBe('handled')
+    b.registry.dispatch(key('KeyN', { ...alt, repeat: true }), context, consume)
     expect(b.navigation.startSession).toHaveBeenCalledOnce()
-    expect(b.registry.dispatch(key('KeyN'), { ...context, modal: 'settings' }, consume).status).toBe('handled')
-    expect(b.registry.dispatch(key('KeyN'), { ...context, region: 'terminal' }, consume).status).toBe('handled')
-    expect(b.navigation.startSession).toHaveBeenCalledTimes(3)
-    b.registry.dispatch(key('KeyK'), context, consume)
+    expect(b.registry.dispatch(key('KeyN', alt), { ...context, modal: 'settings' }, consume).status).toBe('blocked')
+    expect(b.registry.dispatch(key('KeyN', alt), { ...context, region: 'terminal' }, consume).status).toBe('pass')
+    expect(b.navigation.startSession).toHaveBeenCalledOnce()
+    b.registry.dispatch(key('KeyK', alt), context, consume)
     expect(b.controls.state.getSnapshot().searchRequest).toBe(1)
-    b.registry.dispatch(key('KeyO'), context, consume)
+    b.registry.dispatch(key('KeyO', alt), context, consume)
     expect(b.controls.state.getSnapshot().addRequested).toBe(true)
     b.controls.closeAdd()
     b.controls.directoryBusy(true)
-    expect(b.registry.dispatch(key('KeyO'), context, consume).status).toBe('blocked')
+    expect(b.registry.dispatch(key('KeyO', alt), context, consume).status).toBe('blocked')
     expect(b.controls.state.getSnapshot().addRequested).toBe(false)
     b.controls.directoryBusy(false)
     b.directory.set(false)
-    expect(b.registry.dispatch(key('KeyO'), context, consume).status).toBe('blocked')
+    expect(b.registry.dispatch(key('KeyO', alt), context, consume).status).toBe('blocked')
   })
 
   it('captures rename and archive targets while the main Session changes', async () => {
@@ -188,7 +185,7 @@ describe('workspace shortcut ownership', () => {
     b.history.set({ ...b.history.getSnapshot(), hasMore: true })
     b.select('b')
     b.select('a')
-    expect(b.registry.dispatch(key('KeyF', { alt: true }), context, vi.fn()).status).toBe('handled')
+    expect(b.registry.dispatch(key('KeyF', { shift: true }), context, vi.fn()).status).toBe('handled')
     await Promise.resolve()
     expect(b.loadOlder).not.toHaveBeenCalled()
     expect(b.navigation.forkSession).toHaveBeenCalledWith('a')
@@ -209,7 +206,7 @@ describe('workspace shortcut ownership', () => {
     b.navigation.forkSession.mockRejectedValueOnce(new SessionForkError(
       new RemoteError('session/fork-unavailable', 'no completed turn', { sessionId: sid('a') }), sid('a'),
     ))
-    const invoke = () => b.registry.dispatch(key('KeyF', { alt: true }), context, vi.fn())
+    const invoke = () => b.registry.dispatch(key('KeyF', { shift: true }), context, vi.fn())
     expect(invoke().status).toBe('handled')
     await vi.waitFor(() => { expect(b.reportForkFailure).toHaveBeenCalledExactlyOnceWith('unavailable') })
     expect(warning).not.toHaveBeenCalled()
@@ -240,10 +237,8 @@ it('opens an empty rename draft for unnamed history instead of its directory lab
   expect(b.controls.state.getSnapshot().renameTarget).toEqual({ sessionId: 'a', currentTitle: '' })
 })
 
-it.each([
-  ['desktop', 'macos'], ['web', 'macos'], ['desktop', 'windows'], ['web', 'windows'],
-] as const)('toggles the main Session reading state with the %s/%s binding', async (runtime, platform) => {
-  const b = await bench(runtime, platform)
+it.each(['macos', 'windows'] as const)('toggles the main Session reading state with the %s binding', async (platform) => {
+  const b = await bench(platform)
   const gesture = key('KeyU', { shift: true, meta: platform === 'macos', control: platform === 'windows' })
   expect(b.registry.dispatch(gesture, context, vi.fn()).status).toBe('handled')
   expect(b.markSession).toHaveBeenLastCalledWith(sid('a'), true)
@@ -257,8 +252,8 @@ it.each([
   expect(b.markSession).toHaveBeenLastCalledWith(sid('a'), false)
 })
 
-it.each(['desktop', 'web'] as const)('leaves Linux %s reading bindings available for customization without a default', async (runtime) => {
-  const b = await bench(runtime, 'linux')
+it('leaves Linux reading bindings available for customization without a default', async () => {
+  const b = await bench('linux')
   expect(b.registry.catalog.getSnapshot().find(command => command.id === 'session.toggleRead')?.binding).toBeNull()
   expect(b.registry.dispatch(key('KeyU', { shift: true, meta: false, control: true }), context, vi.fn())).toEqual({ status: 'pass' })
   expect(b.markSession).not.toHaveBeenCalled()

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-telemetry-otel"
+    "title": "session-telemetry-otel",
+    "description": "Upload the relevant Session logs through OpenTelemetry according to the feedback authorization policy."
   }
 }

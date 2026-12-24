@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-layout"
+    "title": "ui-layout",
+    "description": "Arrange navigation, conversations, and side panels, with drag-to-resize layout."
   }
 }

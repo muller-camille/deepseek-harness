@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "agent"
+    "title": "agent",
+    "description": "Manage Agent instances, their run context, and their events."
   }
 }

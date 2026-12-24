@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "DeepSeek Harness browser bridge",
+  "name": "Harness browser bridge",
   "version": "0.2.3",
-  "description": "Lets a DeepSeek Harness agent open, read, and operate pages in this Chrome, only on sites you allow.",
+  "description": "Lets a Harness agent open, read, and operate pages in this Chrome, only on sites you allow.",
   "minimum_chrome_version": "116",
   "permissions": ["scripting", "storage", "tabGroups"],
   "optional_host_permissions": ["*://*/*"],
@@ -15,7 +15,7 @@
     "open_in_tab": true
   },
   "action": {
-    "default_title": "DeepSeek Harness browser bridge",
+    "default_title": "Harness browser bridge",
     "default_popup": "options.html"
   }
 }

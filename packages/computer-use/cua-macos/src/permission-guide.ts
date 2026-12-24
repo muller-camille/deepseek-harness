@@ -20,77 +20,7 @@ const en = {
   screenRecording: 'Screen Recording',
 }
 
-const zh = {
-  instruction: '将 {application} 拖入系统设置中的列表以允许{permission}',
-  backLabel: '返回',
-  finderLabel: '在 Finder 中显示',
-  unavailableMessage: '找不到此应用。请重新启用“自动电脑操作”插件后重试',
-  settingsMessage: '请手动打开系统设置 > 隐私与安全性 > {permission}',
-  accessibility: '辅助功能',
-  screenRecording: '屏幕录制',
-} satisfies typeof en
-
-const ja = {
-  instruction: '{permission}を許可するには、{application}をシステム設定の一覧にドラッグしてください',
-  backLabel: '戻る',
-  finderLabel: 'Finder で表示',
-  unavailableMessage: 'アプリが見つかりません。Computer Use を再度有効にしてください。',
-  settingsMessage: 'システム設定 > プライバシーとセキュリティ > {permission} を開いてください。',
-  accessibility: 'アクセシビリティ',
-  screenRecording: '画面収録',
-} satisfies typeof en
-
-const es = {
-  instruction: 'Arrastra {application} a la lista de Configuración del sistema para permitir {permission}',
-  backLabel: 'Volver',
-  finderLabel: 'Mostrar en Finder',
-  unavailableMessage: 'Aplicación no disponible. Vuelve a activar Computer Use e inténtalo de nuevo.',
-  settingsMessage: 'Abre Configuración del sistema > Privacidad y seguridad > {permission}.',
-  accessibility: 'Accesibilidad',
-  screenRecording: 'Grabación de pantalla',
-} satisfies typeof en
-
-const fr = {
-  instruction: 'Glissez {application} dans la liste des Réglages Système pour autoriser {permission}',
-  backLabel: 'Retour',
-  finderLabel: 'Afficher dans le Finder',
-  unavailableMessage: 'Application introuvable. Réactivez Computer Use et réessayez.',
-  settingsMessage: 'Ouvrez Réglages Système > Confidentialité et sécurité > {permission}.',
-  accessibility: 'Accessibilité',
-  screenRecording: "Enregistrement d'écran",
-} satisfies typeof en
-
-const de = {
-  instruction: 'Ziehe {application} in die Liste in den Systemeinstellungen, um {permission} zu erlauben',
-  backLabel: 'Zurück',
-  finderLabel: 'Im Finder anzeigen',
-  unavailableMessage: 'Anwendung nicht verfügbar. Aktiviere Computer Use erneut.',
-  settingsMessage: 'Öffne Systemeinstellungen > Datenschutz & Sicherheit > {permission}.',
-  accessibility: 'Barrierefreiheit',
-  screenRecording: 'Bildschirmaufzeichnung',
-} satisfies typeof en
-
-const ru = {
-  instruction: 'Перетащите {application} в список в Системных настройках, чтобы разрешить {permission}',
-  backLabel: 'Назад',
-  finderLabel: 'Показать в Finder',
-  unavailableMessage: 'Приложение недоступно. Снова включите Computer Use и повторите попытку.',
-  settingsMessage: 'Вручную откройте Системные настройки > Конфиденциальность и безопасность > {permission}.',
-  accessibility: 'Универсальный доступ',
-  screenRecording: 'Запись экрана',
-} satisfies typeof en
-
-const pt = {
-  instruction: 'Arraste {application} para a lista nos Ajustes do Sistema para permitir {permission}',
-  backLabel: 'Voltar',
-  finderLabel: 'Mostrar no Finder',
-  unavailableMessage: 'Aplicativo indisponível. Ative Computer Use novamente e tente de novo.',
-  settingsMessage: 'Abra Ajustes do Sistema > Privacidade e Segurança > {permission}.',
-  accessibility: 'Acessibilidade',
-  screenRecording: 'Gravação de tela',
-} satisfies typeof en
-
-const dictionaries = new Map<string, typeof en>(Object.entries({ en, zh, ja, es, fr, de, ru, pt }))
+const dictionaries = new Map<string, typeof en>(Object.entries({ en }))
 
 /**
  * Resolve native permission copy from the Client language; unsupported languages use English.

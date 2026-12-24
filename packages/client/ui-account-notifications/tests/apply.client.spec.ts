@@ -39,7 +39,6 @@ beforeEach(() => { vi.stubEnv('DSH_CLIENT_VERSION', '0.0.0-test') })
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
 it('reads the unnotified bonus in the active locale and acknowledges only after the card renders', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
   const c = await start()
   const orderId = '4c1b0000-0000-4000-8000-000000000000'
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(orderId)))
@@ -127,7 +126,6 @@ it('clears notification cards and ignores old event failures when credentials ch
 }, 60_000)
 
 it('keeps the notice without retrying its event across repeated signed-in frames', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
   const c = await start()
   const orderId = '4c1b0000-0000-4000-8000-000000000000' as AccountNotificationId
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(orderId)))
@@ -153,7 +151,6 @@ it('keeps the notice without retrying its event across repeated signed-in frames
 }, 60_000)
 
 it('keeps the notice absent when the bonus read is refused, then shows the next read', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
   const c = await start()
   const actions = operations(c)
   const orderId = '4c1b0000-0000-4000-8000-000000000000'
@@ -172,7 +169,6 @@ it('keeps the notice absent when the bonus read is refused, then shows the next 
 }, 60_000)
 
 it('drops the previous account notice and stops reading after sign-out', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
   const c = await start()
   const actions = operations(c)
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus('4c1b0000-0000-4000-8000-000000000001')))
@@ -190,7 +186,6 @@ it('drops the previous account notice and stops reading after sign-out', async (
 }, 60_000)
 
 it('refreshes balances and notifications immediately on Settings entry', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
   const c = await start()
   const actions = operations(c)
   const balance: AccountDetails['balance'] = {
@@ -247,7 +242,6 @@ itWithInterval('replaces polling on startup, sign-in and Settings entry and stop
 }, 60_000)
 
 it('publishes a failed balance from a Settings entry without dropping the bonus read', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
   const c = await start()
   const actions = operations(c)
   c.mock.remote.account.getBalance.mockResolvedValueOnce({ ok: false, error: new RemoteError('gateway/internal', 'offline', {}) })
@@ -261,24 +255,24 @@ it('publishes a failed balance from a Settings entry without dropping the bonus 
 }, 60_000)
 
 it('refreshes consumed notification content on a locale change without reading the unconsumed list again', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
   const c = await start()
   const id = '4c1b0000-0000-4000-8000-000000000000'
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(id)))
   c.mock.remote.account.reportNotificationEvent.mockResolvedValue(ok(true))
-  c.mock.remote.account.getNotificationContent.mockResolvedValue(ok(notification(id, { title: '公告', body: '新的中文内容' })))
+  c.mock.remote.account.getNotificationContent.mockResolvedValue(ok(notification(id, { title: 'Avviso', body: 'Ricevuti 5,00' })))
   c.mock.streams.push('account/watch', { type: 'snapshot', state: stored })
   await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.id).toBe(id) })
   notificationOperations(c).shown(id as AccountNotificationId)
   await vi.waitFor(() => { expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledTimes(1) })
   const reads = c.mock.remote.account.getNotifications.mock.calls.length
   c.mock.remote.settings.mutate.mockResolvedValue(ok({
-    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'zh' },
+    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'it' },
     applies: 'live', secrets: [], revision: 1,
   }))
-  c.ctx.locale.setLocale('zh')
-  await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('新的中文内容') })
-  expect(c.mock.remote.account.getNotificationContent).toHaveBeenCalledWith( id, expect.objectContaining({ locale: 'zh' }))
+  c.ctx.locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+  c.ctx.locale.setLocale('it')
+  await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('Ricevuti 5,00') })
+  expect(c.mock.remote.account.getNotificationContent).toHaveBeenCalledWith(id, expect.objectContaining({ locale: 'it' }))
   expect(c.mock.remote.account.getNotifications).toHaveBeenCalledTimes(reads)
   expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledTimes(1)
 }, 60_000)
@@ -292,10 +286,11 @@ it('retains notification content when the localization RPC is refused', async ({
   c.mock.streams.push('account/watch', { type: 'snapshot', state: stored })
   await c.flush()
   c.mock.remote.settings.mutate.mockResolvedValue(ok({
-    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'zh' },
+    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'it' },
     applies: 'live', secrets: [], revision: 1,
   }))
-  c.ctx.locale.setLocale('zh')
+  c.ctx.locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+  c.ctx.locale.setLocale('it')
   await vi.waitFor(() => { expect(output).toHaveBeenCalledWith('[deepseek-account] notification content read failed') })
   expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('Awarded 5.00')
 }, 60_000)

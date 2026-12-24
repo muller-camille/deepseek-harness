@@ -1,41 +1,41 @@
-- img "变更请求状态：需要处理"
+- 'img "Change request state: Needs attention"'
 - text: "Add the pull request panel #7"
-- button "状态"
-- button "查看的提交：全部提交": 全部提交
-- button "提交评审"
-- button "在 GitHub 中打开"
-- radiogroup "分层透镜":
-  - radio "全部 3" [checked]
-  - radio "接口 1"
-  - radio "实现 2"
-  - radio "测试" [disabled]
-- button "全部 3 个文件"
-- switch "隐藏测试文件" [checked]
-- progressbar "已审阅的文件": 已审阅 2 / 3
+- button "Status"
+- 'button "Commits shown: All commits"': All commits
+- button "Submit review"
+- button "Open on GitHub"
+- radiogroup "Review layer":
+  - radio "All 3" [checked]
+  - radio "Interface 1"
+  - radio "Implementation 2"
+  - radio "Tests" [disabled]
+- button "All 3 files"
+- switch "Hide test files" [checked]
+- progressbar "Viewed files": 2 / 3 viewed
 - text: +5 −2
-- button "刷新变更"
-- button "全部折叠"
-- button "左右对比" [pressed]
-- button "自动换行" [pressed]
-- button "将文件树移到右侧" [expanded]
-- region "全部 3 个文件":
-  - button "展开 panel.md"
-  - text: docs/panel.md 新文件 +2 −0
-  - checkbox "将 panel.md 标记为已审阅" [checked]
-  - button "panel.md 的更多操作"
-  - button "展开 panel.ts"
+- button "Refresh changes"
+- button "Collapse all files"
+- button "Side by side" [pressed]
+- button "Wrap lines" [pressed]
+- button "Move file tree to the right" [expanded]
+- region "All 3 files":
+  - button "Expand panel.md"
+  - text: docs/panel.md New file +2 −0
+  - checkbox "Mark panel.md as viewed" [checked]
+  - button "More actions for panel.md"
+  - button "Expand panel.ts"
   - text: src/panel.ts +2 −2
-  - checkbox "将 panel.ts 标记为已审阅" [checked]
-  - button "panel.ts 的更多操作"
-  - button "收起 package.json" [expanded]
-  - text: package.json 新文件 +1 −0
-  - checkbox "将 package.json 标记为已审阅"
-  - button "package.json 的更多操作"
-  - button "选择第 R1 行": "1"
+  - checkbox "Mark panel.ts as viewed" [checked]
+  - button "More actions for panel.ts"
+  - button "Collapse package.json" [expanded]
+  - text: package.json New file +1 −0
+  - checkbox "Mark package.json as viewed"
+  - button "More actions for package.json"
+  - button "Select line R1": "1"
   - text: "+ { \"name\": \"demo\" }"
-- separator "调整文件树宽度"
-- navigation "全部 3 个文件":
-  - textbox "筛选文件…"
+- separator "Resize file tree"
+- navigation "All 3 files":
+  - textbox "Filter files…"
   - button "docs" [expanded]
   - button "docs/panel.md": panel.md +2 −0
   - button "src" [expanded]

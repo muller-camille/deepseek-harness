@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-20-auxiliary-models.zh.md)
-
 ## Problem
 
 Users can share a cheaper model across repeated background requests. Changing that choice must leave the model that authorizes tool calls alone unless the user opts in.

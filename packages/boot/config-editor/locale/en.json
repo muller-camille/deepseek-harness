@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "config-editor"
+    "title": "config-editor",
+    "description": "Save plugin configuration and apply changes to the running configuration."
   }
 }

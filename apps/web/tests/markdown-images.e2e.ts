@@ -421,15 +421,9 @@ describe('web e2e: Markdown image rendering', () => {
     await lightbox.waitFor()
     const lightboxMask = lightbox.locator(':scope > div > [aria-hidden="true"]')
     const lightboxClose = lightbox.getByRole('button', { name: 'Close image preview' })
-    for (const windows of [true, false]) {
-      await page.evaluate((value) => {
-        document.documentElement.toggleAttribute('data-windows-titlebar', value)
-        document.documentElement.style.setProperty('--dsh-windows-titlebar-height', value ? '40px' : '')
-      }, windows)
-      // The Windows caption stays unpainted and the close control sits below it.
-      expect((await lightboxMask.boundingBox())?.y).toBe(windows ? 40 : 0)
-      expect((await lightboxClose.boundingBox())?.y).toBe(windows ? 60 : 20)
-    }
+    // The mask covers the whole viewport and the close control sits 20px below its top.
+    expect((await lightboxMask.boundingBox())?.y).toBe(0)
+    expect((await lightboxClose.boundingBox())?.y).toBe(20)
     await lightboxClose.click()
     await lightbox.waitFor({ state: 'detached' })
     const link = page.getByRole('button', { name: 'View comparison', exact: true })

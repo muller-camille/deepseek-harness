@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "token-meter"
+    "title": "token-meter",
+    "description": "Estimate the model context's token use so that features such as compaction can check the budget."
   }
 }

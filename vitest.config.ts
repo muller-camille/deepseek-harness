@@ -232,8 +232,6 @@ const skillManagerRemoteBuild = fileURLToPath(new URL('./packages/experimental/s
 const sidechatRemoteBuild = fileURLToPath(new URL('./packages/experimental/client-ui-sidechat/lib/typert.remote-client.js', import.meta.url))
 const execHostRemoteBuild = fileURLToPath(new URL('./packages/experimental/client-ui-exec-host/lib/typert.remote-client.js', import.meta.url))
 const cuaRemoteBuild = fileURLToPath(new URL('./packages/computer-use/cua/lib/typert.remote-client.js', import.meta.url))
-const appCastRemoteBuild = fileURLToPath(new URL('./packages/computer-use/app-cast/lib/typert.remote-client.js', import.meta.url))
-const frameForwardingRemoteBuild = fileURLToPath(new URL('./packages/shared-texture/frame-forwarding/lib/typert.remote-client.js', import.meta.url))
 const worktreeUiRemoteBuild = fileURLToPath(new URL('./packages/experimental/client-ui-worktree/lib/typert.remote-client.js', import.meta.url))
 const generatedRemoteAliases = {
   ...existsSync(hmrRemoteBuild) ? {} : {
@@ -262,12 +260,6 @@ const generatedRemoteAliases = {
   },
   ...existsSync(cuaRemoteBuild) ? {} : {
     '@deepseek-ai/dsh-cua/remote': fileURLToPath(new URL('./packages/computer-use/cua/tests/generated-remote-stub.ts', import.meta.url)),
-  },
-  ...existsSync(appCastRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-app-cast/remote': fileURLToPath(new URL('./packages/computer-use/app-cast/tests/generated-remote-stub.ts', import.meta.url)),
-  },
-  ...existsSync(frameForwardingRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-frame-forwarding/remote': fileURLToPath(new URL('./packages/shared-texture/frame-forwarding/tests/generated-remote-stub.ts', import.meta.url)),
   },
   ...existsSync(worktreeUiRemoteBuild) ? {} : {
     '@deepseek-ai/dsh-client-ui-worktree/remote': fileURLToPath(new URL('./packages/experimental/client-ui-worktree/tests/generated-remote-stub.ts', import.meta.url)),
@@ -361,9 +353,6 @@ export default defineConfig({
         // harness the jsdom lane doesn't cover yet. TODO(gui): cover and
         // remove as the client test lane matures.
         'packages/client/ui-trajectory/src/*',
-        // Electron guest integration retains its unit specs; per-file coverage
-        // is deferred until a native Electron harness covers guest behavior.
-        'packages/client/ui-sidebar-browser/src/client/electron/**',
         // Trajectory's compact Markdown projection retains deferred branch coverage.
         'packages/client/ui-primitives/src/client/markdown/plain-text.ts',
         'packages/client/ui-user-questions/src/client/QuestionComposer.tsx',
@@ -464,13 +453,6 @@ export default defineConfig({
         // The worktree surfaces' entry imports its generated Remote contribution the same way;
         // worktree-opt-in.e2e.ts exercises the built entry, while source tests cover mountWorktreeUi.
         'packages/experimental/client-ui-worktree/src/client/index.ts',
-        // The Office preview entry imports its generated Remote contribution, which exists only in lib;
-        // the built Desktop Client loads it, while source tests cover mountOfficePreview.
-        'packages/experimental/client-ui-office-frame-forwarding/src/client/index.ts',
-        // The frame-forwarding entry imports its generated Remote contribution the same way; source tests cover mountFrameForwarding.
-        'packages/shared-texture/frame-forwarding/src/client/index.ts',
-        // The application casting entry imports its generated Remote contribution the same way; source tests cover mountAppCast.
-        'packages/computer-use/app-cast/src/client/index.ts',
         // Slash/command/input round: per-file gaps deferred with the same
         // client-lane debt. TODO(gui): cover and remove with the lane above.
         'packages/client/ui-commands/src/index.ts',

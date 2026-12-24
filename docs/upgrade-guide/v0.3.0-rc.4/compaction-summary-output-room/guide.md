@@ -5,8 +5,6 @@ description: "@deepseek-ai/dsh-compaction-basic no longer sends a summary reques
 
 # `@deepseek-ai/dsh-compaction-basic` checks a summary request against the summary model's context window
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-compaction-basic` sent every summary request with the configured `maxTokens` as its output cap, whatever the size of its input.

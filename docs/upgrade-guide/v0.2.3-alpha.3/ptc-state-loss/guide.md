@@ -5,8 +5,6 @@ description: Custom persistent PTC providers must report state loss to preserve 
 
 # State-loss notifications from persistent PTC providers
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Previously, `PtcToolRegistry.reset(agent)` queued a model reminder whenever the provider's `release(agent)` succeeded. The registry now delivers the reminder on `ptc-runtime/state-lost`. The built-in Node provider emits this event.

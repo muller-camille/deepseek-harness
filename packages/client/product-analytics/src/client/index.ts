@@ -1,4 +1,4 @@
-/** Product analytics sender for Desktop and Web. */
+/** Product analytics sender for the Web client. */
 import { Service, type Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-gateway/client'
 export type {} from '@deepseek-ai/dsh-client-product-analytics/remote'

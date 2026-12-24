@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-host-authentication-ldap
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Let people sign in to the `dsh web` UI with their directory account instead of the token link. Every Web profile includes LDAP sign-in switched off; while it is off, Web access works exactly as without it. Switch it on in Settings → LDAP sign-in after entering the directory settings: a browser without a session is then sent to a sign-in page, and a listed user's password is checked by searching with a service account and binding as the found entry. Settings changes apply without a restart.
@@ -25,7 +23,7 @@ Let people sign in to the `dsh web` UI with their directory account instead of t
 <a id="use-this-package"></a>
 ## Use this package
 
-The [Web bundle](../../bundle/web-app/README.md) inserts the `authentication-ldap` row in every profile except `desktop`, with no settings, so LDAP sign-in is present but off. While `enabled` is false, the plugin admits no browser, does not redirect the application root, sends `/login` to the application, and adds no startup address; the token link works as before.
+The [Web bundle](../../bundle/web-app/README.md) inserts the `authentication-ldap` row in every profile, with no settings, so LDAP sign-in is present but off. While `enabled` is false, the plugin admits no browser, does not redirect the application root, sends `/login` to the application, and adds no startup address; the token link works as before.
 
 ### 1. Configure the directory
 
@@ -180,6 +178,6 @@ None. The request prefix does not change.
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-`tests/fake-ldap.ts` answers binds, equality searches, and StartTLS refusals over real TCP with ldapts' BER codec, so the unit and Loader composition specs run without a directory server. `tests/openldap.e2e.ts` runs against a real server when `DSH_LDAP_E2E_URL` is set; it expects `cn=dsh,ou=services,dc=corp,dc=test` with password `service-secret` and `uid=alice,ou=people,dc=corp,dc=test` with password `alice-pass`, such as `slapd` from Alpine's `openldap` and `openldap-back-mdb` packages loaded with those entries. The Web bundle's `ldap-composition` spec boots the shipped row beside the token row in a Web and a Desktop profile.
+`tests/fake-ldap.ts` answers binds, equality searches, and StartTLS refusals over real TCP with ldapts' BER codec, so the unit and Loader composition specs run without a directory server. `tests/openldap.e2e.ts` runs against a real server when `DSH_LDAP_E2E_URL` is set; it expects `cn=dsh,ou=services,dc=corp,dc=test` with password `service-secret` and `uid=alice,ou=people,dc=corp,dc=test` with password `alice-pass`, such as `slapd` from Alpine's `openldap` and `openldap-back-mdb` packages loaded with those entries.
 
 </details>

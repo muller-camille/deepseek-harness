@@ -18,7 +18,6 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { allowAllAccessPlugin, SlotTestRuntime, usePinnedBrowserLanguages } from '@deepseek-ai/dsh-client-test-runtime'
 import { apply as applyMenus, inject as injectMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
@@ -70,7 +69,7 @@ async function bench(access: ClientAccessState, options: { ungroupedSession?: Se
   runtime.remote.provideNamespaces({ directoryPicker: {} })
   const locale = new LocaleRuntime(runtime.ctx)
   // The locale plugin's apply registers the shared vocabulary the dialogs read.
-  locale.register('common', { zh: commonZh, en: commonEn })
+  locale.register('common', { zh: commonEn, en: commonEn })
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
   if (options.ungroupedSession !== undefined) {
@@ -108,8 +107,8 @@ describe('Workspace header actions under the page access snapshot', () => {
     try {
       runtime.renderRoot()
       const header = await screen.findByRole('treeitem')
-      expect(screen.queryByRole('button', { name: '在“Project”中新建会话' })).toBeNull()
-      expect(screen.getByRole('button', { name: '工作区“Project”的操作' })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'New session in Project' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Workspace actions for Project' })).toBeTruthy()
       const target = { kind: 'workspace' as const, value: { workspaceId: WORKSPACE, path: '/projects/project', displayTitle: 'Project' } }
       const deniedMenu = runtime.ctx.contextMenus.resolve(target)
       await deniedMenu.ready
@@ -127,8 +126,8 @@ describe('Workspace header actions under the page access snapshot', () => {
           },
         })
       })
-      expect(screen.getByRole('button', { name: '在“Project”中新建会话' })).toBeTruthy()
-      expect(screen.getByRole('button', { name: '工作区“Project”的操作' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'New session in Project' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Workspace actions for Project' })).toBeTruthy()
       expect(screen.getByRole('treeitem').getAttribute('draggable')).toBe('true')
 
       // The rename grant offers Edit workspace, which opens the dialog in the frame-wide overlay.
@@ -136,8 +135,8 @@ describe('Workspace header actions under the page access snapshot', () => {
       await grantedMenu.ready
       expect(grantedMenu.source.getSnapshot().map(item => item.id)).toEqual(['workspace.edit/edit'])
       act(() => { grantedMenu.select('workspace.edit/edit') })
-      expect(screen.getByRole('dialog', { name: '编辑工作区' })).toBeTruthy()
-      fireEvent.click(screen.getByRole('button', { name: '取消' }))
+      expect(screen.getByRole('dialog', { name: 'Edit workspace' })).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
       expect(screen.queryByRole('dialog')).toBeNull()
       grantedMenu.dispose()
 
@@ -151,7 +150,7 @@ describe('Workspace header actions under the page access snapshot', () => {
 
       // The owner's snapshot answers every action.
       act(() => { access.replace({ type: 'baseline', owner: true }) })
-      expect(screen.getByRole('button', { name: '在“Project”中新建会话' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'New session in Project' })).toBeTruthy()
     } finally {
       await runtime.dispose()
     }
@@ -162,7 +161,7 @@ describe('Workspace header actions under the page access snapshot', () => {
     const runtime = await bench(access, { ungroupedSession: 'loose' as SessionId })
     try {
       runtime.renderRoot()
-      await screen.findByText('未分组')
+      await screen.findByText('Ungrouped')
       expect(screen.queryByRole('button', { name: '在“未分组”中新建会话' })).toBeNull()
       act(() => {
         access.update({ type: 'upsert', grant: { resource: { kind: 'global' }, actions: ['session/create'] } })

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-credentials-local
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-credentials-local` keeps API keys and other secrets in a private file under your harness home. You can save credentials through the configuration UI or edit the file directly; changes reload automatically and saved values survive restarts. Credential lookup follows a fixed precedence: the stored file wins, followed by the launch environment, the project's `.env`, and the harness-home `.env`; a newly saved value immediately overrides older environment values. Only your OS user can read the file, but agent tool processes run as that same user, so this store cannot isolate secrets from the agent.
@@ -118,7 +116,7 @@ Only your OS user can read the file: the product creates it with owner-only perm
 
 - **A key the launching environment supplies is a fallback** — saving a value stores a higher-priority credential; removing it reveals the launch environment again. To make an exported key apply, delete its entry under `refs` in the file.
 - **An empty value cannot be saved** — storing an empty string is refused; remove the key instead.
-- **The store refuses to load a file it cannot trust** — a file any other user can read, malformed YAML, or an unreachable path fails at startup, and because the store is a required startup entry the application stops instead of starting without credentials; on a live reload the last good content keeps serving with a warning. When the file's content is the reason, the message ends with the two ways out: fix the file, or rename it to start with no saved credentials and set sign-ins and API keys up again. The Desktop application offers both from its startup recovery dialog.
+- **The store refuses to load a file it cannot trust** — a file any other user can read, malformed YAML, or an unreachable path fails at startup, and because the store is a required startup entry the application stops instead of starting without credentials; on a live reload the last good content keeps serving with a warning. When the file's content is the reason, the message ends with the two ways out: fix the file, or rename it to start with no saved credentials and set sign-ins and API keys up again.
 - **Changes made at the same time are both kept** — if you edit the file while the product writes, your change is folded in rather than overwritten.
 
 -----
@@ -198,7 +196,6 @@ No direct invalidation; stored values never enter a request prefix.
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
-
 
 These limits define when the provider is a poor fit or needs special operational care. They are current package constraints, not a task backlog.
 

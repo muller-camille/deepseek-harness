@@ -5,8 +5,6 @@ description: "The Session Controller package removes the `/client/directories` e
 
 # Read working directories from a Session
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Client plugins that import `@deepseek-ai/dsh-api-session-controller/client/directories` can no longer resolve that module. Directory reads now belong to `ISession`.

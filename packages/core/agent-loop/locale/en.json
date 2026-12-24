@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "agent-loop"
+    "title": "agent-loop",
+    "description": "Coordinate model requests, tool calls, and follow-up steps to advance Agent tasks."
   }
 }

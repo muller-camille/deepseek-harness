@@ -5,8 +5,6 @@ description: "forgePanel.reviewLists takes the repository's host, and ForgeRevie
 
 # The review page's lists name a repository's host and a host's sign-in command
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The `forgePanel.reviewLists` Remote took `{ owner, name } | null` as its repository and read that repository on every host. It now takes `ForgeReviewRepository | null`, which adds the required `host`, and reads the repository on that host only. `owner` holds the whole namespace of a GitLab project, nested groups included.

@@ -5,8 +5,6 @@ description: "Projection change feeds publish one frame per driven event, tag it
 
 # Projection change feeds publish per driven event
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `ctx.sessionProjections` now drives each event in two passes: `ctx.sessionData` folds every registered state first; the view pass then compares each client-visible unit's state with the reference it last compared and derives views. Three observable results:

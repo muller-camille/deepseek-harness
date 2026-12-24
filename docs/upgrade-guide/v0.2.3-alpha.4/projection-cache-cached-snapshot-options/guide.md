@@ -5,8 +5,6 @@ description: "`ctx.sessionProjectionCache.cachedPredecessorTitle(header)` is rem
 
 # `sessionProjections.getProjectionsFromCache` replaces `cachedPredecessorTitle` on the projection cache
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `ctx.sessionProjectionCache` from `@deepseek-ai/dsh-session-projection-cache` no longer has `cachedPredecessorTitle(header)`, which served only the `title` row of a lifecycle-matching record written under an earlier Session format. The zero-I/O read of stored projection values is `ctx.sessionProjections.getProjectionsFromCache(header, keys?, options?)` from `@deepseek-ai/dsh-session-projection`: it runs each unit's `view` on the stored state that `sessionData` decodes from the cache's rows, running no transition and opening no log. `options.acceptLowerFormatVersion` defaults to `false`, which accepts only a record written under the header's Session format version, as before; `true` also accepts a record written under a lower format version, serving the selected keys through the same version and schema checks, and a record written under a higher format version is never served. The caller chooses which keys of a lower-format record to read; the Session list and the `list_session` tool read only `title`, whose text is invariant across the adjacent format edges.

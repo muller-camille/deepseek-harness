@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-plugin-recommendations
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Users see one plugin recommendation below the completed answer, with the plugin's current title and description in the interface language. The title and description form one target that highlights on hover; clicking it opens the plugin's details in Plugins without enabling it or changing the Session. Enable and Not now remain separate choices. A connector the profile lacks shows its own title and description as plain text, offers Install and enable, and lists install scripts pnpm blocked for approval. An enabled connector's card offers Connect account beside its status unless dismissed or failed. Decisions and the details link survive reconnecting.

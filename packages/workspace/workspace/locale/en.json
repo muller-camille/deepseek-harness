@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "workspace"
+    "title": "workspace",
+    "description": "Save workspace information and manage which Sessions belong to a workspace."
   }
 }

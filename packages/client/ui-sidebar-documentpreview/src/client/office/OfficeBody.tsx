@@ -44,7 +44,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       inject: { hooks: { tabInfo: SlotHookFactory<'sidebar.right.tab.document', UseSidebarRightTabInfo> } }
     }
     /**
-     * Optional Desktop renderer for DOCX, XLSX, and PPTX sources. The owner renders the format-specific fallback itself:
+     * Optional native renderer for DOCX, XLSX, and PPTX sources. The owner renders the format-specific fallback itself:
      * without a registration, for other formats, and after the renderer reports that native rendering cannot open
      * or stopped rendering after opening.
      */
@@ -126,7 +126,7 @@ function OfficeFallbackBody(props: OfficeBodyProps): ReactNode {
   </div>
 }
 
-/** Offer Desktop native rendering while retaining the existing PDF and spreadsheet implementations.
+/** Offer native rendering while retaining the existing PDF and spreadsheet implementations.
  * @param props - Versioned document request and renderer-owned fallback state.
  * @returns Native body when registered and available for this revision, otherwise the format-specific fallback.
  */

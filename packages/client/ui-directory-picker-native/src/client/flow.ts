@@ -10,7 +10,7 @@ import type { DirectoryFlowOwnerProps } from '@deepseek-ai/dsh-client-ui-workspa
 
 /** Injected face: the native chooser call the flow drives (bound in apply's closure). */
 export interface NativeFlowInjected {
-  /** Open the local desktop or Host single-directory chooser. */
+  /** Open the Host single-directory chooser. */
   pick: () => Promise<string | null>
 }
 

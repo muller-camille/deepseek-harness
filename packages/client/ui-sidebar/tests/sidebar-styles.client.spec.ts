@@ -49,11 +49,6 @@ function declarations(selector: string): Map<string, string> | undefined {
   return undefined
 }
 
-/** Declarations of the reduced-motion block, which disables every sidebar transition. */
-function reducedMotion(): string {
-  return css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*)\n\}/u)?.[1] ?? ''
-}
-
 describe('SidebarRoot.module.css', () => {
   it('uses a compact expanded navigation gap without shrinking the collapsed rail spacing', () => {
     expect(declarations('.panelList')?.get('gap')).toBe('2px')
@@ -114,39 +109,14 @@ describe('SidebarRoot.module.css', () => {
     expect(declarations('.root:not(.collapsed) .scrollArea::-webkit-scrollbar')?.get('display')).toBe('none')
   })
 
-  it('keeps the reviewed expanded spacing separate from rail and caption controls', () => {
+  it('keeps the reviewed expanded spacing separate from rail controls', () => {
     expect(declarations('.logoRow')?.get('padding')).toBe('8px 0 8px 8px')
     expect(declarations('.logoRow')?.get('margin-bottom')).toBe('0')
     expect(declarations('.newSessionRow')?.get('margin')).toBe('0 calc(var(--dsh-sidebar-paint-inset) + 1px) 6px')
     expect(declarations('.newSession')?.get('margin')).toBe('0')
     expect(declarations('.newSessionContent')?.get('justify-content')).toBe('center')
-    expect(declarations(":global(html[data-platform='darwin']:not([data-fullscreen])) .root:not(.collapsed) > .topStrip > .toggle")?.get('transform')).toBe('translateX(4px)')
     expect(css).not.toContain(':not(.fading)')
-    expect(declarations(':global([data-windows-titlebar]) .root:not(.collapsed) .newSessionRow')?.get('margin-top')).toBe('6px')
-    expect(declarations(':global([data-windows-titlebar]) .root:not(.collapsed) .newSessionRow')?.has('margin-left')).toBe(false)
-    expect(declarations('.topStrip')?.get('height')).toBe('52px')
     expect(declarations('.root.collapsed')?.get('padding')).toBe('18px 10px 6px')
-  })
-
-  it('fades macOS control colors and the scroll fade between windowed and fullscreen materials', () => {
-    const darwin = ":global([data-platform='darwin'])"
-    const windowed = ":global([data-platform='darwin']:not([data-fullscreen]))"
-    const root = ":where(.root:not([role='dialog']))"
-    expect(declarations(`${windowed} ${root} .newSession`)?.get('background')).toBe('var(--dsw-specific-sidebar-glass-fill)')
-    expect(declarations(`${windowed} ${root}.collapsed .newSession`)?.get('background')).toBe('var(--dsw-specific-sidebar-glass-collapsed-fill)')
-    expect(declarations(`${darwin} ${root} .newSession`)?.get('transition')).toBe(
-      'background-color var(--ds-transition-duration) var(--ds-ease-in-out)',
-    )
-    expect(declarations(`${darwin} .scrollFade`)?.get('transition')).toBe(
-      'opacity var(--ds-transition-duration) var(--ds-ease-in-out)',
-    )
-    expect(declarations(`${darwin} .scrollFade`)?.get('opacity')).toBe('1')
-    expect(declarations(`${windowed} .scrollFade`)?.get('opacity')).toBe('0')
-    expect(declarations(`${windowed} .scrollFade`)?.has('display')).toBe(false)
-    expect(declarations('.collapsed .scrollFade')?.get('display')).toBe('none')
-    expect(reducedMotion()).toContain(`${darwin} ${root} .newSession`)
-    expect(reducedMotion()).toContain(`${darwin} .scrollFade`)
-    expect(reducedMotion()).toContain('transition: none;')
   })
 
   it('moves the upper controls while the settings seat only fades', () => {
@@ -182,10 +152,6 @@ describe('SidebarRoot.module.css', () => {
     expect(animated()).toEqual([
       ['newSession'], ['newSession'], ['newSession', 'import', 'tooltip'], ['newSession', 'import', 'tooltip', 'link'], ['customControl'],
     ])
-    document.documentElement.setAttribute('data-windows-titlebar', '')
-    const [plain, ...layered] = animated()
-    expect(layered).toEqual([plain, [...plain!, 'import', 'tooltip'], [...plain!, 'import', 'tooltip', 'link'], ['customControl']])
-    document.documentElement.removeAttribute('data-windows-titlebar')
     // jsdom has no reduced-motion preference; enable that media block in the same stylesheet cascade.
     document.querySelector('style')!.textContent = sheet.replace('@media (prefers-reduced-motion: reduce)', '@media all')
     expect(animated()).toEqual([[], [], [], [], []])

@@ -5,8 +5,6 @@ description: "Update overridden macOS Computer Use helpers for activity lookback
 
 # Update an overridden macOS helper
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The macOS connection handshake includes the field `recentActivityWindowMs`. Older helper applications reject the added field. This affects profiles overriding `helperPath` and custom clients connecting directly to the native helper; the default packaged or source-prepared helper updates with its provider.

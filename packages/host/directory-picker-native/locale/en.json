@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "directory-picker-native"
+    "title": "directory-picker-native",
+    "description": "Open the operating system's directory picker dialog."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "sandbox-policy"
+    "title": "sandbox-policy",
+    "description": "Decide the limits of each operation from the current Session's permission mode and workspace."
   }
 }

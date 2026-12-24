@@ -5,8 +5,6 @@ description: "Subagent model selection reads the current Host setting at each ca
 
 # Read subagent model selection from the current setting
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The Host `@deepseek-ai/dsh-tool-subagent/model-selection-settings` service no longer appends `subagent/model-selection-policy` when an Agent is created. Model-selectable `subagent` tools read `ctx.subagentModelSelection.allowedRoutes()` for explicit route selection, and `list_subagent_models` reads it at each call, so a settings edit applies to the next call in every running, restored, and child Session. When the setting is disabled or the service is not mounted, explicit selection permits only the current parent route. Sessions that recorded a policy in an earlier release ignore it and follow the current setting.

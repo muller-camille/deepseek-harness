@@ -5,7 +5,7 @@
    bottom edge. Presses pass through the column to the page. */
 .track {
   position: fixed;
-  top: min(calc(var(--dsh-windows-titlebar-height, 0px) + 76px + 16px), calc(100% - 34px - 16px));
+  top: min(92px, calc(100% - 34px - 16px));
   right: 16px;
   bottom: 16px;
   width: 34px;
@@ -37,14 +37,6 @@
 
 .launcher[data-dragging] {
   cursor: grabbing;
-}
-
-/* macOS desktop: the button subtracts its box from window drag rows beneath it.
-   Electron collects the boxes again only when a computed app-region changes, so a
-   press and a window resize withdraw the declaration; the release and the end of
-   the resize declare the box where the button then is. */
-:global(:where(html[data-platform='darwin'])) .launcher:not(:active, [data-resizing]) {
-  -webkit-app-region: no-drag;
 }
 
 @media (hover: hover) {

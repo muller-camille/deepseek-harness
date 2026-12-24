@@ -16,7 +16,7 @@ import type { AppFrameInjected } from './AppFrame.tsx'
 import { createLayoutStore, LAYOUT_WIDTHS_STORAGE_KEY, saveLayoutWidths } from './stores.ts'
 import { LayoutController } from './service.ts'
 import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { en, ja, es, fr, de, ru, pt, zh } from './shortcut-locales.ts'
+import { en } from './shortcut-locales.ts'
 import { ThemePresenter } from './theme-presenter.ts'
 
 // Contract exports only (export-convergence rule: cross-package consumers
@@ -40,7 +40,7 @@ declare module '@deepseek-ai/cordis' {
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Layout keyboard command labels. */
-    'shortcuts.layout': keyof typeof zh
+    'shortcuts.layout': keyof typeof en
   }
 
   interface GlobalStandardProps {
@@ -103,17 +103,15 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      */
     'shell.overlay': { kind: 'list'; scope: 'root' }
     /**
-     * Window-chrome seat at the frame's top-left, over every main panel.
-     * Mounted for narrow drawers and collapsed macOS desktop sidebars. macOS
-     * traffic lights sit before it outside native fullscreen; browser controls
-     * start at the frame edge.
+     * Seat at the frame's top-left, over every main panel, mounted while the
+     * sidebar is a narrow drawer.
      * OCCUPIED by ui-sidebar's reopen/New Session controls.
      *
      * While the seat is mounted the frame publishes
      * `--dsh-frame-leading-clearance` (the inline inset the seat's band
      * occupies, measured from the frame's left edge); a main panel whose
      * content reaches the top-left corner pads by it so nothing lands under
-     * the lights or the controls.
+     * the controls.
      */
     'shell.leading': { kind: 'single'; scope: 'root' }
   }
@@ -162,7 +160,7 @@ export const inject = ['slots', 'theme', 'locale', 'shortcuts']
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register('shortcuts.layout', { zh, en, ja, es, fr, de, ru, pt }), 'layout: command labels')
+  ctx.effect(() => ctx.locale.register('shortcuts.layout', { en }), 'layout: command labels')
   const t = ctx.locale.bind('shortcuts.layout')
 
   ctx.effect(() => {
@@ -214,9 +212,6 @@ export function apply(ctx: ClientContext): void {
     const disposeShortcut = ctx.shortcuts.register({
       id: 'sidebar.left.toggle' as ShortcutCommandId, label: () => t('toggle'), aliases: ['sidebar', 'toggle left sidebar'],
       defaults: {
-        'desktop:macos': { code: 'KeyB', modifiers: ['primary'] },
-        'desktop:windows': { code: 'KeyB', modifiers: ['primary'] },
-        'desktop:linux': { code: 'KeyB', modifiers: ['primary'] },
         'web:macos': { code: 'KeyB', modifiers: ['primary', 'alt'] },
         'web:windows': { code: 'KeyB', modifiers: ['primary', 'alt'] },
       },

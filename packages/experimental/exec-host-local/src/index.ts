@@ -74,7 +74,6 @@ export function apply(ctx: Context, config: Config): void {
       const child = ctx.subprocess.spawn({
         // A daemon started from TypeScript source needs the tsx hook; a built artifact runs under plain Node.
         argv: [...daemonLaunchArgv(executable, daemon), 'serve', '--stdio', ...ripgrep], cwd: resolved.cwd, graceMs,
-        env: { ELECTRON_RUN_AS_NODE: '1' },
         stdio: { stdin: 'pipe', stdout: 'pipe', stderr: { maxBytes: resolved.maxStderrBytes } },
       })
       /* v8 ignore next 4 -- pipe dispositions guarantee both streams in every subprocess provider. */

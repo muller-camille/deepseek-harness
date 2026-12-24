@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { TaskCard } from '../src/client/TaskCard.tsx'
-import { en, dictionaries } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { TimelineKey } from '../src/client/locales.ts'
 import { taskReceiptSchema } from '../src/records.ts'
 
@@ -81,10 +81,9 @@ function useDisclosure() {
   const [expanded, setExpanded] = useState(false)
   return { expanded, setExpanded, toggle: () => { setExpanded(value => !value) } }
 }
-const { zh } = dictionaries
 
-function props(meta: unknown = { timeline: receipt }, language: 'en' | 'zh' = 'en') {
-  const dict = language === 'zh' ? zh : en
+function props(meta: unknown = { timeline: receipt }) {
+  const dict = en
   return {
     phase: 'result',
     block: { isError: false, meta, content: [{ type: 'text', text: '{"tree":"plan"}' }] },
@@ -124,18 +123,18 @@ describe('conversation task cards', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: en.taskUpdatePending }).disabled).toBe(true)
   })
   it('uses fixed recorded progress, inline notes, parent context and elapsed time across midnight', () => {
-    const { container, rerender } = render(<TaskCard {...props({ timeline: receipt }, 'zh')} />)
+    const { container, rerender } = render(<TaskCard {...props({ timeline: receipt })} />)
     expect(screen.queryByRole('region')).toBeNull()
-    expand(zh.taskUpdate)
+    expand(en.taskUpdate)
     expect(screen.getByRole('region', { name: 'Saved work' })).toBeTruthy()
-    expect(screen.getByLabelText(`${zh.progress}: 43.50% → 61.00%`)).toBeDefined()
+    expect(screen.getByLabelText(`${en.progress}: 43.50% → 61.00%`)).toBeDefined()
     expect(screen.getByText('Save and recover')).toBeTruthy()
     expect(screen.getByText('Changes survive reopening.')).toBeTruthy()
     expect(screen.getByText('Waiting for an older backup sample.')).toBeTruthy()
-    expect(screen.getByText(/距离上次更新任务树 6 分钟/)).toBeTruthy()
+    expect(screen.getByText(/since the last task tree update/)).toBeTruthy()
     expect(container.querySelectorAll('time')).toHaveLength(1)
     expect(container.querySelector('time')?.dateTime).toBe(new Date(receipt.at).toISOString())
-    rerender(<TaskCard {...props({ timeline: receipt }, 'zh')} />)
+    rerender(<TaskCard {...props({ timeline: receipt })} />)
     expect(container.querySelector('.timeline-card-progress')?.textContent).toBe('43.50%61.00%')
     expect(container.querySelector('.timeline-card-heading strong svg')).toBeTruthy()
   })

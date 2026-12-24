@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-fs-search"
+    "title": "tool-fs-search",
+    "description": "Let the AI search local files by name or text content."
   }
 }

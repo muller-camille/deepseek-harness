@@ -1,8 +1,5 @@
-/** File transport selected once per plugin activation; sources only receive prepared operations. */
-import {
-  FILE_DRAG_TOKEN_TYPE, resolveDragFileName,
-  type DesktopFileDrag, type DesktopFileSource, type FileDragHandle, type FileDragRequestId,
-} from '@deepseek-ai/dsh-util-file-drag'
+/** Browser file transfers; sources only receive prepared operations. */
+import { FILE_DRAG_TOKEN_TYPE, resolveDragFileName } from '@deepseek-ai/dsh-util-file-drag'
 import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
 import type { FileDragSource, PreparedFileDrag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
@@ -13,8 +10,6 @@ export class FileTransfers {
   private disposed = false
   private readonly lifetime = new AbortController()
 
-  /** @param desktop - verified native bridge, absent in Web. @param reportFailure - localized plugin feedback. */
-  constructor(private readonly desktop: DesktopFileDrag | undefined, private readonly reportFailure: () => void) {}
 
   /**
    * Resolve this instance's active transfer.
@@ -29,19 +24,8 @@ export class FileTransfers {
     signal.throwIfAborted()
   }
 
-  private async prepareNative(
-    desktop: DesktopFileDrag, source: DesktopFileSource, signal: AbortSignal,
-  ): Promise<FileDragHandle | undefined> {
-    this.assertOpen(signal)
-    const requestId = randomUUID() as FileDragRequestId
-    const cancel = (): void => { desktop.cancel(requestId) }
-    signal.addEventListener('abort', cancel, { once: true })
-    try { return await desktop.prepare(source, requestId) }
-    finally { signal.removeEventListener('abort', cancel) }
-  }
-
   /**
-   * Prepare bytes or borrow an authorized native file.
+   * Prepare the source bytes as a browser file transfer.
    * @param source - content plus export naming.
    * @param signal - caller cancellation.
    * @returns synchronous drag startup and preparation release.
@@ -49,41 +33,9 @@ export class FileTransfers {
   async prepare(source: FileDragSource, signal: AbortSignal): Promise<PreparedFileDrag> {
     signal = AbortSignal.any([signal, this.lifetime.signal])
     this.assertOpen(signal)
-    const desktop = this.desktop
-    if (desktop === undefined) {
-      const file = await this.readSource(source, signal)
-      this.assertOpen(signal)
-      return this.browser(file)
-    }
-    let handle: FileDragHandle | undefined
-    try {
-      if (source.resourceAddress !== undefined) {
-        const bytes = source.kind === 'blob' ? await source.blob.arrayBuffer() : undefined
-        const hash = bytes === undefined ? undefined
-          : Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), byte => byte.toString(16).padStart(2, '0')).join('')
-        this.assertOpen(signal)
-        try { handle = await this.prepareNative(desktop, {
-          kind: 'resource', address: source.resourceAddress, name: source.name,
-          mediaType: source.mediaType, outputExtension: source.outputExtension,
-          ...(hash === undefined ? {} : { sha256: hash }),
-          ...(source.kind === 'blob' ? { size: source.blob.size } : {}),
-        }, signal) } catch (_error) {
-          // Borrowing is optional; the Blob or authorized URL remains the source for a copy.
-          this.assertOpen(signal)
-        }
-      }
-      if (handle === undefined) {
-        const file = await this.readSource(source, signal)
-        handle = await this.prepareNative(desktop, { kind: 'bytes', bytes: new Uint8Array(await file.arrayBuffer()),
-          name: file.name, mediaType: file.type, outputExtension: source.outputExtension }, signal)
-        if (handle === undefined) throw new Error('File preparation unavailable')
-      }
-      this.assertOpen(signal)
-      return this.native(desktop, handle)
-    } catch (error) {
-      if (handle !== undefined) desktop.release(handle)
-      throw error
-    }
+    const file = await this.readSource(source, signal)
+    this.assertOpen(signal)
+    return this.browser(file)
   }
 
   private async readSource(source: FileDragSource, signal: AbortSignal): Promise<File> {
@@ -97,24 +49,6 @@ export class FileTransfers {
     this.assertOpen(signal)
     const mediaType = source.mediaType || content.type
     return new File([content], resolveDragFileName({ ...source, mediaType }), { type: mediaType })
-  }
-
-  private native(desktop: DesktopFileDrag, nativeHandle: FileDragHandle): PreparedFileDrag {
-    let starting: Promise<void> | undefined
-    const release = (): void => {
-      if (!this.prepared.delete(release)) return
-      if (starting === undefined) desktop.release(nativeHandle)
-      else void starting.then(() => { desktop.release(nativeHandle) })
-    }
-    this.prepared.add(release)
-    return {
-      start: () => {
-        if (!this.prepared.has(release)) return false
-        starting = desktop.start(nativeHandle).then((started) => { if (!started) this.reportFailure() }, this.reportFailure)
-        return false
-      },
-      release,
-    }
   }
 
   private browser(file: File): PreparedFileDrag {

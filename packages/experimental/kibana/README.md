@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-kibana
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Let the agent read the user's Kibana 7.10 or later: list data views and their fields, search logs with Elasticsearch aggregations, and read dashboards, visualizations, Lens visualizations, and saved searches. Every tool is read-only, and the plugin, not the model, chooses each HTTP method and path. Configuration names a password or API key reference, never the secret, and the plugin resolves it for every request. This published experimental package activates only when explicitly mounted.

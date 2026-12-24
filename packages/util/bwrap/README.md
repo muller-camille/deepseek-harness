@@ -5,8 +5,6 @@ kind: "package-library"
 
 # @deepseek-ai/dsh-util-bwrap
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use `dsh-util-bwrap` to run a Linux command under Bubblewrap (`bwrap`) so that it writes only where a sandbox policy allows. `bwrapRunnerArgv` returns the `bwrap` program and profile arguments that precede `--` and the command; `bwrapProfileArgs` returns the profile arguments alone. `BWRAP_DENIAL_SIGNATURES` and `BWRAP_RUNNER_FAILURE_RULES` let a caller tell a write the profile denied from a Bubblewrap failure that stopped the command from running. [`dsh-sandbox-local`](../../sandbox/sandbox-local/README.md) imports this library for its Linux `bwrap` runner, and the daemon of [`dsh-exec-host`](../../experimental/exec-host/README.md) imports it for the commands of a confined run; the library registers no service.

@@ -35,8 +35,6 @@ async function fixture(
   accountRequestHeaders: Record<string, string> = {},
   inferenceOrigin = 'https://api.deepseek.com',
   beforeAccount?: (ctx: Context, origin: string) => Promise<void>,
-  embeddedPageDist = '',
-  desktopPlatform: 'darwin' | 'win32' | 'linux' | null = null,
   balanceTimeoutMs = 30_000,
 ) {
   const home = await mkdtemp(join(tmpdir(), 'dsh-account-'))
@@ -161,7 +159,7 @@ async function fixture(
   await authorization
   await beforeAccount?.(ctx, origin)
   const accountConfig = {
-    platformOrigin: origin, inferenceOrigin, embeddedPageDist, desktopPlatform,
+    platformOrigin: origin, inferenceOrigin,
     allowLoopbackHttp: true, requestHeaders, accountRequestHeaders,
     rewriteBrowserOrigin, logoutRetryDelayMs: 1, balanceTimeoutMs,
   }
@@ -213,7 +211,7 @@ it('accepts the cross-site OAuth return without relaxing other anonymous routes'
   const stop = f.ctx.webServer.register({ kind: 'exact', path: '/public', auth: 'anonymous', handler: (_req, res) => { res.end('public') } })
   cleanups.push(async () => { stop() })
   const headers = { 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document' }
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   expect((await fetch(`${f.callbackOrigin}/public`, { headers })).status).toBe(403)
   expect((await fetch(f.callback('wrong'), { headers })).status).toBe(400)
@@ -240,7 +238,7 @@ it('leaves the attempt unconsumed on a different Host or HTTP listener', async (
     res.writeHead(204).end()
   } })
   cleanups.push(async () => { remove() })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const callback = new URL(f.callback())
   const crossSite = { 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document' }
@@ -277,7 +275,7 @@ it.each([
     vi.setSystemTime(startedAt)
     f.onInit(() => { vi.setSystemTime(startedAt + 120_000) })
     f.initResponse({ expires_in: serverTtl })
-    await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+    await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
     const state = await f.wait('waiting-browser')
     expect(state.attempt?.expiresAt).toBe(startedAt + 120_000 + expectedRemaining)
     await f.account.cancelSignIn(state.attempt!.id)
@@ -291,7 +289,7 @@ it('rejects initialization that completes after the total sign-in deadline', asy
   try {
     vi.setSystemTime(startedAt)
     f.onInit(() => { vi.setSystemTime(startedAt + 600_000) })
-    await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+    await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
     const state = await f.wait('expired')
     expect(state.status).toBe('signed-out')
     expect(state.attempt?.errorCode).toBe('expired')
@@ -309,7 +307,7 @@ it('does not store an exchange result received after the sign-in deadline', asyn
   vi.useFakeTimers({ toFake: ['Date'] })
   try {
     vi.setSystemTime(startedAt)
-    await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+    await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
     await f.wait('waiting-browser')
     const callback = fetch(f.callback(), { redirect: 'manual' })
     await f.exchanged.promise
@@ -318,30 +316,29 @@ it('does not store an exchange result received after the sign-in deadline', asyn
     await callback
     const state = await f.wait('expired')
     expect(state.status).toBe('signed-out')
-    expect(await f.account.getPlatformSession()).toBeNull()
+    expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
   } finally { vi.useRealTimers() }
 })
 
 it('stores a grant before redirecting, restores account presence, and signs out without deleting device identity', async () => {
   const f = await fixture()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   expect((await fetch(f.callback('wrong'))).status).toBe(400)
   const response = await fetch(f.callback(), { redirect: 'manual' })
   expect(response.status).toBe(302)
-  expect(f.init().login_source).toBe('desktop')
+  expect(f.init().login_source).toBe('web')
   expect(f.init()).not.toHaveProperty('client_type')
-  expect(response.headers.get('location')).toBe(`${f.origin}/dsh/authorized?result=test&locale=zh_CN&login_source=desktop`)
+  expect(response.headers.get('location')).toBe(`${f.origin}/dsh/authorized?result=test&locale=zh_CN&login_source=web`)
   expect((await f.account.getState()).status).toBe('credential-stored')
   expect(await readFile(join(f.home, 'credentials.yaml'), 'utf8')).toContain('dsh_mock_test')
   // The Host publishes identity from a separate profile read; the snapshot only reuses it.
   await f.account.getProfile(clientMetadata())
-  expect(await f.account.getPlatformSession()).toEqual({ origin: f.origin, userId: 'test-user', token: 'dsh_mock_test',
-    requestHeaders: {} })
+  expect((await f.account.getDeviceIdentity()).userId).toBe('test-user')
   expect(await f.account.resolveRequestCredential('https://api.deepseek.com')).toBeUndefined()
   await f.account.signOut(clientMetadata())
   expect((await f.account.getState()).status).toBe('signed-out')
-  expect(await f.account.getPlatformSession()).toBeNull()
+  expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
   expect((await f.ctx.credentials.describeRecord(credentialKey('deepseek-account-platform', 'device'))).configured).toBe(true)
 })
 
@@ -349,13 +346,13 @@ it('does not persist a delayed exchange after cancellation or replace the next a
   const f = await fixture()
   f.exchangeResponse({ user: { email: 'c***@example.invalid', id_profile: { name: 'Cancelled User' } } })
   f.hold()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   const waiting = await f.wait('waiting-browser')
   const callback = fetch(f.callback(), { redirect: 'manual' }).catch(() => undefined)
   await f.exchanged.promise
   const cancelled = await f.account.cancelSignIn(waiting.attempt!.id)
   expect(cancelled.attempt?.phase).toBe('cancelled')
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   const next = await f.wait('waiting-browser')
   f.release.resolve(undefined)
   await callback
@@ -366,17 +363,15 @@ it('does not persist a delayed exchange after cancellation or replace the next a
   await f.account.cancelSignIn(next.attempt!.id)
 })
 
-it.each([
-  [null, 'web'], ['darwin', 'desktop-mac'], ['win32', 'desktop-win'], ['linux', 'desktop-linux'],
-] as const)('releases the %s account credential and client headers only on the official HTTPS origin', async (platform, expected) => {
-  const f = await fixture(undefined, {}, false, {}, undefined, undefined, '', platform)
+it('releases the account credential and client headers only on the official HTTPS origin', async () => {
+  const f = await fixture()
   await f.ctx.credentials.modifyRecord(credentialKey('deepseek-account-platform', 'default'), () => Promise.resolve({
     kind: 'grant', payload: { version: 1, issuer: 'https://platform.deepseek.com', token: 'test-account-token' },
   }))
   const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
   const credential = await f.account.resolveRequestCredential('https://api.deepseek.com/v1')
   expect(credential?.headers).toEqual({
-    'x-dsh-auth-token': 'test-account-token', 'x-client-platform': expected, 'x-client-version': version,
+    'x-dsh-auth-token': 'test-account-token', 'x-client-platform': 'web', 'x-client-version': version,
   })
   expect(credential?.credentialHeaders).toEqual({ 'x-dsh-auth-token': 'test-account-token' })
   for (const url of ['http://api.deepseek.com', 'https://api.deepseek.com.evil.test', 'https://api.deepseek.com:8443', 'https://user@api.deepseek.com']) {
@@ -387,7 +382,7 @@ it.each([
 it('releases the request credential for an allowed destination and removes the rejected token through it', async () => {
   const f = await fixture(undefined, {}, false, {}, 'http://inference.example.test:8094')
   f.exchangeResponse({ token: 'test-account-token' })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   await f.wait('succeeded')
@@ -403,7 +398,7 @@ it('releases the request credential for an allowed destination and removes the r
 it('contains a storage failure while removing a rejected token', async () => {
   const f = await fixture(undefined, {}, false, {}, 'http://inference.example.test:8094')
   f.exchangeResponse({ token: 'test-account-token' })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   await f.wait('succeeded')
@@ -449,33 +444,32 @@ it('restricts platform destinations to the configured origin and route', () => {
 it('maps both returned browser pages to the development origin across the login flow', async () => {
   const f = await fixture(undefined, {}, true)
   f.exchangeResponse({ authorized_url: 'https://platform.deepseek.com/dsh/authorized?result=a%2Fb&locale=zh_CN' })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   expect((await f.wait('waiting-browser')).attempt?.authorizeUrl).toBe(`${f.origin}/dsh/authorize?authorize_id=test`)
   const response = await fetch(f.callback(), { redirect: 'manual' })
   expect(response.status).toBe(302)
-  expect(response.headers.get('location')).toBe(`${f.origin}/dsh/authorized?result=a%2Fb&locale=zh_CN&login_source=desktop`)
+  expect(response.headers.get('location')).toBe(`${f.origin}/dsh/authorized?result=a%2Fb&locale=zh_CN&login_source=web`)
   expect((await f.account.getState()).status).toBe('credential-stored')
 })
 
 it.each([
-  ['web', ''],
-  ['desktop', ''],
-  ['web', '&login_source=desktop&login_source=desktop'],
-  ['desktop', '&login_source=web&login_source=web'],
-] as const)('redirects the %s login completion with its login source when Platform returns %s', async (client, query) => {
+  [''],
+  ['&login_source=native&login_source=native'],
+  ['&login_source=web&login_source=web'],
+] as const)('redirects the login completion with the web login source when Platform returns %s', async (query) => {
   const f = await fixture()
   f.exchangeResponse({ authorized_url: `${f.origin}/dsh/authorized?result=a%2Fb&locale=zh_CN${query}` })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, client)
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const response = await fetch(f.callback(), { redirect: 'manual' })
   expect(response.status).toBe(302)
-  expect(response.headers.get('location')).toBe(`${f.origin}/dsh/authorized?result=a%2Fb&locale=zh_CN&login_source=${client}`)
+  expect(response.headers.get('location')).toBe(`${f.origin}/dsh/authorized?result=a%2Fb&locale=zh_CN&login_source=web`)
 })
 
 it('preserves Platform business client_type in the completion URL', async () => {
   const f = await fixture()
   f.exchangeResponse({ authorized_url: `${f.origin}/dsh/authorized?client_type=DSH` })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const response = await fetch(f.callback(), { redirect: 'manual' })
   expect(response.headers.get('location')).toBe(`${f.origin}/dsh/authorized?client_type=DSH&login_source=web`)
@@ -484,10 +478,10 @@ it('preserves Platform business client_type in the completion URL', async () => 
 it.each([undefined, 'https://other.example/dsh/authorized', '/dsh/authorized'])('rejects an invalid exchange completion URL %s before storing a token', async (authorizedUrl) => {
   const f = await fixture()
   f.exchangeResponse({ authorized_url: authorizedUrl })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const response = await fetch(f.callback(), { redirect: 'manual' })
-  expect(response.status).toBe(204)
+  expect(response.status).toBe(200)
   expect((await f.wait('failed')).status).toBe('signed-out')
   expect((await f.ctx.credentials.describeRecord(credentialKey('deepseek-account-platform', 'default'))).configured).toBe(false)
 })
@@ -495,7 +489,7 @@ it.each([undefined, 'https://other.example/dsh/authorized', '/dsh/authorized'])(
 it.each([2, 17])('uses the generic failure for business code %s without guessing product behavior or exposing backend text', async (code) => {
   const f = await fixture()
   f.fail(code)
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   const state = await f.wait('failed')
   expect(state).toMatchObject({ status: 'signed-out', attempt: { phase: 'failed', errorCode: 'protocol' } })
   expect(JSON.stringify(state)).not.toContain('sensitive diagnostic')
@@ -504,12 +498,12 @@ it.each([2, 17])('uses the generic failure for business code %s without guessing
 
 it('removes its callback route without closing the shared server on disposal', async () => {
   const f = await fixture()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const callback = f.callback()
   await f.dispose()
   expect((await fetch(callback)).status).toBe(404)
-  await expect(f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')).rejects.toThrow()
+  await expect(f.account.startSignIn(clientMetadata(), f.callbackOrigin)).rejects.toThrow()
   expect(await f.ctx.credentials.readRecord(credentialKey('deepseek-account-platform', 'default'))).toBeUndefined()
 })
 
@@ -517,7 +511,7 @@ it('removes its callback route without closing the shared server on disposal', a
 it('derives every portal link from the private platform origin', async () => {
   const f = await fixture()
   expect((await f.account.getState()).links).toEqual({ usageUrl: `${f.origin}/usage`, topUpUrl: `${f.origin}/top_up` })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   expect((await f.wait('waiting-browser')).attempt?.authorizeUrl).toBe(`${f.origin}/dsh/authorize?authorize_id=test`)
 })
 
@@ -734,7 +728,7 @@ it('bounds failed logout retries without restoring the grant or deleting a new l
   f.failLogout(true)
   await expect(f.account.signOut(clientMetadata())).resolves.toMatchObject({ status: 'signed-out' })
   expect(await readDetails(f.account)).toBeNull()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   f.exchangeResponse({ token: 'new-account-token' })
   await fetch(f.callback(), { redirect: 'manual' })
@@ -747,20 +741,20 @@ it('bounds failed logout retries without restoring the grant or deleting a new l
 
 it.each([['en', 'en_US'], ['zh-CN', 'zh_CN']])('passes %s to Platform and keeps the active attempt language', async (locale, platformLocale) => {
   const f = await fixture()
-  await f.account.startSignIn(clientMetadata(locale), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(locale), f.callbackOrigin)
   const first = await f.wait('waiting-browser')
   expect(f.init().locale).toBe(platformLocale)
-  expect((await f.account.startSignIn(clientMetadata('zh'), f.callbackOrigin, 'desktop')).attempt?.id).toBe(first.attempt?.id)
+  expect((await f.account.startSignIn(clientMetadata('zh'), f.callbackOrigin)).attempt?.id).toBe(first.attempt?.id)
   expect(f.init().locale).toBe(platformLocale)
   await f.account.cancelSignIn(first.attempt!.id)
-  await f.account.startSignIn(clientMetadata('zh'), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata('zh'), f.callbackOrigin)
   await f.wait('waiting-browser')
   expect(f.init().locale).toBe('zh_CN')
 })
 
 it('adds private deployment cookies to every Platform request without exposing them in account state', async () => {
   const f = await fixture(undefined, { Cookie: 'test_gate=synthetic' })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   await readDetails(f.account)
@@ -793,7 +787,7 @@ it('rejects reserved, duplicate and malformed deployment headers without disclos
 it('does not forward deployment cookies through a Platform redirect', async () => {
   const f = await fixture(undefined, { Cookie: 'test_gate=synthetic' })
   f.redirect()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('failed')
   expect(f.receivedHeaders.map(item => item.path)).toEqual(['/auth-api/v0/dsh/auth_init'])
 })
@@ -802,7 +796,7 @@ it('closes the failed Web authorization tab without redirecting and keeps the sh
   const f = await fixture()
   const dispose = f.ctx.webServer.register({ kind: 'exact', path: '/health', auth: 'anonymous', handler: (_req, res) => { res.end('alive') } })
   cleanups.push(async () => { dispose() })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   expect(new URL(f.init().redirect_uri!).origin).toBe(f.callbackOrigin)
   f.fail(17)
@@ -820,7 +814,7 @@ it('closes the failed Web authorization tab without redirecting and keeps the sh
   expect(f.count()).toBe(1)
   expect(await (await fetch(`${f.callbackOrigin}/health`)).text()).toBe('alive')
   f.fail(0)
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const success = await fetch(f.callback(), { redirect: 'manual' })
   expect(success.headers.get('location')).toBe(`${f.origin}/dsh/authorized?result=test&locale=zh_CN&login_source=web`)
@@ -850,7 +844,7 @@ it('completes login through a local TCP forward using the browser port rather th
   if (address === null || typeof address === 'string') throw new Error('missing forward listener')
   const forwardedOrigin = `http://127.0.0.1:${address.port}`
   expect(forwardedOrigin).not.toBe(f.callbackOrigin)
-  await f.account.startSignIn(clientMetadata(), forwardedOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), forwardedOrigin)
   await f.wait('waiting-browser')
   expect(f.init().redirect_uri).toBe(`${forwardedOrigin}/oauth/callback`)
   const response = await fetch(f.callback(), { redirect: 'manual' })
@@ -861,7 +855,7 @@ it('completes login through a local TCP forward using the browser port rather th
 it('keeps cancellation authoritative without reopening WebUI after a delayed exchange', async () => {
   const f = await fixture()
   f.hold()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   const state = await f.wait('waiting-browser')
   const response = fetch(f.callback(), { redirect: 'manual' })
   await f.exchanged.promise
@@ -876,7 +870,7 @@ it.each(['https://example.com', 'http://example.com', 'http://127.0.0.1.evil.tes
   'http://user@localhost', 'http://localhost/path', 'http://localhost/?x=1', 'http://localhost/#x', 'invalid'])
 ('rejects unsupported callback origin %s before starting authorization', async (origin) => {
   const f = await fixture()
-  await expect(f.account.startSignIn(clientMetadata(), origin, 'web')).rejects.toThrow('account: protocol')
+  await expect(f.account.startSignIn(clientMetadata(), origin)).rejects.toThrow('account: protocol')
   expect(f.init()).toEqual({})
 })
 
@@ -890,7 +884,7 @@ it('normalizes supported loopback callback origins', () => {
 it('cancels remotely with the original PKCE verifier without waiting for acknowledgment', async () => {
   const f = await fixture()
   f.holdCancel()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   const state = await f.wait('waiting-browser')
   expect((await f.account.cancelSignIn(state.attempt!.id)).attempt?.phase).toBe('cancelled')
   await f.cancellationReceived.promise
@@ -910,18 +904,10 @@ it('cancels remotely with the original PKCE verifier without waiting for acknowl
 it('preserves localhost and the browser-visible port in authorization initialization', async () => {
   const f = await fixture()
   const origin = f.callbackOrigin.replace('127.0.0.1', 'localhost')
-  await f.account.startSignIn(clientMetadata(), origin, 'web')
+  await f.account.startSignIn(clientMetadata(), origin)
   const state = await f.wait('waiting-browser')
   expect(f.init().redirect_uri).toBe(`${origin}/oauth/callback`)
   await f.account.cancelSignIn(state.attempt!.id)
-})
-
-it('never exports an embedded Platform token to a different configured issuer', async () => {
-  const f = await fixture()
-  await f.ctx.credentials.modifyRecord(credentialKey('deepseek-account-platform', 'default'), () => Promise.resolve({
-    kind: 'grant', payload: { version: 1, token: 'fixture-secret', issuer: 'https://platform.deepseek.com' },
-  }))
-  await expect(f.account.getPlatformSession()).rejects.toThrow()
 })
 
 async function readDetails(account: Pick<DeepSeekAccount, 'getProfile' | 'getBalance'>) {
@@ -930,7 +916,7 @@ async function readDetails(account: Pick<DeepSeekAccount, 'getProfile' | 'getBal
 }
 
 it('fails a balance query after its configured deadline while profile queries remain available', async () => {
-  const f = await fixture(undefined, {}, false, {}, undefined, undefined, '', null, 50)
+  const f = await fixture(undefined, {}, false, {}, undefined, undefined, 50)
   await storeAccount(f)
   f.holdBalance()
   try {
@@ -957,7 +943,7 @@ it('returns the profile while the balance request is still pending', async () =>
 it('uses exchange user for the first profile read and fetches current on refresh', async () => {
   const f = await fixture()
   f.exchangeResponse({ user: { id: 'exchange-user', email: 'e***@example.invalid', id_profile: { name: 'Exchange User' }, token: 'discard-me' } })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   expect(await f.account.getProfile(clientMetadata())).toMatchInlineSnapshot(`
@@ -980,7 +966,7 @@ it('uses exchange user for the first profile read and fetches current on refresh
 it.each([undefined, null, { email: 123 }])('fetches current when exchange user is unavailable: %j', async (user) => {
   const f = await fixture()
   f.exchangeResponse({ user })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   expect(await f.account.getProfile(clientMetadata())).toMatchObject({ status: 'ready', value: { name: 'Test Account' } })
@@ -991,7 +977,7 @@ it.each([undefined, null, { email: 123 }])('fetches current when exchange user i
 it('uses the initialization payload ID for cancellation without extracting it from the browser URL', async () => {
   const f = await fixture()
   f.initResponse({ authorize_id: 'payload-id', authorize_url: `${f.origin}/dsh/authorize?opaque=value` })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   const state = await f.wait('waiting-browser')
   await f.account.cancelSignIn(state.attempt!.id)
   await f.cancellationReceived.promise
@@ -1001,7 +987,7 @@ it('uses the initialization payload ID for cancellation without extracting it fr
 it.each([undefined, '', 123])('rejects an invalid initialization authorize_id: %j', async (authorizeId) => {
   const f = await fixture()
   f.initResponse({ authorize_id: authorizeId })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   expect(await f.wait('failed')).toMatchObject({ status: 'signed-out', attempt: { errorCode: 'protocol' } })
   expect(f.count()).toBe(0)
 })
@@ -1009,11 +995,10 @@ it.each([undefined, '', 123])('rejects an invalid initialization authorize_id: %
 
 it('overlays account cookies without changing authorization or logout routing', async () => {
   const f = await fixture(undefined, { Cookie: 'gate=private; route=auth', 'x-private': 'keep' }, false, { Cookie: 'route=account' })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   await readDetails(f.account)
-  expect(await f.account.getPlatformSession()).toMatchObject({ requestHeaders: { cookie: 'gate=private; route=account', 'x-private': 'keep' } })
   await f.account.signOut(clientMetadata())
   await expect.poll(f.logoutCount).toBe(1)
   for (const row of f.receivedHeaders) {
@@ -1023,11 +1008,19 @@ it('overlays account cookies without changing authorization or logout routing', 
   expect(JSON.stringify(await f.account.getState())).not.toContain('private')
 })
 
+it('sends account cookies to profile and balance requests when no deployment cookie is configured', async () => {
+  const f = await fixture(undefined, {}, false, { Cookie: 'route=account' })
+  await storeAccount(f)
+  await readDetails(f.account)
+  const details = f.receivedHeaders.filter(row => ['/auth-api/v0/users/current', '/api/v0/users/get_user_summary'].includes(row.path ?? ''))
+  expect(details.map(row => row.cookie)).toEqual(['route=account', 'route=account'])
+})
+
 
 it('sends a development grant only to its configured inference origin', async () => {
   const f = await fixture(undefined, {}, false, {}, 'http://inference.example.test:8094')
   f.exchangeResponse({ token: 'test-account-token' })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   await f.wait('succeeded')
@@ -1052,7 +1045,7 @@ it('starts signed out after discarding another Platform issuer without remote lo
     await ctx.credentials.set(apiKey, 'retained-api-key')
   })
   expect((await f.account.getState()).status).toBe('signed-out')
-  expect(await f.account.getPlatformSession()).toBeNull()
+  expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
   expect(await f.account.getProfile(clientMetadata())).toBeNull()
   expect(await f.account.getBalance(clientMetadata())).toBeNull()
   expect(await f.ctx.credentials.readRecord(accountKey)).toBeUndefined()
@@ -1075,37 +1068,21 @@ it('preserves a matching issuer and its grant when a balance request fails', asy
   expect(f.logoutCount()).toBe(0)
 })
 
-it('carries the configured embedded frontend selector in the private Platform session', async () => {
-  const f = await fixture(undefined, {}, false, {}, undefined, undefined, 'feat/test')
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
-  await f.wait('waiting-browser')
-  await fetch(f.callback(), { redirect: 'manual' })
-  await f.account.getProfile(clientMetadata())
-  expect(await f.account.getPlatformSession()).toEqual({ origin: f.origin, userId: 'test-user', token: 'dsh_mock_test', embeddedPageDist: 'feat/test',
-    requestHeaders: {} })
-})
-
-it.each([
-  ['darwin', 'desktop-mac'], ['win32', 'desktop-win'], ['linux', 'desktop-linux'], [null, 'web'],
-] as const)('identifies %s Host API requests over deployment header overrides', async (desktopPlatform, expected) => {
+it('identifies Host API requests over deployment header overrides', async () => {
   // Deployment configuration may name the client identity headers, but the caller's metadata always
-  // wins for every Host API request. The embedded session keeps the deployment values, and its
-  // consuming client composes the same five headers on top.
+  // wins for every Host API request.
   const overrides = { 'x-client-bundle-id': 'deployment', 'x-client-platform': 'deployment',
     'x-client-version': 'deployment', 'x-client-locale': 'deployment', 'x-client-timezone-offset': 'deployment' }
-  const f = await fixture(undefined, { Cookie: 'test_gate=synthetic', ...overrides }, false, overrides,
-    undefined, undefined, '', desktopPlatform)
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  const f = await fixture(undefined, { Cookie: 'test_gate=synthetic', ...overrides }, false, overrides)
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const attempt = (await f.account.getState()).attempt!
   await f.account.cancelSignIn(attempt.id)
   await f.cancellationReceived.promise
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   await readDetails(f.account)
-  expect(await f.account.getPlatformSession()).toEqual({ origin: f.origin, userId: 'test-user', token: 'dsh_mock_test',
-    requestHeaders: { cookie: 'test_gate=synthetic', ...overrides } })
   await f.account.signOut(clientMetadata())
   await expect.poll(f.logoutCount).toBe(1)
   const paths = f.receivedHeaders.map(item => item.path)
@@ -1116,7 +1093,7 @@ it.each([
   // Profile and balance requests run concurrently.
   expect(paths.slice(4, -1).sort()).toEqual(['/api/v0/users/get_user_summary', '/auth-api/v0/users/current'])
   expect(paths.slice(-1)).toEqual(['/auth-api/v0/users/logout'])
-  expect(f.receivedHeaders.map(item => item.clientPlatform)).toEqual(f.receivedHeaders.map(() => expected))
+  expect(f.receivedHeaders.map(item => item.clientPlatform)).toEqual(f.receivedHeaders.map(() => 'web'))
   for (const header of f.receivedHeaders) {
     expect(header).toMatchObject({ bundleId: '', version: '1.2.3', locale: 'en_US', timezoneOffset: '28800' })
   }
@@ -1127,13 +1104,13 @@ const EN_CLIENT = { version: '9.9.9', locale: 'en-US', timezoneOffsetSeconds: -1
 
 it('keeps one login attempt on the identity captured by its own initiating call', async () => {
   const f = await fixture()
-  await f.account.startSignIn(ZH_CLIENT, f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(ZH_CLIENT, f.callbackOrigin)
   const waiting = await f.wait('waiting-browser')
   // A joining call supplies other metadata; the attempt keeps the identity it captured.
-  expect((await f.account.startSignIn(EN_CLIENT, f.callbackOrigin, 'desktop')).attempt?.id).toBe(waiting.attempt?.id)
+  expect((await f.account.startSignIn(EN_CLIENT, f.callbackOrigin)).attempt?.id).toBe(waiting.attempt?.id)
   await f.account.cancelSignIn(waiting.attempt!.id)
   await f.cancellationReceived.promise
-  await f.account.startSignIn(EN_CLIENT, f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(EN_CLIENT, f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   expect(f.receivedHeaders.map(header => [
@@ -1162,15 +1139,10 @@ it('derives the client headers independently for profile, balance, and logout ca
   ])
 })
 
-it('rejects unsupported native desktop platforms in configuration', () => {
-  // @ts-expect-error Configuration files can name unsupported operating systems.
-  expect(() => DeepSeekAccount.Config({ desktopPlatform: 'freebsd' })).toThrow()
-})
-
 it('retains successful profile data on current failure only for the same credential', async () => {
   const f = await fixture()
   f.exchangeResponse({ user: { email: 'e***@example.invalid', id_profile: { name: 'Exchange User' } } })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   const initial = await f.account.getProfile(clientMetadata())
@@ -1293,7 +1265,7 @@ it.each([{ kind: 'api-key' as const, key: 'wrong-kind' }, { kind: 'grant' as con
     await f.ctx.credentials.modifyRecord(key, () => Promise.resolve(record))
     await expect(f.account.getState()).rejects.toThrow('account: storage')
     await expect(f.account.getProfile(clientMetadata())).rejects.toThrow('account: storage')
-    await expect(f.account.getPlatformSession()).rejects.toThrow('account: storage')
+    await expect(f.account.getDeviceIdentity()).rejects.toThrow('account: storage')
     await expect(f.account.resolveRequestCredential('https://api.deepseek.com')).rejects.toThrow('account: storage')
     await expect(f.account.signOut(clientMetadata())).rejects.toThrow('account: storage')
   },
@@ -1302,12 +1274,11 @@ it.each([{ kind: 'api-key' as const, key: 'wrong-kind' }, { kind: 'grant' as con
 it('returns no credentials when signed out or disposed', async () => {
   const f = await fixture()
   expect(await f.account.resolveRequestCredential('https://api.deepseek.com')).toBeUndefined()
-  expect(await f.account.getPlatformSession()).toBeNull()
+  expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
   await f.account.cancelSignIn('missing' as import('@deepseek-ai/dsh-deepseek-account').SignInAttemptId)
   await f.dispose()
   expect(await f.account.getProfile(clientMetadata())).toBeNull()
-  expect(await f.account.getPlatformSession()).toBeNull()
-  await expect(f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')).rejects.toThrow('account: protocol')
+  await expect(f.account.startSignIn(clientMetadata(), f.callbackOrigin)).rejects.toThrow('account: protocol')
   await expect(f.account.signOut(clientMetadata())).rejects.toThrow('account: protocol')
 })
 
@@ -1328,24 +1299,19 @@ it('never sends a development issuer grant to official inference', async () => {
   expect(await f.account.resolveRequestCredential('https://api.deepseek.com')).toBeUndefined()
 })
 
-it('merges account cookies when there are no base cookies', async () => {
-  const f = await fixture(undefined, {}, false, { cookie: 'account=value' })
-  await storeAccount(f)
-  expect(await f.account.getPlatformSession()).toMatchObject({ requestHeaders: { cookie: 'account=value' } })
-})
-
 it.each([null, []])('rejects invalid initialization and exchange payload fields: %j', async (value) => {
   const f = await fixture()
   f.initResponse({ authorize_id: value })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('failed')
   f.initResponse({})
   f.exchangeResponse({ token: value })
-  await f.account.startSignIn(clientMetadata('zh'), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata('zh'), f.callbackOrigin)
   await f.wait('waiting-browser')
   const callback = await fetch(f.callback(), { redirect: 'manual' })
   expect(callback.status).toBe(200)
-  expect(await callback.text()).toContain('登录失败')
+  // The failure page is English whatever UI language the Client reports.
+  expect(await callback.text()).toContain('Sign-in failed.')
   expect((await f.wait('failed')).status).toBe('signed-out')
 })
 
@@ -1373,21 +1339,21 @@ it('fails sign-in when its shared callback server is absent', async () => {
   const f = await fixture()
   const get = vi.spyOn(f.ctx, 'get').mockImplementation(() => undefined)
   try {
-    await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+    await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
     expect((await f.wait('failed')).attempt?.errorCode).toBe('protocol')
   } finally { get.mockRestore() }
 })
 
 it('reports a credential commit failure without redirecting to success', async () => {
   const f = await fixture()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const original = f.ctx.credentials.modifyRecord.bind(f.ctx.credentials)
   const modify = vi.spyOn(f.ctx.credentials, 'modifyRecord').mockImplementation((key, mutate) =>
     key === credentialKey('deepseek-account-platform', 'default') ? Promise.reject(new Error('store unavailable')) : original(key, mutate))
   try {
     const callback = await fetch(f.callback(), { redirect: 'manual' })
-    expect(callback.status).toBe(204)
+    expect(callback.status).toBe(200)
     expect((await f.wait('failed')).attempt?.errorCode).toBe('storage')
   } finally { modify.mockRestore() }
 })
@@ -1395,9 +1361,9 @@ it('reports a credential commit failure without redirecting to success', async (
 it('rejects a device record of the wrong kind before exchanging', async () => {
   const f = await fixture()
   await f.ctx.credentials.modifyRecord(credentialKey('deepseek-account-platform', 'device'), () => Promise.resolve({ kind: 'api-key', key: 'wrong' }))
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
-  expect((await fetch(f.callback(), { redirect: 'manual' })).status).toBe(204)
+  expect((await fetch(f.callback(), { redirect: 'manual' })).status).toBe(200)
   expect((await f.wait('failed')).attempt?.errorCode).toBe('storage')
   expect(f.count()).toBe(0)
 })
@@ -1405,7 +1371,7 @@ it('rejects a device record of the wrong kind before exchanging', async () => {
 it('rejects callbacks with missing state and callbacks arriving during exchange', async () => {
   const f = await fixture()
   f.hold()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   expect((await fetch(`${f.init().redirect_uri}?code=test`)).status).toBe(400)
   const callback = fetch(f.callback(), { redirect: 'manual' })
@@ -1424,7 +1390,7 @@ it.each(['initializing', 'waiting-browser'])('expires the attempt while %s', asy
     timer()
   })
   try {
-    await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+    await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
     if (phase === 'waiting-browser') {
       await f.wait('waiting-browser')
       const timer = timeout.mock.calls.filter(([, delay]) => typeof delay === 'number' && delay > 590_000).at(-1)?.[0]
@@ -1449,7 +1415,7 @@ it('holds cancellation and disposal until an admitted account write completes', 
   })
   let callback: Promise<Response> | undefined
   try {
-    await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+    await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
     const state = await f.wait('waiting-browser')
     callback = fetch(f.callback(), { redirect: 'manual' })
     await admitted.promise
@@ -1480,7 +1446,7 @@ it('waits for local sign-out before beginning a new authorization', async () => 
   try {
     const out = f.account.signOut(clientMetadata())
     await admitted.promise
-    const login = f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+    const login = f.account.startSignIn(clientMetadata(), f.callbackOrigin)
     release.resolve(undefined)
     expect((await out).status).toBe('signed-out')
     expect((await login).attempt?.phase).toBe('initializing')
@@ -1513,13 +1479,13 @@ it('does not begin a remote logout after disposal starts during local removal', 
 it.each([false, true])('settles a previous attempt before concurrent restart or disposal: %s', async (dispose) => {
   const f = await fixture()
   f.hold()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const callback = fetch(f.callback(), { redirect: 'manual' })
   await f.exchanged.promise
   const cancel = f.account.cancelSignIn((await f.account.getState()).attempt!.id)
   await f.wait('cancelled')
-  const first = f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  const first = f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   if (dispose) {
     const rejected = expect(first).rejects.toThrow('account: protocol')
     const disposed = f.dispose()
@@ -1527,7 +1493,7 @@ it.each([false, true])('settles a previous attempt before concurrent restart or 
     await rejected
     await disposed
   } else {
-    const second = f.account.startSignIn(clientMetadata('zh'), f.callbackOrigin, 'web')
+    const second = f.account.startSignIn(clientMetadata('zh'), f.callbackOrigin)
     f.release.resolve(undefined)
     expect((await first).attempt?.id).toBe((await second).attempt?.id)
     await f.wait('waiting-browser')
@@ -1544,14 +1510,14 @@ it('rejects unsupported interaction and projects unexpected authorization failur
     throw new Error('private implementation failure')
   })
   try {
-    await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+    await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
     expect((await f.wait('failed')).attempt?.errorCode).toBe('protocol')
   } finally { begin.mockRestore() }
 })
 
 it('delegates other callback authorities and paths, and rejects malformed callback URLs', async () => {
   const f = await fixture()
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   for (const input of [
     { url: f.callback(), host: undefined },
@@ -1593,7 +1559,7 @@ it('settles an attempt after its browser callback connection closes during excha
     res.once('close', () => { serverClosed.resolve(undefined) })
     await next()
   })
-  await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
+  await f.account.startSignIn(clientMetadata(), f.callbackOrigin)
   await f.wait('waiting-browser')
   const socket = connect(Number(new URL(f.callbackOrigin).port), '127.0.0.1')
   const closed = new Promise<void>(resolve => socket.once('close', () => { resolve() }))
@@ -1625,24 +1591,17 @@ it('invalidates account reads before the shared grant lookup returns to its call
     return record
   })
   try {
-    expect(await f.account.getPlatformSession()).toBeNull()
+    expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
     expect(await f.account.getProfile(clientMetadata())).toBeNull()
     expect(f.detailRequests).toEqual([])
   } finally { read.mockRestore() }
 })
 
-it('publishes a credential snapshot without querying the profile', async () => {
-  const f = await fixture()
-  await storeAccount(f)
-  expect(await f.account.getPlatformSession()).toMatchObject({ userId: null, token: 'test-platform-grant' })
-  expect(f.detailRequests).toEqual([])
-})
-
-it.each([null, '', 'stable-user'])('exports the stable profile ID for native storage after a profile read: %s', async (id) => {
+it.each([null, '', 'stable-user'])('reports the stable profile ID in the device identity after a profile read: %s', async (id) => {
   const f = await fixture({ email: 'test@example.invalid', id })
   await storeAccount(f)
   await f.account.getProfile(clientMetadata())
-  expect(await f.account.getPlatformSession()).toMatchObject({ userId: id || null, token: 'test-platform-grant' })
+  expect((await f.account.getDeviceIdentity()).userId).toBe(id || undefined)
 })
 
 it('publishes a snapshot while the profile read is still pending', async () => {
@@ -1652,10 +1611,10 @@ it('publishes a snapshot while the profile read is still pending', async () => {
   const profile = f.account.getProfile(clientMetadata())
   await f.detailsStarted.promise
   try {
-    expect(await f.account.getPlatformSession()).toMatchObject({ userId: null, token: 'test-platform-grant' })
+    expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
   } finally { f.release.resolve(undefined) }
   await expect(profile).resolves.toMatchObject({ status: 'ready' })
-  expect(await f.account.getPlatformSession()).toMatchObject({ userId: 'test-user' })
+  expect((await f.account.getDeviceIdentity()).userId).toBe('test-user')
 })
 
 it.each([false, true])('notifies only identity-enabled watchers on profile identity changes (enabled: %s)', async (includeIdentityChanges) => {
@@ -1673,7 +1632,7 @@ it.each([false, true])('notifies only identity-enabled watchers on profile ident
     f.failProfile(false)
     await expect(f.account.getProfile(clientMetadata())).resolves.toMatchObject({ status: 'ready', value: { id: 'test-user' } })
     if (includeIdentityChanges) await expect.poll(() => states.length).toBe(2)
-    expect(await f.account.getPlatformSession()).toMatchObject({ userId: 'test-user' })
+    expect((await f.account.getDeviceIdentity()).userId).toBe('test-user')
     // A later refresh with the same stable ID must not wake publishers again.
     await f.account.getProfile(clientMetadata())
     await new Promise<void>((resolve) => { setTimeout(resolve, 0) })
@@ -1699,7 +1658,7 @@ it('never publishes a profile identity read from a replaced credential', async (
   }))
   f.release.resolve(undefined)
   expect(await pending).toBeNull()
-  expect(await f.account.getPlatformSession()).toMatchObject({ userId: null, token: 'replacement-token' })
+  expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
 })
 
 it('discards a pending profile read when sign-out removes the credential', async () => {
@@ -1709,7 +1668,7 @@ it('discards a pending profile read when sign-out removes the credential', async
   const pending = f.account.getProfile(clientMetadata())
   await f.detailsStarted.promise
   await f.account.signOut(clientMetadata())
-  expect(await f.account.getPlatformSession()).toBeNull()
+  expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
   f.release.resolve(undefined)
   expect(await pending).toBeNull()
 })
@@ -1727,7 +1686,7 @@ it('withholds a cached profile identity from a grant it was not read with', asyn
       ? { kind: 'grant', payload: { version: 1, issuer: f.origin, token: 'rotated-token' } }
       : original(requested))
   try {
-    expect(await f.account.getPlatformSession()).toMatchObject({ token: 'rotated-token', userId: null })
+    expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
   } finally { read.mockRestore() }
 })
 
@@ -1736,14 +1695,14 @@ it('reuses the last profile identity without querying again', async () => {
   await storeAccount(f)
   await f.account.getProfile(clientMetadata())
   f.failProfile(true)
-  expect(await f.account.getPlatformSession()).toMatchObject({ userId: 'test-user' })
+  expect((await f.account.getDeviceIdentity()).userId).toBe('test-user')
   expect(f.detailRequests).toHaveLength(1)
 })
 
 it('cancels a pending sign-in when the current stored grant expires', async () => {
   const f = await fixture()
   await storeAccount(f)
-  await f.account.startSignIn(clientMetadata('en'), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata('en'), f.callbackOrigin)
   await f.wait('waiting-browser')
   f.detailStatus(401)
   expect(await f.account.getBalance(clientMetadata())).toBeNull()
@@ -1864,7 +1823,7 @@ it('ignores an inference rejection while already signed out', async () => {
 
 it('clears a completed login from snapshots while credential deletion is still settling', async () => {
   const f = await fixture()
-  await f.account.startSignIn(clientMetadata('en'), f.callbackOrigin, 'desktop')
+  await f.account.startSignIn(clientMetadata('en'), f.callbackOrigin)
   await f.wait('waiting-browser')
   await fetch(f.callback(), { redirect: 'manual' })
   await f.wait('succeeded')

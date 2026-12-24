@@ -12,7 +12,7 @@ import {
   apply, inject, type ConversationInjected, type ConversationShellInjected, type ViewTab,
 } from '@deepseek-ai/dsh-client-ui-conversation/client'
 
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 const SID = 'session-1' as SessionId
 
@@ -159,13 +159,16 @@ describe('target-neutral Conversation apply wiring', () => {
       label: () => b.runtime.ctx.locale.getSnapshot().active,
     }, (() => null) as never)
     await vi.waitFor(() => {
-      expect(source?.getSnapshot()).toEqual([{ id: 'probe', label: 'zh' }])
+      expect(source?.getSnapshot()).toEqual([{ id: 'probe', label: 'en' }])
     })
-    const chinese = source?.getSnapshot()
+    const english = source?.getSnapshot()
 
-    b.runtime.ctx.locale.setLocale('en')
-    expect(source?.getSnapshot()).toEqual([{ id: 'probe', label: 'en' }])
-    expect(source?.getSnapshot()).not.toBe(chinese)
+    // A language pack switch republishes the roster with the new label.
+    const disposeLanguage = b.runtime.ctx.locale.addLanguage({ id: 'fr', label: 'Français', fallback: 'en' })
+    b.runtime.ctx.locale.setLocale('fr')
+    expect(source?.getSnapshot()).toEqual([{ id: 'probe', label: 'fr' }])
+    expect(source?.getSnapshot()).not.toBe(english)
+    disposeLanguage()
 
     disposeView()
     await vi.waitFor(() => { expect(source?.getSnapshot()).toEqual([]) })

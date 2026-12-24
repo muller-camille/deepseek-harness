@@ -5,8 +5,6 @@ description: "The @deepseek-ai/dsh-tool-cordis/host plugin entry is removed; cor
 
 # Host inspect providers move into `cordis-host-runner`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-tool-cordis/host` no longer exists. `@deepseek-ai/dsh-cordis-host-runner` now registers the Host inspect providers (`Service`, `Event`, `Config`, `Runtime`, and `Tool`) when it mounts, so a composition no longer mounts a separate providers row. The `@deepseek-ai/dsh-tool-cordis` row in each agent preset still registers `cordis_inspect`. Shipped profiles are already updated. A custom `cordis.yml`, patch, or overlay that names `@deepseek-ai/dsh-tool-cordis/host` fails to load that row after the upgrade, and code that imports the subpath fails to resolve it.

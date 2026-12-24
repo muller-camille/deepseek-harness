@@ -54,7 +54,7 @@ for (const { fixture, slot } of CASES) {
     const tripwire = watchConsole(page)
     onTestFailed(() => saveFailureShot(page, `web-e2e-settings-dividers-${fixture}`))
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await openSettings(page, 'en')
+    await openSettings(page)
     const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
     await settings.getByRole('button', { name: 'General', exact: true }).click()
     const outlet = settings.locator(`[data-slot="${slot}"]`)

@@ -27,8 +27,8 @@ import { ScheduleCatalogAction } from '../src/client/ScheduleCatalogAction.tsx'
 import { SessionScheduleHover } from '../src/client/SessionScheduleHover.tsx'
 import { SessionScheduleMark } from '../src/client/SessionScheduleMark.tsx'
 import { ScheduleTurnCard, type ScheduleTurnCardInjected } from '../src/client/ScheduleTurnCard.tsx'
-import { en, NS, zh } from '../src/client/locales.ts'
-import * as managerLocales from '../src/client/task-manager-locales.ts'
+import { en, NS } from '../src/client/locales.ts'
+import { en as managerEn } from '../src/client/task-manager-locales.ts'
 
 const Empty = () => null
 
@@ -426,16 +426,11 @@ describe('ui-schedule browser half', () => {
       expect(chip.taskBindings).toBe(body.taskBindings)
       expect(chip.hooks.catalog).toBe(body.hooks.catalog)
       const panel = injectedFace(ctx.slots.entries('main')[0]!, undefined as never) as TaskManagerInjected
-      expect(Object.keys(managerLocales).sort()).toEqual(['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh'])
-      for (const [language, dictionary] of Object.entries(managerLocales)) {
-        expect(dictionary['host.createPrompt']).not.toContain('\n')
-        ctx.locale.setLocale(language)
-        panel.onNewTask()
-        expect(startSession).toHaveBeenLastCalledWith(undefined, {
-          prompt: dictionary['host.createPrompt'], whenDraftExists: 'append',
-        })
-      }
-      expect(startSession).toHaveBeenCalledTimes(8)
+      expect(managerEn['host.createPrompt']).not.toContain('\n')
+      panel.onNewTask()
+      expect(startSession).toHaveBeenCalledExactlyOnceWith(undefined, {
+        prompt: managerEn['host.createPrompt'], whenDraftExists: 'append',
+      })
     } finally {
       await fiber.dispose()
       owner()
@@ -443,7 +438,7 @@ describe('ui-schedule browser half', () => {
     }
   })
 
-  it('starts each recommendation in a new conversation with its single-line request in every language', async () => {
+  it('starts each recommendation in a new conversation with its single-line request', async () => {
     const sidebar = sidebarStubs()
     const ctx = await baseContext(undefined, sidebar)
     const owner = ctx.slots.register({
@@ -459,16 +454,14 @@ describe('ui-schedule browser half', () => {
     await fiber.await()
     try {
       const panel = injectedFace(ctx.slots.entries('main')[0]!, undefined as never) as TaskManagerInjected
-      for (const dictionary of Object.values(managerLocales)) {
-        const prompts = Object.entries(dictionary).filter(([key]) => key.startsWith('recommend.') && key.endsWith('.prompt'))
-        expect(prompts).toHaveLength(8)
-        for (const [, prompt] of prompts) {
-          expect(prompt).not.toContain('\n')
-          panel.onUseRecommendation(prompt)
-          expect(startSession).toHaveBeenLastCalledWith(undefined, { prompt, whenDraftExists: 'append' })
-        }
+      const prompts = Object.entries(managerEn).filter(([key]) => key.startsWith('recommend.') && key.endsWith('.prompt'))
+      expect(prompts).toHaveLength(8)
+      for (const [, prompt] of prompts) {
+        expect(prompt).not.toContain('\n')
+        panel.onUseRecommendation(prompt)
+        expect(startSession).toHaveBeenLastCalledWith(undefined, { prompt, whenDraftExists: 'append' })
       }
-      expect(startSession).toHaveBeenCalledTimes(64)
+      expect(startSession).toHaveBeenCalledTimes(8)
     } finally {
       await fiber.dispose()
       owner()
@@ -476,17 +469,15 @@ describe('ui-schedule browser half', () => {
     }
   })
 
-  it('states each recommendation\'s shown run time in its request in every language', () => {
-    for (const dictionary of Object.values(managerLocales)) {
-      const schedules = Object.entries(dictionary).filter(([key]) => key.startsWith('recommend.') && key.endsWith('.schedule'))
-      expect(schedules).toHaveLength(8)
-      for (const [key, schedule] of schedules) {
-        const times = schedule.match(/\d{1,2}:\d{2}/g)
-        expect(times).toHaveLength(1)
-        // A digit boundary keeps 0:00 from matching inside 20:00.
-        expect(dictionary[key.replace(/schedule$/, 'prompt') as keyof typeof dictionary])
-          .toMatch(new RegExp(`(?<!\\d)${times![0]}(?!\\d)`))
-      }
+  it('states each recommendation\'s shown run time in its request', () => {
+    const schedules = Object.entries(managerEn).filter(([key]) => key.startsWith('recommend.') && key.endsWith('.schedule'))
+    expect(schedules).toHaveLength(8)
+    for (const [key, schedule] of schedules) {
+      const times = schedule.match(/\d{1,2}:\d{2}/g)
+      expect(times).toHaveLength(1)
+      // A digit boundary keeps 0:00 from matching inside 20:00.
+      expect(managerEn[key.replace(/schedule$/, 'prompt') as keyof typeof managerEn])
+        .toMatch(new RegExp(`(?<!\\d)${times![0]}(?!\\d)`))
     }
   })
 
@@ -567,10 +558,7 @@ describe('ui-schedule browser half', () => {
     expect(entry.options.key).toBe('schedules')
     const panel = ctx.slots.entries('sidebar.panellist')[0]!
     expect(panel.options.id).toBe('schedules')
-    ctx.locale.setLocale('en')
     expect(resolveSlotLabel(panel.options.label)).toBe('Automation tasks')
-    ctx.locale.setLocale('zh')
-    expect(resolveSlotLabel(panel.options.label)).toBe('自动化任务')
     const face = injectedFace(entry, undefined as never) as TaskManagerInjected
     const dispose = face.hooks.catalog.subscribe(vi.fn())
     try {
@@ -738,17 +726,13 @@ describe('ui-schedule browser half', () => {
     }
   })
 
-  it('registers both dictionaries and releases them with its fiber', async () => {
+  it('registers its dictionary and releases it with its fiber', async () => {
     const ctx = await baseContext()
     declareHeader(ctx)
-    ctx.locale.setLocale('zh')
     const fiber = ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
     const translate = ctx.locale.bind(NS)
-    expect(translate('list.aria')).toBe(zh['list.aria'])
-    ctx.locale.setLocale('en')
     expect(translate('list.aria')).toBe(en['list.aria'])
-    expect(Object.keys(en).sort()).toEqual(Object.keys(zh).sort())
 
     await fiber.dispose()
     expect(translate('list.aria')).not.toBe(en['list.aria'])

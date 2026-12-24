@@ -2,10 +2,8 @@
  * Generate the per-subsystem Cordis service/event reference regions from the
  * Typert catalog projection. Every harness `ctx.<key>` service and event scope
  * maps to exactly one `docs/subsystems/` page through the curated tables below;
- * the generator injects each page's Cordis API reference between its GENERATED markers —
- * into both language sides of the pair, localizing paired document paths for
- * the Chinese side while retaining every other byte — and re-records a pair's
- * `.i18n.yaml` only when nothing outside the region changed. The
+ * the generator injects each page's Cordis API reference between its GENERATED markers,
+ * retaining every byte outside them. The
  * projection enforces event modes, JSDoc parameter/return completeness, and
  * signature type-link coverage; the inherited (vendor) tier renders to
  * `docs/cordis-api/inherited.md`. `--check` verifies every generated artifact.
@@ -23,11 +21,6 @@ import {
 import type { CordisCatalogPolicy } from '@deepseek-ai/dsh-typert-generator'
 import { renderCordisCoreApiPages } from './cordis-core-api.ts'
 import { contextKeyMap, contextMergeFiles, eventNameList } from './cordis-walk.ts'
-import {
-  parseTranslationPairingManifest,
-  translationPairSourcePredicate,
-} from './translation-pairing.ts'
-import { rewriteTranslationLinkLocales } from './translation-links.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const SUBSYSTEMS_DIR = 'docs/subsystems'
@@ -81,7 +74,6 @@ export const SERVICE_PAGE: Record<string, string> = {
   attachments: 'attachment.md',
   shell: 'shell.md',
   shellEnv: 'shell.md',
-  sharedTexture: 'shared-texture.md',
   clientModules: 'client-modules.md',
   config: 'client-modules.md',
   ptcRuntime: 'ptc-runtime.md',
@@ -89,8 +81,6 @@ export const SERVICE_PAGE: Record<string, string> = {
   computerUse: 'computer-use.md',
   cuaAccess: 'computer-use.md',
   cuaPrograms: 'computer-use.md',
-  cuaCompanionLauncher: 'computer-use.md',
-  appCastOverlays: 'computer-use.md',
   commands: 'commands.md',
   compaction: 'compaction.md',
   cordisInspect: 'extensions.md',
@@ -158,7 +148,6 @@ export const SERVICE_PAGE: Record<string, string> = {
   spillStore: 'spill.md',
   storage: 'storage.md',
   storageDomain: 'storage.md',
-  remoteConfig: 'boot.md',
   subagentModelSelection: 'subagent.md',
   subagents: 'subagent.md',
   subprocess: 'subprocess.md',
@@ -211,9 +200,7 @@ export const SERVICE_PAGE: Record<string, string> = {
 export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
   cuaEnabled: 'profile activation for native providers and preview services — packages/computer-use/cua/README.md',
   cuaInputPreference: 'profile setting for native Computer Use — packages/computer-use/cua/README.md owns its storage and precedence',
-  cuaPreviewPreference: 'profile setting for native Computer Use — packages/computer-use/cua/README.md owns its storage and the plugins it stops',
   cuaAnimationPreference: 'profile setting for native Computer Use — packages/computer-use/cua/README.md owns its storage and the animation plugin it configures',
-  desktopFrameReceiver: 'internal Desktop receiver for the frame-forwarding plugin — packages/shared-texture/frame-forwarding/README.md owns its availability and lifecycle',
   timeline: 'experimental session data service internal to the bundle — packages/experimental/timeline/README.md owns its behavior',
   contextMenus: 'client-side interface-typed menu registry — packages/client/ui-context-menu/README.md owns the API',
   deviceRecognition: 'client-side evidence request for the active device recognizer — packages/host/device-hub/README.md owns the API',
@@ -266,7 +253,6 @@ export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
   sessionPanelActivities: 'client-side Session panel activity registry — packages/client/ui-session-panel/README.md owns the API',
   forgeChanges: 'client-side changes view face for other plugins — docs/subsystems/forge.md#extension-api owns the API',
   documentPreviews: 'client-side document renderer registry — docs/subsystems/sidebar-right.md owns the API',
-  frameForwarding: 'Desktop frame channel service — packages/shared-texture/frame-forwarding/README.md owns the API',
 }
 
 /**
@@ -435,11 +421,6 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   ListBundlesOptions: 'boot.md',
   BrowserUseProviderName: 'browser-use.md',
   ComputerUseProviderName: 'computer-use.md',
-  AppCastOverlaySource: 'computer-use.md',
-  AppCastSurface: 'computer-use.md',
-  AppCastTarget: 'computer-use.md',
-  AppCastOverlay: 'computer-use.md',
-  AppCastMedia: 'computer-use.md',
   CuaApplicationId: 'computer-use.md',
   CuaApplicationGrant: 'computer-use.md',
   CuaPermissionProcess: 'computer-use.md',
@@ -767,7 +748,6 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   ShellProgram: 'shell.md',
   ExecutionEnvironmentSnapshot: 'otel.md',
   ShellImplementation: 'otel.md',
-  SharedTextureClaim: 'shared-texture.md',
   DshEnvironment: 'subprocess.md',
   SubprocessHandle: 'subprocess.md',
   SubprocessOutcome: 'subprocess.md',
@@ -1332,7 +1312,6 @@ export const FOUNDATION_TYPE_NAMES: ReadonlySet<string> = new Set([
 
 /** Project types deliberately documented outside the subsystems catalog. */
 export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
-  RemoteConfigSnapshot: 'packages/boot/remote-config/README.md',
   AnyConnectorAccountView: 'generic connector account view is owned by packages/client/ui-connector-account/README.md',
   ConnectorAccountRegistration: 'Plugins page account registration is owned by packages/client/ui-connector-account/README.md',
   ConnectorAccountsView: 'registered account stream item is owned by packages/client/ui-connector-account/README.md',
@@ -1357,7 +1336,7 @@ export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
   SessionAutoResumeView: 'recovery card frames are owned by packages/experimental/session-auto-resume/src/types.ts',
   SessionAutoResumeDecision: 'recovery card decisions are owned by packages/experimental/session-auto-resume/src/types.ts',
   SidechatForkValue: 'side conversation fork value is owned by packages/experimental/client-ui-sidechat/README.md and src/types.ts',
-  ProductEvent: 'Desktop event fields are owned by packages/client/product-analytics/README.md and src/events.ts',
+  ProductEvent: 'product event fields are owned by packages/client/product-analytics/README.md and src/events.ts',
   ConnectionFetchHandler: 'shared Fetch dispatch is owned by packages/client/connection/src/rpc.ts',
   ConnectionTrustRequest: 'transport authentication input is owned by packages/client/connection/src/rpc.ts',
   PeerAdmission: 'Peer admission outcome is owned by packages/client/connection/src/rpc.ts',
@@ -1630,19 +1609,6 @@ export interface WalkPartitionMaps {
   readonly eventWalkExemptions: Readonly<Record<string, string>>
 }
 
-/** Project paired Markdown destinations in one generated region to the page's locale. */
-export function localizePageRegion(region: string, pageRel: string, scanRoot: string = root): string {
-  if (!pageRel.endsWith('.zh.md')) return region
-  const manifest = parseTranslationPairingManifest(
-    readFileSync(resolve(scanRoot, 'scripts/translation-pairing.manifest.json'), 'utf8'),
-  )
-  return rewriteTranslationLinkLocales(region, {
-    repoRoot: scanRoot,
-    sourcePath: pageRel,
-    isTranslationPairSource: translationPairSourcePredicate(manifest),
-  }).content
-}
-
 /**
  * Judge the rendered API and the independent AST scan against the curated
  * partition maps, fail-closed in both directions for services AND events: a
@@ -1715,8 +1681,8 @@ export function walkPartitionProblems(input: WalkPartitionInput, maps: WalkParti
 
 /**
  * Compute every generated artifact: the inherited-tier page, the model-facing
- * runtime API module, plus, per mapped subsystems page, the pair's two updated
- * documents with the injected region. Fail-loud partition checks live here: an
+ * runtime API module, plus, per mapped subsystems page, the updated document
+ * with the injected region. Fail-loud partition checks live here: an
  * unmapped service/event scope, a mapping whose page file does not exist, a
  * curated entry whose key/scope the projection no longer discovers, a declared
  * Context key or Events member the projection cannot see without a named walk
@@ -1764,23 +1730,19 @@ export function computeOutputs(): [string, string][] {
       events.filter(e => EVENT_SCOPE_PAGE[e.scope] === page),
       CORDIS_CATALOG_POLICY,
     )
-    for (const side of [page, page.replace(/\.md$/, '.zh.md')]) {
-      const rel = `${SUBSYSTEMS_DIR}/${side}`
-      const localizedRegion = localizePageRegion(region, rel)
-      let current: string
-      try {
-        current = readFileSync(resolve(root, rel), 'utf8')
-      } catch {
-        // Both pair sides must exist before a region can be injected; the
-        // pairing gate owns pair completeness, this generator names the miss.
-        problems.push(`${rel}: mapped subsystems page does not exist.`)
-        continue
-      }
-      try {
-        outputs.push([rel, spliceRegion(current, localizedRegion)])
-      } catch (error) {
-        problems.push(`${rel}: ${error instanceof Error ? error.message : String(error)}`)
-      }
+    const rel = `${SUBSYSTEMS_DIR}/${page}`
+    let current: string
+    try {
+      current = readFileSync(resolve(root, rel), 'utf8')
+    } catch {
+      // The page must exist before a region can be injected; this generator names the miss.
+      problems.push(`${rel}: mapped subsystems page does not exist.`)
+      continue
+    }
+    try {
+      outputs.push([rel, spliceRegion(current, region)])
+    } catch (error) {
+      problems.push(`${rel}: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
   if (problems.length > 0) throw new Error(`gen-cordis-catalog: ${problems.length} page violation(s):\n${problems.map(p => `  ${p}`).join('\n')}`)

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "directory-picker-auto"
+    "title": "directory-picker-auto",
+    "description": "Choose the system directory dialog or the in-app directory browser for the running environment."
   }
 }

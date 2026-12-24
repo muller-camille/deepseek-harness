@@ -1,15 +1,13 @@
 ---
 kind: upgrade-guide
-description: "The Web and Desktop clients run React 19 instead of React 18, so client plugins receive React 19 from the browser module table and compile against React 19 types."
+description: "The Web clients run React 19 instead of React 18, so client plugins receive React 19 from the browser module table and compile against React 19 types."
 ---
 
 # Client plugins run on React 19
 
-English | [中文](guide.zh.md)
-
 ## Change
 
-In 0.2.3-alpha.2, the Web and Desktop shells put React 18.3 into the browser module table, and DSH packages compiled against `@types/react` 18.3. They now provide React 19.3 and compile against `@types/react` 19.3. DSH no longer supports React 18.
+In 0.2.3-alpha.2, the Web shells put React 18.3 into the browser module table, and DSH packages compiled against `@types/react` 18.3. They now provide React 19.3 and compile against `@types/react` 19.3. DSH no longer supports React 18.
 
 A client plugin that imports `react`, `react/jsx-runtime`, `react-dom`, or `react-dom/client` from the [shared module table](../../../../packages/client/web/README.md#the-shared-module-table) runs on React 19. Elements created by a bundled React 18 copy do not render under React 19. Code that uses an API React 19 removes fails at runtime; the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) lists them. Those most likely in plugins are `ReactDOM.render`, `findDOMNode`, `unmountComponentAtNode`, `react-dom/test-utils`, string refs, legacy context, and `defaultProps` or `propTypes` on function components. A ref is an ordinary prop, so read `element.props.ref`; reading `element.ref` logs a warning.
 

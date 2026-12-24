@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "llm-pi-ai"
+    "title": "llm-pi-ai",
+    "description": "Adapt DeepSeek models for Harness through pi-ai, as a design check for dsh-llm-deepseek."
   }
 }

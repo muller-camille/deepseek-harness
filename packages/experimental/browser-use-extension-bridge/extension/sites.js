@@ -4,7 +4,7 @@
  */
 
 /**
- * Normalize a DeepSeek Harness server address to its origin.
+ * Normalize a Harness server address to its origin.
  * @param {string} input - an address such as `https://10.0.0.5:3080`.
  * @returns {string} the origin, for example `https://10.0.0.5:3080`.
  */

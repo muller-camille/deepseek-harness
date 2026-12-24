@@ -5,11 +5,9 @@ kind: "package-group"
 
 # host/ — web-GUI host half
 
-English | [中文](README.zh.md)
-
 ## Summary
 
-The `host/` group provides the web GUI's HTTP(S) server, the SPA dist server that serves the built Web shell, the token, Desktop, and LDAP sign-in providers, the workspace-directory picking seam with its native, browse, and adaptive composition packages, the open-in-app application probe and launch routes, the read-only plugin inventory projection, and explicit product event reporting. These packages are product packages; the browser transport lives in [`client/`](../client/README.md), and the composed application is [`apps/cli`](../../apps/cli/README.md) booting the [`dsh-base` bundle](../bundle/base/cordis.patch.yml) that serves the web app under `apps/web/`. The picker backends replace one another behind the shared seam.
+The `host/` group provides the web GUI's HTTP(S) server, the SPA dist server that serves the built Web shell, the token and LDAP sign-in providers, the workspace-directory picking seam with its native, browse, and adaptive composition packages, the open-in-app application probe and launch routes, the read-only plugin inventory projection, and explicit product event reporting. These packages are product packages; the browser transport lives in [`client/`](../client/README.md), and the composed application is [`apps/cli`](../../apps/cli/README.md) booting the [`dsh-base` bundle](../bundle/base/cordis.patch.yml) that serves the web app under `apps/web/`. The picker backends replace one another behind the shared seam.
 
 ## Table of Contents
 
@@ -26,7 +24,6 @@ The packages play the host roles; each package README owns its contract and conf
 
 | Package | Role | ctx key |
 |---|---|---|
-| [`authentication-desktop/`](authentication-desktop/README.md) | Desktop private-channel authentication provider using an in-memory credential never exposed to the renderer | registers on `ctx.connection.authentication` |
 | [`authentication-ldap/`](authentication-ldap/README.md) | Directory-account sign-in page for the Web UI, off until switched on in Settings | registers on `ctx.connection.authentication` |
 | [`authentication-token/`](authentication-token/README.md) | Default launch-token authentication provider and authority-bound HTTP cookie exchange | registers on `ctx.connection.authentication` |
 | [`device-hub/`](device-hub/README.md) | Directory and connection status of authenticated devices | `ctx.deviceHub` |

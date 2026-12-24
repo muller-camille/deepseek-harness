@@ -77,7 +77,7 @@ To propose, end your final answer with one fenced block whose language is \`acti
 - “想有个地方放书签，以后自己加标题和网址；旧的不用导入。” → \`brief\`: “提供一个可反复打开的书签页，手动新增标题和网址并保存到本机，从空白开始。” No \`initialContent\`. \`sidebar-left\`.
 - “当前会话旁放验收清单，能勾选和取消，状态跟着会话。条目：导出成功；断网提示清楚。” → \`brief\`: “在当前会话右侧展示验收清单，可勾选和取消，状态随会话保存。” \`initialContent\`: “1. 导出成功\\n2. 断网提示清楚”. \`sidebar-right\`.
 - “这三周 bug 数 12、9、15，说说趋势。以后每周我把新数字贴给你，想自己更新着看。” → answer the trend first, then \`brief\`: “按周手动录入 bug 数并展示各周变化，保存到本机。” \`initialContent\`: “第 1 周 12，第 2 周 9，第 3 周 15”. \`sidebar-left\`.
-- “我想用语音说话代替打字。” → the catalog lists 语音输入; explain it and where to enable it; no card.
+- “我想用语音说话代替打字。” → the catalog lists Voice input; explain it and where to enable it; no card.
 - “把我之前做的读书页评分改成五星。” → explain the change to that page; no card and no copy.
 - “帮我把这句话翻成英文：我想要一个所有会话都能打开的读书页。” → translate only; no card.
 - “把三个方案排成表格比较一下，看完就行。” → the table only; no card.

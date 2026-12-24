@@ -20,7 +20,7 @@ it('offers image actions on file targets, copies absolute paths, and keeps save 
   const notify = vi.fn(), failed = vi.fn()
   const registry = new MenuRegistry(failed)
   const id = brandString<SessionId>('context-file')
-  const save = vi.fn(async (_source: FileActionSource, _mode: 'download' | 'saveAs') => ({ status: 'saved' as const, path: '/downloads/original.svg' }))
+  const download = vi.fn(async (_source: FileActionSource) => {})
   const copy = vi.fn(async () => {})
   const writeText = vi.fn(async () => {})
   vi.stubGlobal('navigator', { clipboard: { writeText } })
@@ -36,7 +36,7 @@ it('offers image actions on file targets, copies absolute paths, and keeps save 
   ctx.provide('remote', remote as never)
   ctx.provide('contextMenus', { register: registry.register.bind(registry), notify } as never)
   ctx.provide('sessions', { list: createSnapshotStore({ byId: { [id]: { cwd: '/workspace' } }, projectionsBySession: {} }) } as never)
-  ctx.provide('fileActions', { save, copyImage: copy, canSaveAs: true } as never)
+  ctx.provide('fileActions', { download, copyImage: copy } as never)
   const paths = new OpenInAppPathController(remote)
   const directories = new OpenInAppController()
   const fiber = ctx.plugin({ apply: (plugin: Context) => {
@@ -50,7 +50,7 @@ it('offers image actions on file targets, copies absolute paths, and keeps save 
     await copying.ready
     expect(copying.source.getSnapshot().map(action => action.id)).toEqual([
       'open-in-app.file/sidebar', 'open-in-app.file/float', 'open-in-app.file/reveal', 'open-in-app.file/open',
-      'open-in-app.file/copyPath', 'file-actions.file/copyImage', 'file-actions.file/download', 'file-actions.file/saveAs',
+      'open-in-app.file/copyPath', 'file-actions.file/copyImage', 'file-actions.file/download',
     ])
     copying.select('open-in-app.file/copyPath')
     expect(writeText).toHaveBeenCalledWith('/workspace/original.svg')
@@ -58,8 +58,8 @@ it('offers image actions on file targets, copies absolute paths, and keeps save 
     await downloading.ready
     downloading.select('file-actions.file/download')
     downloading.dispose()
-    await vi.waitFor(() => { expect(notify).toHaveBeenCalledWith('menu.downloaded', true, expect.objectContaining({ failureLabel: 'path.revealError' })) })
-    const source = save.mock.calls[0]?.[0]
+    await vi.waitFor(() => { expect(notify).toHaveBeenCalledWith('menu.downloadStarted', true) })
+    const source = download.mock.calls[0]?.[0]
     expect(source).toMatchObject({ name: 'original.svg', mediaType: 'image/svg+xml' })
     expect(await (await source!.read!(new AbortController().signal)).text()).toBe('<svg/>')
     const image = registry.resolve({ kind: 'image', value: { url: 'https://example.com/image.png' } })

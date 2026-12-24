@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "modules"
+    "title": "modules",
+    "description": "Manage browser plugin modules and their loading dependencies."
   }
 }

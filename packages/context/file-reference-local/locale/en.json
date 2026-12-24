@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "file-reference-local"
+    "title": "file-reference-local",
+    "description": "Search and reference files on this machine or the selected execution host."
   }
 }

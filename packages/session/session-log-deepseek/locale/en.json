@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-log-deepseek"
+    "title": "session-log-deepseek",
+    "description": "When enabled, upload Session logs to DeepSeek with official model API requests."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-sidebar-terminal"
+    "title": "ui-sidebar-terminal",
+    "description": "Use an interactive command terminal in the right panel."
   }
 }

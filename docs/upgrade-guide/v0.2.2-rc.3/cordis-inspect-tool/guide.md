@@ -5,8 +5,6 @@ description: "The cordis_inspect tool replaces cordis_inspect_list and cordis_in
 
 # Use one Cordis inspection tool
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `cordis_inspect` replaces `cordis_inspect_list` and `cordis_inspect_query`. Custom prompts, skills, and tool callers that name either old tool must use the new name and arguments. An omitted `query` returns the provider directory; a supplied `query` selects a provider method.

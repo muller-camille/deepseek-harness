@@ -8,7 +8,7 @@ import { IconShareOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/c
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { ShareLinksController } from './controller.ts'
 import { ShareDialog, type ShareDialogInjected } from './ShareDialog.tsx'
-import { de, en, es, fr, ja, NS, pt, ru, zh, type ShareLinksKey } from './locales.ts'
+import { en, NS, type ShareLinksKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
@@ -33,7 +33,7 @@ const ICON_KEY = 'share-links.share'
 export function apply(ctx: ClientContext): void {
   const controller = new ShareLinksController()
   ctx.effect(() => async () => { await controller.dispose() }, 'share-links: dialog lifecycle')
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'share-links: browser dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'share-links: browser dictionaries')
   const t = ctx.locale.bind(NS)
   ctx.slots.inject('contextMenu.icon', () => ctx.slots.register({ name: 'contextMenu.icon', key: ICON_KEY }, IconShareOutlineRegular))
   for (const target of ['sessionHeader', 'session'] as const) {

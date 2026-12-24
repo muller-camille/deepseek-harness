@@ -32,7 +32,6 @@ describe('web install icons', () => {
   it('rounds the full tile with the macOS corner geometry and unscaled artwork', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
     const rounded = roundedDocument(source)
-    const macos = await readFile(new URL('../../desktop/resources/icon-macos.svg', import.meta.url), 'utf8')
     expect(rounded).toContain('viewBox="40 32 1024 1024"')
     expect(rounded).toContain('<g clip-path="url(#install-tile-clip)">')
     expect(rounded).toContain('<clipPath id="install-tile-clip"><rect x="40" y="32" width="1024" height="1024" rx="230"/></clipPath>')
@@ -40,11 +39,6 @@ describe('web install icons', () => {
     expect(rounded).not.toContain(`scale(${MASKABLE_ARTWORK_SCALE})`)
     expect(rounded).toContain(source.match(/<path\b[^>]*>/u)![0])
     expect(rounded).toContain('<g filter="url(#filter1_ddi_1637_371)">')
-    const corner = rounded.match(/<clipPath\b[^>]*><rect\b[^>]*\brx="([^"]+)"/u)![1]
-    const tileRects = [...macos.matchAll(/<rect\b[^>]*\bwidth="1024"[^>]*\bheight="1024"[^>]*>/gu)]
-    expect(tileRects).toHaveLength(3)
-    expect(tileRects.map(rect => rect[0].match(/\brx="([^"]+)"/u)?.[1]))
-      .toEqual([corner, corner, corner])
   })
 
   it('clips the tile when another group precedes it', async () => {

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "locale"
+    "title": "locale",
+    "description": "Manage the interface language preference and each plugin's translated copy."
   }
 }

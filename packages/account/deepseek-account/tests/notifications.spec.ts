@@ -127,7 +127,7 @@ async function fixture() {
   await authorization
   // The composed client identity is this fixture's choice; `null` is the web profile's documented setting.
   const provider = ctx.plugin(DeepSeekAccount, {
-    platformOrigin: origin, harnessOrigin: origin, allowLoopbackHttp: true, requestTimeoutMs: 5_000, desktopPlatform: null,
+    platformOrigin: origin, harnessOrigin: origin, allowLoopbackHttp: true, requestTimeoutMs: 5_000,
   })
   await provider
   cleanups.push(async () => { await provider.dispose(); await authorization.dispose(); await credentials.dispose() })
@@ -197,7 +197,7 @@ it('leaves profile identity unknown when only notifications were queried', async
   const f = await fixture()
   await f.grant('test-account-token')
   await f.account.getNotifications(clientMetadata())
-  expect(await f.account.getPlatformSession()).toMatchObject({ userId: null, token: 'test-account-token' })
+  expect((await f.account.getDeviceIdentity()).userId).toBeUndefined()
   expect(f.requests.map(request => request.url)).toEqual(['/api/v0/users/notifications/list'])
 })
 

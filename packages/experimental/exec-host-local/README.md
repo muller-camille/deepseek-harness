@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-exec-host-local
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Run execution-host functions in a local Node process while origin callbacks stay in dsh. This provider contributes a stable handle, display name and transport to the shared registry. Filesystem and process operations use the configured local working directory and the execution process's permissions. The execution process starts on first use and is reused until disconnection or provider removal. This package is experimental and requires explicit composition.
@@ -56,7 +54,7 @@ The [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-exec-
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-Each transport open starts a fresh `daemon.js serve --stdio` process through `ctx.subprocess`; the registry reuses that process while its channel remains live. The process receives this host's packaged ripgrep, which local `glob` and `grep` run, as `--ripgrep`; when that executable cannot be resolved, the process starts without it, the provider logs a warning with the cause, and `glob` and `grep` fail on the execution host with `SEARCH_FAILED`. The transport owns process startup and termination. Standard input and output carry the registry's common protocol. The daemon supplies filesystem and process APIs from its own process, and the registry dispatches origin callbacks in dsh. The provider retains bounded stderr to explain startup and connection failures. Electron executables receive `ELECTRON_RUN_AS_NODE=1` when used as the Node executable.
+Each transport open starts a fresh `daemon.js serve --stdio` process through `ctx.subprocess`; the registry reuses that process while its channel remains live. The process receives this host's packaged ripgrep, which local `glob` and `grep` run, as `--ripgrep`; when that executable cannot be resolved, the process starts without it, the provider logs a warning with the cause, and `glob` and `grep` fail on the execution host with `SEARCH_FAILED`. The transport owns process startup and termination. Standard input and output carry the registry's common protocol. The daemon supplies filesystem and process APIs from its own process, and the registry dispatches origin callbacks in dsh. The provider retains bounded stderr to explain startup and connection failures.
 
 [`src/index.ts`](src/index.ts) owns provider configuration, process creation and registry registration.
 

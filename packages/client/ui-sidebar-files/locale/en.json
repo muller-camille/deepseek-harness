@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-sidebar-files"
+    "title": "ui-sidebar-files",
+    "description": "Browse the workspace directory and open files in the right panel."
   }
 }

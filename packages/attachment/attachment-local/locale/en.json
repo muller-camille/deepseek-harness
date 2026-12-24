@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "attachment-local"
+    "title": "attachment-local",
+    "description": "Save attachments such as images in the Session and read them by content ID."
   }
 }

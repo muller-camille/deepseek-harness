@@ -53,7 +53,6 @@ async function fixture(fail = false) {
   const setBlocked = vi.fn(async (_field: string, _value: boolean) => true)
   const getForm = vi.fn(() => ({ ...preference, set: setBlocked }))
   ctx.provide('configForms', { get: getForm } as never)
-  ctx.provide('shortcuts', { runtime: 'desktop' } as never)
   const status = vi.fn<() => Promise<RemoteResult<CuaApplicationState>>>().mockResolvedValue({ ok: true, value })
   const systemStatus = vi.fn<() => Promise<RemoteResult<CuaSystemPermissionState>>>().mockResolvedValue({ ok: true, value: value.system })
   const applicationIcons = vi.fn<() => Promise<RemoteResult<Record<string, string>>>>()
@@ -75,7 +74,6 @@ async function fixture(fail = false) {
   ctx.provide('remote:cuaAccess', {
     systemInputConfiguration: vi.fn(async () => ({ ok: true as const, value: { blocked: false, writable: true } })),
     setSystemInputBlocked: vi.fn(),
-    previewAvailable: vi.fn(async () => ({ ok: true as const, value: true })),
     animationsAvailable: vi.fn(async () => ({ ok: true as const, value: true })),
     applications: status, systemStatus, applicationIcons, sessionAppIcon, sessionApps,
     requestPermission, openSettings, revoke, retryApproval,
@@ -188,7 +186,6 @@ it('withdraws the permission Remote and all controls with the optional plugin', 
       expect(otherActions.hooks.cuaPermissions).toBe(actions.hooks.cuaPermissions)
     }
     const settings = f.ctx.slots.entries('plugins.item')[0]!.inject!()
-    expect(settings.desktopApp).toBe(true)
     assert(typeof settings.setSystemInputBlocked === 'function')
     const setBlocked = settings.setSystemInputBlocked as (blocked: boolean) => Promise<boolean>
     expect(f.getForm).toHaveBeenCalledWith('ui-cua')
@@ -196,10 +193,6 @@ it('withdraws the permission Remote and all controls with the optional plugin', 
     expect(f.setBlocked).toHaveBeenCalledExactlyOnceWith('blockSystemInput', true)
     f.setBlocked.mockResolvedValueOnce(false)
     await expect(setBlocked(false)).resolves.toBe(false)
-    assert(typeof settings.setPreviewBlocked === 'function')
-    const setPreviewBlocked = settings.setPreviewBlocked as (blocked: boolean) => Promise<boolean>
-    await expect(setPreviewBlocked(true)).resolves.toBe(true)
-    expect(f.setBlocked).toHaveBeenLastCalledWith('blockPreview', true)
     assert(typeof settings.setAnimationsBlocked === 'function')
     const setAnimationsBlocked = settings.setAnimationsBlocked as (blocked: boolean) => Promise<boolean>
     await expect(setAnimationsBlocked(true)).resolves.toBe(true)
@@ -257,7 +250,7 @@ it('refreshes application storage on reconnect', async () => {
 })
 
 
-it('labels the built-in item, follows the active locale, opens its page, and skips permission reads on reconnect while off', async () => {
+it('labels the built-in item, registers its preview, opens its page, and skips permission reads on reconnect while off', async () => {
   const f = await fixture()
   try {
     await f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
@@ -265,10 +258,7 @@ it('labels the built-in item, follows the active locale, opens its page, and ski
     const label = item.options.label
     assert(typeof label === 'function')
     expect(label()).toBe('Computer use')
-    const preview = f.ctx.slots.entries('plugins.item.preview')[0]!.inject!()
-    assert(typeof preview.chinese === 'function')
-    const chinese = preview.chinese as () => boolean
-    expect(chinese()).toBe(false)
+    expect(f.ctx.slots.entries('plugins.item.preview')).toHaveLength(1)
     const control = f.ctx.slots.entries('plugins.item.control')[0]!.inject!()
     assert(typeof control.openDetails === 'function')
     const openDetails = control.openDetails as () => void

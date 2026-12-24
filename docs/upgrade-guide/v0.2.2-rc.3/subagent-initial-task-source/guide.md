@@ -5,8 +5,6 @@ description: "In-process continuable subagents record their initial delegated ta
 
 # Subagent initial tasks are agent messages
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In-process continuable subagents started by `subagent-spawn-in-process` or `subagent-fork-in-process` record the initial delegated task as a message from the parent agent. Its `user/message` source changes from `{ "kind": "user" }` to `{ "kind": "agent-message", "form": "relay", "senderSessionId": "<parent Session id>" }`, and its content starts with a text block `Agent <parent name> sent a message: ` before the task blocks. Child Session logs, SDK Session event notifications, and Python SDK results show the new form. Sessions written earlier keep the old form.

@@ -8,7 +8,7 @@ import type {} from '@deepseek-ai/dsh-ptc-runtime'
 import { getDshRuntimeVersion } from '@deepseek-ai/dsh-app-boot'
 import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
-import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
+import { connectFreshWorkspace } from './support.ts'
 
 it('disables unsupported bundles, shows the Host restriction, and refuses direct activation without changing PTC', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bundle-platform-web-'))
@@ -32,27 +32,27 @@ it('disables unsupported bundles, shows the Host restriction, and refuses direct
   await writeFile(join(protectedRoot, 'cordis.patch.yml'), '- insert:\n    - id: protected-manager-fixture\n      name: "@deepseek-ai/dsh-plugin-manager"\n      disabled: true\n')
   const scaffold = owned.scaffold = await launchWebScaffold({ profile: { packages: [{ dir: root }, { dir: protectedRoot }] } })
   const browser = owned.browser = await chromium.launch()
-  const page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+  const page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: 'en-US' })
   await page.goto(scaffold.authenticatedUrl)
-  await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await connectFreshWorkspace(page, scaffold.workspaceCwd)
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
   // No CI runner is FreeBSD, so one golden covers every Host; the id has no localized label and renders verbatim.
-  const reason = '此插件不支持当前操作系统，仅支持 freebsd'
+  const reason = 'This plugin does not support this operating system; it only supports freebsd.'
   const card = page.locator(`[data-plugin-package="${name}"]`)
   await card.getByRole('button', { name, exact: true }).click()
   const detail = page.locator(`[data-plugin-detail="${name}"]`)
   await detail.locator('p[role="status"]').getByText(reason, { exact: false }).waitFor()
   expect(await detail.locator('details').count()).toBe(0)
   expect(await detail.getByRole('switch').count()).toBe(0)
-  const uninstall = detail.getByRole('button', { name: `卸载 ${name}`, exact: true })
+  const uninstall = detail.getByRole('button', { name: `Uninstall ${name}`, exact: true })
   expect(await uninstall.isEnabled()).toBe(true)
-  expect(await detail.getByRole('button', { name: '更多', exact: true }).count()).toBe(0)
+  expect(await detail.getByRole('button', { name: 'More', exact: true }).count()).toBe(0)
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/bundle-platform/error-actions-off.expected.md', import.meta.url)),
     await captureStableAria(page, `[data-plugin-detail="${name}"] [data-has-preview]`, scaffold.workspaceCwd), webSnapshotMode())
   await uninstall.click()
-  const confirmation = page.getByRole('dialog', { name: `卸载「${name}」？`, exact: true })
+  const confirmation = page.getByRole('dialog', { name: `Uninstall "${name}"?`, exact: true })
   await confirmation.waitFor()
-  await confirmation.getByRole('button', { name: '取消', exact: true }).click()
+  await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click()
   await confirmation.waitFor({ state: 'hidden' })
   await card.hover()
   expect(await card.getByRole('switch').count()).toBe(0)
@@ -76,7 +76,7 @@ it('disables unsupported bundles, shows the Host restriction, and refuses direct
   const saved = JSON.parse(before) as { dsh: { profile: { bundles: string[] } } }
   saved.dsh.profile.bundles.push(name)
   await writeFile(manifest, JSON.stringify(saved))
-  await page.getByRole('button', { name: '刷新', exact: true }).click()
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click()
   const disable = detail.getByRole('switch')
   await expect.poll(() => disable.getAttribute('aria-checked')).toBe('true')
   expect(await disable.isEnabled()).toBe(true)
@@ -85,20 +85,20 @@ it('disables unsupported bundles, shows the Host restriction, and refuses direct
     await captureStableAria(page, `[data-plugin-detail="${name}"] [data-has-preview]`, scaffold.workspaceCwd), webSnapshotMode())
   await uninstall.click()
   await confirmation.waitFor()
-  await confirmation.getByRole('button', { name: '取消', exact: true }).click()
+  await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click()
   await confirmation.waitFor({ state: 'hidden' })
   await page.getByRole('button', { name: protectedName, exact: true }).click()
   const protectedDetail = page.locator(`[data-plugin-detail="${protectedName}"]`)
   const protectedNotice = protectedDetail.locator('[data-package-error="incompatible-version"]')
   await protectedNotice.waitFor()
   expect(await protectedDetail.getByRole('switch').isEnabled()).toBe(false)
-  expect(await protectedDetail.getByRole('button', { name: '更多', exact: true }).count()).toBe(0)
-  expect(await protectedDetail.getByRole('button', { name: `卸载 ${protectedName}`, exact: true }).count()).toBe(0)
-  expect(await protectedDetail.getByText('插件管理所需，不能停用或卸载', { exact: true }).count()).toBe(0)
+  expect(await protectedDetail.getByRole('button', { name: 'More', exact: true }).count()).toBe(0)
+  expect(await protectedDetail.getByRole('button', { name: `Uninstall ${protectedName}`, exact: true }).count()).toBe(0)
+  expect(await protectedDetail.getByText('Plugin management needs it; it cannot be switched off or uninstalled.', { exact: true }).count()).toBe(0)
   await protectedNotice.locator('summary').click()
   const diagnostic = await protectedNotice.locator('p').textContent()
   expect(diagnostic).toContain('engines.dsh >=999.0.0')
-  expect(diagnostic).not.toContain('请卸载')
+  expect(diagnostic).not.toContain('Uninstall it and install')
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/bundle-platform/protected-incompatible.expected.md', import.meta.url)),
     await captureStableAria(page, `[data-plugin-detail="${protectedName}"] [data-has-preview]`, scaffold.workspaceCwd, {
       replacements: [[getDshRuntimeVersion(), '{{runtime-version}}']],
@@ -113,7 +113,7 @@ it('disables unsupported bundles, shows the Host restriction, and refuses direct
     await page.screenshot({ path: fileURLToPath(new URL('../../../.artifacts/platform-notice-dark.png', import.meta.url)) })
     await page.emulateMedia({ colorScheme: null })
     await page.setViewportSize({ width: 390, height: 850 })
-    await page.getByRole('button', { name: '返回插件列表', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Back to plugins', exact: true }).waitFor()
     const drawer = page.locator('[data-sidebar-drawer]')
     await drawer.waitFor()
     if (await drawer.getAttribute('data-sidebar-collapsed') === null) await page.keyboard.press('Escape')

@@ -8,7 +8,7 @@ import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { RecoveryCard } from '../src/client/RecoveryCard.tsx'
-import { de, en, es, fr, ja, pt, ru, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { SessionAutoResumeItem, SessionAutoResumeRunId, SessionAutoResumeView } from '../src/types.ts'
 
 afterEach(cleanup)
@@ -19,14 +19,14 @@ const item = (id: string, status: SessionAutoResumeItem['status'], extra: Partia
 const view = (items: SessionAutoResumeItem[], extra: Partial<SessionAutoResumeView> = {}): SessionAutoResumeView =>
   ({ previousRun: 'settled', selectionLimit: 10, items, earlierRuns: [], ...extra })
 
-function show(initial: SessionAutoResumeView | null, dictionary: Record<string, string> = en, active = 'en') {
+function show(initial: SessionAutoResumeView | null) {
   const store = createSnapshotStore<SessionAutoResumeView | null>(initial)
-  const locale = createSnapshotStore<LocaleSnapshot>({ active, locales: [], revision: 0 })
+  const locale = createSnapshotStore<LocaleSnapshot>({ active: 'en', locales: [], revision: 0 })
   const accepted = { value: true }
   const decide = vi.fn(() => Promise.resolve(accepted.value))
   const openSession = vi.fn()
   render(<RecoveryCard useAutoResume={bindSnapshotSelector(store)} useLocale={bindSnapshotSelector(locale)}
-    decide={decide} openSession={openSession} t={makeTranslate(dictionary)} />)
+    decide={decide} openSession={openSession} t={makeTranslate(en)} />)
   return { store, decide, openSession, accepted }
 }
 
@@ -187,28 +187,11 @@ describe('earlier restarts', () => {
     fireEvent.click(button('Open session: Alpha'))
     expect(run.openSession).toHaveBeenCalledWith('a')
   })
-
-  it('formats a Chinese restart time with the zh-CN calendar', () => {
-    const startedAt = Date.UTC(2026, 9, 1, 10)
-    show(view([], { earlierRuns: [{ runId: brandString<SessionAutoResumeRunId>('r1'), startedAt, items: [{ sessionId: sid('a'), status: 'resumed' }] }] }), zh, 'zh')
-    const time = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' }).format(startedAt)
-    expect(screen.getByRole('heading').textContent).toBe(`${time} 重启后的恢复`)
-  })
 })
 
-describe('locales', () => {
-  it('renders both sections together in Chinese', () => {
-    show(view([item('a', 'awaiting-decision'), item('b', 'resuming')]), zh, 'zh')
-    expect(screen.getAllByRole('heading').map(node => node.textContent)).toEqual(['1 个会话因重启中断', '正在继续会话 0/1'])
-  })
-
-  it('keeps every dictionary complete and every placeholder intact', () => {
-    const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/gu)].map(match => match[1]).sort()
-    for (const dictionary of [en, ja, es, fr, de, ru, pt]) {
-      expect(Object.keys(dictionary).sort()).toEqual(Object.keys(zh).sort())
-      for (const [key, text] of Object.entries(dictionary)) {
-        expect(placeholders(text), key).toEqual(placeholders(zh[key as keyof typeof zh]))
-      }
-    }
+describe('interruption and progress together', () => {
+  it('renders both sections together', () => {
+    show(view([item('a', 'awaiting-decision'), item('b', 'resuming')]))
+    expect(screen.getAllByRole('heading').map(node => node.textContent)).toEqual(['1 session was interrupted by a restart', 'Continuing sessions 0/1'])
   })
 })

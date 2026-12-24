@@ -5,8 +5,6 @@ description: "`ctx.emit()` now runs every listener, throws their synchronous err
 
 # `ctx.emit()` isolates listener errors
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Previously, `ctx.emit()` applied each listener in order and let a synchronous throw escape immediately, so listeners after the failing one never ran; a promise returned by a listener was ignored, so its rejection surfaced as an `unhandledRejection`. `ctx.emit()` now runs every listener, then throws one `AggregateError` when any of them threw synchronously. The message is `one or more listeners of event "<name>" failed`, and `.errors` holds the thrown values in listener order. A listener that returns a promise has its rejection logged at error level through that listener's logger, and the dispatch does not throw for it.

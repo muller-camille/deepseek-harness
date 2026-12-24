@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Let the model operate the local desktop through an already installed Cua Driver. Mount this package with the computer-use service to expose the driver's own tool descriptions, arguments, and results through MCP. Installation and desktop permissions remain with Cua Driver, and no driver activates by default. The provider reserves computer use until its connection and tools finish closing; callers coordinate concurrent Sessions themselves.
@@ -110,7 +108,6 @@ Unchanged tool discovery preserves the tool-definition prefix. Catalog changes c
 
 This provider relies on the installed driver and the MCP bridge's supported capabilities.
 
-- Desktop access requires upstream installation and platform permissions; plugin activation alone does not prove that every desktop action is permitted.
 - Sessions share one desktop. Run one computer-use workflow at a time or coordinate them externally; the registration does not serialize Session actions.
 - Driver upgrades can change the discovered catalog. The provider has no runtime driver switching, dedicated desktop permission UI, or DSH action abstraction.
 - Startup deadlines and rich-result restrictions follow the [MCP client's limitations](../../mcp/mcp-client/README.md#known-limitations-and-deferred-work).

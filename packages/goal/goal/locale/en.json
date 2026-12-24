@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "goal"
+    "title": "goal",
+    "description": "Record the Session goal and manage its status and lifecycle."
   }
 }

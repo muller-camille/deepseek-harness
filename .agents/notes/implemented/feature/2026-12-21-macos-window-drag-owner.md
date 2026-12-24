@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-21-macos-window-drag-owner.zh.md)
-
 ## Problem
 
 Two connections can hold different buttons in one window. A window-directed `mouseMove` with `moveBy: true` names no button, but a macOS drag event needs one button, one press point and one event number.

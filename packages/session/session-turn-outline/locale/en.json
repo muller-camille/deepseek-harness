@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-turn-outline"
+    "title": "session-turn-outline",
+    "description": "Build a turn outline of the Session for finding and jumping to earlier interactions."
   }
 }

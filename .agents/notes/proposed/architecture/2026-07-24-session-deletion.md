@@ -2,8 +2,6 @@
 
 Status: proposed
 
-English | [中文](2026-07-24-session-deletion.zh.md)
-
 ## Problem
 
 [Removing a Workspace](../../implemented/architecture/2026-07-24-domain-kv-storage-and-workspace.md) preserves its Sessions. Permanently deleting a Session needs an explicit operation with rules for live writers, descendants, historical generations and derived indexes.

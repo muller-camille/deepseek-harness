@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-code-viewer
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This package provides a reusable read-only CodeMirror 6 viewer for the Web GUI as the root-scoped Component Factory `code.viewer`. Any UI plugin can render syntax-highlighted source code with line numbers, optional wrapping, incremental appends, file-local search, clipboard copy, and virtualized scroll/line navigation without importing CodeMirror directly. The web-app roster mounts this plugin so document previews and other surfaces share one lazy-loaded CodeMirror bundle.

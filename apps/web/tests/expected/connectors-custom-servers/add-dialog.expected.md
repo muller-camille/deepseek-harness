@@ -1,21 +1,21 @@
-- dialog "添加 MCP 服务器":
-  - heading "添加 MCP 服务器" [level=2]
-  - button "关闭"
-  - text: 名称
-  - textbox "名称"
-  - text: 连接方式
-  - tablist "连接方式":
-    - tab "本地命令"
+- dialog "Add an MCP server":
+  - heading "Add an MCP server" [level=2]
+  - button "Close"
+  - text: Name
+  - textbox "Name"
+  - text: Connection
+  - tablist "Connection":
+    - tab "Local command"
     - tab "URL" [selected]
   - text: URL
   - textbox "URL":
     - /placeholder: https://
-  - text: 认证
-  - tablist "认证":
-    - tab "无" [selected]
-    - tab "Bearer 令牌"
+  - text: Authentication
+  - tablist "Authentication":
+    - tab "None" [selected]
+    - tab "Bearer token"
     - tab "OAuth"
-  - group "请求头":
-    - text: 请求头
-    - button "添加请求头"
-  - button "保存"
+  - group "Headers":
+    - text: Headers
+    - button "Add header"
+  - button "Save"

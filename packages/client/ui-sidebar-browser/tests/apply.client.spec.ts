@@ -11,10 +11,9 @@ import { BrowserTitle } from '../src/client/view/BrowserTitle.tsx'
 import type { BrowserInjected } from '../src/client/browser/BrowserController.ts'
 import { BROWSER_ID, BROWSER_KIND } from '../src/client/definition.tsx'
 import { apply, inject } from '../src/client/index.ts'
-import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { createBrowserStore } from '../src/client/browser/store.ts'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { DesktopBrowserBridge, DesktopBrowserLeaseId } from '../src/types.ts'
 
 const contexts: Context[] = []
 
@@ -32,7 +31,7 @@ interface Recorded {
   component: unknown
 }
 
-async function boot(platform: ShortcutPlatform = 'macos', runtime: 'desktop' | 'web' = 'desktop') {
+async function boot(platform: ShortcutPlatform = 'macos') {
   const ctx = new Context()
   contexts.push(ctx)
   const tabs = new SidebarRightTabRegistry(ctx)
@@ -57,11 +56,10 @@ async function boot(platform: ShortcutPlatform = 'macos', runtime: 'desktop' | '
   const target = { sessionId: 'session', paneId: 'pane' }
   const sidebar = { openTabs, commandTarget: vi.fn<() => typeof target | undefined>(() => target),
     openTabFromTarget: vi.fn() }
-  const registry = new ShortcutRegistry(runtime, platform)
+  const registry = new ShortcutRegistry(platform)
   ctx.provide('sidebarRight', sidebar as never)
   ctx.provide('shortcuts', { register: (command: ShortcutCommand) => registry.register(command) } as never)
   ctx.provide('sidebarRightTabs', tabs as never)
-  ctx.provide('workspaces', { list: createSnapshotStore({ phase: 'ready', items: [] }) } as never)
   ctx.provide('slots', slots as never)
   ctx.provide('locale', locale as never)
   const fiber = ctx.plugin({ inject: [...inject], apply })
@@ -70,24 +68,17 @@ async function boot(platform: ShortcutPlatform = 'macos', runtime: 'desktop' | '
 }
 
 describe('ui-sidebar-browser apply', () => {
-  it.each([0, 1])('binds and rebinds session controllers under desktop protocol %s', async (protocolVersion) => {
-    const acquire = vi.fn(async () => ({ lease: 'test-lease' as DesktopBrowserLeaseId, partition: 'test-partition' }))
-    const bridge: DesktopBrowserBridge = {
-      acquire,
-      release: vi.fn(async () => {}),
-      onOpenRequested: vi.fn(() => () => {}),
-    }
-    vi.stubGlobal('dshDesktop', { protocolVersion, browser: bridge })
+  it('binds and rebinds session controllers', async () => {
     const h = await boot()
-    expect(h.tabs.get(BROWSER_KIND)?.keepMounted).toBe(protocolVersion === 1)
+    expect(h.tabs.get(BROWSER_KIND)?.keepMounted).toBeUndefined()
     const injectFace = h.registered.find(entry => entry.name === 'sidebar.right.pane.tab')!.inject as
       (sessionId: string, actions: Parameters<BrowserInjected['rebind']>[0]) => BrowserInjected
-    const firstStore = createBrowserStore().create(`apply-first-${protocolVersion}`)
-    const replacementStore = createBrowserStore().create(`apply-replacement-${protocolVersion}`)
+    const firstStore = createBrowserStore().create('apply-first')
+    const replacementStore = createBrowserStore().create('apply-replacement')
     const controller = injectFace('session', firstStore.actions)
     expect(injectFace('session', replacementStore.actions)).toBe(controller)
     const host = document.createElement('div')
-    host.id = `browser-apply-${protocolVersion}`
+    host.id = 'browser-apply'
     document.body.append(host)
     const signal = new AbortController()
     const tabId = 'apply-tab' as TabId
@@ -96,8 +87,7 @@ describe('ui-sidebar-browser apply', () => {
         initial: undefined, initialUrl: 'https://example.test/', openTab: vi.fn() })
       expect(replacementStore.getSnapshot().byTab[tabId]).toBeDefined()
       expect(firstStore.getSnapshot().byTab[tabId]).toBeUndefined()
-      if (protocolVersion === 1) await vi.waitFor(() => { expect(acquire).toHaveBeenCalledWith('session:session') })
-      else expect(host.querySelector('iframe')).not.toBeNull()
+      expect(host.querySelector('iframe')).not.toBeNull()
       h.openTabs.set([{ sessionId: 'other', tabId }, { sessionId: 'session', tabId: 'other-tab' as TabId }])
       signal.abort()
       expect(replacementStore.getSnapshot().byTab[tabId]).toBeUndefined()
@@ -125,9 +115,8 @@ describe('ui-sidebar-browser apply', () => {
     expect(definition?.title('sidebar://browser')).toBe('type.label')
     expect(definition?.guide?.map(entry => [entry.order, entry.title(), entry.description?.()]))
       .toEqual([[30, 'guide.title', 'guide.description']])
-    expect(dictionaries.get('sidebarBrowser')).toEqual({ zh, en, ja, es, fr, de, ru, pt })
+    expect(dictionaries.get('sidebarBrowser')).toEqual({ en })
     expect(dictionaries.get('sidebarBrowser')).toMatchObject({
-      zh: { 'guide.description': '浏览网页' },
       en: { 'guide.description': 'Browse web pages' },
     })
     expect(registered.map(entry => [entry.name, entry.key, entry.locale, entry.component])).toEqual([
@@ -145,10 +134,10 @@ describe('ui-sidebar-browser apply', () => {
   it.each(['macos', 'windows'] as const)('opens the resolved Browser target with the %s default and releases the shortcut', async (platform) => {
     const h = await boot(platform)
     try {
-      expect(h.registry.catalog.getSnapshot()[0]?.keys).toEqual(platform === 'macos' ? ['⌘', 'T'] : ['Ctrl', '+', 'T'])
+      expect(h.registry.catalog.getSnapshot()[0]?.keys).toEqual(platform === 'macos' ? ['⌥', '⌘', 'T'] : ['Ctrl', '+', 'Alt', '+', 'T'])
       expect(h.tabs.get(BROWSER_KIND)?.guide?.[0]?.commandId).toBe('browser.new')
       const gesture = { code: 'KeyT', control: platform === 'windows', meta: platform === 'macos',
-        alt: false, shift: false, repeat: false, composing: false, defaultPrevented: false }
+        alt: true, shift: false, repeat: false, composing: false, defaultPrevented: false }
       const context = { region: 'page' as const, modal: null, target: null }
       const consume = vi.fn()
       expect(h.registry.dispatch(gesture, context, consume).status).toBe('handled')
@@ -162,7 +151,7 @@ describe('ui-sidebar-browser apply', () => {
   })
 
   it('publishes the macOS Web Browser default', async () => {
-    const h = await boot('macos', 'web')
+    const h = await boot('macos')
     try { expect(h.registry.catalog.getSnapshot()[0]?.binding).toEqual({ code: 'KeyT', modifiers: ['alt', 'meta'] }) }
     finally { await h.fiber.dispose() }
   })

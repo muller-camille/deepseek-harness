@@ -1,11 +1,11 @@
-/** Shared file-delivery guidance for clients that render desktop-style file references. */
+/** Shared file-delivery guidance for clients that render file references. */
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 
 /** Stable Loader identity. */
 export const name = 'deliverable-file-references'
 
-/** Prompt registry shared by the Web and SDK desktop compositions. */
+/** Prompt registry shared by the Web and SDK compositions. */
 export const inject = ['systemPrompt']
 
 /** Static Web guidance for primary outputs and existing-file references. */
@@ -18,7 +18,7 @@ const FILE_REFERENCE_PROMPT = 'Prefer showing the primary results within your fi
   + 'Use the filename or a clear alias as the label, adding only enough parent directories to distinguish files; keep full paths out of labels. Default to the name alone; when precise locations matter, append :24 or :24–30, with no # or L in the line suffix.'
 
 /**
- * Register the desktop file-reference guidance without mounting a GUI.
+ * Register the file-reference guidance without mounting a GUI.
  * @param ctx - context carrying the prompt registry.
  */
 export function apply(ctx: Context): void {

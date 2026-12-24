@@ -5,11 +5,9 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-brand-official
 
-English | [中文](README.zh.md)
-
 ## Summary
 
-This package gives an `official` client build the Harness identity: the plain name "Harness" in the expanded sidebar and an H monogram in the collapsed rail. In every build profile it leaves the blank home's headline without a mark. The shipped Web and Desktop compositions load it by default. It adds no model requests.
+This package gives an `official` client build the Harness identity: the plain name "Harness" in the expanded sidebar and an H monogram in the collapsed rail. In every build profile it leaves the blank home's headline without a mark. The shipped Web compositions load it by default. It adds no model requests.
 
 ## Table of Contents
 
@@ -25,7 +23,7 @@ This package gives an `official` client build the Harness identity: the plain na
 <a id="use-this-package"></a>
 ## Use this package
 
-The shipped Web and Desktop compositions already mount this plugin. It needs no installation or enablement, and its row takes no configuration.
+The shipped Web compositions already mount this plugin. It needs no installation or enablement, and its row takes no configuration.
 
 ### Choosing the profile
 
@@ -72,7 +70,6 @@ None; this package neither assembles nor sends a provider request.
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
-
 
 These limits define how brand presentation is supplied. They are current package constraints, not a brand-design comparison or a task backlog.
 

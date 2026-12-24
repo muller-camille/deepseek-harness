@@ -37,7 +37,7 @@ export function formatAgo(iso: string, now: number, t: Translate): string | unde
 }
 
 /**
- * Format how long ago an ISO time was in the compact form a one-line list row shows, such as 5分钟 or 2d.
+ * Format how long ago an ISO time was in the compact form a one-line list row shows, such as 5min or 2d.
  * @param iso - ISO 8601 time.
  * @param now - current epoch milliseconds.
  * @param t - forge panel copy.

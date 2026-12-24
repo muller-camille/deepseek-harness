@@ -6,13 +6,12 @@ import type { SessionStatsProjection } from '@deepseek-ai/dsh-session-stats/clie
 import type { TokenUsageProjection } from '@deepseek-ai/dsh-token-meter/client'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import { ActivityPill, UsagePill, formatDuration, type StatPillProps } from '../src/client/chat/StatsPills.tsx'
 import { formatTokensPerSecond } from '../src/client/chat/message-chrome.ts'
 import { formatCacheHitPercent, formatTokens } from '../src/client/chat/token-format.ts'
-import { de, en, es, fr, ja, pt, ru, zh } from '../src/client/locale.ts'
+import { en } from '../src/client/locale.ts'
 
-const t: StatPillProps['t'] = makeTranslate(zh, commonZh)
+const t: StatPillProps['t'] = makeTranslate(en, commonEn)
 const tEn: StatPillProps['t'] = makeTranslate(en, commonEn)
 
 /** Both composer-dock entries in their registered order, as the dock renders them. */
@@ -258,14 +257,7 @@ describe('composer stats pills', () => {
   })
 
   it.each([
-    ['zh', zh, '2 轮 3 步', '20 tok/s'],
     ['en', en, '2 turns 3 steps', '20 tok/s'],
-    ['ja', ja, '2ターン 3ステップ', '20 tok/s'],
-    ['es', es, '2 turnos, 3 pasos', '20 tok/s'],
-    ['fr', fr, '2 tours, 3 étapes', '20 jetons/s'],
-    ['de', de, '2 Runden, 3 Schritte', '20 tok/s'],
-    ['ru', ru, 'Ходов: 2, шагов: 3', '20 ток/с'],
-    ['pt', pt, '2 turnos, 3 etapas', '20 tok/s'],
   ] as const)('localizes projected activity for %s', (_locale, dictionary, counts, speed) => {
     const readings = props({ sessionStats: { ...TIMED, turns: 2, steps: 3 } })
     const translate = makeTranslate(dictionary)
@@ -278,20 +270,20 @@ describe('composer stats pills', () => {
   it('takes every pill and dialog label from the active locale', () => {
     const view = render(<StatsPills {...props({ sessionStats: TIMED, tokenUsage: tokenUsage(9_995, 5) })} t={t} />)
     const [timePill, usagePill] = [...view.getAllByRole('button')] as [HTMLElement, HTMLElement]
-    expect(timePill.textContent).toBe('1 轮 1 步·20 tok/s')
+    expect(timePill.textContent).toBe('1 turns 1 steps·20 tok/s')
     // Whole-log total 9995 + 5 + 1 compacts to 10K.
-    expect(usagePill.textContent).toBe('10K tok·缓存命中 99.95%')
+    expect(usagePill.textContent).toBe('10K tok·Cache hit 99.95%')
     fireEvent.click(timePill)
     const timeDialog = view.getByRole('dialog')
-    expect(timeDialog.getAttribute('aria-label')).toBe('会话统计')
-    expect(timeDialog.textContent).toContain('模型用时3.8秒')
-    expect(timeDialog.textContent).toContain('首 token 平均（TTFT）0.8秒')
-    expect(timeDialog.textContent).toContain('输出速度（TPS）20 tok/s')
+    expect(timeDialog.getAttribute('aria-label')).toBe('Session statistics')
+    expect(timeDialog.textContent).toContain('LLM time3.8s')
+    expect(timeDialog.textContent).toContain('Avg time to first token (TTFT)0.8s')
+    expect(timeDialog.textContent).toContain('Tokens per second (TPS)20 tok/s')
     fireEvent.keyDown(document, { key: 'Escape' })
     fireEvent.click(usagePill)
     const usageDialog = view.getByRole('dialog')
-    expect(usageDialog.getAttribute('aria-label')).toBe('Token 用量')
-    expect(usageDialog.textContent).toContain('未缓存输入5 tok')
+    expect(usageDialog.getAttribute('aria-label')).toBe('Token usage')
+    expect(usageDialog.textContent).toContain('Uncached input5 tok')
   })
 
   describe('full reading of a cut-off pill', () => {

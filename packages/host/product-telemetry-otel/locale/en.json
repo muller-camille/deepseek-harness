@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "product-telemetry-otel"
+    "title": "product-telemetry-otel",
+    "description": "Report specified product usage events to the configured service through OpenTelemetry."
   }
 }

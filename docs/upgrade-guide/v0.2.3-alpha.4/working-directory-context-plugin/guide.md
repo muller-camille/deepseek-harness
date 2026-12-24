@@ -5,8 +5,6 @@ description: "@deepseek-ai/dsh-working-directory no longer adds the Current work
 
 # `Current working directory` moves to `@deepseek-ai/dsh-working-directory-context`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-working-directory` used to register the required runtime-context line `Current working directory: "<path>".` and to validate the Session's directory before every prompt assembly, restoring the original project when the directory had disappeared. It now only records the directory, folds it into Session projections, and queues a notice when the directory changes; its `inject` no longer includes `systemPrompt`. The line and the check before each request belong to the new [`@deepseek-ai/dsh-working-directory-context`](../../../../packages/context/working-directory-context/README.md) plugin, which the `dsh-base` and `dsh-sdk-minimal` bundles mount.

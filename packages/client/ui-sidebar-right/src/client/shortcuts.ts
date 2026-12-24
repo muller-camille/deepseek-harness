@@ -11,11 +11,10 @@ import type {} from './locales.ts'
  * @param shortcuts - effective-binding registry for this window.
  * @param sidebar - current Session and page owner.
  * @param t - current localized command and unavailable labels.
- * @param closeWindow - private native close operation using the current configuration revision.
  * @returns release callback for the commands.
  */
-export function registerSidebarShortcuts(shortcuts: Pick<Shortcuts, 'register' | 'runtime'>, sidebar: SidebarRightController,
-  t: TranslateNS<'sidebarRight'>, closeWindow: () => void): () => void {
+export function registerSidebarShortcuts(shortcuts: Pick<Shortcuts, 'register'>, sidebar: SidebarRightController,
+  t: TranslateNS<'sidebarRight'>): () => void {
   const reason = (kind: 'split' | 'fullscreen', target: SidebarRightTarget): string | null => {
     if (kind === 'split') {
       const block = sidebar.splitBlock(target)
@@ -27,9 +26,6 @@ export function registerSidebarShortcuts(shortcuts: Pick<Shortcuts, 'register' |
   const disposers = [shortcuts.register({
     id: 'sidebar.right.toggle' as ShortcutCommandId, label: () => t('command.toggle'), aliases: ['right sidebar', 'toggle right panel'],
     defaults: {
-      'desktop:macos': { code: 'KeyB', modifiers: ['primary', 'alt'] },
-      'desktop:windows': { code: 'KeyB', modifiers: ['primary', 'alt'] },
-      'desktop:linux': { code: 'KeyB', modifiers: ['primary', 'alt'] },
       'web:macos': { code: 'KeyB', modifiers: ['primary', 'shift'] },
       'web:windows': { code: 'KeyB', modifiers: ['primary', 'shift'] },
     },
@@ -46,8 +42,7 @@ export function registerSidebarShortcuts(shortcuts: Pick<Shortcuts, 'register' |
     disposers.push(shortcuts.register({
       id: (kind === 'split' ? 'pane.split' : 'pane.fullscreen.toggle') as ShortcutCommandId,
       label: () => t(kind === 'split' ? 'dock.splitPane' : 'command.fullscreen'), aliases: [kind, 'panel'],
-      defaults: { 'desktop:macos': binding, 'desktop:windows': binding, 'desktop:linux': binding,
-        'web:macos': binding, 'web:windows': binding },
+      defaults: { 'web:macos': binding, 'web:windows': binding },
       regions: ['page', 'editable', 'terminal'], modals: [],
       resolve: ({ target: element }) => {
         const target = sidebar.focusedTarget(element)
@@ -63,20 +58,17 @@ export function registerSidebarShortcuts(shortcuts: Pick<Shortcuts, 'register' |
     }))
   }
   for (const kind of ['close', 'refresh'] as const) {
-    const desktop: ShortcutBinding = { code: kind === 'close' ? 'KeyW' : 'KeyR', modifiers: ['primary'] }
-    const web: ShortcutBinding = { ...desktop, modifiers: ['primary', 'alt'] }
+    const web: ShortcutBinding = { code: kind === 'close' ? 'KeyW' : 'KeyR', modifiers: ['primary', 'alt'] }
     disposers.push(shortcuts.register({
       id: `page.${kind}` as ShortcutCommandId, label: () => t(`command.${kind}`), aliases: [kind, 'page'],
-      defaults: { 'desktop:macos': desktop, 'desktop:windows': desktop, 'desktop:linux': desktop,
-        'web:windows': web, ...(kind === 'close' ? { 'web:macos': web } : {}) },
-      regions: ['page', 'editable', 'terminal'], modals: kind === 'close' ? ['settings', 'shortcuts', 'platform', 'other'] : [],
-      resolve: ({ target: element, source, modal }) => {
-        // The Platform page layer registers no close action, so Close page acts as on a page and Desktop closes the window.
-        if (kind === 'close' && modal !== null && modal !== 'platform') {
+      defaults: { 'web:windows': web, ...(kind === 'close' ? { 'web:macos': web } : {}) },
+      regions: ['page', 'editable', 'terminal'], modals: kind === 'close' ? ['settings', 'shortcuts', 'other'] : [],
+      resolve: ({ target: element, modal }) => {
+        if (kind === 'close' && modal !== null) {
           return { status: 'handled', run: () => { closeTopModal(document) } }
         }
         const target = sidebar.focusedTarget(element)
-        if (target === undefined && (source === 'iframe' || element?.closest('[data-sidebar-right-session]'))) {
+        if (target === undefined && element?.closest('[data-sidebar-right-session]')) {
           return { status: 'blocked', reason: t('command.stale') }
         }
         if (kind === 'refresh') {
@@ -89,10 +81,7 @@ export function registerSidebarShortcuts(shortcuts: Pick<Shortcuts, 'register' |
         if (target !== undefined && sidebar.canCloseTarget(target)) {
           return { status: 'handled', run: () => { sidebar.closeTarget(target) } }
         }
-        if (shortcuts.runtime !== 'desktop') return { status: 'blocked', reason: t('command.noFocus') }
-        return { status: 'handled', run: () => {
-          if (target === undefined || sidebar.isTargetCurrent(target)) closeWindow()
-        } }
+        return { status: 'blocked', reason: t('command.noFocus') }
       },
     }))
   }

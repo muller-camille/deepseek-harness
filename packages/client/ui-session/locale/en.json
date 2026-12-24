@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-session"
+    "title": "ui-session",
+    "description": "Connect Session control and state to React interface components."
   }
 }

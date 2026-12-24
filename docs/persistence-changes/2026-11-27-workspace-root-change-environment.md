@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-11-27-workspace-root-change-environment
 
-English | [中文](2026-11-27-workspace-root-change-environment.zh.md)
-
 ## Summary
 
 Adds the optional `environment` object `{ id, cwd }` to `workspace-root/change`, naming the non-local tool environment that the Agent's following tool calls target and the directory in it.

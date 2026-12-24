@@ -1,15 +1,13 @@
 ---
-description: "Configure Desktop and Web product analytics and their common fields."
+description: "Configure Web product analytics and their common fields."
 kind: "package-reference"
 ---
 
 # @deepseek-ai/dsh-client-product-analytics
 
-English | [中文](README.zh.md)
-
 ## Summary
 
-Desktop and Web report interactions and Session compaction by default, regardless of DeepSeek sign-in. Both include available Host identity and environment fields. Desktop also generates native events.
+Web reports interactions and Session compaction by default, regardless of DeepSeek sign-in, with available Host identity and environment fields.
 
 ## Table of Contents
 
@@ -21,11 +19,11 @@ Desktop and Web report interactions and Session compaction by default, regardles
 <a id="use-this-package"></a>
 ## Use this package
 
-Desktop and Web mount Analytics and its required Telemetry exporter. The `product-analytics` settings namespace owns the live `enabled` field, which defaults to `true`; configure it through the existing Cordis Config / settings mechanism. There is no user-facing control. On both platforms, a nonempty `DSH_TELEMETRY_DISABLED` at launch prevents both product services from mounting. Otherwise, `DSH_TELEMETRY_MODE` must include `PRODUCT`. The default is `FEEDBACK,PRODUCT` when unset or empty. Use `PRODUCT` alone to exclude Session uploads. Use `FEEDBACK` or its alias `FEEDBACK_ONLY` to allow only Session uploads on explicit feedback. Use `DISABLED` to stop both. Disabling collection at runtime starts no environment queries, reads no analytics identity and accepts no new events; the exporter remains mounted and may finish exporting records already queued. Session-feedback telemetry has its own policy.
+The Web profile mounts Analytics and its required Telemetry exporter. The `product-analytics` settings namespace owns the live `enabled` field, which defaults to `true`; configure it through the existing Cordis Config / settings mechanism. There is no user-facing control. A nonempty `DSH_TELEMETRY_DISABLED` at launch prevents both product services from mounting. Otherwise, `DSH_TELEMETRY_MODE` must include `PRODUCT`. The default is `FEEDBACK,PRODUCT` when unset or empty. Use `PRODUCT` alone to exclude Session uploads. Use `FEEDBACK` or its alias `FEEDBACK_ONLY` to allow only Session uploads on explicit feedback. Use `DISABLED` to stop both. Disabling collection at runtime starts no environment queries, reads no analytics identity and accepts no new events; the exporter remains mounted and may finish exporting records already queued. Session-feedback telemetry has its own policy.
 
-The renderer and Electron subscribe to the Host policy through the existing authenticated stream, including reconnection. Electron also reads the initial policy before native launch reporting. Welcome obtains the current policy over IPC. The Host checks its current volatile configuration again at event intake and after environment and identity lookup. `DSH_PRODUCT_ANALYTICS_OTLP_URL` overrides the export destination for isolated collectors. The [exporter](../../host/product-telemetry-otel/README.md) owns batching, retry, and shutdown delivery.
+The renderer subscribes to the Host policy through the existing authenticated stream, including reconnection. The Host checks its current volatile configuration again at event intake and after environment and identity lookup. `DSH_PRODUCT_ANALYTICS_OTLP_URL` overrides the export destination for isolated collectors. The [exporter](../../host/product-telemetry-otel/README.md) owns batching, retry, and shutdown delivery.
 
-The Host sets `attributes.client_type` to `web` or `desktop` on every product event according to the running profile. Use this field to group events when an export omits OTel resource attributes.
+The Host sets `attributes.client_type` to `web` on every product event. Use this field to group events when an export omits OTel resource attributes.
 
 Web uses the `deepseek-harness-web` resource and the running dsh version. Shared interactions cover message submission, model and preset changes, Session forks, navigation and plugin management. Events keep their existing business fields, which can include Session and message IDs, model names and plugin names. On Web, `app_version` is the dsh runtime version. The environment and device record describe the machine running dsh, which may differ from the browser device. Web Worker previews without a launcher version mount neither analytics nor its exporter.
 
@@ -33,10 +31,9 @@ Web uses the `deepseek-harness-web` resource and the running dsh version. Shared
 
 Every event carries available `device_id`, `user_id`, and `app_version` plus one static host snapshot from the shared [`@deepseek-ai/dsh-host-environment`](../../telemetry/host-environment/README.md) package. That snapshot supplies `os_name`, `os_version`, `os_version_full`, `os_build`, `os_arch`, `app_arch`, `cpu_model`, `cpu_logical_count`, `cpu_physical_core_count`, `memory_total_bytes`, and a sorted `missing_fields` scalar when a source failed; the package owns their sources, accepted ranges, and failure reasons. Identity reuses the existing login record without creating an identifier and is read for each event through `deepseekAccount.getDeviceIdentity()`. Static environment collection is independent of identity lookup. No separate environment event is emitted; API keys, account tokens, prompts, responses, hostnames, and machine UUIDs are excluded.
 
-
 The first enabled intake collects that one snapshot; concurrent and later intakes reuse its successful fields and failures until the plugin remounts or the Host restarts. Intake waits for sampling while callers submit asynchronously; startup does not await collection. Identity changes remain visible on subsequent events. Each metadata command has a configurable `environmentQueryTimeoutMillis` deadline (5,000 ms) and `environmentQueryMaxOutputBytes` bound per output stream (16,384 bytes). Disposal cancels commands and waits for child closure; disabled or disposed intake never emits late results.
 
-Electron forwards its build-inlined `DSH_CLIENT_VERSION` to the Host; analytics and the exporter reuse this client version. The exporter requires it. The [Desktop composition](../../bundle/web-app/README.md) owns batching and timeout settings, including cancellation at the shutdown deadline.
+The Web composition supplies the running dsh version to analytics and the exporter, which requires it. The [Web composition](../../bundle/web-app/README.md) owns batching and timeout settings, including cancellation at the shutdown deadline.
 
 ### Interaction events
 
@@ -46,7 +43,7 @@ Only `plugin_toggle` carries `plugin_type`: plugin rows use `plugin`, and packag
 
 ### Navigation, preset, and new-session events
 
-Official navigation reports New Session, Plugins, Automation tasks, and More clicks with their physical placement: `sidebar`, `sidebar_more`, or `titlebar`. Opening Automation tasks from the left sidebar More menu counts as `sidebar_more`, not as a direct sidebar click. Historical `sidebar_menu_click` records without `position` remain unattributed. More-menu actions distinguish the sidebar, conversation, and rightbar regions. Third-party entry identifiers and custom preset names are excluded.
+Official navigation reports New Session, Plugins, Automation tasks, and More clicks with their physical placement: `sidebar` or `sidebar_more`. Opening Automation tasks from the left sidebar More menu counts as `sidebar_more`, not as a direct sidebar click. Historical `sidebar_menu_click` records without `position` remain unattributed. More-menu actions distinguish the sidebar, conversation, and rightbar regions. Third-party entry identifiers and custom preset names are excluded.
 
 Direct preset switches report accepted different choices in the mode picker: an unbound staged choice, or Host application for a blank Session. Custom source modes are `other`, and only built-in targets are reported. Default changes, automatic fallback, restoration, and Creator launchers are excluded. Each switch records the Coding Tools setting known at the action; an unknown setting reports nothing. `code_work_view_toggle` reports a successful change of that setting.
 

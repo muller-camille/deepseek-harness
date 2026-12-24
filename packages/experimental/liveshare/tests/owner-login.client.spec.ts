@@ -134,7 +134,7 @@ describe('owner login attempt', () => {
 
   /** One fake page: the window it reserves, what it opens, and the timer it polls with. */
   function bench(options: {
-    /** Leave the page without a reserved window, as the Desktop shell does. */
+    /** Leave the page without a reserved window, as a blocking browser does. */
     readonly noWindow?: boolean
     readonly ticket?: OwnerLoginTicket
     readonly start?: () => Promise<OwnerLoginResult<OwnerLoginTicket>>
@@ -204,7 +204,7 @@ describe('owner login attempt', () => {
   })
 
   it('opens the address directly for a page that got no window', async () => {
-    // The Desktop shell denies this page a window and opens the address in the system browser instead.
+    // The browser denies this page a window, so the page opens the address once it is known.
     const b = bench({ noWindow: true })
     await vi.waitFor(() => { expect(b.phases).toContain('waiting') })
     expect(b.opened).toEqual([

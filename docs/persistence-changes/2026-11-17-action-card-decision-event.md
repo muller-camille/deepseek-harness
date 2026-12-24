@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-11-17-action-card-decision-event
 
-English | [中文](2026-11-17-action-card-decision-event.zh.md)
-
 ## Summary
 
 Adds the action-cards/decision event, which records action card dismissals and kind progress in place of the experimental plugin record.

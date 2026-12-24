@@ -5,11 +5,9 @@ description: "The built-in Chat preset omits the working directory line and limi
 
 # Chat mode tools and working directory context
 
-English | [中文](guide.zh.md)
-
 ## Change
 
-On Web, Desktop and the `sdk-preset` profile, the built-in `chat` preset now offers only `web_search` and `web_fetch` when available. Previously, enabling plugins such as Computer use or Change requests & worktrees could also expose their tools in Chat. Calls to excluded names now return `UNKNOWN_TOOL`.
+On Web and the `sdk-preset` profile, the built-in `chat` preset now offers only `web_search` and `web_fetch` when available. Previously, enabling plugins such as Computer use or Change requests & worktrees could also expose their tools in Chat. Calls to excluded names now return `UNKNOWN_TOOL`.
 
 Chat omits the routine `Current working directory` line. Earlier messages remain in Session history. A resumed Session may receive a notice that its earlier runtime context no longer applies. Directory changes and automatic recovery can still send separate notices.
 

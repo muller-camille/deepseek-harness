@@ -20,17 +20,13 @@ export type PermissionSetupProps = PermissionProps & { onDismiss: () => void; on
 export interface CuaPreferences {
   enabled: boolean
   blockSystemInput: boolean
-  blockPreview: boolean
   blockAnimations: boolean
 }
 
-/** The permission page lets the user toggle live previews, operation animations, and system input requests. */
+/** The permission page lets the user toggle operation animations and system input requests. */
 export type PermissionPanelProps = PermissionProps & InjectFace<{
   hooks: { cuaInputPreference: ConfigForm<CuaPreferences> }
-  /** Whether this Client runs in the Desktop application, the only place live previews are cast. */
-  desktopApp: boolean
   setSystemInputBlocked: (blocked: boolean) => Promise<boolean>
-  setPreviewBlocked: (blocked: boolean) => Promise<boolean>
   setAnimationsBlocked: (blocked: boolean) => Promise<boolean>
 }>
 
@@ -54,7 +50,7 @@ function systemInputShown(state: PermissionView): boolean {
 }
 
 /** A visual preference applies only while a loaded plugin provides it; an unanswered query keeps its place. */
-function featureShown(query: PermissionView['previewAvailable']): boolean {
+function featureShown(query: PermissionView['animationsAvailable']): boolean {
   return query.value ?? query.error === null
 }
 
@@ -66,8 +62,8 @@ function IntroParagraph({ t }: Pick<PermissionProps, 't'>) {
 function TogglePreference({
   t, useCuaPermissions, useCuaInputPreference, availability, field, titleKey, bodyKey, write,
 }: PermissionPanelProps & {
-  availability: 'previewAvailable' | 'animationsAvailable'
-  field: 'blockPreview' | 'blockAnimations'
+  availability: 'animationsAvailable'
+  field: 'blockAnimations'
   titleKey: CuaPermissionLocaleKey
   bodyKey: CuaPermissionLocaleKey
   write: (blocked: boolean) => Promise<boolean>
@@ -117,14 +113,11 @@ function SystemInputSetting({ t, useCuaPermissions, useCuaInputPreference, setSy
 
 function PreferencesSection(props: PermissionPanelProps) {
   const state = props.useCuaPermissions(value => value)
-  const showPreview = props.desktopApp && featureShown(state.previewAvailable)
   const showAnimations = featureShown(state.animationsAvailable)
-  if (!showPreview && !showAnimations && !systemInputShown(state)) return null
+  if (!showAnimations && !systemInputShown(state)) return null
   return <section className={css.panel} aria-label={props.t('preferencesTitle')}>
     <h3>{props.t('preferencesTitle')}</h3>
     <div className={css.card}>
-      {showPreview && <TogglePreference {...props} availability="previewAvailable" field="blockPreview"
-        titleKey="showPreviewTitle" bodyKey="showPreviewBody" write={props.setPreviewBlocked} />}
       {showAnimations && <TogglePreference {...props} availability="animationsAvailable" field="blockAnimations"
         titleKey="showAnimationsTitle" bodyKey="showAnimationsBody" write={props.setAnimationsBlocked} />}
       <SystemInputSetting {...props} />

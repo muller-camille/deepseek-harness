@@ -5,8 +5,6 @@ kind: "package-library"
 
 # @deepseek-ai/dsh-util-file-operations
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use `dsh-util-file-operations` to give a `ctx.fs` provider the file rules of `dsh-fs-local`: realpath identity, version guards, atomic publication, UTF-8 text checks, literal edits, patches, deletes, and moves. `fileOperation` performs one request with a machine's `node:fs/promises` and `node:path`. It references only its parameters and JavaScript globals, so an execution host can also run it from its source text on the machine where the files are. `fileOperations` builds the `FileSystem` methods on any runner of that function. Locking, watching, home-directory expansion, and native publication steps stay with the provider.

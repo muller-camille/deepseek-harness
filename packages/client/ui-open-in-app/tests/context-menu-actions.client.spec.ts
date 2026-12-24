@@ -9,7 +9,7 @@ import { MenuRegistry } from '@deepseek-ai/dsh-client-ui-context-menu/src/client
 import type { ContextMenus, ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
 import type { NativeFileApplication } from '@deepseek-ai/dsh-api-remotes/client'
-import type { FileActionSource, FileSaveResult } from '@deepseek-ai/dsh-client-ui-file-actions/client'
+import type { FileActionSource } from '@deepseek-ai/dsh-client-ui-file-actions/client'
 import { OpenInAppPathController } from '../src/client/open-path.ts'
 import { OpenInAppController } from '../src/client/controller.ts'
 import { registerFileMenus } from '@deepseek-ai/dsh-client-ui-file-actions/src/client/context-menus.tsx'
@@ -43,10 +43,9 @@ async function boot() {
       readBytes: vi.fn(async () => ({ ok: true as const, value: { data: [...new TextEncoder().encode('<svg/>')] } })),
     },
   }
-  const save = vi.fn<(source: FileActionSource, mode: 'download' | 'saveAs') => Promise<FileSaveResult>>()
-    .mockResolvedValue({ status: 'saved', path: '/downloads/file.svg' })
+  const download = vi.fn<(source: FileActionSource) => Promise<void>>().mockResolvedValue()
   const copyImage = vi.fn<(source: FileActionSource) => Promise<void>>().mockResolvedValue()
-  const fileActions = { save, copyImage, canSaveAs: true }
+  const fileActions = { download, copyImage }
   const sessions = createSnapshotStore({ byId: { [sessionId]: { cwd: '/workspace' } }, projectionsBySession: {} })
   const sidebar = { openResourceIn: vi.fn(), openTabIn: vi.fn() }
   const browserTab = vi.fn(() => ({}))
@@ -77,7 +76,7 @@ async function boot() {
     expect(action).toBeDefined()
     menu.select(id)
     menu.dispose()
-    await vi.waitFor(() => { expect(save.mock.settledResults.every(result => result.type !== 'incomplete')).toBe(true) })
+    await vi.waitFor(() => { expect(download.mock.settledResults.every(result => result.type !== 'incomplete')).toBe(true) })
     return action
   }
   return { registry, resolve, choose, remote, fileActions, paths, directories, directoryFetch, sessions,
@@ -118,8 +117,8 @@ it('routes file actions through an explicit host, the line, native association a
   expect(await (await source.read!(new AbortController().signal)).text()).toBe('<svg/>')
   h.remote.workspaceFiles.readBytes.mockResolvedValueOnce({ ok: false } as never)
   await expect(source.read!(new AbortController().signal)).rejects.toThrow('Original file unavailable')
-  await h.choose(file, 'file-actions.file/saveAs')
-  await vi.waitFor(() => { expect(h.notify).toHaveBeenCalledWith('menu.saved', true, expect.objectContaining({ label: 'menu.reveal' })) })
+  await h.choose(file, 'file-actions.file/download')
+  await vi.waitFor(() => { expect(h.notify).toHaveBeenCalledWith('menu.downloadStarted', true) })
   const simple = { kind: 'file', value: { sessionId: brandString<SessionId>('absent'), path: '/file.unknown' } } as const
   h.remote.desktopFiles.applications.mockResolvedValueOnce({ ok: true, value: [] })
   const menu = await h.resolve(simple)
@@ -127,7 +126,7 @@ it('routes file actions through an explicit host, the line, native association a
   await vi.waitFor(() => { expect(menu.source.getSnapshot().find(item => item.id.endsWith('/open'))?.disabled).toBe(true) })
   expect(menu.source.getSnapshot().some(item => item.id.endsWith('/copyImage'))).toBe(false)
   expect(menu.source.getSnapshot().filter(item => item.id.startsWith('file-actions.')).map(item => item.id))
-    .toEqual(['file-actions.file/saveAs'])
+    .toEqual(['file-actions.file/download'])
   menu.select('open-in-app.file/sidebar')
   expect(h.sidebar.openResourceIn).toHaveBeenLastCalledWith(brandString<SessionId>('absent'), expect.any(String), { destination: 'sidebar' })
   h.remote.desktopFiles.applications.mockResolvedValueOnce({ ok: true, value: [] })
@@ -284,7 +283,7 @@ it('keeps copy-path available on failed metadata and reports native action failu
   const file = { kind: 'file', value: { sessionId, path: 'file.svg' } } as const
   h.remote.workspaceFiles.stat.mockResolvedValueOnce({ ok: false } as never).mockResolvedValueOnce({ ok: false } as never)
   const menu = await h.resolve(file)
-  expect(menu.source.getSnapshot().find(item => item.id.endsWith('/saveAs'))?.disabled).toBe(true)
+  expect(menu.source.getSnapshot().find(item => item.id.endsWith('/download'))?.disabled).toBe(true)
   menu.select('open-in-app.file/copyPath')
   expect(h.writeText).toHaveBeenCalledWith('/workspace/file.svg')
   h.remote.workspaceFiles.stat.mockRejectedValueOnce(new Error('offline')).mockRejectedValueOnce(new Error('offline'))
@@ -304,10 +303,8 @@ it('keeps copy-path available on failed metadata and reports native action failu
   expect(kept.source.getSnapshot().find(item => item.id.endsWith('/open'))).toMatchObject({ label: 'open.title', disabled: false })
   kept.dispose()
   h.paths.desktop.set(false)
-  h.fileActions.canSaveAs = false
   const queried = h.remote.desktopFiles.applications.mock.calls.length
   const web = await h.resolve(file)
-  expect(web.source.getSnapshot().some(item => item.id.endsWith('/saveAs'))).toBe(false)
   expect(web.source.getSnapshot().filter(item => ['/open', '/reveal'].some(suffix => item.id.endsWith(suffix)))
     .every(item => item.disabled)).toBe(true)
   expect(h.remote.desktopFiles.applications).toHaveBeenCalledTimes(queried)
@@ -350,23 +347,17 @@ it('copies links where the async Clipboard API is missing and reports a refused 
   expect(h.failure).not.toHaveBeenCalled()
 })
 
-it('distinguishes completed, requested and cancelled saves and surfaces rejected saves', async () => {
+it('reports requested downloads and surfaces rejected downloads', async () => {
   const h = await boot()
   const image = { kind: 'image', value: { url: 'https://example.com/original' } } as const
-  for (const [status, notice] of [['saved', 'menu.downloaded'], ['requested', 'menu.downloadStarted'], ['cancelled', undefined]] as const) {
-    h.fileActions.save.mockResolvedValueOnce(status === 'saved' ? { status, path: '/downloads/file.png' } : { status })
-    h.notify.mockClear()
-    await h.choose(image, 'file-actions.image/download')
-    if (notice === undefined) expect(h.notify).not.toHaveBeenCalled()
-    else await vi.waitFor(() => { expect(h.notify).toHaveBeenCalledWith(notice, true,
-      status === 'saved' ? expect.objectContaining({ label: 'menu.reveal' }) : undefined) })
-  }
-  h.fileActions.save.mockRejectedValueOnce(new Error('disk full'))
-  await h.choose(image, 'file-actions.image/saveAs')
+  await h.choose(image, 'file-actions.image/download')
+  await vi.waitFor(() => { expect(h.notify).toHaveBeenCalledWith('menu.downloadStarted', true) })
+  h.fileActions.download.mockRejectedValueOnce(new Error('disk full'))
+  await h.choose(image, 'file-actions.image/download')
   await vi.waitFor(() => { expect(h.failure).toHaveBeenCalledWith('menu.saveFailed') })
 })
 
-it('uses original image reads and keeps menu reveal on the original after saving elsewhere', async () => {
+it('uses original image reads and keeps menu reveal on the original after a download', async () => {
   const h = await boot()
   const local = { kind: 'image', value: { sessionId, path: 'file.svg', url: 'https://example.com/file', mediaType: 'image/svg+xml' } } as const
   await h.choose(local, 'file-actions.image/copy')
@@ -377,7 +368,7 @@ it('uses original image reads and keeps menu reveal on the original after saving
   await expect(source.read!(new AbortController().signal)).rejects.toThrow('Original image unavailable')
   await h.choose(local, 'open-in-app.image/reveal')
   expect(h.remote.desktopFiles.open).toHaveBeenCalledWith({ path: '/workspace/file.svg', action: 'reveal' })
-  await h.choose(local, 'file-actions.image/saveAs')
+  await h.choose(local, 'file-actions.image/download')
   const menu = await h.resolve(local)
   expect(menu.source.getSnapshot().filter(item => item.id.endsWith('/reveal'))).toMatchObject([
     { id: 'open-in-app.image/reveal', disabled: false },
@@ -385,41 +376,10 @@ it('uses original image reads and keeps menu reveal on the original after saving
   menu.select('open-in-app.image/reveal')
   await vi.waitFor(() => { expect(h.remote.desktopFiles.open).toHaveBeenLastCalledWith({ path: '/workspace/file.svg', action: 'reveal' }) })
   const unknown = { kind: 'image', value: { sessionId, path: 'file.unknown', url: 'data:image/png;base64,eA==' } } as const
-  await h.choose(unknown, 'file-actions.image/saveAs')
-  expect((await h.fileActions.save.mock.calls.at(-1)![0].read!(new AbortController().signal)).type).toBe('')
-  h.fileActions.canSaveAs = false
+  await h.choose(unknown, 'file-actions.image/download')
+  expect((await h.fileActions.download.mock.calls.at(-1)![0].read!(new AbortController().signal)).type).toBe('')
   const remote = await h.resolve({ kind: 'image', value: { url: 'https://example.com/file.png' } })
-  expect(remote.source.getSnapshot().some(item => item.id.endsWith('/saveAs'))).toBe(false)
   expect(remote.source.getSnapshot().filter(item => item.id.endsWith('/reveal')).every(item => item.disabled)).toBe(true)
-})
-
-it.each(['darwin', 'win32'])('captures each completed destination in its %s toast action', async (platform) => {
-  const h = await boot()
-  const previous = document.documentElement.getAttribute('data-platform')
-  document.documentElement.setAttribute('data-platform', platform)
-  onTestFinished(() => {
-    if (previous === null) document.documentElement.removeAttribute('data-platform')
-    else document.documentElement.setAttribute('data-platform', previous)
-  })
-  const image = { kind: 'image', value: { url: 'https://example.com/original.png' } } as const
-  const actions: NonNullable<Parameters<ContextMenus['notify']>[2]>[] = []
-  for (const [mode, path] of [['download', '/downloads/original.png'], ['saveAs', '/elsewhere/renamed.png']] as const) {
-    h.fileActions.save.mockResolvedValueOnce({ status: 'saved', path })
-    await h.choose(image, `file-actions.image/${mode}`)
-    const action = h.notify.mock.lastCall![2]!
-    expect(action.label).toBe(platform === 'darwin' ? 'menu.finder' : 'menu.reveal')
-    actions.push(action)
-  }
-  await actions[0]!.run()
-  expect(h.remote.desktopFiles.open).toHaveBeenLastCalledWith({ path: '/downloads/original.png', action: 'reveal' }, expect.any(AbortSignal))
-  await actions[1]!.run()
-  expect(h.remote.desktopFiles.open).toHaveBeenLastCalledWith({ path: '/elsewhere/renamed.png', action: 'reveal' }, expect.any(AbortSignal))
-  expect((await h.resolve(image)).source.getSnapshot().filter(item => item.id.endsWith('/reveal'))).toMatchObject([
-    { id: 'open-in-app.image/reveal', disabled: true },
-  ])
-  h.remote.desktopFiles.open.mockResolvedValueOnce({ ok: false } as never)
-  await expect(actions[1]!.run()).rejects.toThrow('File location unavailable')
-  expect(actions[1]!.failureLabel).toBe('path.revealError')
 })
 
 it('offers only folder reveal and path copy, retaining the captured directory', async () => {

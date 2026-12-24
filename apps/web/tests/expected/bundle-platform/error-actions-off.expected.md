@@ -1,4 +1,4 @@
 - heading "host-platform-only" [level=3]
-- text: v1.0.0 异常
-- status: 此插件不支持当前操作系统，仅支持 freebsd
-- button "卸载 host-platform-only": 卸载
+- text: v1.0.0 Problem
+- status: This plugin does not support this operating system; it only supports freebsd.
+- button "Uninstall host-platform-only": Uninstall

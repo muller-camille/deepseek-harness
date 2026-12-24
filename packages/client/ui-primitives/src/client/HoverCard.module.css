@@ -174,9 +174,3 @@
   position: fixed;
   z-index: 100;
 }
-
-/* The display:contents portal has no box to subtract from native drag regions. */
-:global(:where(html[data-platform='darwin'])) .card,
-:global(:where(html[data-platform='darwin'])) .bridge {
-  -webkit-app-region: no-drag;
-}

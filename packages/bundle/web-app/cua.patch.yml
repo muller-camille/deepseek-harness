@@ -21,12 +21,6 @@
           disabled: !!js process.platform !== 'win32'
           config:
             agentPreset: ptc
-        - id: frame-forwarding
-          name: '@deepseek-ai/dsh-frame-forwarding'
-          inject: [cuaEnabled]
-        - id: app-cast
-          name: '@deepseek-ai/dsh-app-cast'
-          inject: [cuaEnabled]
         - id: cua-animations
           name: '@deepseek-ai/dsh-cua-animations'
           inject: [cuaEnabled]

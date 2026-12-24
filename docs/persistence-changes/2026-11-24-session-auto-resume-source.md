@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-11-24-session-auto-resume-source
 
-English | [中文](2026-11-24-session-auto-resume-source.zh.md)
-
 ## Summary
 
 Adds the `session-auto-resume` message source kind, which the optional Session auto-resume bundle writes on the continuation `user/message` it sends to a Session a Host restart interrupted.

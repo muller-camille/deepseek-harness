@@ -72,7 +72,7 @@
       config:
         pythonEnvironment: !!js "process.env.DSH_PRIMARY_RUNTIME ? 'workspace-dependencies' : 'user'"
 
-# The skill catalog lists dsh-doc, as the Desktop standard, PTC, and Creator
+# The skill catalog lists dsh-doc, as the Web standard, PTC, and Creator
 # presets do; its instructions load only when the model calls `skill`. The
 # path resolves through this package's `@deepseek-ai/dsh-agent-preset`
 # dependency, which no plugin row names.
@@ -81,7 +81,7 @@
     customSkillDirs:
       - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
 
-# Share native desktop tools and model context without starting a Web server.
+# Share the Web composition's tools and model context without starting a Web server.
 - insert:
     - id: connection
       name: '@deepseek-ai/dsh-client-connection'
@@ -114,7 +114,7 @@
     - id: deliverable-file-references
       name: '@deepseek-ai/dsh-deliverable-file-references'
 
-# Runtime inspection, as the Desktop standard and Creator presets expose it.
+# Runtime inspection, as the Web standard and Creator presets expose it.
 # The runner mounts the registry and its Host providers once per process; the
 # directory lists no Client providers because the SDK serves no browser.
 - insert:
@@ -124,7 +124,7 @@
     - id: tool-cordis
       name: '@deepseek-ai/dsh-tool-cordis'
 
-# The shared MCP server fleet that Desktop mounts on its Host: servers that
+# The shared MCP server fleet that the Web composition mounts on its Host: servers that
 # the `mcp-manager` row's `servers` configures, plus servers that installed
 # plugins register. Credential templates and saved OAuth grants resolve through
 # the credentials provider, so the manager starts after it. Starting an OAuth

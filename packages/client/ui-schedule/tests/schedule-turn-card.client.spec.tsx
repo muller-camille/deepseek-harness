@@ -26,7 +26,7 @@ import {
   scheduleTasksForClosing, scheduleTurnDefinition, selectScheduleTasks,
   type ScheduleTurnData, type ScheduleTurnOwner,
 } from '../src/client/schedule-turn.ts'
-import { en, zh } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 
 type Entry = ScheduleCatalogEntry
 
@@ -571,16 +571,6 @@ describe('ScheduleTurnCard', () => {
   ])('formats the frequency line of one created task', (task, frequency) => {
     render(<ScheduleTurnCard {...cardProps([settledBlock(task)])} />)
     expect(screen.getByText(frequency)).toBeDefined()
-  })
-
-  it('opens the task and shows the weekly frequency in the active locale', () => {
-    const openTaskDetail = vi.fn()
-    render(<ScheduleTurnCard {...cardProps(
-      [settledBlock(weeklyTask)], openTaskDetail, makeTranslate(zh),
-    )} />)
-    expect(screen.getByText(`每周一、三 09:00（${zoneLabel('Asia/Shanghai', makeTranslate(zh))}）`)).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: '打开任务详情：Check the deployment' }))
-    expect(openTaskDetail).toHaveBeenCalledExactlyOnceWith('task-weekly' as ScheduleId)
   })
 
   it('renders no card when the turn created none', () => {

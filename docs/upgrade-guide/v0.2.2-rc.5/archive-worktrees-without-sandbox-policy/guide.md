@@ -5,8 +5,6 @@ description: "Archive cleanup removes a checkout whose creator's sandbox policy 
 
 # Archive cleanup ignores the creator's sandbox policy
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 [v0.2.2-rc.1](../../v0.2.2-rc.1/archive-worktrees/guide.md) retained an archived Session's checkout while its creator's sandbox policy was read-only, and ran the removal's Git commands under that policy. Archiving now counts as the user's authorization to remove the checkout: cleanup reads no sandbox policy, removes the checkout whatever the creator's mode, and runs `git status` and `git worktree remove` outside the sandbox with the Host user's permissions. Git reads the repository's configuration as usual; hooks and the filesystem monitor stay disabled.

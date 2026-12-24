@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "settings"
+    "title": "settings",
+    "description": "Provide one user settings interface for other plugins."
   }
 }

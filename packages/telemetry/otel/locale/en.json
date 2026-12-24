@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "otel"
+    "title": "otel",
+    "description": "Provide a separate reporting channel for product events and Session logs."
   }
 }

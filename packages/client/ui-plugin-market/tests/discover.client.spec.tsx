@@ -8,7 +8,7 @@ import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 import { DiscoverSection, type DiscoverSectionProps } from '../src/client/DiscoverSection.tsx'
 import type { DetailsState, DiscoverState, ListingState } from '../src/client/market-store.ts'
 import { INITIAL_QUERY, type DiscoverQuery } from '../src/client/presentation.ts'
-import { en, zh, type PluginMarketLocaleKey } from '../src/client/locales.ts'
+import { en, type PluginMarketLocaleKey } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
@@ -79,10 +79,9 @@ const READY: DiscoverState = {
   editing: false, draft: '', sourceOptions: { path: '', ref: '' }, saving: false, sourceFailure: null,
 }
 
-function renderTab(state: Partial<DiscoverState> = {}, dictionary: Record<PluginMarketLocaleKey, string> = en) {
+function renderTab(state: Partial<DiscoverState> = {}) {
   const store = createSnapshotStore<DiscoverState>({ ...READY, ...state })
-  const language = dictionary === en ? 'en' : 'zh'
-  const locale = createSnapshotStore<LocaleSnapshot>({ active: language, locales: [], revision: 0 })
+  const locale = createSnapshotStore<LocaleSnapshot>({ active: 'en', locales: [], revision: 0 })
   const actions = {
     ensure: vi.fn(), reload: vi.fn(), select: vi.fn(), search: vi.fn(), more: vi.fn(), refresh: vi.fn(), retry: vi.fn(),
     toggleSources: vi.fn(),
@@ -93,8 +92,8 @@ function renderTab(state: Partial<DiscoverState> = {}, dictionary: Record<Plugin
   const update = vi.fn()
   const openPackage = vi.fn()
   const props = {
-    t: translator(dictionary), install, update, openPackage, ...actions,
-    resolveText: (text: string | Record<string, string>) => typeof text === 'string' ? text : text[language] ?? text.en,
+    t: translator(en), install, update, openPackage, ...actions,
+    resolveText: (text: string | Record<string, string>) => typeof text === 'string' ? text : text.en,
     useDiscover: bindSnapshotSelector(store),
     useLocale: bindSnapshotSelector(locale),
     useDetails: bindSnapshotSelector(createSnapshotStore<DetailsState>({})),
@@ -606,13 +605,5 @@ describe('DiscoverSection', () => {
     set({ draft: 'https://raw.githubusercontent.com/acme/plugins/main/index.json' })
     expect(dialog.queryByRole('textbox', { name: en.sourcePath })).toBeNull()
     expect(dialog.queryByRole('textbox', { name: en.sourceRef })).toBeNull()
-  })
-
-  it('renders the Chinese copy and dates', () => {
-    renderTab({}, zh)
-    expect(screen.getByRole('button', { name: '切换插件索引，当前为 甲索引' })).toBeTruthy()
-    expect(card('dsh-a').getByText('甲')).toBeTruthy()
-    expect(card('dsh-a').getByText(/^1\.0\.0 · Jane · 2026年9月/)).toBeTruthy()
-    expect(card('dsh-b').getByText(zh.statusInstalled)).toBeTruthy()
   })
 })

@@ -5,8 +5,6 @@ description: "Chat node renderers receive usePresentation from the node slot, an
 
 # Chat node renderers receive `usePresentation` from the slot
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Every `conversation.chat.node` renderer now receives the work-details policy hook `usePresentation` from the node slot itself. The following types exported from `@deepseek-ai/dsh-client-ui-chat/client` change:

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-cua-macos
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Inspect macOS permissions, select running applications and windows, read accessibility trees, capture screenshots from a selected window, and send input. By default, Standard, Creator, and Minimal use retained objects through `cua_run_code`. PTC uses its existing runtime. The built-in Chat preset excludes CUA tools. The Swift helper uses macOS frameworks directly and adapts selected MIT-licensed Cua Driver behavior. The [shared CUA package](../cua/README.md) owns tool registration and the dedicated runtime; this provider owns native operations.
@@ -35,7 +33,7 @@ The provider resolves guide and recovery copy from the current Client language, 
 
 `getAccessibilityTree({ showDiff: true })` starts a numbered tree for the selected app or window. Apply subsequent edits in order to reconstruct the current visible tree. `~ID` updates the row body. `+ID` inserts a row and `>ID` moves the existing subtree without changing its IDs. A position immediately after the ID, such as `7^3` or `7>4`, places row 7 first under parent 3 or immediately after sibling 4; `^root` places it first among roots. Contiguous insertions share an anchor: use indentation to place each bare `+ID` as the first child of the previous added row or after its most recent added sibling at that depth. The final removal ranges list every deleted ID. Apply the current focus or selected-text summary in place of the previous one, clearing it when absent. Use only current actionable IDs for input. Omit the option or pass `false` for a full tree, which renumbers an active series. Incomplete observations, failures, and incompatible read options or tree framing require a fresh baseline.
 
-This package is an optional macOS dependency. For local development, run `pnpm --dir packages/computer-use/cua-macos run build:native` to generate an ad-hoc-signed application and `current.json` under `native/bin`. Release packaging requires `--identity "Developer ID Application: <name> (<team>)"` and notarization; see [native build and service](native/README.md#build-and-service). Installed packages preserve the distributed signature. A package inside an Electron `app.asar` archive reads its application from the sibling `app.asar.unpacked` directory, which the Desktop installer populates; an installed package without the application fails preparation with an error naming the expected directory. Source preparation requires Swift and Python 3 from Apple Command Line Tools.
+This package is an optional macOS dependency. For local development, run `pnpm --dir packages/computer-use/cua-macos run build:native` to generate an ad-hoc-signed application and `current.json` under `native/bin`. Release packaging requires `--identity "Developer ID Application: <name> (<team>)"` and notarization; see [native build and service](native/README.md#build-and-service). Installed packages preserve the distributed signature. Source preparation requires Swift and Python 3 from Apple Command Line Tools.
 
 For repository Web use, enable [Computer Use](../cua/README.md) in Plugins. This prepares the local executable on macOS 14 or later. Subsequent builds check it while the existing Web profile keeps Computer use enabled. Disabled profiles do not prepare native components. Explicit source composition is also available:
 
@@ -180,8 +178,6 @@ Element clicks use opaque element IDs from the current snapshot. Left clicks sup
 ## Understand the implementation
 
 The shared helper's `HeldInputs` records connection, process generation, application/window and actual input route before dispatch. One lock orders posts, state queries and releases. Program middleware queries native state after successful execution and defers a logged reminder to the outer tool result. Failure and cancellation close input admission and await `releaseHeldInputs` using an independent bounded request. Native connection shutdown cancels and joins in-flight work before fallback release. A killed host relies on that disconnect path; host callbacks cannot be guaranteed.
-
-Through `cuaCompanionLauncher`, the Host requests `startCompanion` with kind `app-cast` and a listening Unix socket. The helper application verifies and starts its signed `Contents/Helpers/dsh-app-cast-helper` child with the socket as standard input and output, and replies with `{ ready: true }` after the child writes its capture protocol handshake to that socket. macOS attributes screen capture to the helper application, so previews use its Screen Recording grant. Closing the control connection stops the child. When the provider begins unloading it rejects new companion starts and waits for existing control connections to close.
 
 <details>
 <summary>Dispatch and resource ownership</summary>

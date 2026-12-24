@@ -5,8 +5,6 @@ description: "`@deepseek-ai/dsh-client-hmr` removes `GET /plugins/events` and `E
 
 # Plugin events stream and synced browser configuration
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-client-hmr` no longer registers the anonymous Server-Sent Events route `GET /plugins/events` and no longer exports `EVENTS_ENDPOINT`. Graph and rebuilt frames travel on the authenticated Typert Remote stream `pluginEvents/follow`: each stream generation opens with a `baseline` frame holding the full graph, followed by `graph` and `rebuilt` frames. Frame types come from `@deepseek-ai/dsh-client-hmr/types`. The browser face opens the stream over Connection and the API Gateway Client face while `remoteAccess` allows `pluginEvents/follow`; it no longer reads `window.__DSH_TRANSPORT__.fetch` or uses `EventSource`. A Peer whose Remote access does not allow `pluginEvents/follow` no longer receives live graph or rebuilt updates. A live-share viewer is granted the action and follows the graph; like every non-owner Peer it receives each plugin's schema defaults in place of the configured values.

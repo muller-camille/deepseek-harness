@@ -88,7 +88,7 @@ Follow [error handling](../dsh-error-handling/SKILL.md#localized-actionable-visi
 - Transient success/failure uses the app-wide Toast, with state and rendering in a host that survives the reporting panel/tab, such as a `shell.overlay` entry. A deletion may close its source panel; a Toast owned by that panel would disappear with it. Do not toast pending states.
 - Failed operations retain visible data; failed deletion keeps the row.
 - Surface-owned failures use in-place notices: query failure with Retry or field validation. Keep a compact notice beside populated content; only empty panels center a full error state.
-- Use short plain-language errors, preferably one sentence, without internal jargon except necessary diagnostic codes. Chinese notices of at most two sentences omit the trailing 句号（。）. Reserve space or overlay notices so neighbors do not shift.
+- Use short plain-language errors, preferably one sentence, without internal jargon except necessary diagnostic codes. Reserve space or overlay notices so neighbors do not shift.
 
 ### Loading states
 
@@ -102,7 +102,7 @@ Use shared scrollbar styles and a small inset; bars must stay inside containers 
 
 ### Platform window adaptation
 
-New headers/pages account for macOS and Windows chrome. Menu, Modal and overlay primitives consume `--dsh-frame-top-clearance`; fix local macOS insets with scoped `[data-platform='darwin']` overrides and stylesheet assertions, not global-variable changes. Review the total clearance + page inset.
+New headers/pages review the total top clearance + page inset.
 
 ## Check the rules together
 

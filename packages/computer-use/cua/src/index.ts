@@ -20,7 +20,7 @@ import { withHeldInputGuidance, withSystemInputGuidance } from './guidance.ts'
 import { CuaPermissionStore } from './permission-store.ts'
 import { ApplicationAuthorizationResult, installCuaAccess } from './access.ts'
 import type { CuaApplicationGrant, CuaApplicationId, CuaSystemPermission } from './access-types.ts'
-import type { CuaAppHandle, CuaCompanionLauncher, CuaOperation, CuaOperationInput, CuaOperationSubmitEvent, CuaStartupCapabilities } from './types.ts'
+import type { CuaAppHandle, CuaOperation, CuaOperationInput, CuaOperationSubmitEvent, CuaStartupCapabilities } from './types.ts'
 import { ApplicationIcon, AppResult, NativeScreenshotResult, RELATIVE_REPLACEMENT, Request, SystemInputRequest, ScreenshotResult } from './protocol.ts'
 import { CuaConfigFields, type CuaScreenshotTargetConfig, type CuaStandaloneRunCodeConfig } from './config.ts'
 import { fixedScreenshotTarget, installCuaTools } from './tool-registration.ts'
@@ -34,7 +34,7 @@ import type {} from '@deepseek-ai/cordis-plugin-loader'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 export { CuaAccess } from './access.ts'
-export type { CuaCompanionLauncher, CuaOperationInput, CuaOperationPrepareEvent, CuaOperationSubmitEvent, CuaStartupCapabilities } from './types.ts'
+export type { CuaOperationInput, CuaOperationPrepareEvent, CuaOperationSubmitEvent, CuaStartupCapabilities } from './types.ts'
 export type { CuaPrograms } from './tool-registration.ts'
 
 const DEFAULT_BLOCK_SYSTEM_INPUT = false
@@ -638,16 +638,6 @@ declare module '@deepseek-ai/cordis' {
       entry: Context['fiber']['entry']
       onChange: (listener: () => void) => () => void
     }
-    /** ui-cua preference that stops window previews, and the plugins that display them. */
-    cuaPreviewPreference: {
-      blocked: Volatile<boolean>
-      /** Observe a change of the preference. Returns the disposer removing the listener. */
-      onChange: (listener: () => void) => () => void
-      /** Declare a loaded plugin that displays previews. Returns the disposer withdrawing the declaration. */
-      register: () => () => void
-      /** Whether a loaded plugin displays previews. */
-      available: () => boolean
-    }
     /** ui-cua preference that switches operation animations to static reduced motion, and the plugins that display them. */
     cuaAnimationPreference: {
       blocked: Volatile<boolean>
@@ -658,19 +648,15 @@ declare module '@deepseek-ai/cordis' {
       /** Whether a loaded plugin displays operation animations. */
       available: () => boolean
     }
-    /** Companion launch of the loaded platform provider; absent where its helper holds no grant worth sharing. */
-    cuaCompanionLauncher: CuaCompanionLauncher
   }
 }
 
 /** Settings owned by the ui-cua profile entry. */
 export interface Config {
-  /** Load the native provider and window previews for this profile. */
+  /** Load the native provider for this profile. */
   enabled: Volatile<boolean>
   /** Hide and reject explicit requests for the system mouse or keyboard. */
   blockSystemInput: Volatile<boolean>
-  /** Stop the window previews that other plugins display for CUA operations. */
-  blockPreview: Volatile<boolean>
   /** Switch the border and pointer animations that other plugins display for CUA operations to static reduced motion. */
   blockAnimations: Volatile<boolean>
 }
@@ -678,13 +664,12 @@ export interface Config {
 export const Config = Schema.object({
   enabled: Schema.boolean().default(true).volatile(),
   blockSystemInput: Schema.boolean().default(DEFAULT_BLOCK_SYSTEM_INPUT).volatile(),
-  blockPreview: Schema.boolean().default(false).volatile(),
   blockAnimations: Schema.boolean().default(false).volatile(),
 })
 
 /**
  * Publish the profile's preferences: the input policy reloads dependent native tool registrations when the form
- * changes it, while the preview and animation preferences reach plugins that display those effects.
+ * changes it, while the animation preference reaches plugins that display operation animations.
  * @param ctx The ui-cua entry context.
  * @param config Validated profile settings.
  */
@@ -694,22 +679,19 @@ export function apply(ctx: Context, config: Config): void {
     ctx.on('loader/volatile-update', (paths) => { if (paths.some(path => path[0] === field)) listener() })
   ctx.reflect.provide('cuaEnabled', true, () => config.enabled.get())
   onChange('enabled')(() => { ctx.reflect.notify(['cuaEnabled']) })
-  const registerable = (field: 'blockPreview' | 'blockAnimations', label: string) => {
-    const consumers = new Set<symbol>()
-    return {
-      blocked: config[field],
-      onChange: onChange(field),
-      register: () => {
-        const token = Symbol(label)
-        consumers.add(token)
-        return () => { consumers.delete(token) }
-      },
-      available: () => consumers.size > 0,
-    }
+  const consumers = new Set<symbol>()
+  const animations = {
+    blocked: config.blockAnimations,
+    onChange: onChange('blockAnimations'),
+    register: () => {
+      const token = Symbol('cua-animation')
+      consumers.add(token)
+      return () => { consumers.delete(token) }
+    },
+    available: () => consumers.size > 0,
   }
   ctx.provide('cuaInputPreference', {
     blocked: config.blockSystemInput, entry: ctx.fiber.entry, onChange: onChange('blockSystemInput'),
   })
-  ctx.provide('cuaPreviewPreference', registerable('blockPreview', 'cua-preview'))
-  ctx.provide('cuaAnimationPreference', registerable('blockAnimations', 'cua-animation'))
+  ctx.provide('cuaAnimationPreference', animations)
 }

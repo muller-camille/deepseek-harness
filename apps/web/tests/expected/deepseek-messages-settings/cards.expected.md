@@ -1,53 +1,53 @@
-- dialog "设置":
-  - text: 设置
+- dialog "Settings":
+  - text: Settings
   - navigation:
-    - button "通用设置"
-    - button "模型"
-    - button "Agent 预设"
-    - button "远程连接"
-    - button "LDAP 登录"
-  - button "打开配置文件"
-  - button "关闭"
-  - heading "模型" [level=2]
-  - paragraph: 填入各提供商的 API 密钥即可使用其模型。
+    - button "General"
+    - button "Models"
+    - button "Agent presets"
+    - button "Remote connection"
+    - button "LDAP sign-in"
+  - button "Open configuration file"
+  - button "Close"
+  - heading "Models" [level=2]
+  - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
       - text: DeepSeek API deepseek-official
-      - img "API 密钥已配置"
-      - text: API 密钥
-      - button "认证说明": "?"
+      - img "API key configured"
+      - text: API key
+      - button "Authentication details": "?"
       - text: sk-messa••••••••••ding
-      - button "更换 API 密钥"
-      - button "清除 API 密钥"
-      - region "模型":
-        - button "模型" [expanded]
+      - button "Replace API key"
+      - button "Clear API key"
+      - region "Models":
+        - button "Models" [expanded]
         - text: deepseek-flash DeepSeek-V4.1-Flash
-        - button "模型选项 1"
-        - button "删除模型 1"
+        - button "Model options 1"
+        - button "Delete model 1"
         - text: deepseek-v4-pro DeepSeek-V4-Pro
-        - button "模型选项 2"
-        - button "删除模型 2"
-        - button "添加模型"
-      - region "高级设置":
-        - button "高级设置" [expanded]
-        - text: API 地址
-        - textbox "API 地址":
-          - /placeholder: https://api.deepseek.com/anthropic（默认使用环境 DEEPSEEK_BASE_URL）
-        - text: 请填写兼容 Anthropic Messages 协议的 API 地址。 流空闲超时 (ms)
-        - textbox "流空闲超时 (ms)":
+        - button "Model options 2"
+        - button "Delete model 2"
+        - button "Add model"
+      - region "Advanced settings":
+        - button "Advanced settings" [expanded]
+        - text: Base URL
+        - textbox "Base URL":
+          - /placeholder: https://api.deepseek.com/anthropic (Default to use DEEPSEEK_BASE_URL)
+        - text: Use an API endpoint compatible with Anthropic Messages. Stream idle timeout (ms)
+        - textbox "Stream idle timeout (ms)":
           - /placeholder: "300000"
-        - group "重试策略":
-          - text: 重试策略
-          - combobox "重试策略":
-            - option "默认（仅临时错误）" [selected]
-            - option "仅临时错误"
-            - option "所有错误"
-      - button "取消"
-      - button "保存"
-  - button "添加模型提供商"
-  - region "辅助模型":
-    - heading "辅助模型" [level=3]
-    - paragraph: 辅助模型用于生成会话标题、自动审查等任务。你可以在对应插件的设置里为某项任务单独选模型。
-    - text: 默认辅助模型
-    - button "默认辅助模型": 自动
-    - button "默认辅助模型 · 推理等级": 默认
+        - group "Retry policy":
+          - text: Retry policy
+          - combobox "Retry policy":
+            - option "Default (Transient errors)" [selected]
+            - option "Transient errors"
+            - option "All errors"
+      - button "Cancel"
+      - button "Apply"
+  - button "Add model provider"
+  - region "Auxiliary models":
+    - heading "Auxiliary models" [level=3]
+    - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
+    - text: Default auxiliary model
+    - button "Default auxiliary model": Automatic
+    - button "Default auxiliary model · Reasoning levels": Default

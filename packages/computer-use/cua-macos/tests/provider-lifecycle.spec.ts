@@ -1234,14 +1234,11 @@ it('prepares the selected native component before registering CUA and creates no
   expect(native.prepare).toHaveBeenCalledTimes(1)
   expect(native.prepare.mock.calls[0]![0].sourceSigning).toBe('ad-hoc')
   expect(native.instances).toHaveLength(0)
-  // The companion launcher opens a connection only when a Host starts a companion.
-  expect(f.ctx.get('cuaCompanionLauncher')).toBeDefined()
   await f.execute()
   expect(native.instances).toHaveLength(1)
   const signal = native.prepare.mock.calls[0]![0].signal
   await f.ctx.fiber.dispose()
   expect(signal.aborted).toBe(true)
-  expect(f.ctx.get('cuaCompanionLauncher')).toBeUndefined()
 })
 
 it('adds an installation-owned bridge URL when persistent PTC is available', async () => {
@@ -1609,12 +1606,12 @@ it('keeps the replacement connection and its handles when an old request finishe
 it('routes permission actions through the macOS provider with the Client language and configured interval', async () => {
   const f = await setup()
   native.request.mockResolvedValueOnce({ platform: 'darwin', accessibility: false, screenRecording: false, helper: { pid: 9 }, parent: { pid: 8 } })
-  await f.ctx.cuaAccess.requestPermission('accessibility', 'zh')
+  await f.ctx.cuaAccess.requestPermission('accessibility', 'en')
   expect(native.request).toHaveBeenLastCalledWith('requestPermission', {
     permission: 'accessibility', pollIntervalMs: 1000,
-    instruction: '将 {application} 拖入系统设置中的列表以允许辅助功能', backLabel: '返回', finderLabel: '在 Finder 中显示',
-    unavailableMessage: '找不到此应用。请重新启用“自动电脑操作”插件后重试',
-    settingsMessage: '请手动打开系统设置 > 隐私与安全性 > 辅助功能',
+    instruction: 'Drag {application} to the list in System Settings to allow Accessibility', backLabel: 'Back', finderLabel: 'Show in Finder',
+    unavailableMessage: 'Application unavailable. Enable Computer Use again and retry.',
+    settingsMessage: 'Open System Settings > Privacy & Security > Accessibility manually.',
   }, expect.any(AbortSignal))
   native.request.mockResolvedValueOnce({ opened: true })
   await f.ctx.cuaAccess.openSettings('screenRecording', 'en')

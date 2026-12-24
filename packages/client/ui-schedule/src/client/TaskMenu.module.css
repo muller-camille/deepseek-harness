@@ -66,7 +66,7 @@
 
 /* Tall lists scroll inside the window's layout bounds. */
 .scrollable {
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100dvh - 12px - 12px);
 }
 
 .viewport {
@@ -207,7 +207,7 @@
 
 /* Every candidate reserves the same window insets, including flipped placements. */
 @position-try --dsh-schedule-task-above {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: max(12px, calc(anchor(top) + 4px));
   align-self: end;
 }
@@ -219,7 +219,7 @@
 }
 
 @position-try --dsh-schedule-task-above-end {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: max(12px, calc(anchor(top) + 4px));
   left: 12px;
   right: max(12px, anchor(right));
@@ -234,7 +234,7 @@
 }
 
 @position-try --dsh-schedule-task-above-start {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: max(12px, calc(anchor(top) + 4px));
   left: max(12px, anchor(left));
   right: 12px;
@@ -243,7 +243,7 @@
 }
 
 @position-try --dsh-schedule-task-window {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: 12px;
   margin: 0;
   align-self: safe end;
@@ -251,7 +251,7 @@
 
 @position-try --dsh-schedule-task-viewport {
   position-area: none;
-  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  inset: 12px 12px 12px;
   margin: 0;
   align-self: safe end;
   justify-self: safe end;

@@ -324,7 +324,7 @@ describe('the tsc-compat command', () => {
 
   // pnpm puts the commands of the root package on the PATH of every workspace package; the nested packages
   // install no copy of their own, and two of them declare `typescript`, whose `tsc` there is TypeScript 6.
-  it.each(['.', 'apps/desktop', 'native/system/packages/entry', 'packages/util/brand'])('starts the default compiler by name from %s', (directory) => {
+  it.each(['.', 'apps/web', 'native/system/packages/entry', 'packages/util/brand'])('starts the default compiler by name from %s', (directory) => {
     const result = runCommandByName(directory, ['--version'])
     expect(result.status, result.stderr).toBe(0)
     expect(result.stdout.trim()).toBe(defaultVersion)

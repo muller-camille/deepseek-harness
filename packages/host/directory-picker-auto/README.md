@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-host-directory-picker-auto
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-host-directory-picker-auto` chooses one directory-picking interaction each time its Host face activates, normally once per boot. In that activation the Host face samples the host's situation and mounts the matching native or browse backend as an in-memory Loader entry. It advertises that choice to every rendered page as one structured global. Its browser face then selects between two always-registered surface Factories and fills `ui-workspace`'s four directory-flow holes through the unified `directory.browser`. No picker request is added. That choice is fixed for the activation; a later Host-face activation samples again, while pages already open keep the advertisement they received.
@@ -70,7 +68,7 @@ export const DIRECTORY_PICKER_BACKEND_KEY = '__DSH_DIRECTORY_PICKER_BACKEND__'
 export interface DirectoryPickerAdvertisement { readonly kind: 'native' | 'browse' }
 ```
 
-The Host face appends `{ kind: 'global', name: DIRECTORY_PICKER_BACKEND_KEY, value: { kind } }` through a `webserver/index-inject` listener, so the value travels with every rendered index page ahead of later script rows, like `__DSH_BOOT__`. It is JSON-serializable and fixed for one activation of the Host face. `__DSH_DIRECTORY_PICKER__` is the desktop preload's bridge object and must never be reused for it.
+The Host face appends `{ kind: 'global', name: DIRECTORY_PICKER_BACKEND_KEY, value: { kind } }` through a `webserver/index-inject` listener, so the value travels with every rendered index page ahead of later script rows, like `__DSH_BOOT__`. It is JSON-serializable and fixed for one activation of the Host face.
 
 ### Browser selection lifecycle
 

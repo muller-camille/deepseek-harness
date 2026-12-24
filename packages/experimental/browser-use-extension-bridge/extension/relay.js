@@ -1,5 +1,5 @@
 /**
- * Relay content script for a DeepSeek Harness Web UI tab. Its WebSocket carries the page's own
+ * Relay content script for a Harness Web UI tab. Its WebSocket carries the page's own
  * origin and sign-in cookie, so the server admits it like the Web UI; commands pass to the
  * service worker over a runtime port. It runs only on server origins the user configured.
  */

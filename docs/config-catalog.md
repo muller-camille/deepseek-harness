@@ -5,7 +5,7 @@
 
 Every `config:` block a `cordis.yml` entry can set: for each loadable harness package, the verbatim config declaration (JSDoc included) its `apply` function or service constructor receives, with every referenced type pasted alongside (package-local types) or linked (everything else). The paste is the plugin's full declared config type — a field the runtime schema deliberately excludes is a runtime-only seam (its own JSDoc says so) and is not settable from `cordis.yml`. This is the **deployment**-axis reference — the wiring a plugin author works against is the generated Cordis API region on each [subsystem page](subsystems/core.md), the model-facing tool schemas are the [tool catalog](tool-catalog.md), and [subsystems/](subsystems/core.md) documents the types these declarations reference.
 
-Both language versions of this file are GENERATED from source (`scripts/gen-config-catalog.ts`) and verified fresh by `pnpm run verify-config-catalog` (part of `doc-sync`) — do not edit them by hand. Declaration blocks use a `ts config-catalog` fence (skipped by doc-typecheck, since a lone declaration referencing imports is not standalone-compilable). The generator also cross-checks the runtime schemastery schema against the pasted declaration — every schema-validated key, nested keys included, must be locatable on the declared config type — so the paste cannot hide a loader-accepted field.
+This file is GENERATED from source (`scripts/gen-config-catalog.ts`) and verified fresh by `pnpm run verify-config-catalog` (part of `doc-sync`) — do not edit it by hand. Declaration blocks use a `ts config-catalog` fence (skipped by doc-typecheck, since a lone declaration referencing imports is not standalone-compilable). The generator also cross-checks the runtime schemastery schema against the pasted declaration — every schema-validated key, nested keys included, must be locatable on the declared config type — so the paste cannot hide a loader-accepted field.
 
 Each package entry labels its data with three identifiers: `inject` lists the service keys the plugin injects, so its `cordis.yml` tree must also load providers for those services; `refs` lists the referenced types that are not pasted here; `source` links the file that declares the config. Scope is the harness tier (`packages/`); the vendored cordis plugins a config tree may also load (the console logger, …) are pinned upstream source ([vendoring policy](../vendor/README.md)) and not catalogued here.
 
@@ -391,46 +391,6 @@ export interface SearchLimits {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-api-workspace-files -->
 
-<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-app-cast -->
-<a id="deepseek-aidsh-app-cast"></a>
-
-## `@deepseek-ai/dsh-app-cast`
-
-- `inject`: `subprocess` · `agents`
-- `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/computer-use/app-cast/src/config.ts`](../packages/computer-use/app-cast/src/config.ts)
-
-```ts config-catalog
-/** Deployment-specific capture limits, independent of model screenshot dimensions. */
-export interface Config extends AppCastClientConfig {
-  /** Maximum captured frames per second while visible. */
-  frameRate: number
-  /** Delay before applying changed capture dimensions; visibility changes apply immediately. */
-  resizeSettleMs: number
-  /** Maximum recent windows displayed in a Session. */
-  maxWindowsPerSession: number
-  /** Smallest width and height, in points, that a window needs to open a preview of its own. */
-  minWindowSize: number
-  /** Time a preview remains visible after its last operation finishes, in milliseconds. */
-  idleTimeoutMs: number
-  /** Time visible previews remain open after their Session's turn ends, in milliseconds. */
-  turnEndTimeoutMs: number
-  /** Deadline for helper readiness, commands and graceful shutdown. */
-  helperTimeoutMs: number
-  /** Maximum duration of one macOS accessibility message during document lookup. */
-  axTimeoutMs: number
-  /** Deadline for connecting a producer to its frame-forwarding receiver. */
-  connectTimeoutMs: number
-}
-
-/** Subscription timing published to the Desktop client. */
-export interface AppCastClientConfig {
-  /** Delay before reopening an interrupted preview subscription. */
-  reconnectDelayMs: Volatile<number>
-}
-```
-<!-- END GENERATED config-catalog:@deepseek-ai/dsh-app-cast -->
-
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-attachment-local -->
 <a id="deepseek-aidsh-attachment-local"></a>
 
@@ -663,7 +623,7 @@ export interface Config {
 ```ts config-catalog
 /** Application-owned collection policy; no user settings surface. */
 export interface Config {
-  /** Live application collection policy for Web and Desktop. */
+  /** Live application collection policy. */
   enabled: Volatile<boolean>
   /** Running application release, absent when unavailable. */
   appVersion?: string
@@ -799,67 +759,6 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-ui-exec-host -->
 
-<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-client-ui-office-frame-forwarding -->
-<a id="deepseek-aidsh-client-ui-office-frame-forwarding"></a>
-
-## `@deepseek-ai/dsh-client-ui-office-frame-forwarding`
-
-- `inject`: `fs` · `sandboxPolicy`
-- `source`: [`packages/experimental/client-ui-office-frame-forwarding/src/config.ts`](../packages/experimental/client-ui-office-frame-forwarding/src/config.ts)
-
-```ts config-catalog
-/** Resolved settings passed to the Host service. */
-export interface Config {
-  /** Render-window margin on each side, as a fraction of the visible viewport, from 0 to 1. */
-  overscanViewports: number
-  /** Fraction of the overscan margin reserved before reanchoring, from 0 to 1. */
-  reanchorHysteresis: number
-  /** Milliseconds without a zoom change before requesting a new render window; 0 redraws immediately. */
-  zoomSettleMs: number
-  /** Consecutive texture-credit timeouts before requesting a visibility reset to reclaim idle surfaces. */
-  creditRetryLimit: number
-  /**
-   * Kit's editor output limit: maximum RGBA bytes in one painted frame and in one page preview, and total bytes
-   * retained in the document's page-preview cache. The Client shrinks overscan margins to keep each frame within it,
-   * then lowers render DPR when the visible area alone exceeds it.
-   */
-  maxPagePreviewBytes: number
-  /**
-   * Native GPU rendering backend: `ganesh` selects Skia Ganesh and `graphite` selects Skia Graphite through WebGPU.
-   * Opening fails when the selected GPU backend is unavailable; the view uses its format-specific fallback.
-   */
-  renderBackend: OfficeRenderBackend
-  /** Native slideshow scheduling target in frames per second; delivery may be slower. */
-  presentationFrameRate: number
-  /** Maximum source document size in bytes. */
-  maxDocumentBytes: number
-  /** Milliseconds an open document can wait for its first or next renderer lease. */
-  orphanRetentionMs: number
-  /** Deadline for the initial open and for each native operation after an editor has started. */
-  operationTimeoutMs: number
-  /**
-   * Deadline for an engine to connect to its frame-forwarding channel; shorter than `operationTimeoutMs`, whose expiry
-   * ends the engine.
-   */
-  channelConnectTimeoutMs: number
-  /** Renderer deadline for a requested frame and for the first slideshow frame of each viewport, in milliseconds. */
-  frameTimeoutMs: number
-  /**
-   * Channels a document may replace without the user asking within `automaticReconnectWindowMs`, after Desktop lost
-   * its frames; 0 leaves every replacement to the user. A frame of the new channel can crash Chromium's GPU process
-   * again, and Chromium stops compositing on the GPU after 3 recent crashes, forgiving one every 5 minutes; one
-   * replacement per 10 minutes keeps the crashes such replacements cause below that limit.
-   */
-  automaticReconnects: number
-  /** Sliding window of `automaticReconnects`, in milliseconds. */
-  automaticReconnectWindowMs: number
-}
-
-/** Native GPU drawing backend: Skia Ganesh or Skia Graphite through WebGPU. */
-export type OfficeRenderBackend = 'ganesh' | 'graphite'
-```
-<!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-ui-office-frame-forwarding -->
-
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-client-ui-plugin-manager -->
 <a id="deepseek-aidsh-client-ui-plugin-manager"></a>
 
@@ -885,27 +784,11 @@ export interface Config {
 
 ## `@deepseek-ai/dsh-client-ui-settings-account`
 
-- `refs`: `Volatile` (`@deepseek-ai/cordis`)
 - `source`: [`packages/client/ui-settings-account/src/config.ts`](../packages/client/ui-settings-account/src/config.ts)
 
 ```ts config-catalog
-/** Public contact options and live device-local onboarding progress. */
-export interface Config extends ContactConfig {
-  /** Onboarding progress format version. */
-  version: Volatile<1>
-  /** Last accepted onboarding page. */
-  step: Volatile<OnboardingStep>
-  /** Selected work scenario. */
-  purpose?: Volatile<OnboardingPurpose | null | undefined>
-  /** Selected transcript detail. */
-  process?: Volatile<OnboardingProcess | null | undefined>
-  /** Completion reason, absent until completion. */
-  completion?: Volatile<'completed' | 'skipped' | 'api-key' | null | undefined>
-  /** Selected usage detail. */
-  usage: Volatile<'compact' | 'detailed'>
-  /** Selected developer-tool visibility. */
-  developerTools: Volatile<boolean>
-}
+/** Public contact options. */
+export type Config = ContactConfig
 
 /** Questionnaire destination shared by Host and Client. */
 export interface ContactConfig {
@@ -914,15 +797,6 @@ export interface ContactConfig {
   /** Questionnaire source option; empty until Harness is supported by the form. */
   contactSource: string
 }
-
-/** Persisted steps; a native top-up page leaves the durable step at credit. */
-export type OnboardingStep = 'welcome' | 'credit' | 'purpose' | 'process' | 'done'
-
-/** Work scenarios offered by the desktop introduction. */
-export type OnboardingPurpose = 'office' | 'development' | 'both'
-
-/** Work-detail mode applied to Chat when onboarding completes. */
-export type OnboardingProcess = 'compact' | 'standard' | 'detailed'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-ui-settings-account -->
 
@@ -1242,12 +1116,10 @@ export interface Config {
 ```ts config-catalog
 /** Settings owned by the ui-cua profile entry. */
 export interface Config {
-  /** Load the native provider and window previews for this profile. */
+  /** Load the native provider for this profile. */
   enabled: Volatile<boolean>
   /** Hide and reject explicit requests for the system mouse or keyboard. */
   blockSystemInput: Volatile<boolean>
-  /** Stop the window previews that other plugins display for CUA operations. */
-  blockPreview: Volatile<boolean>
   /** Switch the border and pointer animations that other plugins display for CUA operations to static reduced motion. */
   blockAnimations: Volatile<boolean>
 }
@@ -1396,10 +1268,6 @@ export interface Config {
   platformOrigin?: string
   /** Harness API origin for account notifications and chat-history export. */
   harnessOrigin?: string
-  /** Native desktop identity for account and embedded Platform requests; null identifies the client as web. */
-  desktopPlatform?: 'darwin' | 'win32' | 'linux' | null
-  /** Optional frontend deployment selector for embedded Usage and Top-up pages. */
-  embeddedPageDist?: string
   /** Exact HTTP(S) origin allowed to receive account tokens for inference and files. */
   inferenceOrigin?: string
   /** Allow HTTP only on loopback for the development Mock. */
@@ -1408,7 +1276,7 @@ export interface Config {
   rewriteBrowserOrigin?: boolean
   /** Host-only headers for Platform and notification APIs; account authorization cannot be overridden. */
   requestHeaders?: Record<string, string>
-  /** Overrides for profile, balance, notification and embedded Platform requests;
+  /** Overrides for profile, balance and notification requests;
    * Cookie pairs merge by name. Logout retains requestHeaders.
    */
   accountRequestHeaders?: Record<string, string>
@@ -2451,43 +2319,6 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-forge-gitlab -->
 
-<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-frame-forwarding -->
-<a id="deepseek-aidsh-frame-forwarding"></a>
-
-## `@deepseek-ai/dsh-frame-forwarding`
-
-- `source`: [`packages/shared-texture/frame-forwarding/src/config.ts`](../packages/shared-texture/frame-forwarding/src/config.ts)
-
-```ts config-catalog
-/** Receiver limits passed to the Host service. */
-export interface Config {
-  /** Maximum surfaces per channel. Video needs one displayed surface, one in flight and one for the producer to render into. */
-  maxFrames: number
-  /**
-   * Native surface allocation budget that every channel of the Desktop window shares, including idle pooled surfaces:
-   * `auto` is half of physical memory and at least 256 MiB. The budget never exceeds physical memory; a larger byte
-   * count is reduced to it with a Host warning when the first channel opens. A producer whose allocation does not fit
-   * waits until other channels return surfaces.
-   */
-  maxBytes: 'auto' | number
-  /**
-   * Deadline for adapter detection, native frame delivery including each Desktop shared-texture exchange, producer
-   * handshakes, and producer acknowledgements, in milliseconds. A frame's presentation through Desktop waits at most
-   * 30000 of them, Desktop's limit.
-   */
-  requestTimeoutMs: number
-  /** Maximum control requests per producer connection awaiting acknowledgement. */
-  maxPendingRequests: number
-  /**
-   * Channel events retained for a renderer that has not read them yet. A newer state of a channel replaces its queued
-   * one; beyond the limit the unread events become one snapshot of every channel's state, including unread closures of
-   * channels already torn down, and unread frame errors are dropped.
-   */
-  maxQueuedEvents: number
-}
-```
-<!-- END GENERATED config-catalog:@deepseek-ai/dsh-frame-forwarding -->
-
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-fs-local -->
 <a id="deepseek-aidsh-fs-local"></a>
 
@@ -2661,23 +2492,6 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-hooks-codex -->
-
-<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-desktop -->
-<a id="deepseek-aidsh-host-authentication-desktop"></a>
-
-## `@deepseek-ai/dsh-host-authentication-desktop`
-
-- `inject`: `connection` · `connection:authentication`
-- `source`: [`packages/host/authentication-desktop/src/index.ts`](../packages/host/authentication-desktop/src/index.ts)
-
-```ts config-catalog
-/** In-memory startup input supplied by the Desktop process owner. */
-export interface Config {
-  /** Read the credential already validated on the private parent IPC channel. */
-  readSecret: () => string
-}
-```
-<!-- END GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-desktop -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-host-authentication-ldap -->
 <a id="deepseek-aidsh-host-authentication-ldap"></a>
@@ -3006,7 +2820,7 @@ export interface SessionCommandsConfig {
   passthrough: string[]
   /** Session owners `/clear` and `/new` may reset (the default dispatch session is owned by `dispatcher`). */
   resettable: string[]
-  /** Reply language; `zh` by default. */
+  /** Reply language; `en` is the only value and the default. */
   locale: SessionCommandsLocale
   /** How long recorded command receipts (`done` and `pending`) are kept before pruning (ms). */
   retentionMs: number
@@ -3017,10 +2831,10 @@ export type SessionCommandAllow = 'all' | 'admins'
 
 /**
  * Reply strings of the session-commands plugin: every reply the plugin publishes goes through one table so an operator
- * can switch language with `config.locale` (`zh` by default).
+ * can switch language with `config.locale` (`en`, the only language).
  */
 
-export type SessionCommandsLocale = 'zh' | 'en'
+export type SessionCommandsLocale = 'en'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-im-session-commands -->
 
@@ -4432,33 +4246,6 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-read-aloud -->
-
-<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-remote-config -->
-<a id="deepseek-aidsh-remote-config"></a>
-
-## `@deepseek-ai/dsh-remote-config`
-
-- `inject`: `storageDomain`
-- `source`: [`packages/boot/remote-config/src/config.ts`](../packages/boot/remote-config/src/config.ts)
-
-```ts config-catalog
-/** Request limits and completion-based refresh scheduling. */
-export interface Config {
-  /** HTTP(S) endpoint without embedded credentials. */
-  endpoint: string
-  /** Interval after a successful retrieval. */
-  refreshIntervalMs: number
-  /** Failure delays in order; the last delay repeats. */
-  retryIntervalsMs: number[]
-  /** Symmetric fractional jitter applied to refresh and retry delays. */
-  jitterRatio: number
-  /** Deadline spanning connection, headers and the complete response body. */
-  timeoutMs: number
-  /** Maximum decompressed response bytes before parsing. */
-  maxResponseBytes: number
-}
-```
-<!-- END GENERATED config-catalog:@deepseek-ai/dsh-remote-config -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-repeat-tool-reminder -->
 <a id="deepseek-aidsh-repeat-tool-reminder"></a>
@@ -6540,7 +6327,7 @@ export interface Config {
   readonly source: string
   /**
    * Installation directory under the Harness home. When set, the payload is copied there on the
-   * first call (the Desktop behavior); when omitted, the payload is used in place without copying,
+   * first call; when omitted, the payload is used in place without copying,
    * which suits read-only carriers such as container image layers.
    */
   readonly root?: string
@@ -7045,7 +6832,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-session-store` | — | [`packages/core/session-store/src/index.ts`](../packages/core/session-store/src/index.ts) |
 | `@deepseek-ai/dsh-session-turn-outline` | `sessionProjections` | [`packages/session/session-turn-outline/src/index.ts`](../packages/session/session-turn-outline/src/index.ts) |
 | `@deepseek-ai/dsh-settings` | `configEditor` · `profileContext` | [`packages/settings/settings/src/index.ts`](../packages/settings/settings/src/index.ts) |
-| `@deepseek-ai/dsh-shared-texture` | — | [`packages/shared-texture/shared-texture/src/index.ts`](../packages/shared-texture/shared-texture/src/index.ts) |
 | `@deepseek-ai/dsh-skill-badge` | `skills` | [`packages/experimental/skill-badge/src/index.ts`](../packages/experimental/skill-badge/src/index.ts) |
 | `@deepseek-ai/dsh-storage` | — | [`packages/storage/storage/src/index.ts`](../packages/storage/storage/src/index.ts) |
 | `@deepseek-ai/dsh-subprocess-local` | — | [`packages/subprocess/subprocess-local/src/index.ts`](../packages/subprocess/subprocess-local/src/index.ts) |
@@ -7131,7 +6917,6 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 | `@deepseek-ai/dsh-llm-mock-server` | — | [`packages/test-support/llm-mock-server/src/index.ts`](../packages/test-support/llm-mock-server/src/index.ts) |
 | `@deepseek-ai/dsh-loader-smoke` | — | [`packages/test-support/loader-smoke/src/index.ts`](../packages/test-support/loader-smoke/src/index.ts) |
 | `@deepseek-ai/dsh-native-command` | — | [`packages/util/native-command/src/index.ts`](../packages/util/native-command/src/index.ts) |
-| `@deepseek-ai/dsh-office-frame-forwarding-bundle` | — | [`packages/experimental/office-frame-forwarding-bundle/src/index.ts`](../packages/experimental/office-frame-forwarding-bundle/src/index.ts) |
 | `@deepseek-ai/dsh-official-bundles` | — | [`packages/util/official-bundles/src/index.ts`](../packages/util/official-bundles/src/index.ts) |
 | `@deepseek-ai/dsh-output-retention` | — | [`packages/util/output-retention/src/index.ts`](../packages/util/output-retention/src/index.ts) |
 | `@deepseek-ai/dsh-package-manifest` | — | [`packages/util/package-manifest/src/index.ts`](../packages/util/package-manifest/src/index.ts) |

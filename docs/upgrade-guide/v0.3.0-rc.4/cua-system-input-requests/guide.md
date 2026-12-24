@@ -5,8 +5,6 @@ description: "Computer use now allows requests for system mouse and keyboard inp
 
 # System input requests are on by default
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 On macOS and Windows, profiles that omit `blockSystemInput` previously blocked system input requests. They now expose `useSystemInput` to the model. Explicit settings still apply. By default, the first request in a session requires approval. A native provider configured with `requireSystemInputApproval: false` skips that prompt.
@@ -17,7 +15,7 @@ The `cua-mcp` profile has no permission page. Its default `elicit` mode sends sy
 
 To keep blocking requests, choose the applicable setting below. A patch replaces the entire `config` of a row. Preserve any existing fields, including custom helper or signing settings.
 
-1. In Web or Desktop, turn off **Allow requests to use the system mouse and keyboard** in the Computer use plugin details. Alternatively, add or update this row in the profile’s `cordis.patch.yml`. If the file contains only `[]`, replace it with the following list.
+1. In Web, turn off **Allow requests to use the system mouse and keyboard** in the Computer use plugin details. Alternatively, add or update this row in the profile’s `cordis.patch.yml`. If the file contains only `[]`, replace it with the following list.
 
    ```yaml
    - id: ui-cua

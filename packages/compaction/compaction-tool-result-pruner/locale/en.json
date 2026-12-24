@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "compaction-tool-result-pruner"
+    "title": "compaction-tool-result-pruner",
+    "description": "Shorten overlong tool output under high context pressure, keeping its beginning and end."
   }
 }

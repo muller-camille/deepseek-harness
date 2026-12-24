@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "repeat-tool-reminder"
+    "title": "repeat-tool-reminder",
+    "description": "Prompt the AI to change its approach when it repeats the same tool call."
   }
 }

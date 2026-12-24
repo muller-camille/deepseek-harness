@@ -5,8 +5,6 @@ description: "A projection unit whose `apply` throws stops at the events it acce
 
 # Projection reads report a stopped unit instead of throwing
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `ctx.sessionProjections` used to let a unit's `apply` exception escape: the drive logged it on every event, `snapshot` and `snapshotData` threw it, and the persisted cache refolded every unit when one row failed.

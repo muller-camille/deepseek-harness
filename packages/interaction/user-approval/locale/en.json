@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "user-approval"
+    "title": "user-approval",
+    "description": "Ask the user to authorize an operation and return the approval result."
   }
 }

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-log-export"
+    "title": "session-log-export",
+    "description": "Provide the Session log export command and download."
   }
 }

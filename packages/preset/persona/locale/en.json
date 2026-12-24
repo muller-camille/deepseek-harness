@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "persona"
+    "title": "persona",
+    "description": "Give the current Agent the role and behavior instructions defined in its preset."
   }
 }

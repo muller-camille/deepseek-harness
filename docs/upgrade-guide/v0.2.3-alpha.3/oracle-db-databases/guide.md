@@ -5,8 +5,6 @@ description: "The `oracle-db` row takes a `databases` list instead of top-level 
 
 # Oracle databases move into a `databases` list
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.3, the `oracle-db` row of the **Oracle database (read-only)** bundle connected to one database named by the top-level `connectString` and `user`, with its password under `passwordEnv` (default `ORACLE_PASSWORD`). The row failed to load until both were set.

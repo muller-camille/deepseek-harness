@@ -1,19 +1,15 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, act, within } from '@testing-library/react'
-import { useMemo, useSyncExternalStore } from 'react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { AccountDetails, AccountView, SignInAttemptId } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
-import type { PlatformBridge } from '../src/client/PlatformOverlay.tsx'
-import { createPlatformPages, type PlatformPages } from '../src/client/platform-pages.ts'
-import { AccountPlatformHost } from '../src/client/AccountPlatformHost.tsx'
 import { AccountSection, type AccountSectionInjected, type AccountSnapshot } from '../src/client/AccountSection.tsx'
 import type { AccountMenuProps } from '../src/client/AccountMenu.tsx'
 import type { AccountNoticesProps } from '../src/client/AccountNotices.tsx'
 import type { AccountNotificationsOwnerProps } from '../src/client/account-ui.ts'
 import type {} from '../src/client/index.ts'
-import { en, zh, type AccountKey } from '../src/client/locales.ts'
+import { en, type AccountKey } from '../src/client/locales.ts'
 import css from '../src/client/AccountSection.module.css'
 import type { AccountAvatarSnapshot } from '../src/client/account-avatar.ts'
 import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
@@ -29,10 +25,9 @@ const themeOf = (colorScheme: 'light' | 'dark'): ThemeSnapshot => ({
 /** The renderer's portal into this test document, as a mounted Slot receives it. */
 const Portal = createDocumentPortal(document)
 
-function operationsOf(state: Omit<AccountView, 'links'>, details?: Partial<AccountDetails>, pages?: PlatformPages,
+function operationsOf(state: Omit<AccountView, 'links'>, details?: Partial<AccountDetails>,
   avatar?: AccountAvatarSnapshot): AccountSectionInjected {
   return {
-    ...pages === undefined ? {} : { openPlatformPage: pages.open },
     hooks: {
       account: {
         getSnapshot: () => ({ view: { ...state, links: { usageUrl: 'http://localhost:8081/usage', topUpUrl: 'http://localhost:8081/top_up' } }, details, avatar, failed: false }),
@@ -47,47 +42,16 @@ function operationsOf(state: Omit<AccountView, 'links'>, details?: Partial<Accou
   }
 }
 
-function mount(state: Omit<AccountView, 'links'>, copy: typeof en | typeof zh = en, details?: Partial<AccountDetails>,
-  platform?: PlatformBridge, avatar?: AccountAvatarSnapshot) {
-  const pages = platform === undefined ? undefined : createPlatformPages()
-  const operations = operationsOf(state, details, pages, avatar)
-  // AccountSection consumes no global hooks and the Platform host only the document portal; the slot supplies them in the application.
+function mount(state: Omit<AccountView, 'links'>, copy: typeof en = en, details?: Partial<AccountDetails>,
+  avatar?: AccountAvatarSnapshot) {
+  const operations = operationsOf(state, details, avatar)
+  // AccountSection consumes no global hooks; the slot supplies them in the application.
   const globals = { useDocumentPortal: () => Portal } as Partial<GlobalStandardProps> as GlobalStandardProps
-  render(<>
-    <AccountSection {...globals} {...operations}
-      useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-      useTheme={selector => selector(themeOf('light'))}
-      close={() => {}} t={key => key in copy ? copy[key as AccountKey] : key} />
-    {/* The application renders this from `shell.overlay`; the settings page only requests a page. */}
-    {platform !== undefined && pages !== undefined
-      && <SharedPlatformHost Globals={globals} pages={pages} platform={platform} copy={copy}
-        refreshAccount={operations.refreshAccount} />}
-  </>)
+  render(<AccountSection {...globals} {...operations}
+    useAccount={selector => selector(operations.hooks.account.getSnapshot())}
+    useTheme={selector => selector(themeOf('light'))}
+    close={() => {}} t={key => key in copy ? copy[key as AccountKey] : key} />)
   return operations
-}
-
-/** Test scaffold for the shell's host: real page subscription plus the opener's return read. */
-function SharedPlatformHost({ Globals, pages, platform, copy, refreshAccount }: {
-  Globals: GlobalStandardProps
-  pages: PlatformPages
-  platform: PlatformBridge
-  copy: typeof en | typeof zh
-  refreshAccount: () => Promise<void>
-}) {
-  const subscribe = useMemo(() => (listener: () => void) => pages.subscribe(listener), [pages])
-  const usePage = useMemo(
-    () => <T,>(selector: (claim: ReturnType<PlatformPages['getSnapshot']>) => T): T =>
-      selector(useSyncExternalStore(subscribe, () => pages.getSnapshot())),
-    [pages, subscribe],
-  )
-  return <AccountPlatformHost {...Globals} platform={platform} usePage={usePage}
-    closePage={() => {
-      // Scaffold-only emulation of the opener's return read; in the application
-      // the injected opener owns it and this host only closes the page.
-      const page = pages.getSnapshot()?.page
-      pages.close()
-      if (page === 'top-up') void refreshAccount()
-    }} t={key => key in copy ? copy[key as AccountKey] : key} />
 }
 
 /**
@@ -104,7 +68,8 @@ async function accountMenu(operations: AccountSectionInjected, snapshot: () => A
     openOnboarding={() => {}} openSettings={() => {}} t={key => en[key as AccountKey]} />
 }
 
-it.each([en, zh])('renders account cards without inventing profile or balance data', async (copy) => {
+it('renders account cards without inventing profile or balance data', async () => {
+  const copy = en
   mount({ status: 'credential-stored', attempt: null }, copy)
   expect(screen.getByText(copy.signedIn)).toBeTruthy()
   expect(screen.getAllByText(copy.loading)).toHaveLength(3)
@@ -112,7 +77,7 @@ it.each([en, zh])('renders account cards without inventing profile or balance da
   expect(screen.getByRole('link', { name: copy.topUp }).getAttribute('href')).toBe('http://localhost:8081/top_up')
   expect(screen.queryByRole('button', { name: copy.signOut })).toBeNull()
   expect(document.body.textContent).not.toContain('209.00')
-  await expect(`${screen.getByRole('region').textContent}\n`).toMatchFileSnapshot(`./expected/account-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('region').textContent}\n`).toMatchFileSnapshot('./expected/account-en.txt')
 })
 
 it('starts sign-in and disables cancellation during persistence', async () => {
@@ -125,7 +90,7 @@ it('starts sign-in and disables cancellation during persistence', async () => {
   expect(screen.queryByRole('button', { name: en.signIn })).toBeNull()
 })
 
-it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running => ({ copy, running }))))('confirms sidebar sign-out with task impact $running', async ({ copy, running }) => {
+it.each(([false, true, 'unknown'] as const).map(running => ({ copy: en, running })))('confirms sidebar sign-out with task impact $running', async ({ copy, running }) => {
   const signOut = vi.fn(() => Promise.resolve())
   const openSettings = vi.fn()
   const operations = mount({ status: 'credential-stored', attempt: null }, copy)
@@ -138,7 +103,7 @@ it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running
     t={key => key in copy ? copy[key as AccountKey] : key} />)
   fireEvent.click(screen.getByRole('button', { name: copy.menu }))
   expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([copy.settings, copy.contactUs, copy.signOut])
-  await expect(`${screen.getByRole('menu').textContent}\n`).toMatchFileSnapshot(`./expected/menu-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('menu').textContent}\n`).toMatchFileSnapshot('./expected/menu-en.txt')
   fireEvent.click(screen.getByRole('menuitem', { name: copy.settings }))
   expect(openSettings).toHaveBeenCalledOnce()
   fireEvent.click(screen.getByRole('button', { name: copy.menu }))
@@ -154,7 +119,8 @@ it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running
   expect(screen.queryByRole('menu')).toBeNull()
 })
 
-it.each([en, zh])('updates the Settings menu keycaps and accessible combination from its owner', async (copy) => {
+it('updates the Settings menu keycaps and accessible combination from its owner', async () => {
+  const copy = en
   const operations = mount({ status: 'signed-out', attempt: null }, copy)
   cleanup()
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
@@ -183,7 +149,8 @@ it.each([en, zh])('updates the Settings menu keycaps and accessible combination 
   expect(props.openSettings).toHaveBeenCalledOnce()
 })
 
-it.each([en, zh])('offers settings, contact and sign-in from the signed-out account menu', async (copy) => {
+it('offers settings, contact and sign-in from the signed-out account menu', async () => {
+  const copy = en
   const openSettings = vi.fn()
   const operations = operationsOf({ status: 'signed-out', attempt: null })
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
@@ -196,7 +163,7 @@ it.each([en, zh])('offers settings, contact and sign-in from the signed-out acco
   expect(trigger.querySelector('svg')).not.toBeNull()
   fireEvent.click(trigger)
   expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([copy.settings, copy.contactUs, copy.signIn])
-  await expect(`${screen.getByRole('menu').textContent}\n`).toMatchFileSnapshot(`./expected/menu-signed-out-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('menu').textContent}\n`).toMatchFileSnapshot('./expected/menu-signed-out-en.txt')
   fireEvent.click(screen.getByRole('menuitem', { name: copy.settings }))
   expect(openSettings).toHaveBeenCalledOnce()
   fireEvent.click(screen.getByRole('button', { name: copy.menu }))
@@ -278,7 +245,8 @@ it('keeps the confirmation dialog open after a failed sign-out', async () => {
   expect(within(dialog).getByRole('alert').textContent).toBe(en.failed)
 })
 
-it.each([en, zh])('renders Platform profile and recharge wallet balances', async (copy) => {
+it('renders Platform profile and recharge wallet balances', async () => {
+  const copy = en
   mount({ status: 'credential-stored', attempt: null }, copy, {
     profile: { status: 'ready', value: { id: null, name: 'Harness Mock (TEST ONLY)', contact: '138****0000' } },
     balance: { status: 'ready', bonusWallets: [], value: [{ currency: 'CNY', balance: '1234.56000000' }, { currency: 'USD', balance: '0.00000100' }] },
@@ -287,102 +255,18 @@ it.each([en, zh])('renders Platform profile and recharge wallet balances', async
   expect(screen.getByText('138****0000')).toBeTruthy()
   expect(screen.getByText('¥1,234.56')).toBeTruthy()
   expect(screen.getByText('<$0.01')).toBeTruthy()
-  await expect(`${screen.getByRole('region').textContent}\n`).toMatchFileSnapshot(`./expected/details-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('region').textContent}\n`).toMatchFileSnapshot('./expected/details-en.txt')
 })
 
-it.each([en, zh])('shows the signed-out settings prompt without balance or Platform links', async (copy) => {
+it('shows the signed-out settings prompt without balance or Platform links', async () => {
+  const copy = en
   mount({ status: 'signed-out', attempt: null }, copy)
   expect(screen.getByText(copy.settingsSignedOutTitle)).toBeTruthy()
   expect(screen.getByText(copy.settingsSignedOutDescription)).toBeTruthy()
   expect(screen.queryByText(copy.balance)).toBeNull()
   expect(screen.queryByRole('link')).toBeNull()
   await expect(`${screen.getByRole('region').textContent}\n`)
-    .toMatchFileSnapshot(`./expected/account-signed-out-${copy === en ? 'en' : 'zh'}.txt`)
-})
-
-
-it('opens usage inside Desktop and returns to the same Account settings', async () => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
-  const platform: PlatformBridge = { open: vi.fn(async () => {}), setBounds: vi.fn(async () => {}), close: vi.fn(async () => {}) }
-  mount({ status: 'credential-stored', attempt: null }, en, undefined, platform)
-  const usage = screen.getByRole('link', { name: en.usage })
-  act(() => { usage.focus() })
-  await act(async () => { fireEvent.click(usage) })
-  expect(platform.open).toHaveBeenCalledWith('usage', { x: 0, y: 0, width: 0, height: 0 })
-  const back = screen.getByRole('button', { name: en.backToHarness })
-  await expect(`${back.parentElement!.parentElement!.textContent}\n`).toMatchFileSnapshot('./expected/platform-header-en.txt')
-  expect(screen.getByRole('dialog', { name: en.backToHarness }).dataset.shortcutModal).toBe('platform')
-  await act(async () => { fireEvent.click(back) })
-  expect(platform.close).toHaveBeenCalledOnce()
-  expect(screen.queryByRole('button', { name: en.backToHarness })).toBeNull()
-  expect(screen.getByRole('region', { name: en.nav })).toBeTruthy()
-  // The overlay's layout cleanup hands the page's return focus back to the link
-  // that opened it, with no dialog to take it instead.
-  expect(document.activeElement).toBe(usage)
-})
-
-it('keeps a return action available when the native document fails to load', async () => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
-  const platform: PlatformBridge = {
-    open: vi.fn(async () => { throw new Error('load failed') }), setBounds: vi.fn(async () => {}), close: vi.fn(async () => {}),
-  }
-  mount({ status: 'credential-stored', attempt: null }, zh, undefined, platform)
-  await act(async () => { fireEvent.click(screen.getByRole('link', { name: zh.topUp })) })
-  expect(platform.open).toHaveBeenCalledWith('top-up', { x: 0, y: 0, width: 0, height: 0 })
-  expect(screen.getByText(zh.platformFailed)).toBeTruthy()
-  const back = screen.getByRole('button', { name: zh.backToHarness })
-  await expect(`${back.parentElement!.parentElement!.textContent}\n`).toMatchFileSnapshot('./expected/platform-header-zh.txt')
-  await act(async () => { fireEvent.click(back) })
-  expect(platform.close).toHaveBeenCalledOnce()
-})
-
-it.each([en, zh])('retries the failed Platform destination and removes the error after loading', async (copy) => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
-  const loaded = Promise.withResolvers<undefined>()
-  const open = vi.fn<PlatformBridge['open']>()
-    .mockRejectedValueOnce(new Error('load failed'))
-    .mockRejectedValueOnce(new Error('still offline'))
-    .mockReturnValueOnce(loaded.promise)
-  const platform: PlatformBridge = { open, setBounds: vi.fn(async () => {}), close: vi.fn(async () => {}) }
-  mount({ status: 'credential-stored', attempt: null }, copy, undefined, platform)
-  await act(async () => { fireEvent.click(screen.getByRole('link', { name: copy.topUp })) })
-  await expect(`${screen.getByRole('dialog').textContent}\n`)
-    .toMatchFileSnapshot(`./expected/platform-error-${copy === en ? 'en' : 'zh'}.txt`)
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: copy.platformRetry })) })
-  expect(screen.getByText(copy.platformFailed)).toBeTruthy()
-  const retry = screen.getByRole('button', { name: copy.platformRetry })
-  act(() => { retry.focus() })
-  await act(async () => { fireEvent.click(retry) })
-  expect(open.mock.calls.map(([page]) => page)).toEqual(['top-up', 'top-up', 'top-up'])
-  expect(screen.queryByRole('button', { name: copy.platformRetry })).toBeNull()
-  expect(screen.getByRole('status', { name: copy.loading })).toBeTruthy()
-  // Retrying removes the button that was focused, so the return action keeps
-  // keyboard focus instead of dropping it onto the document body.
-  const backAgain = screen.getByRole('button', { name: copy.backToHarness })
-  expect(document.activeElement).toBe(backAgain)
-  await act(async () => { loaded.resolve(undefined); await loaded.promise })
-  expect(screen.queryByText(copy.platformFailed)).toBeNull()
-  expect(screen.queryByRole('status', { name: copy.loading })).toBeNull()
-  expect(document.activeElement).toBe(backAgain)
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: copy.backToHarness })) })
-  expect(screen.queryByRole('dialog')).toBeNull()
-  expect(platform.close).toHaveBeenCalledTimes(3)
-})
-
-it('ignores a retried document completing after returning to Account', async () => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
-  const loaded = Promise.withResolvers<undefined>()
-  const open = vi.fn<PlatformBridge['open']>()
-    .mockRejectedValueOnce(new Error('load failed')).mockReturnValueOnce(loaded.promise)
-  const platform: PlatformBridge = { open, setBounds: vi.fn(async () => {}), close: vi.fn(async () => {}) }
-  mount({ status: 'credential-stored', attempt: null }, en, undefined, platform)
-  await act(async () => { fireEvent.click(screen.getByRole('link', { name: en.usage })) })
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.platformRetry })) })
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.backToHarness })) })
-  await act(async () => { loaded.resolve(undefined); await loaded.promise })
-  expect(screen.queryByRole('dialog')).toBeNull()
-  expect(screen.getByRole('region', { name: en.nav })).toBeTruthy()
-  expect(platform.close).toHaveBeenCalledTimes(2)
+    .toMatchFileSnapshot('./expected/account-signed-out-en.txt')
 })
 
 it('shows the profile while the balance is still loading', async () => {
@@ -395,27 +279,6 @@ it('shows the profile while the balance is still loading', async () => {
   expect(screen.queryByText(en.balanceUnavailable)).toBeNull()
   await expect(`${screen.getByRole('region').textContent}\n`).toMatchFileSnapshot('./expected/profile-before-balance.txt')
 })
-
-
-it.each(['usage', 'top-up'] as const)('shows an accessible spinner until %s finishes loading', async (page) => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
-  const loaded = Promise.withResolvers<undefined>()
-  const platform: PlatformBridge = { open: () => loaded.promise, setBounds: async () => {}, close: async () => {} }
-  mount({ status: 'credential-stored', attempt: null }, en, undefined, platform)
-  await act(async () => { fireEvent.click(screen.getByRole('link', { name: page === 'usage' ? en.usage : en.topUp })) })
-  const status = screen.getByRole('status', { name: en.loading })
-  expect({ accessibleName: status.getAttribute('aria-label'), visibleText: status.textContent }).toMatchInlineSnapshot(`
-    {
-      "accessibleName": "Loading…",
-      "visibleText": "",
-    }
-  `)
-  expect(status.querySelector('[aria-hidden="true"]')).not.toBeNull()
-  expect(screen.getByRole('button', { name: en.backToHarness })).toBeTruthy()
-  await act(async () => { loaded.resolve(undefined) })
-  expect(screen.queryByRole('status', { name: en.loading })).toBeNull()
-})
-
 
 it.each([
   ['Preferred name', '138****0000', 'Preferred name'],
@@ -439,7 +302,7 @@ it('shows the same shared picture outcome in settings and the sidebar', async ()
   const avatar: AccountAvatarSnapshot = { status: 'ready', url: 'https://example.test/avatar.png' }
   const operations = mount({ status: 'credential-stored', attempt: null }, en, {
     profile: { status: 'ready', value: { id: null, name: 'User', contact: null, avatarUrl: 'https://example.test/avatar.png' } },
-  }, undefined, avatar)
+  }, avatar)
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
   render(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false}
     useAccount={selector => selector(operations.hooks.account.getSnapshot())}
@@ -468,7 +331,8 @@ it.each(['loading', 'failed'] as const)('shows fallback until the shared avatar 
   expect(view.container.querySelector('img')).toBeNull()
 })
 
-it.each([en, zh])('renders positive bonus wallets separately from recharge balances', async (copy) => {
+it('renders positive bonus wallets separately from recharge balances', async () => {
+  const copy = en
   mount({ status: 'credential-stored', attempt: null }, copy, {
     balance: { status: 'ready', value: [{ currency: 'CNY', balance: '209.00' }, { currency: 'USD', balance: '20.07' }],
       bonusWallets: [{ currency: 'CNY', balance: '5.00' }, { currency: 'USD', balance: '0.000001' }] },
@@ -477,7 +341,7 @@ it.each([en, zh])('renders positive bonus wallets separately from recharge balan
   expect(screen.getByText(copy.bonusBalance).parentElement!.textContent).toBe(`${copy.bonusBalance}¥5.00<$0.01`)
   expect(screen.getByRole('region').querySelectorAll(`.${css.divider}`)).toHaveLength(2)
   await expect(`${screen.getByRole('region').textContent}\n`)
-    .toMatchFileSnapshot(`./expected/bonus-${copy === en ? 'en' : 'zh'}.txt`)
+    .toMatchFileSnapshot('./expected/bonus-en.txt')
 })
 
 it.each([[], [{ currency: 'CNY' as const, balance: '0.00' }, { currency: 'USD' as const, balance: '-1.00' }]].map(bonusWallets => ({ bonusWallets })))(
@@ -493,18 +357,16 @@ it.each([[], [{ currency: 'CNY' as const, balance: '0.00' }, { currency: 'USD' a
   },
 )
 
-it('opens more account information at the configured Platform origin without invoking the embedded bridge', () => {
-  const platform: PlatformBridge = { open: vi.fn(), close: vi.fn(), setBounds: vi.fn() }
-  mount({ status: 'credential-stored', attempt: null }, en, undefined, platform)
+it('opens more account information at the configured Platform origin', () => {
+  mount({ status: 'credential-stored', attempt: null }, en)
   const link = screen.getByRole('link', { name: en.accountInfo })
   expect(link.getAttribute('href')).toBe('http://localhost:8081/')
   expect(link.getAttribute('target')).toBe('_blank')
   expect(link.getAttribute('rel')).toBe('noopener noreferrer')
-  fireEvent.click(link)
-  expect(platform.open).not.toHaveBeenCalled()
 })
 
-it.each([en, zh])('shows a localized toast when the account credential expires', async (copy) => {
+it('shows a localized toast when the account credential expires', async () => {
+  const copy = en
   vi.useFakeTimers()
   onTestFinished(() => { vi.useRealTimers() })
   const operations = mount({ status: 'signed-out', attempt: null }, copy)
@@ -521,7 +383,7 @@ it.each([en, zh])('shows a localized toast when the account credential expires',
   expect(screen.queryByRole('alert')).toBeNull()
   act(() => { expire!() })
   expect(screen.getByRole('alert').textContent).toContain(copy.sessionExpired)
-  await expect(`${screen.getByRole('alert').textContent}\n`).toMatchFileSnapshot(`./expected/expired-${copy === en ? 'en' : 'zh'}.txt`)
+  await expect(`${screen.getByRole('alert').textContent}\n`).toMatchFileSnapshot('./expected/expired-en.txt')
   await act(async () => { await vi.advanceTimersByTimeAsync(4000) })
   expect(screen.queryByRole('alert')).toBeNull()
   view.unmount()
@@ -571,19 +433,6 @@ it('shows unavailable details and keeps external Platform links usable in a brow
     screen.getAllByRole('link', { name })[0]!.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(false)
   }
-})
-
-it('opens the embedded Platform page from a failed balance row on Desktop', async () => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
-  const platform: PlatformBridge = { open: vi.fn(async () => {}), setBounds: vi.fn(async () => {}), close: vi.fn(async () => {}) }
-  mount({ status: 'credential-stored', attempt: null }, en, { balance: { status: 'failed' } }, platform)
-  // Both failed rows reach the same destination as the Usage action, so the user can
-  // inspect the balance the Harness could not load without leaving the app.
-  await act(async () => { fireEvent.click(screen.getAllByRole('link', { name: en.balanceUnavailable })[0]!) })
-  expect(platform.open).toHaveBeenCalledWith('usage', expect.anything())
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.backToHarness })) })
-  expect(platform.close).toHaveBeenCalledOnce()
-  expect(screen.queryByRole('button', { name: en.backToHarness })).toBeNull()
 })
 
 it('reports a rejected settings login and disables login while initial state is unavailable', async () => {
@@ -652,59 +501,8 @@ it('reads once per Settings entry, whatever section the entry opens', async () =
   expect(operations.refreshAccount).toHaveBeenCalledTimes(2)
 })
 
-it('reads the account again when the user returns from the top-up view, and not from usage', async () => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
-  const platform: PlatformBridge = { open: vi.fn(async () => {}), setBounds: vi.fn(async () => {}), close: vi.fn(async () => {}) }
-  const operations = mount({ status: 'credential-stored', attempt: null }, en, undefined, platform)
-  const controls = document.createElement('div')
-  controls.dataset.windowControls = ''
-  controls.inert = false
-  const menu = document.createElement('div')
-  menu.inert = false
-  document.body.append(controls, menu)
-  onTestFinished(() => { controls.remove(); menu.remove() })
-  // Opening the view enters the top-up page; leaving it is the user coming back to Settings.
-  await act(async () => { fireEvent.click(screen.getByRole('link', { name: en.topUp })) })
-  expect(platform.open).toHaveBeenCalledWith('top-up', expect.anything())
-  expect(controls.inert).toBe(false)
-  expect(menu.inert).toBe(true)
-  expect(operations.refreshAccount).not.toHaveBeenCalled()
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.backToHarness })) })
-  expect(menu.inert).toBe(false)
-  // The page leaves immediately and the account reads settle behind it.
-  expect(screen.queryByRole('dialog')).toBeNull()
-  expect(operations.refreshAccount).toHaveBeenCalledOnce()
-  await act(async () => { fireEvent.click(screen.getByRole('link', { name: en.usage })) })
-  expect(platform.open).toHaveBeenCalledWith('usage', expect.anything())
-  expect(controls.inert).toBe(false)
-  expect(menu.inert).toBe(true)
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.backToHarness })) })
-  // Usage changed nothing the account owns, so returning from it reads nothing.
-  expect(operations.refreshAccount).toHaveBeenCalledOnce()
-})
-
-it('reports resize failure, ignores late native failures, and tolerates a removed IPC receiver and focus origin', async () => {
-  let resize: (() => void) | undefined
-  vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resize = callback } observe() {} disconnect() {} })
-  const loaded = Promise.withResolvers<undefined>()
-  const platform: PlatformBridge = { open: () => loaded.promise,
-    setBounds: vi.fn(async () => { throw new Error('resize failed') }), close: vi.fn(async () => { throw new Error('window gone') }) }
-  const origin = document.createElement('button')
-  document.body.append(origin)
-  origin.focus()
-  mount({ status: 'credential-stored', attempt: null }, en, undefined, platform)
-  await act(async () => { fireEvent.click(screen.getByRole('link', { name: en.usage })) })
-  await act(async () => { resize!() })
-  expect(platform.setBounds).toHaveBeenCalled()
-  expect(screen.getByText(en.platformFailed)).toBeTruthy()
-  origin.remove()
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.backToHarness })) })
-  expect(document.activeElement).not.toBe(origin)
-  await act(async () => { loaded.reject(new Error('late failure')); await loaded.promise.catch(() => {}) })
-  expect(screen.queryByRole('dialog')).toBeNull()
-})
-
-it.each([en, zh])('shows live model sign-in guidance without replaying it after remount', async (copy) => {
+it('shows live model sign-in guidance without replaying it after remount', async () => {
+  const copy = en
   vi.useFakeTimers()
   onTestFinished(() => { vi.useRealTimers() })
   const operations = operationsOf({ status: 'signed-out', attempt: null })
@@ -733,7 +531,7 @@ it.each([en, zh])('shows live model sign-in guidance without replaying it after 
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-it.each(['desktopOnboardingVisible', 'onboarding'] as const)('hides the notification slot until %s ends', async (field) => {
+it.each(['onboarding'] as const)('hides the notification slot until %s ends', async (field) => {
   const { AccountNotices } = await import('../src/client/AccountNotices.tsx')
   const operations = operationsOf({ status: 'credential-stored', attempt: null })
   let snapshot: AccountSnapshot = { ...operations.hooks.account.getSnapshot(), [field]: true }

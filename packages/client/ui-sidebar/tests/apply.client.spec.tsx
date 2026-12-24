@@ -112,8 +112,8 @@ describe('ui-sidebar apply', () => {
     expect(() => { injected.trackEntryClick({ menu_name: 'more', position: 'sidebar' }) }).not.toThrow()
     const track = vi.fn<TrackProductEvent>()
     b.ctx.provide('productAnalytics', { track } as never)
-    injected.trackEntryClick({ menu_name: 'new_session', position: 'titlebar' })
-    expect(track).toHaveBeenCalledExactlyOnceWith('sidebar_menu_click', { menu_name: 'new_session', position: 'titlebar' })
+    injected.trackEntryClick({ menu_name: 'new_session', position: 'sidebar' })
+    expect(track).toHaveBeenCalledExactlyOnceWith('sidebar_menu_click', { menu_name: 'new_session', position: 'sidebar' })
     // Selection only navigates; the clicked control reports its own entry and position.
     injected.selectPanel('plugins' as MainPanelId)
     injected.selectPanel('schedules' as MainPanelId)

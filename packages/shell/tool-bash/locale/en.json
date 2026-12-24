@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-bash"
+    "title": "tool-bash",
+    "description": "Let the AI run Bash commands, with background runs and permission requests managed by the configuration."
   }
 }

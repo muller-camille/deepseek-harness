@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "spill-local"
+    "title": "spill-local",
+    "description": "Save overlong tool results to a local file that belongs to the Session."
   }
 }

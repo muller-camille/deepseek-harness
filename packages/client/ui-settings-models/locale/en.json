@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-settings-models"
+    "title": "ui-settings-models",
+    "description": "Manage model services and their access configuration, with related guidance."
   }
 }

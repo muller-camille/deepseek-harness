@@ -5,8 +5,6 @@ description: "Subagent callers and providers must remove outputSchema and read t
 
 # Subagents return the final assistant output
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-subagent` drops `SubagentStartRequest.outputSchema`, `SubagentCapabilities.outputSchema`, `SubagentResult.structured`, and the `STRUCTURED_OUTPUT_TOOL` export. A child no longer receives a `structured_output` tool. Parent notifications carry the completion status, closing text when applicable, and any diagnostic.

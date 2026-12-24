@@ -17,7 +17,7 @@ import {
   WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE, WELCOME_NOTICE_VERSION,
 } from '../src/onboarding-copy.ts'
 import { ModelsSection } from '../src/client/ModelsSection.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { DeepSeekOnboardingDialog } from '../src/client/DeepSeekOnboardingDialog.tsx'
 import { WelcomeNotice } from '../src/client/WelcomeNotice.tsx'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -26,16 +26,11 @@ import * as hostPlugin from '../src/index.ts'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
-// These specs assert the shipped Chinese copy. The lane has no jsdom `window`,
-// so browser-language detection never runs and a fresh LocaleRuntime opens on
-// FALLBACK_LOCALE (en); bench stages zh explicitly on the locale instead.
-
 async function bench(mock = RemoteMock.create().load(remoteDefaultResponses), services: object = {}) {
   onTestFinished(() => { mock.assertNoUnmatched() })
   const ctx = new Context()
   await ctx.plugin(SlotRegistry).await()
   const locale = new LocaleRuntime(ctx)
-  locale.setLocale('zh')
   ctx.provide('locale', locale)
   const remote = new TestRemote(ctx, {
     credentials: {
@@ -120,19 +115,6 @@ describe('ui-settings-models apply', () => {
     }
   })
 
-  it('leaves automatic onboarding and the welcome notice to the native shell', async () => {
-    vi.stubGlobal('dshDesktop', {})
-    const { ctx, slots } = await bench()
-    declare(slots)
-    try {
-      await ctx.plugin({ inject: [...inject], apply }, syncedConfig({ credentialOnboarding: true })).await()
-      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['deepseek-official'])
-      expect(automaticSource(slots).getSnapshot()).toBe(false)
-    } finally {
-      await ctx.fiber.dispose()
-    }
-  })
-
   it('declares the services it uses', () => {
     expect(inject).toEqual([
       'slots', 'locale', 'remote', 'remote:credentials', 'remote:llm', 'remote:settings', 'remote:models',
@@ -151,10 +133,10 @@ describe('ui-settings-models apply', () => {
     expect(before.slots.spec('settings.models.provider-card')).toMatchObject({ kind: 'keyed', scope: 'root' })
     expect(before.slots.spec('settings.models.footer')).toMatchObject({ kind: 'list', scope: 'root' })
     // The nav label is a locale-following thunk; owners resolve at read time.
-    expect(resolveSlotLabel(entry.options.label)).toBe('模型')
+    expect(resolveSlotLabel(entry.options.label)).toBe('Models')
     const injected = (entry.inject as unknown as () => import('../src/client/ModelsSection.tsx').ModelsSectionInjected)()
-    expect(injected.t('nav')).toBe('模型')
-    expect(injected.t('deleteTitle')).toBe('删除 {provider}？')
+    expect(injected.t('nav')).toBe('Models')
+    expect(injected.t('deleteTitle')).toBe('Delete {provider}?')
     expect(typeof injected.controller.load).toBe('function')
     expect(injected.hooks.snapshot).toBe(injected.controller.store)
     expect(typeof injected.operations.writeSettings).toBe('function')
@@ -199,9 +181,11 @@ describe('ui-settings-models apply', () => {
     expect(resolveSlotLabel(b.slots.entries('settings.section')[0]!.options.label)).toBe('Models')
     const injected = b.slots.entries('settings.section')[0]!.inject as unknown as () => import('../src/client/ModelsSection.tsx').ModelsSectionInjected
     expect(injected().t('deleteTitle')).toBe('Delete {provider}?')
-    b.locale.setLocale('zh')
-    expect(resolveSlotLabel(b.slots.entries('settings.section')[0]!.options.label)).toBe('模型')
-    expect(injected().t('deleteTitle')).toBe('删除 {provider}？')
+    b.locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+    b.locale.register('settings.models', 'it', { nav: 'Modelli', deleteTitle: 'Eliminare {provider}?' })
+    b.locale.setLocale('it')
+    expect(resolveSlotLabel(b.slots.entries('settings.section')[0]!.options.label)).toBe('Modelli')
+    expect(injected().t('deleteTitle')).toBe('Eliminare {provider}?')
   })
 
   it('locale change while the slot is undeclared stays a no-op', async () => {
@@ -209,7 +193,6 @@ describe('ui-settings-models apply', () => {
     await b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({})).await()
     b.locale.setLocale('en')
     expect(b.slots.entries('settings.section')).toHaveLength(0)
-    b.locale.setLocale('zh')
   })
 
   it('re-registers after an HMR collapse re-declares the slot (stale disposer must not block)', async () => {
@@ -229,7 +212,6 @@ describe('ui-settings-models apply', () => {
     // The locale path also recovers through the same ledger re-check.
     b.locale.setLocale('en')
     expect(resolveSlotLabel(b.slots.entries('settings.section')[0]!.options.label)).toBe('Models')
-    b.locale.setLocale('zh')
   })
 
   it('accepts extension entries under the declared seats and cascades them with the declarer', async () => {
@@ -315,7 +297,7 @@ describe('ui-settings-models apply', () => {
     const entry = slots.entries('settings.section')[0]!
     const { controller } = (entry.inject!() as object) as import('../src/client/ModelsSection.tsx').ModelsSectionInjected
     await controller.load()
-    expect(controller.store.getSnapshot().auxiliary).toMatchObject({ error: zh.loadFailed })
+    expect(controller.store.getSnapshot().auxiliary).toMatchObject({ error: en.loadFailed })
     expect(slots.entries('plugins.item')).toHaveLength(0)
 
     const recovered: ModelCatalog = {
@@ -337,8 +319,8 @@ describe('ui-settings-models apply', () => {
     mock.remote.settings.describe.mockResolvedValueOnce({
       ok: false, error: new RemoteError('gateway/internal', 'read failed', {}),
     })
-    await expect(controller.reloadAuxiliary()).resolves.toBe(zh.auxiliarySettingsFailed)
-    expect(controller.store.getSnapshot().auxiliary).toEqual({ error: zh.auxiliarySettingsFailed })
+    await expect(controller.reloadAuxiliary()).resolves.toBe(en.auxiliarySettingsFailed)
+    expect(controller.store.getSnapshot().auxiliary).toEqual({ error: en.auxiliarySettingsFailed })
     await expect(controller.reloadAuxiliary()).resolves.toBeNull()
     expect(controller.store.getSnapshot().auxiliary).toEqual({ catalog: recovered, namespace })
     expect(slots.entries('plugins.item')).toHaveLength(1)
@@ -352,12 +334,12 @@ describe('ui-settings-models apply', () => {
     await settings.ensure()
     source.set({ value: null, status: 'error', error: 'catalog offline' })
     pending.resolve(undefined)
-    await expect(retry).resolves.toBe(zh.loadFailed)
+    await expect(retry).resolves.toBe(en.loadFailed)
     expect(refreshCatalog).toHaveBeenCalledOnce()
     mock.remote.settings.describe.mockResolvedValueOnce({
       ok: false, error: new RemoteError('gateway/internal', 'read failed', {}),
     })
-    await expect(injected.reload()).resolves.toBe(zh.auxiliarySettingsFailed)
+    await expect(injected.reload()).resolves.toBe(en.auxiliarySettingsFailed)
     source.set({ value: catalog, status: 'ready', error: null })
     await expect(injected.reload()).resolves.toBeNull()
   })
@@ -365,7 +347,7 @@ describe('ui-settings-models apply', () => {
   it('moves the title controls from the built-in list to the active bundle and removes stale registrations', async () => {
     const { source, slots, fiber } = await pluginModels()
     const task = {
-      id: 'session-title', settingsNs: 'auxiliary-model-session-title', label: { en: 'Titles', zh: '标题' }, defaultModel: 'auxiliary', defaultEffort: 'lowest',
+      id: 'session-title', settingsNs: 'auxiliary-model-session-title', label: { en: 'Titles' }, defaultModel: 'auxiliary', defaultEffort: 'lowest',
     } as const
     const set = (rowId?: string) => {
       const descriptor = rowId === undefined ? task : { ...task, rowId }
@@ -375,13 +357,13 @@ describe('ui-settings-models apply', () => {
     set()
     await vi.waitFor(() => { expect(slots.entries('plugins.item')).toHaveLength(1) })
     const first = slots.entries('plugins.item')[0]!
-    expect(resolveSlotLabel(first.options.label)).toBe('标题')
+    expect(resolveSlotLabel(first.options.label)).toBe('Titles')
     expect((first.inject as () => object)()).toMatchObject({ taskId: task.id })
     set()
     expect(slots.entries('plugins.item')[0]).toBe(first)
-    const renamed = { ...task, label: { en: 'New titles', zh: '新标题' } }
+    const renamed = { ...task, label: { en: 'New titles' } }
     source.set({ status: 'ready', error: null, value: { ...catalog, auxiliarySlots: [renamed] } })
-    expect(resolveSlotLabel(slots.entries('plugins.item')[0]!.options.label)).toBe('新标题')
+    expect(resolveSlotLabel(slots.entries('plugins.item')[0]!.options.label)).toBe('New titles')
     const current = slots.entries('plugins.item')[0]
     source.set({ status: 'ready', error: null, value: { ...catalog, auxiliarySlots: [structuredClone(renamed)] } })
     expect(slots.entries('plugins.item')[0]).toBe(current)
@@ -415,17 +397,16 @@ describe('ui-settings-models apply', () => {
     expect(ids()).toEqual(occupied)
   })
 
-  it('registers the zh/en nav dictionaries and disposes everything with the fiber', async () => {
+  it('registers the nav dictionary and disposes everything with the fiber', async () => {
     const b = await bench()
     declare(b.slots)
     const fiber = b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({}))
     await fiber.await()
-    expect(b.locale.bind('settings.models')('nav')).toBe('模型')
+    expect(b.locale.bind('settings.models')('nav')).toBe('Models')
     await fiber.dispose()
     expect(b.slots.entries('settings.section')).toHaveLength(0)
     expect(b.slots.entries('settings.onboarding')).toHaveLength(0)
-    // The (ns, locale) seats are free again — the dictionary disposers ran.
-    expect(() => b.locale.register('settings.models', 'zh', {})).not.toThrow()
+    // The (ns, locale) seat is free again — the dictionary disposer ran.
     expect(() => b.locale.register('settings.models', 'en', {})).not.toThrow()
   })
 })

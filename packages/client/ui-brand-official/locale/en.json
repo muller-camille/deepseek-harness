@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-brand-official"
+    "title": "ui-brand-official",
+    "description": "Show the official brand elements in places such as the application sidebar."
   }
 }

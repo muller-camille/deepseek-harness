@@ -21,7 +21,7 @@
   line-height: 18px;
   color: var(--dsw-alias-label-secondary);
   cursor: default;
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100dvh - 12px - 12px);
   overflow-x: hidden;
   overflow-y: auto;
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
@@ -29,7 +29,7 @@
   position-area: none;
   /* Anchor insets stay linear because scroll compensation runs after layout;
      a clamp would drift from a sticky trigger while the transcript grows. */
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: calc(anchor(top) + 8px);
   left: anchor(left);
   right: 12px;
@@ -107,7 +107,7 @@
 
 @position-try --dsh-stat-window {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: calc(anchor(top) + 8px);
   left: 12px;
   right: 12px;
@@ -133,7 +133,7 @@
 
 @position-try --dsh-stat-tall {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: 12px;
   bottom: 12px;
   left: anchor(left);
   right: 12px;
@@ -144,7 +144,7 @@
 
 @position-try --dsh-stat-viewport {
   position-area: none;
-  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  inset: 12px 12px 12px;
   margin: 0;
   align-self: safe start;
   justify-self: safe end;

@@ -8,7 +8,6 @@ import { CuaConfigFields } from '@deepseek-ai/dsh-cua/config'
 import { createPermissionParameters } from './permission-guide.ts'
 import { nativeHostArchitecture, prepareNativeExecutable, type SourceSigning } from './native-build.ts'
 import { createSharedNativeChannel } from './shared-native.ts'
-import { createCompanionLauncher } from './companions.ts'
 import type { NativeChannelFactory } from '@deepseek-ai/dsh-cua/native-client'
 import { watchWindowActivity } from './recent-activity.ts'
 import { AX_TRAVERSAL_MAX } from './ax-limits.ts'
@@ -113,9 +112,5 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     helperPath = await prepared
     controller.signal.throwIfAborted()
   }
-  const native = installCua(ctx, config, { helperPath, ...backend })
-  // The helper application owns the Screen Recording grant; a companion it starts captures under that grant.
-  const companions = createCompanionLauncher(ctx, native, createChannel, ctx.logger)
-  ctx.provide('cuaCompanionLauncher', companions)
-  ctx.effect(() => () => companions.dispose(), 'cua-macos.companions')
+  installCua(ctx, config, { helperPath, ...backend })
 }

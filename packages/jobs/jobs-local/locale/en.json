@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "jobs-local"
+    "title": "jobs-local",
+    "description": "Manage the background jobs of the current process and their run state."
   }
 }

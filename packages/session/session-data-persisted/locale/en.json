@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-data-persisted"
+    "title": "session-data-persisted",
+    "description": "Keep Session logs in memory and store them through the mounted Session persistence backend for creating, resuming, and reading Sessions."
   }
 }

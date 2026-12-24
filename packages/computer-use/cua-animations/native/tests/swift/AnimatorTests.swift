@@ -156,7 +156,7 @@ private func motion(_ sequence: Int) -> CursorCue {
     #expect(hint.layer.isHidden)
 
     let size = CGSize(width: 680, height: 400)
-    let automating = "DeepSeek Harness is operating"
+    let automating = "Harness is operating"
     hint.layout(size: size, scale: 2, radius: 16, text: automating, animated: true)
     #expect(!hint.layer.isHidden)
     let pill = try #require(hint.layer.sublayers?.first)
@@ -189,7 +189,7 @@ private func motion(_ sequence: Int) -> CursorCue {
     #expect(!hint.isPaused)
     hint.layout(
         size: size, scale: 2, radius: 16,
-        text: "DeepSeek Harness is paused", paused: true, animated: true)
+        text: "Harness is paused", paused: true, animated: true)
     #expect(hint.isPaused)
     #expect(pill.animation(forKey: "entranceOpacity") == nil)
     #expect(pill.animation(forKey: "paletteFade") != nil)
@@ -199,7 +199,7 @@ private func motion(_ sequence: Int) -> CursorCue {
 
     try await GpuBorderTests.eventually(within: 4) { pill.opacity == 1 }
     #expect(pill.bounds.width < defaultWidth)
-    #expect(label.string as? String == "DeepSeek Harness is paused")
+    #expect(label.string as? String == "Harness is paused")
 
     // Clearing the text back to nil and paused: false in static mode cancels any fade and restores the palette at once.
     hint.layout(size: size, scale: 2, radius: 16, text: nil, paused: false, animated: false)
@@ -212,7 +212,7 @@ private func motion(_ sequence: Int) -> CursorCue {
     #expect(pill.bounds.width == defaultWidth)
 
     // Shrinking past the 360 pt breakpoint switches to short text; below 180 pt hides the pill.
-    #expect(!label.isHidden && label.string as? String == "DeepSeek Harness is operating")
+    #expect(!label.isHidden && label.string as? String == "Harness is operating")
     #expect(icon.path != nil)
 
     hint.layout(size: CGSize(width: 320, height: 240), scale: 2, radius: 16, text: automating, shortText: "Operating", paused: false, animated: true)
@@ -227,7 +227,7 @@ private func motion(_ sequence: Int) -> CursorCue {
 @MainActor @Test func hintInstructionValidatesFieldsAndAnswers() throws {
     var answers: [[String: Any]] = []
     let animator = Animator { answers.append($0) }
-    animator.accept(#"{"id":1,"method":"hint","owner":"s1","text":"DeepSeek Harness is paused","shortText":"Paused","paused":true}"#)
+    animator.accept(#"{"id":1,"method":"hint","owner":"s1","text":"Harness is paused","shortText":"Paused","paused":true}"#)
     animator.accept(#"{"id":2,"method":"hint","owner":"s1","text":null,"shortText":null,"paused":false}"#)
     animator.accept(#"{"id":3,"method":"hint","text":"Missing owner"}"#)
     animator.accept(#"{"id":4,"method":"hint","owner":"s1","text":123}"#)

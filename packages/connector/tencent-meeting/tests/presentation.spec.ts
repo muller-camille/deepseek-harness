@@ -4,7 +4,7 @@ import type { ConnectorAccountDisplay, ConnectorOperationId } from '@deepseek-ai
 import { rm } from 'node:fs/promises'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import * as TencentMeeting from '../src/index.ts'
-import { en, zh, type TencentMeetingTextKey } from '../src/locales.ts'
+import { en, type TencentMeetingTextKey } from '../src/locales.ts'
 import type { TencentMeetingState } from '../src/types.ts'
 import { createHost, type TencentMeetingHost, type TencentMeetingPage } from './harness.ts'
 
@@ -14,10 +14,10 @@ const CHECK = { kind: 'start', operation: 'check' } as const
 const SIGN_IN = { kind: 'start', operation: 'sign-in' } as const
 const SIGN_OUT = { kind: 'start', operation: 'sign-out' } as const
 
-/** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: TencentMeetingTextKey): Partial<Record<string, string>> => ({ zh: zh[key], en: en[key] })
-const zhOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.zh : text
-const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => zhOf(button.label))
+/** The key's text as an English browser resolves it. */
+const say = (key: TencentMeetingTextKey): Partial<Record<string, string>> => ({ en: en[key] })
+const enOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.en : text
+const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => enOf(button.label))
 
 let host: TencentMeetingHost
 /** What the plugin registered for the Plugins page, with the failure details the CLI account Service adds. */
@@ -50,7 +50,7 @@ it('offers the next step while signing in', () => {
 
   shown = presentAccount({ ...SIGNED_OUT, operation: { id: OP, kind: 'sign-in', phase: 'authorizing', cancellable: true } })
   expect(shown).toMatchObject({ phase: 'connecting', status: say('step.authorizing'), badge: say('badge.connecting') })
-  expect(labels(shown)).toEqual([zh['action.cancel']])
+  expect(labels(shown)).toEqual([en['action.cancel']])
   shown = presentAccount({ ...SIGNED_OUT, operation: { id: OP, kind: 'sign-in', phase: 'authorizing', cancellable: true, authorizationUrl: LINK } })
   expect(shown.detail).toMatchObject(say('detail.authorizing'))
   expect(shown.buttons.map(button => button.command)).toEqual([{ kind: 'open' }, { kind: 'cancel' }])
@@ -71,7 +71,7 @@ it('offers the next step while signing in', () => {
 it('names the signed-in user and asks before signing out', () => {
   let shown = presentAccount(CONNECTED)
   expect(shown).toMatchObject({ phase: 'connected', status: say('status.connected'), badge: say('badge.connected') })
-  expect(zhOf(shown.detail)).toBe(zh['detail.connectedAs'].replace('{name}', '测试用户'))
+  expect(enOf(shown.detail)).toBe(en['detail.connectedAs'].replace('{name}', '测试用户'))
   expect(presentAccount({ account: { state: 'connected' } }).detail).toMatchObject(say('detail.connected'))
   expect(shown.buttons).toMatchObject([{
     label: say('action.signOut'), command: SIGN_OUT,
@@ -86,7 +86,7 @@ it('names the signed-in user and asks before signing out', () => {
 it('reports a failed sign-in with its diagnostic items, and no failure for a cancelled one', () => {
   let shown = presentAccount({ ...SIGNED_OUT, result: { id: OP, kind: 'sign-in', outcome: 'failed', failure: { command: 'auth-login', exitCode: 1 } } })
   expect(shown.failure).toMatchObject({ text: say('failed'), details: ['auth-login', 'exit 1'] })
-  expect(labels(shown)).toEqual([zh['action.connect']])
+  expect(labels(shown)).toEqual([en['action.connect']])
   shown = presentAccount({ ...CONNECTED, result: { id: OP, kind: 'sign-out', outcome: 'failed' } })
   expect(shown.failure).toMatchObject({ text: say('failed') })
   expect(shown.failure).not.toHaveProperty('details')

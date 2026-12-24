@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-message-feedback"
+    "title": "ui-message-feedback",
+    "description": "Provide like and dislike buttons for replies and a conversation feedback dialog."
   }
 }

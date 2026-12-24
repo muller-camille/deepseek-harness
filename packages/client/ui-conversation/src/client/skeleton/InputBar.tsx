@@ -180,7 +180,7 @@ export const InputBar = memo(function InputBar({
     revealDraftSelection(scrollRef)
   }
 
-  // Automatic desktop focus restores and reveals the draft selection without
+  // Automatic non-mobile focus restores and reveals the draft selection without
   // scrolling the conversation.
   useEffect(() => {
     if (locked || editor === null) return
@@ -239,8 +239,8 @@ export const InputBar = memo(function InputBar({
     if (uploadDenied || locked || machineBusy || (subagent !== null && !continuable)
       || addFiles === undefined || files.length === 0) return
     const rejected = ((): string | null => {
-      // Child prompts support images, but not generic file receipts or the
-      // Desktop path-reference fallback. Refuse mixed batches before intake.
+      // Child prompts support images, but not generic file receipts or folders.
+      // Refuse mixed batches before intake.
       if (continuable && files.some(file => directories?.has(file) || !isImageMediaType(file.type))) {
         return t('image.unsupportedType')
       }

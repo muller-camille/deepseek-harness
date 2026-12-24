@@ -1,7 +1,5 @@
 # Persistent PTY Sessions
 
-English | [中文](terminal.zh.md)
-
 Types shared by PTY backends, `ctx.terminals`, and the model-facing consumer. See the [`terminal/` package family](../../packages/terminal/README.md) for package roles and composition; this page records the cross-package vocabulary from [`packages/terminal/terminal/src/types.ts`](../../packages/terminal/terminal/src/types.ts).
 
 ## Identity and readiness

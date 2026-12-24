@@ -292,13 +292,6 @@ describe('the Timeline Settings section', () => {
       'Follow app',
       'Follow chat',
       'English',
-      '简体中文',
-      '日本語',
-      'Español',
-      'Français',
-      'Deutsch',
-      'Русский',
-      'Português (Brasil)',
     ])
     fireEvent.change(language, { target: { value: 'chat' } })
     fireEvent.change(screen.getByRole('combobox', { name: 'Progress decimal places' }), {

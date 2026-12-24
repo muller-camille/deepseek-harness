@@ -5,8 +5,6 @@ description: "DSH removes the workflow and Ralph tools, their engine, and the ex
 
 # Workflow and Ralph tool removal
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 DSH no longer provides the `workflow` tool for JavaScript orchestration or the `ralph` tool for repeated fresh-agent rounds. Opening a profile removes the retired `@deepseek-ai/dsh-experimental-ralph-bundle` from its selected bundles. Existing Sessions still open and show the original tool calls and results. The dedicated workflow run card is gone.

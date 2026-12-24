@@ -6,7 +6,7 @@ import { SettingsListPageForm } from '@deepseek-ai/dsh-client-ui-primitives/clie
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import { de, en, es, fr, ja, NS, pt, ru, zh, type MediaWikiKey } from './locales.ts'
+import { en, NS, type MediaWikiKey } from './locales.ts'
 import { WIKI_SETTINGS } from './settings.ts'
 import { WikiSettings } from './WikiSettings.tsx'
 
@@ -29,7 +29,7 @@ const ROW = 'mediawiki'
  * @param ctx - browser context carrying slots, locale, and configuration forms.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'mediawiki: browser dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'mediawiki: browser dictionaries')
   const page = new SettingsListPageForm(ctx.configForms.get(ROW), WIKI_SETTINGS)
   ctx.effect(() => () => { page.dispose() }, 'mediawiki: settings page')
   ctx.slots.inject('plugins.row.config', () => ctx.slots.register({

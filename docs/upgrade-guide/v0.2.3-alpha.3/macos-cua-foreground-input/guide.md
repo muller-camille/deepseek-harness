@@ -5,8 +5,6 @@ description: "macOS Computer Use can refuse foreground actions during user input
 
 # Handle user input during foreground actions on macOS
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 By default, system input checks for 500 milliseconds without desktop input at admission and, if busy, rechecks at 500 and 1000 milliseconds. Window actions check keyboard activity. `activate` checks every second for up to four seconds and `show` every half second for up to two seconds.

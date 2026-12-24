@@ -4,7 +4,7 @@ import type { ConnectorAccountDisplay, ConnectorOperationId } from '@deepseek-ai
 import { rm } from 'node:fs/promises'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import * as Feishu from '../src/index.ts'
-import { en, zh, type FeishuTextKey } from '../src/locales.ts'
+import { en, type FeishuTextKey } from '../src/locales.ts'
 import type { FeishuAppId, FeishuState } from '../src/types.ts'
 import { createHost, type FeishuHost, type FeishuPage } from './harness.ts'
 
@@ -16,10 +16,10 @@ const LINK_APP = { kind: 'start', operation: 'link-app' } as const
 const SIGN_IN = { kind: 'start', operation: 'sign-in' } as const
 const SIGN_OUT = { kind: 'start', operation: 'sign-out' } as const
 
-/** The key's text as the Chinese and English browsers resolve it. */
-const say = (key: FeishuTextKey): Partial<Record<string, string>> => ({ zh: zh[key], en: en[key] })
-const zhOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.zh : text
-const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => zhOf(button.label))
+/** The key's text as an English browser resolves it. */
+const say = (key: FeishuTextKey): Partial<Record<string, string>> => ({ en: en[key] })
+const enOf = (text: LocalizedText | undefined): string | undefined => typeof text === 'object' ? text.en : text
+const labels = (display: ConnectorAccountDisplay): (string | undefined)[] => display.buttons.map(button => enOf(button.label))
 
 let host: FeishuHost
 /** What the plugin registered for the Plugins page, with the failure details the CLI account Service adds. */
@@ -51,7 +51,7 @@ it('links an app first, then signs in, with each step\'s page, guidance, and can
 
   shown = presentAccount({ ...UNCONFIGURED, operation: { id: OP, kind: 'link-app', phase: 'configuring', cancellable: true } })
   expect(shown).toMatchObject({ phase: 'connecting', status: say('step.configuring'), badge: say('badge.connecting') })
-  expect(labels(shown)).toEqual([zh['action.cancel']])
+  expect(labels(shown)).toEqual([en['action.cancel']])
   expect(shown.detail).toBeUndefined()
   shown = presentAccount({ ...UNCONFIGURED, operation: { id: OP, kind: 'link-app', phase: 'configuring', cancellable: true, authorizationUrl: LINK } })
   expect(shown.detail).toMatchObject(say('detail.configuring'))
@@ -72,7 +72,7 @@ it('links an app first, then signs in, with each step\'s page, guidance, and can
   shown = presentAccount({ ...SIGNED_OUT, operation: { id: OP, kind: 'sign-out', phase: 'signing-out', cancellable: false, authorizationUrl: LINK } })
   expect(shown).toMatchObject({ status: say('step.signing-out') })
   expect(shown.detail).toBeUndefined()
-  expect(labels(shown)).toEqual([zh['action.open']])
+  expect(labels(shown)).toEqual([en['action.open']])
   shown = presentAccount({ ...SIGNED_OUT, operation: { id: OP, kind: 'link-app', phase: 'signing-out', cancellable: false } })
   expect(shown).toMatchObject({ status: say('step.signing-out') })
 
@@ -124,7 +124,7 @@ it('shows the download of a missing CLI with its cancel, and a retry after one t
   expect(shown.buttons).toMatchObject([{ label: say('action.retry'), command: CHECK }])
   shown = presentAccount({ ...MISSING, result: { id: OP, kind: 'check', outcome: 'cancelled' } })
   expect(shown).toMatchObject({ phase: 'unavailable', detail: say('detail.missing') })
-  expect(labels(shown)).toEqual([zh['action.retry']])
+  expect(labels(shown)).toEqual([en['action.retry']])
   expect(shown.failure).toBeUndefined()
 })
 
@@ -133,11 +133,11 @@ it('reports app-link recovery with the command and exit code', () => {
     ...UNCONFIGURED,
     result: { id: OP, kind: 'link-app', outcome: 'failed', failure: { command: 'config-init', exitCode: 1 } },
   })
-  expect(labels(shown)).toEqual([zh['action.linkApp']])
+  expect(labels(shown)).toEqual([en['action.linkApp']])
   expect(shown.failure).toMatchObject({ text: say('failed.linkApp'), details: ['config-init', 'exit 1'] })
 
   shown = presentAccount({ ...SIGNED_OUT, result: { id: OP, kind: 'link-app', outcome: 'failed', failure: { command: 'auth-status', exitCode: null } } })
-  expect(labels(shown)).toEqual([zh['action.signIn']])
+  expect(labels(shown)).toEqual([en['action.signIn']])
   expect(shown.failure).toMatchObject({ text: say('failed.linkApp'), details: ['auth-status'] })
 
   expect(presentAccount({ ...UNCONFIGURED, result: { id: OP, kind: 'link-app', outcome: 'cancelled' } }).failure).toBeUndefined()
@@ -150,7 +150,7 @@ it.each(['sign-in', 'sign-out', 'check'] as const)('keeps the generic guidance f
 })
 
 it('shows who is signed in and asks before signing out', () => {
-  expect(zhOf(presentAccount({ account: { state: 'connected', appId: APP, userName: '张三' } }).detail)).toBe(zh['detail.connectedAs'].replace('{name}', '张三'))
+  expect(enOf(presentAccount({ account: { state: 'connected', appId: APP, userName: '张三' } }).detail)).toBe(en['detail.connectedAs'].replace('{name}', '张三'))
   const shown = presentAccount({ account: { state: 'connected', appId: APP } })
   expect(shown).toMatchObject({ phase: 'connected', status: say('status.connected'), badge: say('badge.connected'), detail: say('detail.connected') })
   expect(shown.buttons).toMatchObject([{
@@ -162,7 +162,7 @@ it('shows who is signed in and asks before signing out', () => {
 it('shows the linked app and asks before changing it', () => {
   for (const view of [SIGNED_OUT, { account: { state: 'unverified', appId: APP } }, { account: { state: 'connected', appId: APP } }] as const satisfies readonly FeishuState[]) {
     const [note] = presentAccount(view).notes
-    expect(zhOf(note?.text)).toBe(zh['app.linked'].replace('{id}', 'cli_a'))
+    expect(enOf(note?.text)).toBe(en['app.linked'].replace('{id}', 'cli_a'))
     expect(note?.button).toMatchObject({
       label: say('action.replaceApp'), command: LINK_APP, variant: 'ghost',
       confirm: { title: say('replaceApp.title'), body: say('replaceApp.body'), label: say('action.replaceApp') },

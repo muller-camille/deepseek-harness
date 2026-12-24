@@ -136,7 +136,7 @@ async function openSessionBySearch(page: Page, query: string): Promise<void> {
 }
 
 async function choosePreferences(page: Page): Promise<void> {
-  await openSettings(page, 'en')
+  await openSettings(page)
   const dialog = page.getByRole('dialog', { name: 'Settings', exact: true })
   const timing = dialog.getByText('When to Collapse Work Details', { exact: true }).locator('../..')
   await timing.getByRole('button').click()

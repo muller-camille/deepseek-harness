@@ -14,7 +14,7 @@ import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client
 import type { ConnectionState } from '@deepseek-ai/dsh-client-connection/client'
 import type { RemoteAccessFrame, TypertResourceKind } from '@deepseek-ai/dsh-api-remote-access/client'
 import { ClientAccessState } from '@deepseek-ai/dsh-api-remote-access/src/client/state.ts'
-import { en, NS, zh } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 
 /** Scripted access snapshot of one viewer page. */
 export interface ViewerRemoteAccess {
@@ -60,18 +60,16 @@ export function provideViewerConnection(ctx: Context): SnapshotStore<ConnectionS
 }
 
 /**
- * Provide the client locale registry with this package's dictionaries, bound to one language.
+ * Provide the client locale registry with this package's dictionaries.
  *
  * The viewer surfaces read their copy through the same locale seat the owner's dialogs do, so a bench
  * that mounts one provides it exactly as the assembled viewer page does.
  * @param ctx - Bench root context.
- * @param language - Language the mounted surfaces state their copy in.
  * @returns The provided registry, for a case that switches language mid-test.
  */
-export function provideViewerLocale(ctx: Context, language: 'zh' | 'en' = 'zh'): LocaleRuntime {
+export function provideViewerLocale(ctx: Context): LocaleRuntime {
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  locale.register(NS, { zh, en })
-  locale.setLocale(language)
+  locale.register(NS, { en })
   return locale
 }

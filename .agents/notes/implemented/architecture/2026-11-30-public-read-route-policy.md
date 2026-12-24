@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-30-public-read-route-policy.zh.md)
-
 ## Problem
 
 [Read-only share links](../../../../packages/experimental/share-links/README.md) serve a conversation, file, or folder at `/share/<id>/` to people who hold no Web UI credential. The [browser-trust boundary](2026-07-28-api-browser-trust-boundary.md) applies its Origin and `Sec-Fetch-Site` checks to anonymous routes as well as authenticated ones. Two legitimate share reads fail those checks: a link clicked on another site's page sends `Sec-Fetch-Site: cross-site` over HTTPS and loopback, and every request from a shared page that runs in a CSP sandbox without `allow-same-origin` carries `Origin: null`. Module scripts, fonts, and `fetch` calls of a shared website, and the conversation page's live polling, are such requests. Serving shared pages with the Web UI's own origin instead would let shared scripts read the owner's cookie and call `/api`.

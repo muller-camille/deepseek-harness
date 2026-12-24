@@ -5,8 +5,6 @@ description: "`SessionPersistence.create` takes a fork's own events as `parentSo
 
 # Fork storage takes a continuation, not the complete child log
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.3.0-rc.2, `SessionPersistence.create(header, { parentSource })` took `parentSource.events`: the complete child log from seq 0. The SQLite backend ignored the first `endSeq` events and shared the parent's stored prefix. The JSONL backend wrote the supplied events without reading the parent, so it accepted a missing parent and a prefix longer than the parent stored.

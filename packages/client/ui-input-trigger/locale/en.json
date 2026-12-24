@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-input-trigger"
+    "title": "ui-input-trigger",
+    "description": "Recognize / and @ in the input, and show and choose the matching candidates."
   }
 }

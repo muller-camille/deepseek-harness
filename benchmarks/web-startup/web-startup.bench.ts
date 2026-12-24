@@ -33,7 +33,7 @@ const CASE: BenchmarkCase = {
   id: 'web-startup/projection-cache',
   measures: `Built dsh --profile web launch until it prints its URL, with an empty home and with ${MEASURED_RECORDS.toLocaleString('en-US')} `
     + 'projection-cache records of the measured size distribution.',
-  affects: 'Starting the Web GUI, desktop app, or headless run for a user with thousands of Sessions.',
+  affects: 'Starting the Web GUI or a headless run for a user with thousands of Sessions.',
 }
 
 function median(values: readonly number[]): number {

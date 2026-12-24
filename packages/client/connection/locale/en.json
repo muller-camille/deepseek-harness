@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "connection"
+    "title": "connection",
+    "description": "Establish authenticated client communication and manage the connection lifecycle."
   }
 }

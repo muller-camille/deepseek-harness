@@ -5,8 +5,6 @@ description: "System-message consumers must accumulate section updates and recog
 
 # System sections and custom integrations
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Later `system/message` events contain section updates rather than complete prompts. Consumers must preserve all surviving system messages. Accepted assemblies compare source text and order with logged state; disposal produces retirement only for a previously committed source with no remaining live registration. Rejected assemblies commit nothing. Legacy messages without `source.sections` remain readable; the next model attempt replaces the initial system node with current sections and clears later system messages, as after compaction.

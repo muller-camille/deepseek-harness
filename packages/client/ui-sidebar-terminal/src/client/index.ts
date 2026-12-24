@@ -18,7 +18,7 @@ import { AgentTerminalOpener, type AgentTerminalOpenerInjected } from './AgentTe
 // import { TerminalRecovery, type TerminalRecoveryInjected } from './TerminalRecovery.tsx'
 // import { TerminalCleanup, type TerminalCleanupInjected } from './TerminalCleanup.tsx'
 import type { TerminalInjected } from './face.ts'
-import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
+import { en } from './locales.ts'
 
 /** Services needed by the terminal's two sidebar seats. */
 export const inject = ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'webTerminals', 'theme', 'shortcuts']
@@ -55,9 +55,6 @@ export function apply(ctx: Context): void {
   ctx.effect(() => ctx.shortcuts.register({
     id: 'terminal.new' as ShortcutCommandId, label: () => t('new'), aliases: ['new terminal', 'shell'],
     defaults: {
-      'desktop:macos': { code: 'Backquote', modifiers: ['control'] },
-      'desktop:windows': { code: 'Backquote', modifiers: ['control'] },
-      'desktop:linux': { code: 'Backquote', modifiers: ['control'] },
       'web:macos': { code: 'Backquote', modifiers: ['control'] },
       'web:windows': { code: 'Backquote', modifiers: ['control'] },
     },
@@ -68,7 +65,7 @@ export function apply(ctx: Context): void {
       return { status: 'handled', run: () => { ctx.sidebarRight.openTabFromTarget('terminal', target) } }
     },
   }), 'ui-sidebar-terminal: shortcut')
-  ctx.effect(() => ctx.locale.register(namespace, { zh, en, ja, es, fr, de, ru, pt }), 'ui-sidebar-terminal.copy')
+  ctx.effect(() => ctx.locale.register(namespace, { en }), 'ui-sidebar-terminal.copy')
   ctx.effect(() => ctx.sidebarRightTabs.register({
     id, kind: 'terminal', multiple: true, priority: 'builtin', title: () => t('title'),
     guide: [{ id: 'new', order: 20, title: () => t('new'), description: () => t('description'), icon: PluginArtworkTerminal }],

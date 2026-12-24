@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-16-worktree-owns-execution-host-refusal.zh.md)
-
 ## Problem
 
 A checkout that the [worktree plugin](../../../../packages/experimental/worktree/README.md) creates or enters is a local directory, so the tool calls of a Session that works in one belong on the local machine. A rule in [exec-host-policy](../../../../packages/experimental/exec-host-policy/README.md) that refuses every change of a Session's selected host once its log records a checkout is wider than that, and it has the wrong owner:

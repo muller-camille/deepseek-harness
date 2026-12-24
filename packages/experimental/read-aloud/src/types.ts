@@ -48,7 +48,7 @@ export interface VoiceSelection {
 export interface SampleRequest {
   /** One of `SynthesisFacts.voices`. */
   readonly voice: string
-  /** Language of the Host's sample sentence, such as `zh`; a language without one hears the English sentence. */
+  /** Language the listener reads in; the Host speaks its English sample sentence for every language. */
   readonly language: string
 }
 

@@ -81,14 +81,14 @@ describe('adaptive directory picker client half', () => {
 
     runtime.renderSlot(HOLES[0], owner())
     await runtime.flush()
-    expect(screen.getAllByRole('heading', { name: '选择文件夹' })).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { name: 'Select folder' })).toHaveLength(1)
     expect(listDirectory).toHaveBeenCalled()
     expect(pickDirectory).not.toHaveBeenCalled()
 
     for (const [index, hole] of HOLES.slice(1).entries()) {
       runtime.renderSlot(hole, owner())
       await runtime.flush()
-      expect(screen.getAllByRole('heading', { name: '选择文件夹' })).toHaveLength(index + 2)
+      expect(screen.getAllByRole('heading', { name: 'Select folder' })).toHaveLength(index + 2)
     }
   })
 
@@ -103,7 +103,7 @@ describe('adaptive directory picker client half', () => {
     await runtime.flush()
     expect(pickDirectory).toHaveBeenCalledOnce()
     expect(props.onPicked).toHaveBeenCalledWith('/tmp/picked')
-    expect(screen.queryByRole('heading', { name: '选择文件夹' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Select folder' })).toBeNull()
     expect(listDirectory).not.toHaveBeenCalled()
   })
 
@@ -125,24 +125,11 @@ describe('adaptive directory picker client half', () => {
     // A closed flow draws nothing; the dialog opens with the owner's request.
     const flow = runtime.renderSlot('workspace.dialogs.directoryFlow', owner({ open: false }))
     await runtime.flush()
-    expect(screen.queryByRole('heading', { name: '选择文件夹' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Select folder' })).toBeNull()
     flow.update(owner())
     await runtime.flush()
-    expect(screen.getAllByRole('heading', { name: '选择文件夹' })).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { name: 'Select folder' })).toHaveLength(1)
     expect(listDirectory).toHaveBeenCalled()
-    expect(pickDirectory).not.toHaveBeenCalled()
-  })
-
-  it('prefers the local desktop bridge over the Host chooser on a native advertisement', async () => {
-    const pick = vi.fn(async () => '/desktop/workspace')
-    vi.stubGlobal('__DSH_DIRECTORY_PICKER__', { pick })
-    const { runtime, pickDirectory } = await bench({ kind: 'native' })
-    await declareHoles(runtime)
-    const props = owner()
-    runtime.renderSlot(HOLES[0], props)
-    await runtime.flush()
-    expect(pick).toHaveBeenCalledOnce()
-    expect(props.onPicked).toHaveBeenCalledWith('/desktop/workspace')
     expect(pickDirectory).not.toHaveBeenCalled()
   })
 

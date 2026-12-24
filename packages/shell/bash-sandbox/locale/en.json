@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "bash-sandbox"
+    "title": "bash-sandbox",
+    "description": "Run Bash commands within the current sandbox permissions."
   }
 }

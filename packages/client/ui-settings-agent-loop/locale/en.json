@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-settings-agent-loop"
+    "title": "ui-settings-agent-loop",
+    "description": "Configure the maximum number of tool calls that run at the same time."
   }
 }

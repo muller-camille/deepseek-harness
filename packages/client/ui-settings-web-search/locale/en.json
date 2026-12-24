@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-settings-web-search"
+    "title": "ui-settings-web-search",
+    "description": "Choose the web search and web fetch providers, and configure the billing, key, service address, and limits of the DeepSeek provider."
   }
 }

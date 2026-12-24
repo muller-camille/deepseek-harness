@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-open-in-app"
+    "title": "ui-open-in-app",
+    "description": "Open the Session directory or preview a file in another application."
   }
 }

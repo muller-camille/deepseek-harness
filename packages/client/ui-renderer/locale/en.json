@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-renderer"
+    "title": "ui-renderer",
+    "description": "Assemble the interface components each plugin provides into the application."
   }
 }

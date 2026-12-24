@@ -62,7 +62,7 @@ const EXTENSION_CODE_MAP: Readonly<Record<ExtensionErrorCode, BrowserBridgeError
 function nextStep(code: ExtensionErrorCode, allowedSites: readonly string[]): string {
   if (code === 'SITE_NOT_ALLOWED') {
     const sites = allowedSites.length === 0 ? 'none' : allowedSites.join(', ')
-    return ` Allowed sites: ${sites}. Ask the user to allow the site in the DeepSeek Harness extension.`
+    return ` Allowed sites: ${sites}. Ask the user to allow the site in the Harness extension.`
   }
   if (code === 'ELEMENT_NOT_FOUND') return ' Call browser_read again for current refs.'
   if (code === 'PAUSED') return ' Ask the user to resume browser control in the extension.'

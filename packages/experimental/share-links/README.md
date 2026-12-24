@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-share-links
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Share a live, read-only link to a conversation, a file, or a folder, such as a generated website or chart, from your own `dsh web` server. Anyone who can reach the server with the link reads the shared item without signing in to the Web UI, and nothing else. A conversation page shows new messages as they arrive, and file and folder pages serve the current files. A link works until you stop sharing it, and only that server answers its pages. This published experimental package activates only when explicitly mounted.

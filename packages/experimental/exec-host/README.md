@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-exec-host
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Run a tool's file and process operations on a selected execution host while its state and result formatting stay in the originating dsh. Functions receive filesystem and process APIs plus typed callbacks to the origin. A run may carry a sandbox policy. Trusted host plugins can also copy one file to or from an execution host without running a function. SSH, SSH config discovery and local providers are available separately. This capability is experimental and requires explicit composition; existing tools keep their current execution providers.

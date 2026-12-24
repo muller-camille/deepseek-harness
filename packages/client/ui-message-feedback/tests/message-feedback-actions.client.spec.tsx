@@ -11,7 +11,7 @@ import { useSyncExternalStore } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
+import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
 import type { MessageId } from '@deepseek-ai/dsh-api-remotes/client'
 import type {
   MessageFeedbackItem, MessageFeedbackRating, MessageFeedbackVersion,
@@ -20,12 +20,12 @@ import { MessageFeedbackActions } from '../src/client/MessageFeedbackActions.tsx
 import type {
   MessageFeedbackActionResult, MessageFeedbackView,
 } from '../src/client/controller.ts'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
 const MSG = 'm-1' as MessageId
-const t = makeTranslate(zh, commonZh)
+const t = makeTranslate(en, commonEn)
 
 function item(overrides: Partial<MessageFeedbackItem> = {}): MessageFeedbackItem {
   return {
@@ -72,35 +72,35 @@ describe('MessageFeedbackActions', () => {
     const ui = mount({ allowed: false })
 
     expect(ui.useAccess).toHaveBeenCalledWith('messageFeedback/put')
-    expect(ui.queryByLabelText(zh['action.like'])).toBeNull()
-    expect(ui.queryByLabelText(zh['action.dislike'])).toBeNull()
+    expect(ui.queryByLabelText(en['action.like'])).toBeNull()
+    expect(ui.queryByLabelText(en['action.dislike'])).toBeNull()
     expect(ui.ensure).not.toHaveBeenCalled()
   })
 
   it('renders both rating buttons unpressed with no recorded feedback', () => {
     const ui = mount()
 
-    expect(ui.getByLabelText(zh['action.like']).getAttribute('aria-pressed')).toBe('false')
-    expect(ui.getByLabelText(zh['action.dislike']).getAttribute('aria-pressed')).toBe('false')
+    expect(ui.getByLabelText(en['action.like']).getAttribute('aria-pressed')).toBe('false')
+    expect(ui.getByLabelText(en['action.dislike']).getAttribute('aria-pressed')).toBe('false')
   })
 
   it('marks the recorded rating pressed, fills its glyph, and offers to retract it', () => {
     const ui = mount({ current: item({ rating: 'negative' }) })
 
-    const dislike = ui.getByLabelText(zh['action.dislikeActive'])
+    const dislike = ui.getByLabelText(en['action.dislikeActive'])
     expect(dislike.getAttribute('aria-pressed')).toBe('true')
     expect(dislike.hasAttribute('data-active')).toBe(true)
-    expect(ui.getByLabelText(zh['action.like']).getAttribute('aria-pressed')).toBe('false')
-    expect(ui.getByLabelText(zh['action.like']).hasAttribute('data-active')).toBe(false)
+    expect(ui.getByLabelText(en['action.like']).getAttribute('aria-pressed')).toBe('false')
+    expect(ui.getByLabelText(en['action.like']).hasAttribute('data-active')).toBe(false)
   })
 
   it('reads the Session feedback on first interaction, once', () => {
     const ui = mount()
-    const like = ui.getByLabelText(zh['action.like'])
+    const like = ui.getByLabelText(en['action.like'])
 
     fireEvent.pointerEnter(like)
     fireEvent.pointerEnter(like)
-    fireEvent.focus(ui.getByLabelText(zh['action.dislike']))
+    fireEvent.focus(ui.getByLabelText(en['action.dislike']))
 
     expect(ui.ensure).toHaveBeenCalledTimes(1)
   })
@@ -114,7 +114,7 @@ describe('MessageFeedbackActions', () => {
   it('opens the dialog for a Like instead of recording it', async () => {
     const ui = mount()
 
-    fireEvent.click(ui.getByLabelText(zh['action.like']))
+    fireEvent.click(ui.getByLabelText(en['action.like']))
 
     await waitFor(() => { expect(ui.openDialog).toHaveBeenCalledWith(MSG, 'positive') })
     expect(ui.retract).not.toHaveBeenCalled()
@@ -123,7 +123,7 @@ describe('MessageFeedbackActions', () => {
   it('opens the dialog for a Like that replaces a recorded Dislike', async () => {
     const ui = mount({ current: item({ rating: 'negative' }) })
 
-    fireEvent.click(ui.getByLabelText(zh['action.like']))
+    fireEvent.click(ui.getByLabelText(en['action.like']))
 
     await waitFor(() => { expect(ui.openDialog).toHaveBeenCalledWith(MSG, 'positive') })
     expect(ui.retract).not.toHaveBeenCalled()
@@ -132,17 +132,17 @@ describe('MessageFeedbackActions', () => {
   it('retracts a recorded Like on click without the dialog', async () => {
     const ui = mount({ current: item({ rating: 'positive' }) })
 
-    fireEvent.click(ui.getByLabelText(zh['action.likeActive']))
+    fireEvent.click(ui.getByLabelText(en['action.likeActive']))
 
     await waitFor(() => { expect(ui.retract).toHaveBeenCalledWith(MSG, 'positive') })
-    await waitFor(() => { expect(ui.getByLabelText(zh['action.likeActive']).hasAttribute('disabled')).toBe(false) })
+    await waitFor(() => { expect(ui.getByLabelText(en['action.likeActive']).hasAttribute('disabled')).toBe(false) })
     expect(ui.openDialog).not.toHaveBeenCalled()
   })
 
   it('opens the dialog for a Dislike instead of recording it', async () => {
     const ui = mount()
 
-    fireEvent.click(ui.getByLabelText(zh['action.dislike']))
+    fireEvent.click(ui.getByLabelText(en['action.dislike']))
 
     await waitFor(() => { expect(ui.openDialog).toHaveBeenCalledWith(MSG, 'negative') })
     expect(ui.retract).not.toHaveBeenCalled()
@@ -151,7 +151,7 @@ describe('MessageFeedbackActions', () => {
   it('opens the dialog for a Dislike that replaces a recorded Like', async () => {
     const ui = mount({ current: item({ rating: 'positive' }) })
 
-    fireEvent.click(ui.getByLabelText(zh['action.dislike']))
+    fireEvent.click(ui.getByLabelText(en['action.dislike']))
 
     await waitFor(() => { expect(ui.openDialog).toHaveBeenCalledWith(MSG, 'negative') })
     expect(ui.retract).not.toHaveBeenCalled()
@@ -160,7 +160,7 @@ describe('MessageFeedbackActions', () => {
   it('opens the dialog for a Dislike when the seeding read fails, leaving the put to decide', async () => {
     const ui = mount({ ensureResult: { ok: false, error: { code: 'session-not-found', message: 'gone' } } })
 
-    fireEvent.click(ui.getByLabelText(zh['action.dislike']))
+    fireEvent.click(ui.getByLabelText(en['action.dislike']))
 
     await waitFor(() => { expect(ui.openDialog).toHaveBeenCalledWith(MSG, 'negative') })
     expect(ui.retract).not.toHaveBeenCalled()
@@ -169,7 +169,7 @@ describe('MessageFeedbackActions', () => {
   it('decides a Dislike from the committed item, so a cold row retracts a stored Dislike', async () => {
     const ui = mount({ committed: item({ rating: 'negative' }) })
 
-    fireEvent.click(ui.getByLabelText(zh['action.dislike']))
+    fireEvent.click(ui.getByLabelText(en['action.dislike']))
 
     await waitFor(() => { expect(ui.retract).toHaveBeenCalledWith(MSG, 'negative') })
     expect(ui.openDialog).not.toHaveBeenCalled()
@@ -178,7 +178,7 @@ describe('MessageFeedbackActions', () => {
   it('retracts a recorded Dislike on click without the dialog', async () => {
     const ui = mount({ current: item({ rating: 'negative' }) })
 
-    fireEvent.click(ui.getByLabelText(zh['action.dislikeActive']))
+    fireEvent.click(ui.getByLabelText(en['action.dislikeActive']))
 
     await waitFor(() => { expect(ui.retract).toHaveBeenCalledWith(MSG, 'negative') })
     expect(ui.openDialog).not.toHaveBeenCalled()
@@ -190,9 +190,9 @@ describe('MessageFeedbackActions', () => {
       retractResult: { ok: false, error: { code: 'version-conflict', message: 'feedback changed elsewhere' } },
     })
 
-    fireEvent.click(ui.getByLabelText(zh['action.likeActive']))
+    fireEvent.click(ui.getByLabelText(en['action.likeActive']))
 
-    await waitFor(() => { expect(ui.getByText(zh['error.conflict'])).toBeTruthy() })
+    await waitFor(() => { expect(ui.getByText(en['error.conflict'])).toBeTruthy() })
   })
 
   it('reports any other retraction failure with the generic copy', async () => {
@@ -201,9 +201,9 @@ describe('MessageFeedbackActions', () => {
       retractResult: { ok: false, error: { code: 'target-not-found', message: 'no such message' } },
     })
 
-    fireEvent.click(ui.getByLabelText(zh['action.likeActive']))
+    fireEvent.click(ui.getByLabelText(en['action.likeActive']))
 
-    await waitFor(() => { expect(ui.getByText(zh['error.generic'])).toBeTruthy() })
+    await waitFor(() => { expect(ui.getByText(en['error.generic'])).toBeTruthy() })
   })
 
   it('reports a failed retraction of a recorded Dislike', async () => {
@@ -212,9 +212,9 @@ describe('MessageFeedbackActions', () => {
       retractResult: { ok: false, error: { code: 'version-conflict', message: 'feedback changed elsewhere' } },
     })
 
-    fireEvent.click(ui.getByLabelText(zh['action.dislikeActive']))
+    fireEvent.click(ui.getByLabelText(en['action.dislikeActive']))
 
-    await waitFor(() => { expect(ui.getByText(zh['error.conflict'])).toBeTruthy() })
+    await waitFor(() => { expect(ui.getByText(en['error.conflict'])).toBeTruthy() })
   })
 
   it('publishes no state after the row unmounts mid-flight', async () => {
@@ -240,7 +240,7 @@ describe('MessageFeedbackActions', () => {
     const onError = (event: ErrorEvent): void => { errors.push(event.error) }
     window.addEventListener('error', onError)
 
-    fireEvent.click(ui.getByLabelText(zh['action.likeActive']))
+    fireEvent.click(ui.getByLabelText(en['action.likeActive']))
     ui.unmount()
     release()
     await gate
@@ -270,7 +270,7 @@ describe('MessageFeedbackActions', () => {
     const onError = (event: ErrorEvent): void => { errors.push(event.error) }
     window.addEventListener('error', onError)
 
-    fireEvent.click(ui.getByLabelText(zh['action.dislike']))
+    fireEvent.click(ui.getByLabelText(en['action.dislike']))
     ui.unmount()
     release()
     await gate
@@ -304,7 +304,7 @@ describe('MessageFeedbackActions', () => {
     const onError = (event: ErrorEvent): void => { errors.push(event.error) }
     window.addEventListener('error', onError)
 
-    fireEvent.click(ui.getByLabelText(zh['action.dislikeActive']))
+    fireEvent.click(ui.getByLabelText(en['action.dislikeActive']))
     // The retraction starts only after the seeding read settles; unmount
     // while that retraction is in flight.
     await waitFor(() => { expect(props.retract).toHaveBeenCalledWith(MSG, 'negative') })
@@ -322,9 +322,9 @@ describe('MessageFeedbackActions', () => {
     // noise, not a report.
     const ui = mount({ status: 'error' })
 
-    expect(ui.queryByText(zh['error.generic'])).toBeNull()
-    expect(ui.queryByText(zh['error.conflict'])).toBeNull()
-    expect(ui.getByLabelText(zh['action.like'])).toBeTruthy()
+    expect(ui.queryByText(en['error.generic'])).toBeNull()
+    expect(ui.queryByText(en['error.conflict'])).toBeNull()
+    expect(ui.getByLabelText(en['action.like'])).toBeTruthy()
   })
 
   it('surfaces a rejected retraction even while the read failed', async () => {
@@ -334,8 +334,8 @@ describe('MessageFeedbackActions', () => {
       retractResult: { ok: false, error: { code: 'target-not-found', message: 'gone' } },
     })
 
-    fireEvent.click(ui.getByLabelText(zh['action.likeActive']))
+    fireEvent.click(ui.getByLabelText(en['action.likeActive']))
 
-    await waitFor(() => { expect(ui.getByText(zh['error.generic'])).toBeTruthy() })
+    await waitFor(() => { expect(ui.getByText(en['error.generic'])).toBeTruthy() })
   })
 })

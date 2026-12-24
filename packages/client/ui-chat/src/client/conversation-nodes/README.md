@@ -3,8 +3,6 @@ description: "Detailed business rules for Chat process grouping and activity sum
 ---
 # Chat conversation node rules
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 A Turn shows an answer and lets the reader inspect the work behind it. Start with the complete example below, then read the folding and display rules to understand what is visible. The later sections define exact group boundaries, every tool-name category, counting, and live-detail selection.
@@ -131,9 +129,9 @@ Work details uses the Host setting `ui-chat.transcriptView`. The client reads it
 
 - Saved values for the four modes are used directly, regardless of changes to defaults.
 - Legacy `normal` and `expanded` values display as `detailed`, without automatically rewriting the saved values on disk.
-- When the setting is missing, `null`, or invalid, Desktop uses `standard` and non-Desktop Web uses `detailed`. Each client also uses its default before Host settings arrive; invalid values in other settings still fail validation.
+- When the setting is missing, `null`, or invalid, Web uses `detailed`, also before Host settings arrive; invalid values in other settings still fail validation.
 
-Reading a default does not automatically save configuration. When the user changes modes, the selected value is saved through Host settings and stays process-local when settings cannot persist writes. Desktop onboarding writes preferences according to its rules when completed or skipped.
+Reading a default does not automatically save configuration. When the user changes modes, the selected value is saved through Host settings and stays process-local when settings cannot persist writes.
 
 <a id="collapse-timing"></a>
 ### Collapse timing
@@ -183,9 +181,9 @@ The labels below describe recorded activity, not successful outcomes. For exampl
 | Not closed, without a running tool | With zero categories or only `context`, use the analysis label. Otherwise compose the closed-group title from the same counts and append the next-step phrase, for example `Read files and searched code, thinking about the next step`. Standard may append running reasoning detail. |
 | Closed, zero categories | Use the completed-analysis label. |
 | Closed, one category | Use its closed label without a count. |
-| Closed, two categories | Join ranked labels with “and”. Chinese removes the second leading `已` only when both labels start with it. |
+| Closed, two categories | Join ranked labels with “and”. |
 | Closed, three categories | Join all three ranked labels with commas. |
-| Closed, more than three categories | Show the first three labels followed by “etc.” (`等` in Chinese). |
+| Closed, more than three categories | Show the first three labels followed by “etc.” |
 
 English lowercases the initial letter of joined labels after the first. Closing a group immediately selects the completed summary; the 150ms minimum applies to running-title changes, not to delaying completion. Detailed hides group headers in running Turns, including groups ended by a reply or steering before their Turn ends. Verbose also hides historical group headers.
 

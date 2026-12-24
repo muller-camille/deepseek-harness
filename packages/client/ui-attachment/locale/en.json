@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-attachment"
+    "title": "ui-attachment",
+    "description": "Show attachments and images in message input, conversations, and run records."
   }
 }

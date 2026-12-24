@@ -74,8 +74,7 @@ export function installReports(ctx: Context, config: Config, storage: TimelineSt
   const slot = AuxiliaryModel.bindSlot(ctx, {
     id: 'timeline-report', defaultModel: 'auxiliary', defaultEffort: 'inherit', notice: 'history',
     label: {
-      en: 'Timeline reports', zh: '时间线报告', ja: 'タイムラインレポート', de: 'Zeitleistenberichte',
-      es: 'Informes de cronología', fr: 'Rapports chronologiques', pt: 'Relatórios da linha do tempo', ru: 'Отчёты хронологии',
+      en: 'Timeline reports',
     },
   })
   const work = new Map<Agent['session']['id'], Work>()

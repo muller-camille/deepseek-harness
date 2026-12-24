@@ -6,7 +6,6 @@ import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-resources/client'
-import type {} from '@deepseek-ai/dsh-client-shortcuts/client'
 import { IconCursorOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
@@ -24,7 +23,7 @@ import { readNativePlatforms } from './native-provider.ts'
 import { PermissionToast, type CuaPreferences } from './PermissionPanel.tsx'
 import { sessionAppsResource } from './session-apps-resource.ts'
 import { COMPUTER_USE_ACTIVITY_ID, observeSessionAppsActivity } from './app-activity.ts'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type CuaPermissionLocaleKey } from './locales.ts'
+import { en, NS, type CuaPermissionLocaleKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
@@ -33,8 +32,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   }
 }
 
-/** Client services for the permission UI. The preview setting reads shortcuts.runtime to identify the desktop app. */
-export const inject = ['remote', 'slots', 'locale', 'configForms', 'shortcuts']
+/** Client services for the permission UI. */
+export const inject = ['remote', 'slots', 'locale', 'configForms']
 
 /** 16px Computer use glyph rendered on the Session header island. */
 function CuaActivityIcon(): ReactNode {
@@ -50,7 +49,7 @@ function CuaActivityIcon(): ReactNode {
 export async function mountCuaPermissions(ctx: Context, contribution: TypertRemoteContribution): Promise<() => Promise<void>> {
   const transport = ctx.plugin(async (owner) => { await owner.remote.$mount(contribution) })
   const ui = ctx.inject(['remote:cuaAccess', 'remote:pluginInventory', 'slots', 'locale'], (ctx) => {
-    ctx.effect(() => ctx.locale.register(NS, { en, zh, ja, es, fr, de, ru, pt }))
+    ctx.effect(() => ctx.locale.register(NS, { en }))
     const t = ctx.locale.bind(NS)
     const controller = new PermissionController(ctx.remote.cuaAccess, () => ctx.locale.getSnapshot().active, async () => {
       const result = await readNativePlatforms(ctx.remote.pluginInventory)
@@ -85,13 +84,11 @@ export async function mountCuaPermissions(ctx: Context, contribution: TypertRemo
     const settings = {
       ...face,
       hooks: { ...face.hooks, cuaInputPreference: inputForm },
-      desktopApp: ctx.shortcuts.runtime === 'desktop',
       setSystemInputBlocked: async (blocked: boolean) => {
         const saved = await inputForm.set('blockSystemInput', blocked)
         face.refresh()
         return saved
       },
-      setPreviewBlocked: (blocked: boolean) => inputForm.set('blockPreview', blocked),
       setAnimationsBlocked: (blocked: boolean) => inputForm.set('blockAnimations', blocked),
     }
     ctx.effect(() => () => controller.dispose())
@@ -111,7 +108,6 @@ export async function mountCuaPermissions(ctx: Context, contribution: TypertRemo
     }, ComputerUseSettings))
     ctx.slots.inject('plugins.item.preview', () => ctx.slots.register({
       name: 'plugins.item.preview', key: 'ui-cua', locale: NS,
-      inject: () => ({ chinese: () => ctx.locale.getSnapshot().active === 'zh' }),
     }, ComputerUsePreview))
     ctx.slots.inject('plugins.item.control', () => ctx.slots.register({
       name: 'plugins.item.control', key: 'ui-cua', locale: NS, inject: () => control,

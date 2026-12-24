@@ -5,8 +5,6 @@ description: "Windows Computer Use can skip a desktop action while someone is us
 
 # Windows desktop actions can return USER_ACTIVE
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Windows Computer Use checks for a quiet interval before activating or launching an application, or sending system input. Showing a window defaults to `inputGap.show: off` and does not check input activity. `USER_ACTIVE`, `DESKTOP_QUEUE_TIMEOUT` and `INPUT_GAP_TIMEOUT` all mean the requested action had no desktop effect. The tool reports the failure even when window watches are off. Window activity reminders are separate and never interrupt a running program.

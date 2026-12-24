@@ -5,8 +5,6 @@ description: "forgePanel.diffBases and forgePanel.localCommits take a head argum
 
 # The local changes reads of the Forge panel name the branch they show
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The `forgePanel.diffBases` Remote took `(session, query)` and `forgePanel.localCommits` took `(session, base)`. Both now take a `head` right after the Session: `diffBases(session, head, query)` and `localCommits(session, head, base)`. `head` is `string | null`: the full ref of a branch under `refs/heads/` or `refs/remotes/` that the read shows in place of the Session's checked-out branch, or null for the Session's own checkout, which is what both methods read before.

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-sandbox-policy-git
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Let Git commands that write repository data, such as `git add` and `git commit`, run under `workspace-write` in a Session that works in a linked Git worktree. The plugin registers the Git directory the worktree shares with its repository as an additional writable directory of that Session, and removes the registration when the Session works elsewhere. The [worktree service](../worktree/README.md) mounts it.

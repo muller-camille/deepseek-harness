@@ -6,82 +6,19 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page, Request } from 'playwright'
 import { expect, vi, type MockInstance } from 'vitest'
-import type { RegionRect } from '@deepseek-ai/dsh-client-web/src/window-drag/regions.ts'
 
 /** The built page under test; `pnpm run test:web` rebuilds it before running. */
 export const DIST_INDEX = fileURLToPath(new URL('../dist/index.html', import.meta.url))
 
 export const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 
-/** A visible control, including controls that declare no native window region. */
-interface WindowControlBox extends Omit<RegionRect, 'draggable'> {
-  /** Sample points where the browser hit test reaches this control or its content. */
-  readonly hits: readonly (readonly [number, number])[]
-}
-
-/** Native region owners and optional control probes from one browser evaluation. */
-export interface CollectedWindowSurface {
-  readonly regions: readonly RegionRect[]
-  /** Empty when no control probe was requested. */
-  readonly controls: readonly WindowControlBox[]
-}
-
-/** Controls to probe alongside the native region owners. */
-interface WindowControlProbe {
-  readonly selector: string
-  /** Containers whose nested drag rows own their pixels independently of the container. */
-  readonly containersWithDragRows: string
-}
-
 /**
- * Collect visible native window regions in DOM order and optionally probe controls in the same frame.
- * Controls with computed `none` contribute no native rectangle but still receive hit-test probes.
- * @param page - Page whose current layout is sampled.
- * @param controlProbe - Control selectors; omit when only native regions are needed.
- * @returns Native regions with unclipped bounds and independently sampled controls.
- */
-export async function collectWindowSurface(page: Page, controlProbe?: WindowControlProbe): Promise<CollectedWindowSurface> {
-  return page.evaluate((probe) => {
-    const regions: RegionRect[] = []
-    const controls: WindowControlBox[] = []
-    for (const element of document.querySelectorAll('*')) {
-      const style = getComputedStyle(element)
-      const region = style.getPropertyValue('-webkit-app-region')
-      if (style.visibility === 'hidden' || style.display === 'none') continue
-      const rect = element.getBoundingClientRect()
-      if (rect.width === 0 || rect.height === 0) continue
-      const box = { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
-      if (region === 'drag' || region === 'no-drag') regions.push({ ...box, draggable: region === 'drag' })
-      if (probe === undefined || !element.matches(probe.selector)) continue
-      const insetX = Math.min(2, rect.width / 4)
-      const insetY = Math.min(2, rect.height / 4)
-      const samples: [number, number][] = [
-        [rect.x + rect.width / 2, rect.y + rect.height / 2],
-        [rect.x + insetX, rect.y + insetY],
-        [rect.x + rect.width - insetX, rect.y + insetY],
-        [rect.x + insetX, rect.y + rect.height - insetY],
-        [rect.x + rect.width - insetX, rect.y + rect.height - insetY],
-      ]
-      const hits = samples.filter(([x, y]) => {
-        const top = document.elementFromPoint(x, y)
-        const strip = top?.closest('[data-window-drag]')
-        if (element.matches(probe.containersWithDragRows) && strip != null && element.contains(strip)) return false
-        return top !== null && (top === element || element.contains(top))
-      })
-      controls.push({ ...box, hits })
-    }
-    return { regions, controls }
-  }, controlProbe)
-}
-
-/**
- * Read the `meta.description` an experimental bundle's plugin page shows for one locale.
+ * Read the `meta.description` an experimental bundle's plugin page shows.
  * @param bundle - Package directory under `packages/experimental`.
- * @param locale - Locale resource name, such as `en` or `zh`.
- * @returns The description text from `locale/<locale>.json`.
+ * @returns The description text from `locale/en.json`.
  */
-export function experimentalBundleDescription(bundle: string, locale: string): string {
-  const resource = JSON.parse(readFileSync(join(REPO_ROOT, 'packages/experimental', bundle, 'locale', `${locale}.json`), 'utf8')) as { meta: { description: string } }
+export function experimentalBundleDescription(bundle: string): string {
+  const resource = JSON.parse(readFileSync(join(REPO_ROOT, 'packages/experimental', bundle, 'locale', 'en.json'), 'utf8')) as { meta: { description: string } }
   return resource.meta.description
 }
 
@@ -133,13 +70,6 @@ export async function assertWarningDialogLayout(dialog: Locator): Promise<void> 
 export function requireBuilt(name: string): unknown {
   return installationRequire(name)
 }
-
-/**
- * Browser language a page must advertise to boot into the product's Chinese
- * surface: with no stored preference the client derives its initial locale
- * from the browser, and Playwright's default browser asks for English.
- */
-export const ZH_BROWSER_LOCALE = 'zh-CN'
 
 /** Same-day anchor for seeded event times and the Asia/Shanghai browser clock. */
 export const WEB_FIXTURE_TIME = Date.parse('2026-01-15T12:00:00+08:00')
@@ -209,9 +139,8 @@ export async function pinBrowserClock(page: Page): Promise<void> {
 /**
  * Open the standard browser-test page advertising English before client boot.
  * This keeps role locators and goldens deterministic while leaving the Host
- * settings document free to override the provisional browser-derived locale;
- * scenarios asserting the Chinese surface advertise
- * {@link ZH_BROWSER_LOCALE} instead. The context uses Asia/Shanghai to preserve
+ * settings document free to override the provisional browser-derived locale.
+ * The context uses Asia/Shanghai to preserve
  * the recorded Web user-source timezone independently of the host timezone.
  * The page {@link startWithSessionPanelHidden | starts with the Session panel hidden} and
  * {@link startWithComposerPresetNoticeDismissed | with the composer preset notice dismissed}.
@@ -371,16 +300,14 @@ export function probeFreePort(): Promise<number> {
 /**
  * Open collapsed mobile navigation before using a sidebar action.
  * @param page - browser page with the mounted sidebar.
- * @param locale - current UI language.
  */
-export async function revealNavigationDrawer(page: Page, locale: 'en' | 'zh' | 'ja' | 'de'): Promise<void> {
-  const drawer = await page.evaluate(() => window.innerWidth < 768
-    && !document.documentElement.hasAttribute('data-windows-titlebar'))
+export async function revealNavigationDrawer(page: Page): Promise<void> {
+  const drawer = await page.evaluate(() => window.innerWidth < 768)
   await page.waitForFunction(expected => Boolean(document.querySelector('[data-sidebar-drawer]')) === expected, drawer)
   const closed = page.locator('[data-sidebar-drawer][data-sidebar-collapsed]')
   if (await closed.count() === 0) return
   await page.locator('[data-shell-leading]').getByRole('button', {
-    name: { en: 'Open sidebar', zh: '打开侧边栏', ja: 'サイドバーを開く', de: 'Seitenleiste öffnen' }[locale], exact: true,
+    name: 'Open sidebar', exact: true,
   }).click()
   await closed.waitFor({ state: 'detached' })
 }
@@ -401,10 +328,11 @@ export async function revealNavigationDrawer(page: Page, locale: 'en' | 'zh' | '
  * @param page - the page under test.
  * @param root - host directory the workspace folder is staged in (the scaffold's `workspaceCwd`).
  * @param name - folder name staged and adopted as the workspace.
+ * @param modelAvailable - require an editable composer when the selected model is available.
  */
-export async function connectFreshWorkspace(page: Page, root: string, name = 'workspace'): Promise<void> {
+export async function connectFreshWorkspace(page: Page, root: string, name = 'workspace', modelAvailable = true): Promise<void> {
   mkdirSync(join(root, name), { recursive: true })
-  await revealNavigationDrawer(page, 'en')
+  await revealNavigationDrawer(page)
   await page.getByRole('button', { name: 'Add workspace', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Select folder' })
   await dialog.waitFor({ timeout: 10_000 })
@@ -415,33 +343,8 @@ export async function connectFreshWorkspace(page: Page, root: string, name = 'wo
   await dialog.getByRole('button', { name: 'Open', exact: true }).click()
   // The pick connected the workspace: the blank session's live composer
   // replaces the locked placeholder and enables.
-  await page.locator('[data-composer-input][contenteditable="true"][data-placeholder="Describe what you want to build, / commands, @ files or sessions"]')
-    .waitFor({ timeout: 15_000 })
-}
-
-/**
- * {@link connectFreshWorkspace} over a page that advertises
- * {@link ZH_BROWSER_LOCALE}: the English helper's anchors assume the locale
- * most other scenarios boot, so a scenario that deliberately keeps zh needs
- * the localized picker copy.
- * @param page - the browser page under test.
- * @param root - workspace parent directory.
- * @param name - directory created under `root` and connected.
- * @param modelAvailable - require an editable composer when the selected model is available.
- */
-export async function connectFreshWorkspaceZh(page: Page, root: string, name = 'workspace', modelAvailable = true): Promise<void> {
-  mkdirSync(join(root, name), { recursive: true })
-  await revealNavigationDrawer(page, 'zh')
-  await page.getByRole('button', { name: '添加工作区', exact: true }).click()
-  const dialog = page.getByRole('dialog', { name: '选择文件夹' })
-  await dialog.waitFor({ timeout: 10_000 })
-  await dialog.getByRole('button', { name: '编辑路径' }).click()
-  const pathInput = dialog.getByRole('textbox', { name: '编辑路径' })
-  await pathInput.fill(join(root, name))
-  await pathInput.press('Enter')
-  await dialog.getByRole('button', { name: '打开', exact: true }).click()
   const editable = modelAvailable ? '[contenteditable="true"]' : ''
-  await page.locator(`[data-composer-input]${editable}[data-placeholder="描述你想要构建的内容, / 调用指令, @ 文件或对话"]`)
+  await page.locator(`[data-composer-input]${editable}[data-placeholder="Describe what you want to build, / commands, @ files or sessions"]`)
     .waitFor({ timeout: 15_000 })
 }
 
@@ -548,20 +451,18 @@ export function credentialOnboardingStarted(page: Page): Promise<Request> {
  * that follows the pull, such as {@link credentialOnboardingStarted} or the
  * Session that startup navigation opens.
  * @param page - browser page with the mounted sidebar.
- * @param locale - current UI language.
  */
-export async function openSettings(page: Page, locale: 'en' | 'zh' | 'ja'): Promise<void> {
-  const labels = { en: ['Account menu', 'Settings'], zh: ['账号菜单', '设置'], ja: ['アカウントメニュー', '設定'] } as const
+export async function openSettings(page: Page): Promise<void> {
   const trigger = page.getByRole('button', {
-    name: labels[locale][0], exact: true, includeHidden: true,
+    name: 'Account menu', exact: true, includeHidden: true,
   })
   await trigger.waitFor({ state: 'attached' })
-  await revealNavigationDrawer(page, locale)
+  await revealNavigationDrawer(page)
   if (!await trigger.isVisible()) {
-    await page.getByRole('button', { name: { en: 'Open sidebar', zh: '打开侧边栏', ja: 'サイドバーを開く' }[locale], exact: true }).click()
+    await page.getByRole('button', { name: 'Open sidebar', exact: true }).click()
   }
   await trigger.click()
-  await page.getByRole('menuitem', { name: labels[locale][1], exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
 }
 
 /** localStorage key of the Session panel's docking preference, which the header toggle flips. */

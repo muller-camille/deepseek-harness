@@ -8,7 +8,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { SettingsFieldState, SettingsFormShell } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { WebSearchCard, type WebSearchCardProps } from '../src/client/WebSearchCard.tsx'
 import type { WebProviderOption, WebSearchCardState } from '../src/client/web-search-card-controller.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
@@ -22,15 +22,13 @@ function field(text: string, rest: Partial<SettingsFieldState> = {}): SettingsFi
 }
 
 /** Each official provider's registered description; the page shows the active language's entry. */
-const DESCRIPTIONS: Record<string, { en: string; zh: string }> = {
+const DESCRIPTIONS: Record<string, { en: string }> = {
   'deepseek-search-api': {
     en: 'Search API description. Incurs charges, billed to the DeepSeek account or DeepSeek API key that the Billing setting selects.',
-    zh: 'Search API 说明。会产生费用，按「计费方式」向 DeepSeek 账号或 DeepSeek API Key 计费。',
   },
-  'http': { en: 'Direct fetch description.', zh: '本机获取说明' },
+  'http': { en: 'Direct fetch description.' },
   'deepseek-fetch-api': {
     en: 'Fetch API description. Incurs charges, billed to the DeepSeek account or DeepSeek API key that the Billing setting selects.',
-    zh: 'Fetch API 说明。会产生费用，按「计费方式」向 DeepSeek 账号或 DeepSeek API Key 计费。',
   },
 }
 
@@ -42,8 +40,8 @@ function options(...ids: string[]): WebProviderOption[] {
 const SEARCH_OPTIONS = options('deepseek-search-api', 'deepseek-official')
 const FETCH_OPTIONS = options('http', 'deepseek-fetch-api')
 
-/** The locale service's resolution, with Chinese active. */
-const resolveText = vi.fn((text: string | { en: string; [locale: string]: string }) => typeof text === 'string' ? text : text.zh ?? text.en)
+/** The locale service's resolution, with English active. */
+const resolveText = vi.fn((text: string | { en: string; [locale: string]: string }) => typeof text === 'string' ? text : text.en)
 
 /** The shipped selection: the DeepSeek Search API with local fetch. */
 function shipped(): WebSearchCardState {
@@ -134,8 +132,7 @@ describe('WebSearchCard billing', () => {
 
   it.each<[string, readonly string[], string]>([
     ['one own field', ['searchBaseURL'], 'Overridden by searchBaseURL'],
-    // The page's resolver picks Chinese, so two names join with the Chinese enumeration comma.
-    ['both own fields', ['searchBaseURL', 'searchApiKeyEnv'], 'Overridden by searchBaseURL、searchApiKeyEnv'],
+    ['both own fields', ['searchBaseURL', 'searchApiKeyEnv'], 'Overridden by searchBaseURL, searchApiKeyEnv'],
   ])('tags the billing with %s and locks its menu', (_label, advancedOverride, tag) => {
     renderPage({ ...apis(), searchBilling: { value: 'auto', overridden: false, advancedOverride } })
     expect(region(en.searchSection).getByText(tag, { exact: true })).toBeTruthy()
@@ -146,8 +143,8 @@ describe('WebSearchCard billing', () => {
 
   it('joins the overriding field names with the separator of the active language', () => {
     renderPage({ ...apis(), fetchBilling: { value: 'auto', overridden: false, advancedOverride: ['fetchBaseURL', 'fetchApiKeyEnv'] } })
-    expect(resolveText).toHaveBeenCalledWith(expect.objectContaining({ en: ', ', zh: '、' }))
-    expect(region(en.fetchSection).getByText('Overridden by fetchBaseURL、fetchApiKeyEnv', { exact: true })).toBeTruthy()
+    expect(resolveText).toHaveBeenCalledWith({ en: ', ' })
+    expect(region(en.fetchSection).getByText('Overridden by fetchBaseURL, fetchApiKeyEnv', { exact: true })).toBeTruthy()
   })
 
   it('lists the three billings and selects a new one for its capability only', () => {
@@ -185,17 +182,9 @@ describe('WebSearchCard billing', () => {
     expect((billingMenu(en.fetchSection) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('carries the approved billing copy in both locales', () => {
+  it('carries the approved billing copy', () => {
     expect([en.billing, en.billingAuto, en.billingAccount, en.billingApiKey])
       .toEqual(['Billing', 'Automatic', 'Signed-in DeepSeek account', 'DeepSeek API key'])
-    expect([zh.billing, zh.billingAuto, zh.billingAccount, zh.billingApiKey])
-      .toEqual(['计费方式', '自动', '已登录的 DeepSeek 账号', 'DeepSeek API Key'])
-    expect([zh.billingAutoHint, zh.billingAccountHint, zh.billingApiKeyHint, zh.billingAdvancedOverride]).toEqual([
-      '跟随当前会话的 DeepSeek 账号或 API Key；会话用其他模型时，优先用 API Key，没有则用已登录账号。',
-      '需要先登录 DeepSeek 账号。',
-      '使用「模型」页配置的 API Key，需要先配置。',
-      '已被 {fields} 覆盖',
-    ])
     expect([en.billingAutoHint, en.billingAccountHint, en.billingApiKeyHint, en.billingAdvancedOverride]).toEqual([
       "Follows the conversation's DeepSeek account or API key; with other models, uses the API key first, then the signed-in account.",
       'Requires signing in to DeepSeek.',
@@ -206,10 +195,9 @@ describe('WebSearchCard billing', () => {
 })
 
 describe('WebSearchCard', () => {
-  it('offers legacy search in both locales and renders its own settings', () => {
+  it('offers legacy search and renders its own settings', () => {
     const { actions } = renderPage(legacy())
     expect(searchMenu().textContent).toBe('DeepSeek server-side search')
-    expect(zh.providerLegacy).toBe('DeepSeek 服务端搜索')
     expect(screen.queryByLabelText(en.count)).toBeNull()
     fireEvent.change(screen.getByLabelText(en.credential), { target: { value: 'new-key' } })
     fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'https://messages.test/v1' } })
@@ -236,9 +224,7 @@ describe('WebSearchCard', () => {
   it('titles the page and its two sections by the provider each one picks', () => {
     renderPage()
     expect(en.title).toBe('Web search and fetch')
-    expect(zh.title).toBe('网页搜索与获取')
     expect([en.searchSection, en.fetchSection]).toEqual(['Web search provider', 'Web fetch provider'])
-    expect([zh.searchSection, zh.fetchSection]).toEqual(['网页搜索提供方', '网页获取提供方'])
     expect(screen.getByRole('heading', { name: en.searchSection })).toBeTruthy()
     expect(screen.getByRole('heading', { name: en.fetchSection })).toBeTruthy()
     expect(screen.getByRole('region', { name: en.searchSection })).toBeTruthy()
@@ -258,8 +244,8 @@ describe('WebSearchCard', () => {
     renderPage()
     expect(searchMenu().textContent).toBe(en.providerDeepSeek)
     expect(fetchMenu().textContent).toBe(en.providerLocal)
-    expect(region(en.searchSection).getByText(DESCRIPTIONS['deepseek-search-api']!.zh)).toBeTruthy()
-    expect(region(en.fetchSection).getByText('本机获取说明')).toBeTruthy()
+    expect(region(en.searchSection).getByText(DESCRIPTIONS['deepseek-search-api']!.en)).toBeTruthy()
+    expect(region(en.fetchSection).getByText(DESCRIPTIONS.http!.en)).toBeTruthy()
     expect(region(en.searchSection).getByLabelText(en.count)).toHaveProperty('value', '10')
     for (const label of [en.credential, en.baseUrl]) expect(screen.queryByLabelText(label)).toBeNull()
     expect(region(en.fetchSection).queryByRole('textbox')).toBeNull()
@@ -268,7 +254,7 @@ describe('WebSearchCard', () => {
   it('shows the DeepSeek Fetch API description under its provider menu, and its billing panel after it', () => {
     renderPage(apis())
     expect(fetchMenu().textContent).toBe(en.providerDeepSeekFetch)
-    expect(region(en.fetchSection).getByText(DESCRIPTIONS['deepseek-fetch-api']!.zh)).toBeTruthy()
+    expect(region(en.fetchSection).getByText(DESCRIPTIONS['deepseek-fetch-api']!.en)).toBeTruthy()
     expect(screen.getAllByRole('button').filter(button => button.hasAttribute('aria-expanded')).map(button => button.id)).toEqual([
       'plugin-config-web-search-provider', 'plugin-config-web-search-billing',
       'plugin-config-web-fetch-provider', 'plugin-config-web-fetch-billing',
@@ -296,7 +282,7 @@ describe('WebSearchCard', () => {
     expect(guide.getAttribute('target')).toBe('_blank')
     expect(guide.getAttribute('rel')).toBe('noopener noreferrer')
     // The description comes first; the guide link is the page's own line after it.
-    expect(paragraphs(en.searchSection).slice(0, 2)).toEqual([DESCRIPTIONS['deepseek-search-api']!.zh, en.searchGuide])
+    expect(paragraphs(en.searchSection).slice(0, 2)).toEqual([DESCRIPTIONS['deepseek-search-api']!.en, en.searchGuide])
   })
 
   it('shows no settings while neither provider takes them', () => {
@@ -324,7 +310,7 @@ describe('WebSearchCard', () => {
 
   it('shows each selected provider’s registered description as plain text, with no action of its own', () => {
     renderPage()
-    expect(region(en.fetchSection).getByText('本机获取说明').tagName).toBe('P')
+    expect(region(en.fetchSection).getByText(DESCRIPTIONS.http!.en).tagName).toBe('P')
     expect(region(en.fetchSection).queryAllByRole('button').map(button => button.id)).toEqual(['plugin-config-web-fetch-provider'])
     expect(resolveText).toHaveBeenCalledWith(DESCRIPTIONS.http)
   })
@@ -333,10 +319,10 @@ describe('WebSearchCard', () => {
     const base = plugins()
     renderPage({
       ...base,
-      search: { ...base.search, options: [{ id: 'exa', title: 'Exa', description: { en: 'Exa search.', zh: 'Exa 搜索' }, missing: false }] },
-      fetch: { ...base.fetch, selected: 'jina', kind: 'plugin', options: [{ id: 'jina', description: { en: 'Jina.', zh: '' }, missing: false }] },
+      search: { ...base.search, options: [{ id: 'exa', title: 'Exa', description: { en: 'Exa search.' }, missing: false }] },
+      fetch: { ...base.fetch, selected: 'jina', kind: 'plugin', options: [{ id: 'jina', description: { en: '' }, missing: false }] },
     })
-    expect(paragraphs(en.searchSection)).toEqual(['Exa 搜索', en.pluginProviderHint])
+    expect(paragraphs(en.searchSection)).toEqual(['Exa search.', en.pluginProviderHint])
     // An empty translation shows no paragraph.
     expect(paragraphs(en.fetchSection)).toEqual([en.pluginProviderHint])
   })
@@ -363,7 +349,7 @@ describe('WebSearchCard', () => {
       },
     })
     expect(searchMenu().textContent).toBe('perplexity (not loaded)')
-    expect(zh.providerMissing).toBe('{id}（未加载）')
+    expect(en.providerMissing).toBe('{id} (not loaded)')
     expect(fetchMenu().textContent).toBe('jina')
     expect(screen.getAllByText(en.pluginProviderHint)).toHaveLength(1)
     expect(screen.queryByText(en.credential)).toBeNull()

@@ -2,36 +2,35 @@
 - text: v0.0.1
 - paragraph: Registry description for the fixture bundle.
 - status
-- switch "启用 @fixture/bundle": 启用插件
-- button "更多"
+- switch "Enable @fixture/bundle": Enable
+- button "More"
 - tablist "@fixture/bundle":
-  - tab "设置" [selected]
-  - tab "概述"
-- tabpanel "设置":
-  - heading "包含的组件" [level=4]
-  - text: 共 3 个
+  - tab "Settings" [selected]
+  - tab "Overview"
+- tabpanel "Settings":
+  - heading "Components" [level=4]
+  - text: 3 total
   - list:
     - listitem:
       - text: "@fixture/bundle Registry description for the fixture bundle."
       - code: fixture-row
-      - text: 已关闭
+      - text: "Off"
     - listitem:
-      - text: 文件搜索 搜索工作区中的文件。
+      - text: File Search
       - code: fixture-search
       - code: "@fixture/bundle/search"
-      - text: 已关闭
+      - text: "Off"
     - listitem:
-      - text: 代码审查 审查工作区中的改动。
+      - text: "@fixture/bundle/review"
       - code: fixture-review
-      - code: "@fixture/bundle/review"
-      - text: 已关闭
+      - text: "Off"
 - complementary:
-  - heading "版本信息" [level=4]
-  - term: 当前版本
+  - heading "Version information" [level=4]
+  - term: Current version
   - definition: 0.0.1
-  - term: 代码来源
+  - term: Code source
   - definition:
     - code: file:{{fixtures}}/fixture-bundle
-  - term: 包名
+  - term: Package name
   - definition:
     - code: "@fixture/bundle"

@@ -1,8 +1,8 @@
 /**
- * Collection of the first model request of one shipped composition, for the SDK and Desktop model context
+ * Collection of the first model request of one shipped composition, for the SDK and Web model context
  * comparisons: tool names and schemas, system prompt sections, runtime context values, the session skill catalog, the
  * other injected messages, and the order of each sequence, for the top-level Agent. Paths, clock readings and the time
- * zone are normalized. The SDK side runs a shipped SDK profile through the SDK client; the Desktop side runs the Web
+ * zone are normalized. The SDK side runs a shipped SDK profile through the SDK client; the Web side runs the Web
  * profile and mounts one agent preset.
  */
 import { createServer } from 'node:http'
@@ -39,7 +39,7 @@ export type Inventory = Observation & {
 }
 /** The layers {@link contextDifferences} compares. */
 export const runtimeLayers = ['tool', 'schema', 'section', 'skill', 'message', 'order'] as const
-/** Both sides run in UTC, and the Desktop user message reports it as the browser time zone, as the GUI client does. */
+/** Both sides run in UTC, and the Web user message reports it as the browser time zone, as the GUI client does. */
 const TIME_ZONE = 'UTC'
 const TIMESTAMP = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)/g
 /** Messages compared in other layers: the user prompt, the rendered runtime context entries and the skill catalog. */
@@ -95,23 +95,23 @@ export function names(inventory: Inventory): string[] {
 /**
  * Compare every layer of two model contexts.
  * @param sdk - the SDK side.
- * @param desktop - the Desktop side.
+ * @param web - the Web side.
  * @returns the differences of every layer in {@link runtimeLayers}.
  */
-export function contextDifferences(sdk: Inventory, desktop: Inventory): ParityDifference[] {
+export function contextDifferences(sdk: Inventory, web: Inventory): ParityDifference[] {
   const prompt = (inventory: Inventory) => new Map<string, unknown>([
     ...inventory.sections.map(({ name, text }) => [name, text] as const),
     ...inventory.contexts.map(({ name, text }) => [`runtime-context/${name}`, text] as const),
   ])
   return [
-    ...compareEntries('tool', 'schema', new Map(sdk.tools.map(tool => [tool.name, tool])), new Map(desktop.tools.map(tool => [tool.name, tool]))),
-    ...compareEntries('section', 'section', prompt(sdk), prompt(desktop)),
-    ...compareEntries('skill', 'skill', sdk.skills, desktop.skills),
-    ...compareEntries('message', 'message', sdk.messages, desktop.messages),
-    ...compareOrder('section', sdk.sections.map(({ name }) => name), desktop.sections.map(({ name }) => name)),
-    ...compareOrder('runtime-context', sdk.contexts.map(({ name }) => name), desktop.contexts.map(({ name }) => name)),
-    ...compareOrder('message', [...sdk.messages.keys()], [...desktop.messages.keys()]),
-    ...compareOrder('tool', names(sdk), names(desktop)),
+    ...compareEntries('tool', 'schema', new Map(sdk.tools.map(tool => [tool.name, tool])), new Map(web.tools.map(tool => [tool.name, tool]))),
+    ...compareEntries('section', 'section', prompt(sdk), prompt(web)),
+    ...compareEntries('skill', 'skill', sdk.skills, web.skills),
+    ...compareEntries('message', 'message', sdk.messages, web.messages),
+    ...compareOrder('section', sdk.sections.map(({ name }) => name), web.sections.map(({ name }) => name)),
+    ...compareOrder('runtime-context', sdk.contexts.map(({ name }) => name), web.contexts.map(({ name }) => name)),
+    ...compareOrder('message', [...sdk.messages.keys()], [...web.messages.keys()]),
+    ...compareOrder('tool', names(sdk), names(web)),
   ]
 }
 
@@ -119,7 +119,7 @@ export function contextDifferences(sdk: Inventory, desktop: Inventory): ParityDi
 export interface CollectOptions {
   /** SDK side: the SDK profile to launch. Defaults to `sdk`. */
   profile?: string
-  /** Desktop side: the agent preset the Agent mounts. Defaults to `standard`. */
+  /** Web side: the agent preset the Agent mounts. Defaults to `standard`. */
   preset?: string
 }
 
@@ -129,7 +129,7 @@ export interface CollectOptions {
  * @returns a collector of one side's model context under extra profile patch rows.
  */
 export async function contextFixture(test: TestContext) {
-  const root = await mkdtemp(join(tmpdir(), 'sdk-desktop-tools-'))
+  const root = await mkdtemp(join(tmpdir(), 'sdk-web-tools-'))
   const requests: { tools: { name: string }[]; messages: unknown }[] = []
   const server = createServer((request, response) => {
     let body = ''
@@ -155,7 +155,7 @@ export async function contextFixture(test: TestContext) {
   if (address === null || typeof address === 'string') throw new Error('model fixture has no TCP address')
   const env = { ...profileEnvironment(root, `http://127.0.0.1:${address.port}`), TZ: TIME_ZONE }
 
-  async function collect(side: 'sdk' | 'desktop', mutations: object[] = [], options: CollectOptions = {}): Promise<Inventory> {
+  async function collect(side: 'sdk' | 'web', mutations: object[] = [], options: CollectOptions = {}): Promise<Inventory> {
     const cwd = await mkdtemp(join(root, `${side}-`))
     const output = join(cwd, 'tools.json')
     const patch = join(cwd, 'observer.patch.yml')
@@ -163,7 +163,7 @@ export async function contextFixture(test: TestContext) {
       { id: 'session-title-llm', disabled: true },
       { insert: [{ id: 'tool-parity-observer', name: observer,
         config: { output, cwd, directories: { '<cwd>': cwd, '<root>': root },
-          ...(side === 'desktop' ? { preset: options.preset ?? 'standard', clientTimeZone: TIME_ZONE } : {}) } }] },
+          ...(side === 'web' ? { preset: options.preset ?? 'standard', clientTimeZone: TIME_ZONE } : {}) } }] },
       ...mutations,
     ]))
     const before = requests.length
@@ -184,8 +184,6 @@ export async function contextFixture(test: TestContext) {
         test.signal.removeEventListener('abort', abort)
       }
     } else {
-      // Desktop composes the Web template's bundles; the CLI reserves the `desktop` name for the Electron Host. The
-      // rows that switch on that name and reach the model read DSH_PRIMARY_RUNTIME, which both sides leave empty.
       const child = execa(process.execPath, [join(repo, 'apps/cli/lib/bin.js'), '--profile', 'web',
         '--patch', patch, '--host', '127.0.0.1', '--port', '0', '--no-open'], {
         cwd, env: { ...env, DSH_HOME: join(cwd, 'home') }, extendEnv: false,

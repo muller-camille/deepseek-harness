@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-exec-host-ssh
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Run execution-host functions and copy files to or from a machine reachable through OpenSSH. Use your SSH configuration for users, keys, proxies and jump hosts. The provider installs a missing execution daemon and replaces older daemons that lack required capabilities. Unknown host keys require a pinned fingerprint or human confirmation; changed keys fail. The package is experimental and is composed explicitly.

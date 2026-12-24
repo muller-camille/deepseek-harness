@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "shortcuts"
+    "title": "shortcuts",
+    "description": "Register application shortcuts and dispatch key presses to the matching features."
   }
 }

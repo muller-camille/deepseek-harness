@@ -5,8 +5,6 @@ description: "macOS Computer Use shows windows on other Spaces in place, reports
 
 # macOS Computer Use handles windows on other Spaces
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In v0.2.3-alpha.3, the macOS helper treated a window on another Space (desktop) like a missing or current window:

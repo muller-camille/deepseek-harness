@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-plan"
+    "title": "ui-plan",
+    "description": "Show plan mode controls, plan cards, and the Markdown preview."
   }
 }

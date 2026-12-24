@@ -11,7 +11,7 @@ import { PartialArguments } from '@deepseek-ai/dsh-util-values'
 import { ScheduleCreateCard, type ScheduleCreateCardProps } from '../src/client/ScheduleCreateCard.tsx'
 import { narrowScheduleRecord, scheduleCreateCardModel } from '../src/client/schedule-create-card.ts'
 import { zoneLabel } from '../src/client/schedule-format.ts'
-import { en, zh } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 
 type ToolBlock = ToolCallViewProps['block']
 
@@ -87,9 +87,9 @@ const changedTask: ScheduleCatalogEntry = { kind: 'rrule',
 }
 
 /** Component props with an injected open action; the framework fills the rest. */
-function props(block: ToolBlock, openTaskDetail = vi.fn(), t = makeTranslate(en)): ScheduleCreateCardProps {
+function props(block: ToolBlock, openTaskDetail = vi.fn()): ScheduleCreateCardProps {
   return {
-    callId: CALL, toolName: TOOL, block, openFile: vi.fn(), loadImage: vi.fn(), openTaskDetail, t,
+    callId: CALL, toolName: TOOL, block, openFile: vi.fn(), loadImage: vi.fn(), openTaskDetail, t: makeTranslate(en),
   } as ScheduleCreateCardProps
 }
 
@@ -247,17 +247,6 @@ describe('ScheduleCreateCard', () => {
   ])('formats the frequency line of one created task', (task, frequency) => {
     render(<ScheduleCreateCard {...props(settled(task))} />)
     expect(screen.getByText(frequency)).toBeDefined()
-  })
-
-  it('opens the task in the active locale', () => {
-    render(<ScheduleCreateCard {...props(settled(dailyTask), vi.fn(), makeTranslate(zh))} />)
-    expect(screen.getByRole('button', { name: '打开任务详情：Check the deployment' })).toBeDefined()
-    expect(screen.getByRole('button', { name: '打开' })).toBeDefined()
-  })
-
-  it('shows the weekly frequency in the active locale', () => {
-    render(<ScheduleCreateCard {...props(settled(weeklyTask), vi.fn(), makeTranslate(zh))} />)
-    expect(screen.getByText(`每周一、三 09:00（${zoneLabel('Asia/Shanghai', makeTranslate(zh))}）`)).toBeDefined()
   })
 
   it('keeps a pending call as a title row with no open action and no result body', () => {

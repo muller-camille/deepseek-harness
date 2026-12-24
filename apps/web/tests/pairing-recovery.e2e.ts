@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode } from './scaffold.ts'
-import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
+import { openSettings } from './support.ts'
 
-it.each(['zh', 'en'])('recovers and replaces a request from the same browser and IP after repeated failures in %s', async (language) => {
+it('recovers and replaces a request from the same browser and IP after repeated failures', async () => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-pairing-recovery-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const overlay = join(root, 'pairing.yml')
@@ -20,13 +20,13 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
   try {
-    const owner = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const owner = await browser.newPage({ locale: 'en-US' })
     await owner.goto(scaffold.authenticatedUrl)
     await owner.waitForFunction(() => '__DSH_BOOT__' in window)
-    await openSettings(owner, 'zh')
-    await owner.getByRole('dialog', { name: '设置', exact: true }).getByRole('button', { name: '远程连接', exact: true }).click()
-    const approvals = owner.getByRole('region', { name: '配对申请', exact: true })
-    const applicant = await browser.newPage({ locale: language === 'zh' ? ZH_BROWSER_LOCALE : 'en-US', viewport: { width: 390, height: 844 } })
+    await openSettings(owner)
+    await owner.getByRole('dialog', { name: 'Settings', exact: true }).getByRole('button', { name: 'Remote connection', exact: true }).click()
+    const approvals = owner.getByRole('region', { name: 'Pairing requests', exact: true })
+    const applicant = await browser.newPage({ locale: 'en-US', viewport: { width: 390, height: 844 } })
     const errors: string[] = []
     applicant.on('pageerror', error => errors.push(error.message))
     const oldRead = Promise.withResolvers<undefined>()
@@ -75,7 +75,7 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
       const tokenPlaceholder = `${applicationUrl.origin}${applicationUrl.pathname}?token=xxx`
       expect(await applicant.locator('#token').getAttribute('placeholder')).toBe(tokenPlaceholder)
       await compareOrRefreshGolden(
-        fileURLToPath(new URL(`./expected/device-pairing/recovery-error.${language}.expected.md`, import.meta.url)),
+        fileURLToPath(new URL('./expected/device-pairing/recovery-error.en.expected.md', import.meta.url)),
         await captureStableAria(applicant, 'main', scaffold.workspaceCwd, {
           replacements: [[tokenPlaceholder, '{{application-url}}?token=xxx'], [replacement, '{{pairing-code}}']],
         }),
@@ -86,7 +86,7 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
         await mkdir(screenshots, { recursive: true })
         for (const theme of ['light', 'dark'] as const) {
           await applicant.emulateMedia({ colorScheme: theme })
-          await applicant.screenshot({ path: join(screenshots, `recovery-${language}-${theme}.png`), fullPage: true })
+          await applicant.screenshot({ path: join(screenshots, `recovery-${theme}.png`), fullPage: true })
         }
       }
       expect(await applicant.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -100,7 +100,7 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
       await approvals.getByText(fresh, { exact: true }).waitFor()
       await expect.poll(() => approvals.getByText(replacement, { exact: true }).count()).toBe(0)
       const approved = owner.waitForResponse(response => new URL(response.url()).pathname.endsWith('/remoteConnection/decidePairing'))
-      await approvals.getByRole('button', { name: '批准', exact: true }).click()
+      await approvals.getByRole('button', { name: 'Approve', exact: true }).click()
       await approved
       await applicant.waitForFunction(() => '__DSH_BOOT__' in window)
       expect(errors).toEqual([])

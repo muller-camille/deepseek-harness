@@ -85,8 +85,7 @@ describe('share-links browser plugin', () => {
       { target: 'path', sessionId: SID, path: 'a.md' },
       { target: 'path', sessionId: SID, path: '/work/site' },
     ])
-    b.ctx.locale.setLocale('zh')
-    expect(b.registry.resolve(targets[0]!).source.getSnapshot()[0]?.label).toBe('分享只读链接')
+    expect(b.registry.resolve(targets[0]!).source.getSnapshot()[0]?.label).toBe('Share read-only link')
     expect(b.slots.entries('contextMenu.icon')).toHaveLength(1)
     await b.fiber.dispose()
     expect(b.registry.resolve(targets[2]!).source.getSnapshot()).toEqual([])

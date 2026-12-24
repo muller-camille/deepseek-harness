@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-cordis"
+    "title": "tool-cordis",
+    "description": "Let the AI look up the server and browser APIs available before developing a plugin."
   }
 }

@@ -1,27 +1,12 @@
 /** The animator process as this Host runs it: a child process that reads instructions on standard input. */
 import assert from 'node:assert/strict'
 import { dirname, resolve } from 'node:path'
-import type { AppCastOverlayData, AppCastTarget } from '@deepseek-ai/dsh-app-cast'
-import type { SessionId } from '@deepseek-ai/dsh-session'
 import type { CuaOperationInput } from '@deepseek-ai/dsh-cua'
 import { HarnessError } from '@deepseek-ai/dsh-error'
 import type { SubprocessHandle, SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
 import { z } from 'zod'
-import { PointerCue } from './cue.ts'
 
-const Cursor = z.object({
-  event: z.literal('cursor'), watch: z.number().int().positive(),
-  rect: z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }).strict().nullish(),
-  cursor: PointerCue.nullable(),
-}).strict()
-const Reply = z.union([Cursor, z.object({ id: z.number().int(), error: z.string().optional() }).strict()])
-
-interface Watch {
-  readonly owner: SessionId
-  readonly window: string
-  readonly document: string | undefined
-  readonly changed: (overlay: AppCastOverlayData | undefined) => void
-}
+const Reply = z.object({ id: z.number().int(), error: z.string().optional() }).strict()
 
 /**
  * One instruction to the animator. `owner` names whose drawings a later `clear` removes, and `window` is the
@@ -41,8 +26,6 @@ interface Watch {
  *   immediately under reduced motion).
  */
 export type AnimatorMessage =
-  | { method: 'watch'; watch: number; owner: SessionId; window: string; document: string | undefined }
-  | { method: 'unwatch'; watch: number }
   | { method: 'configure'; reducedMotion: boolean; defaultHint: string; defaultShortHint: string }
   | { method: 'point'; owner: string; window: string; pointer: Omit<Extract<CuaOperationInput, { type: 'pointer' }>, 'type'>; timeoutMs: number }
   | { method: 'settle'; owner: string; window: string }
@@ -64,11 +47,10 @@ interface Running {
  * @param packageRoot - Directory of this package.
  * @param platform - Platform the Host runs on.
  * @param arch - CPU architecture the Host runs on.
- * @returns The executable path. Inside a packaged Desktop it names the copy unpacked beside `app.asar`.
+ * @returns The executable path.
  */
 export function animatorExecutable(packageRoot: string, platform: NodeJS.Platform, arch: string): string {
   return resolve(packageRoot, 'native/bin', `${platform}-${arch}`, platform === 'win32' ? 'dsh-cua-animator.exe' : 'dsh-cua-animator')
-    .replace(/([\\/])app\.asar(?=[\\/])/u, '$1app.asar.unpacked')
 }
 
 /** Forward each known native warning once per process. Keep the last 64 KiB of all stderr for an unexpected exit. */
@@ -100,14 +82,13 @@ function observeDiagnostics(stderr: NonNullable<SubprocessHandle['stderr']>, rep
 
 /**
  * Starts the animator on the first instruction and again after it exits. Each instruction is one JSON line with a
- * numeric `id` on the animator's standard input. Cursor visibility notifications share stdout with its replies.
+ * numeric `id` on the animator's standard input.
  */
 export class Animator {
   private current: Running | undefined
   private readonly stops = new Set<Promise<void>>()
   private readonly lifetime = new AbortController()
   private sequence = 0
-  private readonly watches = new Map<number, Watch>()
 
   /**
    * @param subprocess - Managed process owner of each animator.
@@ -118,31 +99,8 @@ export class Animator {
   constructor(private readonly subprocess: Pick<SubprocessRuntime, 'spawn'>, private readonly executable: string,
     private readonly graceMs: number, private readonly report: (error: unknown) => void) {}
 
-  /**
-   * Observe the latest pointer motion and placement. Watching alone never launches the animator.
-   * @param target Session, target window and preview document.
-   * @param changed Receives pointer and geometry changes, or undefined on loss, including animator exit.
-   * @returns Disposer ending this watch without affecting other viewers.
-   */
-  watch(target: AppCastTarget, changed: Watch['changed']): () => void {
-    const { sessionId: owner, windowId: window, documentId } = target
-    const document = window === documentId ? undefined : documentId
-    const watch = ++this.sequence
-    this.watches.set(watch, { owner, window, document, changed })
-    if (this.current) void this.request({ method: 'watch', watch, owner, window, document }).catch(this.report)
-    return () => {
-      if (this.watches.delete(watch) && this.current) void this.request({ method: 'unwatch', watch }).catch(this.report)
-    }
-  }
-
-  private notify(watch: Watch, overlay: AppCastOverlayData | undefined): void {
-    try { watch.changed(overlay) } catch (error) { this.report(error) }
-  }
-
   private disconnected(running: Running): void {
-    if (this.current !== running) return
-    this.current = undefined
-    for (const watch of this.watches.values()) this.notify(watch, undefined)
+    if (this.current === running) this.current = undefined
   }
 
   /** Whether an animator process is running. */
@@ -156,12 +114,7 @@ export class Animator {
    */
   async request(message: AnimatorMessage): Promise<void> {
     this.lifetime.signal.throwIfAborted()
-    if (!this.current) {
-      this.current = this.start()
-      for (const [watch, { owner, window, document }] of this.watches) {
-        void this.request({ method: 'watch', watch, owner, window, document }).catch(this.report)
-      }
-    }
+    this.current ??= this.start()
     const running = this.current
     const id = ++this.sequence
     const reply: PromiseWithResolvers<void> = Promise.withResolvers()
@@ -198,14 +151,6 @@ export class Animator {
       try { reply = Reply.parse(JSON.parse(line)) } catch (_error) {
         // An unreadable answer leaves every pending instruction without one; stopping the animator rejects them.
         void this.stop(running)
-        return
-      }
-      if ('event' in reply) {
-        const watch = this.watches.get(reply.watch)
-        if (this.current === running && watch) {
-          if (reply.cursor === null) this.notify(watch, undefined)
-          else this.notify(watch, { data: reply.cursor, ...reply.rect && { rect: reply.rect } })
-        }
         return
       }
       const waiting = pending.get(reply.id)

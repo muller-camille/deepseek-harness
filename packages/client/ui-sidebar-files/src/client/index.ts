@@ -23,7 +23,7 @@ import { FileTree } from './FileTree.tsx'
 import { FileNavigator } from './FileNavigator.tsx'
 import { FilesBody } from './FilesBody.tsx'
 import { FilesTitle } from './FilesTitle.tsx'
-import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
+import { en } from './locales.ts'
 import { NavigatorToggle } from './NavigatorToggle.tsx'
 import { createSearchPreferenceBook, SEARCH_PREFERENCES_KEY } from './search-preferences.ts'
 import { createFilesStore } from './store.ts'
@@ -145,9 +145,6 @@ export function apply(ctx: ClientContext): void {
     ctx.effect(() => ctx.shortcuts.register({
       id: 'workspace.files' as ShortcutCommandId, label: () => t('guide.title'), aliases: ['workspace files', 'files'],
       defaults: {
-        'desktop:macos': { code: 'KeyP', modifiers: ['primary'] },
-        'desktop:windows': { code: 'KeyP', modifiers: ['primary'] },
-        'desktop:linux': { code: 'KeyP', modifiers: ['primary'] },
         'web:macos': { code: 'KeyP', modifiers: ['primary', 'alt'] },
         'web:windows': { code: 'KeyP', modifiers: ['primary', 'alt'] },
       },
@@ -174,7 +171,7 @@ export function apply(ctx: ClientContext): void {
     }), 'ui-sidebar-files: shortcut')
   })
   ctx.effect(() => ctx.sidebarRightTabs.register(filesDefinition(t)), 'ui-sidebar-files: files type')
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-sidebar-files: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-sidebar-files: dictionaries')
 
   ctx.effect(() => ctx.slots.registerFactory({
     name: 'sidebar.files.tree', scope: 'root', locale: NS, slots: { accessory: { scope: 'root' } },

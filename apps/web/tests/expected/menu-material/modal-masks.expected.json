@@ -1,17 +1,9 @@
 {
-  "web-light": {
+  "light": {
     "fill": "rgba(0, 0, 0, 0.24)",
     "blur": "none"
   },
-  "web-dark": {
-    "fill": "rgba(0, 0, 0, 0.5)",
-    "blur": "none"
-  },
-  "darwin-light": {
-    "fill": "rgba(0, 0, 0, 0.24)",
-    "blur": "none"
-  },
-  "darwin-dark": {
+  "dark": {
     "fill": "rgba(0, 0, 0, 0.5)",
     "blur": "none"
   }

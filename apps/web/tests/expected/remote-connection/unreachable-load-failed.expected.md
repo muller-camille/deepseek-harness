@@ -1,11 +1,11 @@
-- region "远程连接":
-  - heading "远程连接" [level=2]
-  - region "访问地址":
-    - heading "访问地址" [level=3]
-    - alert: 无法加载远程连接设置，请重试
-    - button "重试"
+- region "Remote connection":
+  - heading "Remote connection" [level=2]
+  - region "Access address":
+    - heading "Access address" [level=3]
+    - alert: Could not load remote connection settings. Try again.
+    - button "Try again"
     - code: {{current-origin}}
-    - button "复制链接" [disabled]
-  - region "配对申请":
-    - heading "配对申请" [level=3]
-    - paragraph: 在另一台设备上打开此应用并申请配对，核对两端配对码后再批准
+    - button "Copy link" [disabled]
+  - region "Pairing requests":
+    - heading "Pairing requests" [level=3]
+    - paragraph: Open this app on the other device and request pairing. Compare the codes before approving.

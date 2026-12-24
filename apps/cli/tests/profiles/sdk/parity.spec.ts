@@ -1,10 +1,10 @@
-/** Diagnostics and exact exception consumption for the SDK/Desktop model context comparison. */
+/** Diagnostics and exact exception consumption for the SDK/Web model context comparison. */
 import { expect, it } from 'vitest'
 import { parityExceptions } from './parity-exceptions.ts'
 import { assertParity, compareEntries, compareOrder, jsonDifferences, type ParityException } from './parity.ts'
 
 const toolOnly: ParityException = {
-  kind: 'tool', key: 'desktop_only', side: 'desktop', reason: 'Requires a graphical client.',
+  kind: 'tool', key: 'web_only', side: 'web', reason: 'Requires a graphical client.',
 }
 
 it('reports the deepest differing JSON pointers', () => {
@@ -16,9 +16,9 @@ it('reports the deepest differing JSON pointers', () => {
 
 it('separates one-sided entries from differing shared entries', () => {
   const sdk = new Map<string, unknown>([['read', { description: 'a' }], ['sdk_extra', {}]])
-  const desktop = new Map<string, unknown>([['read', { description: 'b' }], ['present', {}]])
-  expect(compareEntries('tool', 'schema', sdk, desktop)).toEqual([
-    { kind: 'tool', key: 'present', side: 'desktop' },
+  const web = new Map<string, unknown>([['read', { description: 'b' }], ['present', {}]])
+  expect(compareEntries('tool', 'schema', sdk, web)).toEqual([
+    { kind: 'tool', key: 'present', side: 'web' },
     { kind: 'schema', key: 'read:/description' },
     { kind: 'tool', key: 'sdk_extra', side: 'sdk' },
   ])
@@ -27,17 +27,17 @@ it('separates one-sided entries from differing shared entries', () => {
 })
 
 it('compares the relative order of shared entries only', () => {
-  expect(compareOrder('section', ['a', 'sdk_only', 'b'], ['desktop_only', 'a', 'b'])).toEqual([])
+  expect(compareOrder('section', ['a', 'sdk_only', 'b'], ['web_only', 'a', 'b'])).toEqual([])
   expect(compareOrder('section', ['a', 'b'], ['b', 'a'])).toEqual([{ kind: 'order', key: 'section' }])
 })
 
 it('accepts an exact exception and rejects it after the profiles converge', () => {
-  const difference = { kind: 'tool' as const, key: 'desktop_only', side: 'desktop' as const }
+  const difference = { kind: 'tool' as const, key: 'web_only', side: 'web' as const }
   expect(() => { assertParity(['tool'], [difference], [toolOnly]) }).not.toThrow()
   expect(() => { assertParity(['tool'], [], [toolOnly]) })
-    .toThrow('Stale exceptions: tool desktop_only (desktop only)')
+    .toThrow('Stale exceptions: tool web_only (web only)')
   expect(() => { assertParity(['tool'], [{ ...difference, side: 'sdk' }], [toolOnly]) })
-    .toThrow('tool desktop_only (sdk only)')
+    .toThrow('tool web_only (sdk only)')
 })
 
 it('consults only exceptions of the compared layers', () => {

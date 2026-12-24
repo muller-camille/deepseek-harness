@@ -5,8 +5,6 @@ description: "Custom headless profiles need the agent preset registry to resume 
 
 # Resuming a Session from a custom headless profile
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `--session-id` now reads the saved agent preset through the `agentPresets` service. A custom profile that mounts the headless runner directly previously needed only Session persistence and query services for this check. The shipped `dsh-headless` bundle enables the registry and preserves any configured default.

@@ -1,7 +1,5 @@
 # PTC runtime
 
-English | [中文](ptc-runtime.zh.md)
-
 The PTC execution [capability seam](../glossary.md#capability-seam) supplies `ctx.ptcRuntime` through [dsh-ptc-runtime](../../packages/ptc-runtime/ptc-runtime). It runs one program against host bindings and reports output, failure and applicable sandbox facts. PTC execution is optional rather than part of [the agent-loop spine](core.md). The [PTC tool registry](../../packages/core/tool-registry-ptc/README.md) owns registry presentation, the [tools package](../../packages/core/tools/README.md) owns canonical tool return values, and the [Node provider](../../packages/ptc-runtime/ptc-runtime-node/README.md) owns the shipped execution provider.
 
 Source: [`packages/ptc-runtime/ptc-runtime/src/types.ts`](../../packages/ptc-runtime/ptc-runtime/src/types.ts)

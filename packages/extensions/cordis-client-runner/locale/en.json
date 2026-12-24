@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "cordis-client-runner"
+    "title": "cordis-client-runner",
+    "description": "Load and run the browser part of temporary dynamic plugins."
   }
 }

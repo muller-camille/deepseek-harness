@@ -5,11 +5,9 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-experimental-session-search
 
-English | [中文](README.zh.md)
-
 ## Summary
 
-Register five experimental read-only tools globally to search earlier sessions. The content index opens on the first search and is shared by all Agents. The bundle ships switched off in Web and Desktop and is hidden from the default plugin lists.
+Register five experimental read-only tools globally to search earlier sessions. The content index opens on the first search and is shared by all Agents. The bundle ships switched off in Web and is hidden from the default plugin lists.
 
 ## Table of Contents
 

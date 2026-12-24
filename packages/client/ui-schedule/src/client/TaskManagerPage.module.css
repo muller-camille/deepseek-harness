@@ -66,12 +66,6 @@
   margin-bottom: 24px;
 }
 
-/* macOS hiddenInset titlebar: the Plugins page's head carries the frame's top
-   clearance above its own 28px inset, so both pages keep the same 76px total. */
-:global([data-platform='darwin']) .pageHeading {
-  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
-}
-
 /* The first-level page title, on the Plugins page's own `pageTitle` step
    (20px/28px/500): this page and that page are sibling first-level entries, so
    their titles share one size. The theme carries no size token for this step,
@@ -647,11 +641,6 @@
   min-height: 0;
   padding-top: 28px;
   border-bottom: 0;
-}
-
-/* The same macOS frame clearance `.pageHeading` adds above that inset. */
-:global([data-platform='darwin']) .createBar {
-  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
 }
 
 /* The title's one-line box (its 28px line and 2px padding on each side), so

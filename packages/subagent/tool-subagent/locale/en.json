@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-subagent"
+    "title": "tool-subagent",
+    "description": "Let the AI hand a task to a subagent and get the result."
   }
 }

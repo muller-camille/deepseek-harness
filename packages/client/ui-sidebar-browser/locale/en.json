@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-sidebar-browser"
+    "title": "ui-sidebar-browser",
+    "description": "Open and browse web pages in the right panel."
   }
 }

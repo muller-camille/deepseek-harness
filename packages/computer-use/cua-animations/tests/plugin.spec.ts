@@ -3,18 +3,15 @@ import { fileURLToPath } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { AppCastOverlaySource } from '@deepseek-ai/dsh-app-cast'
 import type { Agent, AgentPauseId } from '@deepseek-ai/dsh-agent'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { CuaOperationPrepareEvent, CuaOperationSubmitEvent } from '@deepseek-ai/dsh-cua'
 import type { CuaApplicationId } from '@deepseek-ai/dsh-cua/types'
 import { SessionSeq, type Session, type SessionId, type TurnEndReason } from '@deepseek-ai/dsh-session'
-import type { SettingsNamespace } from '@deepseek-ai/dsh-settings'
 import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
 import { afterEach, expect, test, vi } from 'vitest'
 import * as Animations from '../src/index.ts'
 import { animatorExecutable } from '../src/animator.ts'
-import { resolveHintLocale } from '../src/locales.ts'
 import { processes } from './process.ts'
 
 // Whether this package holds a built animator depends on the machine; each test decides it.
@@ -40,7 +37,7 @@ const notes = { ...app, windowId: '42' }
 
 const configure = (id: number, reducedMotion = false) => ({
   id, method: 'configure', reducedMotion,
-  defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+  defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
 })
 
 async function fixture() {
@@ -294,7 +291,7 @@ test('the animation preference declares availability and switches the animator t
   const animator = await p.animator(0)
   expect(await animator.at(0)).toEqual({
     id: 1, method: 'configure', reducedMotion: true,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   expect(await animator.at(1)).toEqual({ id: 2, method: 'point', owner: session, window: '42', pointer, timeoutMs: 2500 })
   animator.answer(1)
@@ -305,7 +302,7 @@ test('the animation preference declares availability and switches the animator t
   notify()
   expect(await animator.at(2)).toEqual({
     id: 3, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   animator.answer(3)
   notify()
@@ -313,7 +310,7 @@ test('the animation preference declares availability and switches the animator t
   notify()
   expect(await animator.at(3)).toEqual({
     id: 4, method: 'configure', reducedMotion: true,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   animator.answer(4)
   expect(p.spawn).toHaveBeenCalledOnce()
@@ -325,7 +322,7 @@ test('the animation preference declares availability and switches the animator t
   const restarted = await p.animator(1)
   expect(await restarted.at(0)).toEqual({
     id: 5, method: 'configure', reducedMotion: true,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   expect(await restarted.at(1)).toEqual({ id: 6, method: 'point', owner: session, window: '42', pointer, timeoutMs: 2500 })
   restarted.answer(5)
@@ -336,84 +333,11 @@ test('the animation preference declares availability and switches the animator t
   await vi.waitFor(() => { expect(preference.available()).toBe(false) })
   expect(await restarted.at(2)).toEqual({
     id: 7, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Harness is operating', defaultShortHint: 'Operating',
   })
   restarted.answer(7)
   await plugin.dispose()
   expect(ctx.events.dispatch('parallel', ['cua/operation-prepare'])).toHaveLength(0)
-})
-
-test('cursor watches do not launch the animator, follow replacements and end independently', async () => {
-  const { ctx, p, warn } = await fixture()
-  const unregister = vi.fn(() => {})
-  const register = vi.fn<Context['appCastOverlays']['register']>(() => unregister)
-  const withdraw = ctx.provide('appCastOverlays', { register })
-  await vi.waitFor(() => { expect(register).toHaveBeenCalledOnce() })
-  const service: AppCastOverlaySource = register.mock.calls[0]![0]
-  const target = { sessionId: session, windowId: '42', documentId: '21' }
-  const changed = vi.fn()
-  const stop = service.watch(target, changed)
-  expect(p.spawn).not.toHaveBeenCalled()
-  const pending = ctx.parallel('cua/operation-prepare', input)
-  const animator = await p.animator(0)
-  expect(await animator.at(0)).toEqual({ id: 2, method: 'watch', watch: 1, owner: session, window: '42', document: '21' })
-  expect(await animator.at(1)).toEqual(configure(3))
-  expect(await animator.at(2)).toEqual({ id: 4, method: 'point', owner: session, window: '42', pointer, timeoutMs: 2500 })
-  animator.answer(2)
-  const rect = { x: 40, y: 10, width: 90, height: 100 }
-  expect(service.key).toBe('cua-pointer')
-  const motion = (sequence: number) => ({
-    sequence, startedAt: 1000, reducedMotion: false, fromX: 0, fromY: 1, x: 40, y: 30, toX: 40, toY: 30,
-    travelMs: 100, dragMs: 0, clicks: 1, holdMs: 0,
-  })
-  const announce = (watch: number, sequence: number | null) => {
-    const cursor = sequence === null ? null : motion(sequence)
-    animator.stdout.write(JSON.stringify({ event: 'cursor', watch, cursor, rect: watch === 1 ? rect : null }) + '\n')
-  }
-  announce(1, 301)
-  expect(changed).toHaveBeenCalledWith({ data: motion(301), rect })
-  animator.answer(3)
-  animator.answer(4)
-  await pending
-  expect(animator.received.map(message => message.method)).toEqual(['watch', 'configure', 'point'])
-  const failing = new Error('viewer failed')
-  const other = service.watch({ ...target, sessionId: child, documentId: '42' }, () => { throw failing })
-  expect(await animator.at(3)).toEqual({ id: 6, method: 'watch', watch: 5, owner: child, window: '42' })
-  animator.answer(6)
-  announce(5, 302)
-  expect(warn).toHaveBeenCalledWith(failing)
-  other()
-  expect(await animator.at(4)).toEqual({ id: 7, method: 'unwatch', watch: 5 })
-  animator.answer(7)
-  announce(5, 303)
-  expect(warn).toHaveBeenCalledTimes(1)
-  announce(1, null)
-  expect(changed).toHaveBeenLastCalledWith(undefined)
-  announce(1, 304)
-  animator.exit.resolve({ exitCode: 0, signal: null })
-  await vi.waitFor(() => { expect(changed).toHaveBeenLastCalledWith(undefined) })
-  const next = ctx.parallel('cua/operation-prepare', input)
-  const restarted = await p.animator(1)
-  expect(await restarted.at(0)).toMatchObject({ method: 'watch', watch: 1 })
-  expect(await restarted.at(1)).toEqual(configure(9))
-  expect(await restarted.at(2)).toMatchObject({ id: 10, method: 'point' })
-  restarted.answer(8)
-  restarted.answer(9)
-  restarted.answer(10)
-  await next
-  stop()
-  stop()
-  expect(await restarted.at(3)).toEqual({ id: 11, method: 'unwatch', watch: 1 })
-  restarted.answer(11)
-  expect(restarted.received).toHaveLength(4)
-  const leave = service.watch(target, changed)
-  expect(await restarted.at(4)).toEqual({ id: 13, method: 'watch', watch: 12, owner: session, window: '42', document: '21' })
-  restarted.answer(13)
-  restarted.exit.resolve({ exitCode: 0, signal: null })
-  await vi.waitFor(() => { expect(changed).toHaveBeenCalledTimes(5) })
-  leave()
-  withdraw()
-  await vi.waitFor(() => { expect(unregister).toHaveBeenCalledOnce() })
 })
 
 test('agent pauses show the unified paused hint while running, collapse overlapping waits, and replay on restart', async () => {
@@ -442,7 +366,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
 
   pause('p1')
   expect(await animator.at(2)).toEqual({
-    id: 3, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 3, method: 'hint', owner: session, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   animator.answer(3)
 
@@ -468,7 +392,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // Another agent pausing uses the same unified paused message.
   pause('p3', otherAgent)
   expect(await animator.at(4)).toEqual({
-    id: 5, method: 'hint', owner: child, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 5, method: 'hint', owner: child, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   animator.answer(5)
 
@@ -480,7 +404,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   const restarted = await p.animator(1)
   expect(await restarted.at(0)).toEqual(configure(6))
   expect(await restarted.at(1)).toEqual({
-    id: 7, method: 'hint', owner: child, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 7, method: 'hint', owner: child, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   expect(await restarted.at(2)).toEqual({ id: 8, method: 'settle', owner: session, window: '42' })
   restarted.answer(6)
@@ -504,7 +428,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // Cancelled resume keeps the paused appearance until turn/end clears it (no cobalt flash during fade-out).
   pause('p4')
   expect(await third.at(2)).toEqual({
-    id: 12, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 12, method: 'hint', owner: session, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   third.answer(12)
   resume('p4', agent, true)
@@ -516,7 +440,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // If a cancelled pause is followed by another pause or a new operation without turn/end, state stays coherent.
   pause('p5')
   expect(await third.at(4)).toEqual({
-    id: 14, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 14, method: 'hint', owner: session, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   third.answer(14)
   resume('p5', agent, true)
@@ -534,7 +458,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // If the animator exits while pendingUnpause is set, the next operation starts cleanly without sending a stale unpause.
   pause('p7')
   expect(await third.at(7)).toEqual({
-    id: 17, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 17, method: 'hint', owner: session, text: 'Harness is paused', shortText: 'Paused', paused: true,
   })
   third.answer(17)
   resume('p7', agent, true)
@@ -547,73 +471,4 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   expect(await fourth.at(1)).toEqual({ id: 19, method: 'settle', owner: session, window: '42' })
   fourth.answer(18)
   fourth.answer(19)
-})
-
-test('hint copy follows the Harness locale setting and updates live for running and paused agents', async () => {
-  expect(resolveHintLocale(undefined)).toBe('en')
-  expect(resolveHintLocale('zh-CN')).toBe('zh')
-  expect(resolveHintLocale('ko-KR')).toBe('en')
-
-  const { ctx, p, submit } = await fixture()
-  const agent = { id: session } as Agent
-  let localeValue: Record<string, unknown> | null = { preference: 'zh-CN' }
-  const settings = {
-    describe: () => (localeValue === null ? [] : [{ ns: 'locale', value: localeValue }]),
-  } as never as Context['settings']
-  ctx.provide('settings', settings)
-  await Promise.resolve()
-
-  // Pause before starting the animator; startup sends both the localized defaultHint and paused hint.
-  ctx.emit('agent/paused', { agent, id: brandString<AgentPauseId>('p1') })
-  submit('screenshot', notes)
-  const animator = await p.animator(0)
-  expect(await animator.at(0)).toEqual({
-    id: 1, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness 正在操作', defaultShortHint: '操作中',
-  })
-  expect(await animator.at(1)).toEqual({
-    id: 2, method: 'hint', owner: session, text: 'DeepSeek Harness 已暂停', shortText: '已暂停', paused: true,
-  })
-  expect(await animator.at(2)).toEqual({ id: 3, method: 'settle', owner: session, window: '42' })
-  animator.answer(1)
-  animator.answer(2)
-  animator.answer(3)
-
-  // Unrelated namespace updates are ignored.
-  ctx.emit('settings/document-updated', 'ui-theme' as SettingsNamespace, 1)
-  expect(animator.received).toHaveLength(3)
-
-  // Switching locale live updates both defaultHint and active paused owners.
-  localeValue = { preference: 'ja' }
-  ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 2)
-  expect(await animator.at(3)).toEqual({
-    id: 4, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness が操作中です', defaultShortHint: '操作中',
-  })
-  expect(await animator.at(4)).toEqual({
-    id: 5, method: 'hint', owner: session, text: 'DeepSeek Harness は一時停止中です', shortText: '一時停止中', paused: true,
-  })
-  animator.answer(4)
-  animator.answer(5)
-
-  // Emitting with the same resolved locale is a no-op.
-  ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 3)
-  expect(animator.received).toHaveLength(5)
-
-  // Missing preference falls back to the system locale.
-  const resolvedSpy = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
-    locale: 'fr-FR', calendar: 'gregory', numberingSystem: 'latn', timeZone: 'UTC',
-  })
-  localeValue = null
-  ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 4)
-  expect(await animator.at(5)).toEqual({
-    id: 6, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness opère', defaultShortHint: 'Opère',
-  })
-  expect(await animator.at(6)).toEqual({
-    id: 7, method: 'hint', owner: session, text: 'DeepSeek Harness est en pause', shortText: 'En pause', paused: true,
-  })
-  animator.answer(6)
-  animator.answer(7)
-  resolvedSpy.mockRestore()
 })

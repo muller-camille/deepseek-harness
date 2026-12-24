@@ -5,7 +5,7 @@
  * it, cancellation, reduced motion, and the viewport projection. Frames and
  * the clock are driven by hand so every trajectory is deterministic.
  */
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { FloatLayer } from '../src/client/components/FloatLayer.tsx'
 import type { DockIntents } from '../src/client/contract/adapter.ts'
@@ -424,13 +424,6 @@ describe('the viewport projection', () => {
     act(() => { window.dispatchEvent(new Event('resize')) })
     fireEvent.pointerUp(window, { pointerId: 7, clientX: 990, clientY: 280 })
     expect(h.resizeFloat).toHaveBeenCalledWith(h.paneId, { x: 280, y: 80, width: 220, height: 200 })
-  })
-
-  it('keeps the 20px floor on a Windows root that publishes no caption height', () => {
-    document.documentElement.setAttribute('data-windows-titlebar', '')
-    onTestFinished(() => { document.documentElement.removeAttribute('data-windows-titlebar') })
-    const h = mounted({ x: 100, y: 0, width: 300, height: 200 })
-    expect(h.top()).toBe(20)
   })
 
   it('draws a stored rectangle from outside the viewport inside it', () => {

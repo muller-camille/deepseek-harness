@@ -115,7 +115,7 @@ describe('document text in a rejection', () => {
     const error = rejection(text)
     expect(error.issue).toEqual(issue)
     expect(error.message).toMatch(message)
-    // `inspect` walks the cause chain the way the Desktop diagnostic does.
+    // `inspect` walks the cause chain the way the startup diagnostic does.
     expect(`${inspect(error, { depth: 6 })}\n${JSON.stringify(credentialsDocumentFailureOf(error))}`).not.toContain(SECRET)
   })
 

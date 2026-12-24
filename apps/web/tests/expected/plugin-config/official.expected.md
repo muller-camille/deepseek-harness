@@ -1,33 +1,33 @@
-- heading "插件" [level=1]
-- button "刷新"
-- group "添加插件":
-  - button "添加插件"
-  - button "选择添加插件方式"
-- navigation "插件导航":
-  - searchbox "搜索插件名称"
-  - heading "已安装" [level=2]
+- heading "Plugins" [level=1]
+- button "Refresh"
+- group "Add plugin":
+  - button "Add plugin"
+  - button "Choose how to add a plugin"
+- navigation "Plugin navigation":
+  - searchbox "Search plugin names"
+  - heading "Installed" [level=2]
   - button "@fixture/live-client"
   - button "dsh-web-scaffold-defaults"
-  - heading "内置" [level=2]
-  - button "子智能体"
-  - button "网页搜索与获取"
-  - button "Agent 循环"
-  - button "终端"
-  - heading "实验性" [level=2]
-  - button "语音输入"
-  - button "语音朗读"
-  - button "自定义插件索引"
-  - button "自动授权审查"
-  - button "浏览器操作（你的 Chrome）"
-  - button "压缩进度"
-  - button "变更请求与工作树"
-  - button "Kibana 日志与仪表板"
-  - button "本地 Wiki（MediaWiki）"
-  - button "Oracle 数据库（只读）"
-  - button "只读分享链接"
-  - button "技能页面"
-  - button "连接器"
-  - button "展开其余 9 项"
-- separator "调整插件侧边栏宽度"
-- heading "管理和配置你的插件" [level=2]
-- paragraph: 在这里配置官方插件，安装和管理其他插件
+  - heading "Built-in" [level=2]
+  - button "Subagent"
+  - button "Web search and fetch"
+  - button "Agent loop"
+  - button "Shell"
+  - heading "Experimental" [level=2]
+  - button "Voice input"
+  - button "Read aloud"
+  - button "Custom plugin indexes"
+  - button "Auto authorization review"
+  - button "Browser use (your Chrome)"
+  - button "Compaction progress"
+  - button "Change requests & worktrees"
+  - button "Kibana logs and dashboards"
+  - button "Local wiki (MediaWiki)"
+  - button "Oracle database (read-only)"
+  - button "Read-only share links"
+  - button "Skills page"
+  - button "Connectors"
+  - button "Show 9 more"
+- separator "Resize plugin sidebar"
+- heading "Manage and configure your plugins" [level=2]
+- paragraph: Configure official plugins; install and manage other plugins here.

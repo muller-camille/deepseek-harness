@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-exec-host-ssh-config
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Make concrete aliases from a local OpenSSH configuration available as execution hosts. This provider contributes each selected alias through the single-destination SSH provider, sharing its trust and execution behavior. Discovery reads configuration files without evaluating `Match exec` or contacting destinations, and runs again when those files change. SSH connections start when a caller selects a handle for execution. This package is experimental and requires explicit composition.

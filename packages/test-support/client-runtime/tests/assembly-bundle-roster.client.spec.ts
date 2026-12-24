@@ -22,8 +22,6 @@ describe('webApp (the real web profile)', () => {
     expect(dangling).toEqual([])
     expect(bundleRoster(WEB_PROFILE_BUNDLES, undefined, profileScope('web')).rows).toEqual(webApp.rows)
     expect(names).not.toContain('@deepseek-ai/dsh-client-ui-sidebar-browser')
-    expect(bundleRoster(WEB_PROFILE_BUNDLES, undefined, profileScope('desktop')).rows.map(row => row.name))
-      .toContain('@deepseek-ai/dsh-client-ui-sidebar-browser')
   })
 
   it('keeps browser rows with their declarations and drops Host-only, disabled, and subpath rows', () => {
@@ -220,7 +218,7 @@ describe('bundleRoster on a scratch installation', () => {
       disabled: !!js missingIgnoredValue
     - id: first
       name: '@t/conditional'
-      disabled: !!js ctx.get('profileContext').name !== 'desktop'
+      disabled: !!js ctx.get('profileContext').name !== 'custom'
     - id: second
       name: '@t/conditional'
       disabled: false

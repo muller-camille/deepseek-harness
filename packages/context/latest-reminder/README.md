@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-latest-reminder
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-latest-reminder` tells the model the date, weekday, platform, and language of the person it is talking to, in the one-line format the DeepSeek chat application calls the latest reminder. Each step that admits a person's message appends one durable, source-attributed line behind it. The shipped Web composition carries no Host row for it; the `chat` preset declares it.

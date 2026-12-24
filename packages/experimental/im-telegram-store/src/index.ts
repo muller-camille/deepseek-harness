@@ -27,7 +27,7 @@ export const inject = ['credentials', 'storageDomain']
 /** The plugin takes no configuration. */
 export interface Config {}
 
-export const Config: z<Config> = z.object({}).description('Telegram 账号会话存储')
+export const Config: z<Config> = z.object({}).description('Telegram account session storage')
 
 /**
  * Open the domain and provide `telegram-store`; the domain closes with the plugin.

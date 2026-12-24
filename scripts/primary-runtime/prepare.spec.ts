@@ -8,17 +8,10 @@ import { expect, it } from 'vitest'
 import { downloadPrimaryRuntimeAsset, primaryRuntimePayloadDigest, prunePnpmForeignNativePackages, smokePrimaryRuntime, unpackPrimaryRuntimeWheel } from './prepare.ts'
 import lock from './lock.json' with { type: 'json' }
 
-it('locks every SDK wheel target and the Desktop-only Windows ARM64 runtime', () => {
+it('locks every SDK wheel target', () => {
   const platforms = JSON.parse(readFileSync(new URL('../../python/sdk-runtime/platforms.json', import.meta.url), 'utf8')) as Record<string, unknown>
   const sdk = Object.keys(platforms).map(target => target.replace('macos-', 'mac-'))
-  expect(Object.keys(lock.targets).sort()).toEqual([...sdk, 'win-arm64'].sort())
-})
-
-it('selects Windows ARM64 builds of Node, Python and native wheels', () => {
-  const runtime = lock.targets['win-arm64']
-  expect(runtime.nodeArchive).toBe('win-arm64.zip')
-  expect(runtime.pythonTarget).toBe('aarch64-pc-windows-msvc')
-  for (const wheel of runtime.wheels) expect(wheel.url).toMatch(/-win_arm64\.whl$/u)
+  expect(Object.keys(lock.targets).sort()).toEqual(sdk.sort())
 })
 
 const libraryWheel = Buffer.from('UEsDBAoAAAAAAASeLl0sYMPjDAAAAAwAAAAJAAAAc2FtcGxlLnB5c2FtcGxlID0gNDIKUEsBAh4DCgAAAAAABJ4uXSxgw+MMAAAADAAAAAkAAAAAAAAAAQAAAKSBAAAAAHNhbXBsZS5weVBLBQYAAAAAAQABADcAAAAzAAAAAAA=', 'base64')
@@ -55,7 +48,7 @@ it('invalidates payload identity for shared wheels, package versions and package
 })
 
 it('reports missing distribution metadata before trying to execute a stale native payload', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'desktop-stale-runtime-'))
+  const root = await mkdtemp(join(tmpdir(), 'primary-stale-runtime-'))
   try {
     await writeFile(join(root, 'runtime.json'), JSON.stringify({ desktopVersion: '1.0.0', platform: process.platform, arch: process.arch,
       components: { python: '3.12.14', numpy: '2.3.5', pandas: '3.0.1' } }))
@@ -76,7 +69,7 @@ it.skipIf(process.platform === 'win32')('rejects expanded interpreter aliases in
 })
 
 it('extracts a hash-verified cached library without a Python installer or network request', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'desktop-wheel-'))
+  const root = await mkdtemp(join(tmpdir(), 'primary-wheel-'))
   try {
     const hash = createHash('sha256').update(libraryWheel).digest('hex')
     const archive = join(root, hash)
@@ -96,7 +89,7 @@ it('extracts a hash-verified cached library without a Python installer or networ
 })
 
 it('fully extracts a large deflate-compressed wheel entry', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'desktop-large-wheel-'))
+  const root = await mkdtemp(join(tmpdir(), 'primary-large-wheel-'))
   try {
     const expected = Buffer.alloc(1024 * 1024)
     // Seeded xorshift bytes keep the compressed entry larger than the stream buffers.
@@ -118,7 +111,7 @@ it('fully extracts a large deflate-compressed wheel entry', async () => {
 })
 
 it('retains auxiliary wheel scripts without generating command wrappers', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'desktop-wheel-'))
+  const root = await mkdtemp(join(tmpdir(), 'primary-wheel-'))
   try {
     const archive = join(root, 'relocated.whl')
     await writeFile(archive, relocatedWheel)
@@ -130,7 +123,7 @@ it('retains auxiliary wheel scripts without generating command wrappers', async 
 })
 
 it('rejects library files requiring an unsupported installation scheme', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'desktop-wheel-'))
+  const root = await mkdtemp(join(tmpdir(), 'primary-wheel-'))
   try {
     const archive = join(root, 'relocated.whl')
     await writeFile(archive, externalLibraryWheel)
@@ -144,15 +137,11 @@ it('gives Python-only payloads a distinct identity', () => {
   expect(primaryRuntimePayloadDigest('linux-x64', lock, undefined)).not.toBe(primaryRuntimePayloadDigest('linux-x64', lock, '11.7.0'))
 })
 
-it('keeps carrier pnpm versions aligned with the shared payload build', () => {
+it('keeps the payload pnpm version aligned with the repository package manager', () => {
   const root = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
     packageManager: string
     devDependencies: { pnpm: string }
   }
-  const desktop = JSON.parse(readFileSync(new URL('../../apps/desktop/package.json', import.meta.url), 'utf8')) as {
-    devDependencies: { pnpm: string }
-  }
-  expect(desktop.devDependencies.pnpm).toBe(root.devDependencies.pnpm)
   expect(root.packageManager).toBe(`pnpm@${root.devDependencies.pnpm}`)
 })
 

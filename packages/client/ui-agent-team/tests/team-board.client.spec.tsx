@@ -4,12 +4,12 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { TeamProjection, TeamTaskId, TeamTaskView as TeamTask } from '@deepseek-ai/dsh-agent-team/client'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
+import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
 import {
   teamActivities, TeamTaskContent,
   type TeamTaskContentProps,
 } from '../src/client/TeamBoard.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(() => {
   cleanup()
@@ -22,7 +22,7 @@ const SESSION = 'root-session-id' as SessionId
 const WORKER = 'worker-id' as SessionId
 const TASK_1 = 'task-1' as TeamTaskId
 const TASK_2 = 'task-2' as TeamTaskId
-const t = makeTranslate(zh, commonZh) as TeamTaskContentProps['t']
+const t = makeTranslate(en, commonEn) as TeamTaskContentProps['t']
 
 const baseTask: TeamTask = {
   id: TASK_1,
@@ -89,16 +89,16 @@ describe('teamActivities', () => {
     ])
     expect(rows[0]!.details).toEqual({
       title: 'Blocked',
-      statusText: zh.blocked,
-      description: [`负责人：${zh.unowned}`],
+      statusText: en.blocked,
+      description: [`Owner: ${en.unowned}`],
     })
     expect(rows[1]!.details).toEqual({
       title: 'Pending',
-      statusText: zh['status.pending'],
-      description: ['负责人：lead', baseTask.description],
+      statusText: en['status.pending'],
+      description: ['Owner: lead', baseTask.description],
     })
-    expect(rows[4]!.text).toBe('任务记录无效：revision is not contiguous')
-    expect(rows[4]!.details).toEqual({ title: '任务记录无效：revision is not contiguous' })
+    expect(rows[4]!.text).toBe('Invalid persisted task record: revision is not contiguous')
+    expect(rows[4]!.details).toEqual({ title: 'Invalid persisted task record: revision is not contiguous' })
   })
 })
 
@@ -122,7 +122,7 @@ describe('TeamTaskContent', () => {
     const details = view.container.querySelector('[data-team-task-details]')!
     expect(details.querySelectorAll('p')).toHaveLength(2)
     expect(details.querySelector('p')?.textContent).toBe(baseTask.description)
-    expect(details.querySelector('[data-team-task-owner]')?.textContent).toBe(`${zh.owner}: lead`)
+    expect(details.querySelector('[data-team-task-owner]')?.textContent).toBe(`${en.owner}: lead`)
 
     view.rerender(
       <TeamTaskContent
@@ -137,7 +137,7 @@ describe('TeamTaskContent', () => {
         {...{ itemId: 't3', useProjection: useProjectionOf(team), t } as TeamTaskContentProps}
       />,
     )
-    expect(view.container.querySelector('[data-team-task-owner]')?.textContent).toBe(`${zh.owner}: ${zh.unowned}`)
+    expect(view.container.querySelector('[data-team-task-owner]')?.textContent).toBe(`${en.owner}: ${en.unowned}`)
 
     view.rerender(
       <TeamTaskContent

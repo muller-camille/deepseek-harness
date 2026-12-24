@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-skill"
+    "title": "tool-skill",
+    "description": "Let the AI load skill instructions when needed."
   }
 }

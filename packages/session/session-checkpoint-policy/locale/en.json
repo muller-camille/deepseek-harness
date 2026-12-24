@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-checkpoint-policy"
+    "title": "session-checkpoint-policy",
+    "description": "Save the Session record before model requests and tool operations that may have external effects."
   }
 }

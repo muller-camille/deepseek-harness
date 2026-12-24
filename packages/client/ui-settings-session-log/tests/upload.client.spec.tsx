@@ -8,7 +8,7 @@ import type { ConfigForm, ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-
 import type { ComponentProps } from 'react'
 import { UploadRow, UploadToast } from '../src/client/UploadRow.tsx'
 import { UploadPreference, type UploadSettings } from '../src/client/upload-preference.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
@@ -67,12 +67,11 @@ it('disables input until a pending write settles', async () => {
   await waitFor(() => { expect(screen.getByRole('switch').hasAttribute('disabled')).toBe(false) })
 })
 
-it('shows the Chinese label and cannot edit read-only settings', async () => {
+it('shows the label and cannot edit read-only settings', async () => {
   const { props, set } = fixture(false)
-  const translated: Record<string, string> = zh
-  const { container } = render(<UploadRow {...props} t={key => translated[key] ?? key} />)
-  await expect(container.textContent + '\n').toMatchFileSnapshot('./expected/upload-row.zh.txt')
-  expect(screen.getByRole('switch', { name: zh.title }).hasAttribute('disabled')).toBe(true)
+  const { container } = render(<UploadRow {...props} />)
+  await expect(container.textContent + '\n').toMatchFileSnapshot('./expected/upload-row.txt')
+  expect(screen.getByRole('switch', { name: en.title }).hasAttribute('disabled')).toBe(true)
   expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true')
   fireEvent.click(screen.getByRole('switch'))
   expect(set).not.toHaveBeenCalled()

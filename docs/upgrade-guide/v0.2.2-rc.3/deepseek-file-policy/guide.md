@@ -5,8 +5,6 @@ description: "Direct DeepSeekFileStore callers must supply a resolved file uploa
 
 # Resolve the file policy for DeepSeekFileStore
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The published `DeepSeekFilePolicy` type now requires `uploadConcurrency`, `uploadMaxRetries`, `uploadRetryDelayMs`, and `uploadTimeoutMs`. This affects TypeScript callers that construct their own policy for `DeepSeekFileStore`.

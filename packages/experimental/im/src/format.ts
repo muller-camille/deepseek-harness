@@ -78,7 +78,7 @@ function forwardPreview(node: Element<'forward'>, children: readonly Element[] =
   const attrs: { id?: unknown } = node.attrs
   const id = typeof attrs.id === 'string' ? attrs.id : ''
   const preview = children.length ? oneLine(toText(children), PREVIEW_LIMIT) : ''
-  return preview ? `[合并转发 #${id}: ${preview}]` : `[合并转发 #${id}]`
+  return preview ? `[Forwarded #${id}: ${preview}]` : `[Forwarded #${id}]`
 }
 
 /** Text of one message: media elements become their stable labels, forwards a one-line preview. */
@@ -110,7 +110,7 @@ function xmlText(message: ImMessage, body: string, quote: ImQuoteRef | undefined
   return `<im-message ${attributes.join(' ')}>${escapeText(body)}</im-message>`
 }
 
-/** `↩#10 李四: 原文` — the reply marker of one line. */
+/** `↩#10 Bob: original text` — the reply marker of one line. */
 function quoteSegment(quote: ImQuoteRef): string {
   let segment = `↩${escapeText(oneLine(quote.id))}`
   if (quote.sender) segment += ` ${escapeText(oneLine(senderName(quote.sender)))}`
@@ -118,11 +118,11 @@ function quoteSegment(quote: ImQuoteRef): string {
   return segment
 }
 
-/** `#12 14:07 张三(u_1) …: body`. */
+/** `#12 14:07 Alice(u_1) …: body`. */
 function lineText(message: ImMessage, body: string, quote: ImQuoteRef | undefined): string {
   const name = escapeText(oneLine(senderName(message.sender)))
   const id = escapeText(oneLine(message.sender.id))
-  const identity = `${name}${message.sender.self ? '(你)' : ''}(${id})`
+  const identity = `${name}${message.sender.self ? '(you)' : ''}(${id})`
   const head = [`#${message.seq}`, clock(message.time), identity]
   if (quote) head.push(quoteSegment(quote))
   const text = escapeText(oneLine(body))
@@ -139,7 +139,7 @@ function renderMessage(message: ImMessage, style: ImFormatStyle, quote: ImQuoteR
  * Text of one message in the given style, without media blocks (tools, previews).
  * @param message - the stored message to render.
  * @param style - `xml` (envelope element per message) or `line` (one collapsed line).
- * @returns the rendered text, with media elements as their stable `[图片 #12.1]` labels.
+ * @returns the rendered text, with media elements as their stable `[Image #12.1]` labels.
  */
 export function formatText(message: ImMessage, style: ImFormatStyle): string {
   const quote = message.quote
@@ -160,7 +160,7 @@ export class ImFormatter {
   ) {}
 
   /**
-   * `xml` (default): one `<im-message seq from time quote>text [图片 #seq.n]</im-message>` per message;
+   * `xml` (default): one `<im-message seq from time quote>text [Image #seq.n]</im-message>` per message;
    * `line`: compact one-liners. `media` attaches every admitted image as an image block and every admitted non-image
    * as a verbatim file block after the text. `forward` elements render as a one-line preview.
    * @param messages - stored messages in transcript order.

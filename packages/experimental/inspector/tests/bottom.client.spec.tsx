@@ -205,16 +205,17 @@ it('resolves contributed labels reactively across locale changes', async () => {
   const { runtime, locale, body } = await setup()
   act(() => {
     locale.register('mockTabLabels', 'en', { title: 'Extra tab' })
-    locale.register('mockTabLabels', 'zh', { title: '额外标签' })
+    locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+    locale.register('mockTabLabels', 'it', { title: 'Scheda extra' })
   })
   const t = locale.bind('mockTabLabels')
   await addTab(runtime, { id: 'extra', label: () => t('title') })
   press()
   expect(body.view.getByRole('tab', { name: 'Extra tab' })).toBeTruthy()
-  act(() => { locale.setLocale('zh') })
-  expect(body.view.getByRole('tab', { name: '额外标签' })).toBeTruthy()
-  expect(body.view.getByRole('tab', { name: 'NodeJS 诊断' })).toBeTruthy()
-  expect(body.view.getByRole('button', { name: '收起' })).toBeTruthy()
+  act(() => { locale.setLocale('it') })
+  expect(body.view.getByRole('tab', { name: 'Scheda extra' })).toBeTruthy()
+  expect(body.view.getByRole('tab', { name: 'NodeJS inspector' })).toBeTruthy()
+  expect(body.view.getByRole('button', { name: 'Collapse' })).toBeTruthy()
 })
 
 it('resizes with the owned pointer, bounds the height, and retains it across collapse', async () => {
@@ -329,9 +330,13 @@ it('keeps modal arbitration and updates locale without replacing the iframe', as
   } finally { modal.remove() }
   press()
   const frame = body.view.getByTitle('NodeJS inspector')
-  act(() => { locale.setLocale('zh') })
-  expect(body.view.getByTitle('NodeJS 诊断')).toBe(frame)
-  act(() => { body.view.getByRole('button', { name: '收起' }).click() })
+  act(() => {
+    locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+    locale.register('inspectorPanel', 'it', { frameTitle: 'Ispettore NodeJS' })
+    locale.setLocale('it')
+  })
+  expect(body.view.getByTitle('Ispettore NodeJS')).toBe(frame)
+  act(() => { body.view.getByRole('button', { name: 'Collapse' }).click() })
   expect(body.container.querySelector('section')?.hidden).toBe(true)
 })
 
@@ -345,10 +350,14 @@ it('contains a contributed tab failure with a localized retry fallback', async (
   expect(body.view.getByText('This tab failed to render.')).toBeTruthy()
   expect(body.view.getByRole('tab', { name: 'Flaky tab' }).getAttribute('aria-selected')).toBe('true')
   expect(consoleError).toHaveBeenCalled()
-  act(() => { locale.setLocale('zh') })
-  expect(body.view.getByText('此标签页渲染失败')).toBeTruthy()
+  act(() => {
+    locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
+    locale.register('inspectorPanel', 'it', { tabError: 'Impossibile mostrare la scheda.', retry: 'Riprova' })
+    locale.setLocale('it')
+  })
+  expect(body.view.getByText('Impossibile mostrare la scheda.')).toBeTruthy()
   fail = false
-  await act(async () => { body.view.getByRole('button', { name: '重试' }).click() })
+  await act(async () => { body.view.getByRole('button', { name: 'Riprova' }).click() })
   expect(body.view.getByText('Recovered body')).toBeTruthy()
   expect(body.view.getByRole('tab', { name: 'Flaky tab' }).getAttribute('aria-selected')).toBe('true')
 })
@@ -393,19 +402,6 @@ it('removes the command and frame on unload and starts a fresh closed panel on r
   expect(body.view.getByRole('tab', { name: 'Extra tab' })).toBeTruthy()
 })
 
-it('uses Japanese panel and shortcut labels through the production registration', async () => {
-  const { runtime, locale, body } = await setup()
-  act(() => {
-    locale.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' })
-    locale.setLocale('ja')
-  })
-  press()
-  expect(body.view.getByRole('button', { name: '折りたたむ' })).toBeTruthy()
-  expect(body.view.getByTitle('NodeJS インスペクター')).toBeTruthy()
-  expect(body.view.getByRole('tablist', { name: '開発者ツールのビュー' })).toBeTruthy()
-  expect(body.container.querySelector('section')?.getAttribute('aria-label')).toBe('NodeJS インスペクター')
-  expect(runtime.ctx.shortcuts.catalog.getSnapshot().find(row => row.id === ID)?.label).toBe('NodeJS インスペクターの表示切り替え')
-})
 
 it('switches to NodeJS for a capture request and loads the capture once the frame has loaded', async () => {
   const { runtime, body, captures, provider, listeners } = await setup()

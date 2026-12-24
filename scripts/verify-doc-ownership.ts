@@ -72,8 +72,8 @@ export function extractDirectReadmeLinks(source: string): string[] {
 }
 
 /**
- * Extract sorted unique English subsystem page filenames linked directly from
- * `docs/subsystems/README.md`, excluding `README.md` and `*.zh.md` (inline and reference links).
+ * Extract sorted unique subsystem page filenames linked directly from
+ * `docs/subsystems/README.md`, excluding `README.md` (inline and reference links).
  * @param source - Markdown source to inspect.
  * @returns sorted unique subsystem filenames (for example `core.md`).
  */
@@ -83,7 +83,7 @@ export function extractSubsystemLinks(source: string): string[] {
     const { path } = splitMarkdownUrlTarget(url)
     const match = /^(?:\.\/)?([a-z0-9-]+\.md)$/.exec(path)
     const file = match?.[1]
-    if (file !== undefined && file !== 'README.md' && !file.endsWith('.zh.md')) {
+    if (file !== undefined && file !== 'README.md') {
       pages.add(file)
     }
   }
@@ -236,7 +236,7 @@ export function auditDocOwnership(scanRoot: string = root): DocOwnershipAudit {
   const subsystemFiles = globSync('docs/subsystems/*.md', { cwd: scanRoot })
     .map(normalize)
     .map(file => file.slice('docs/subsystems/'.length))
-    .filter(file => file !== 'README.md' && !file.endsWith('.zh.md'))
+    .filter(file => file !== 'README.md')
     .sort()
   if (subsystemFiles.length === 0) {
     violations.push('docs/subsystems/*.md: empty subsystem corpus — verify scan root')

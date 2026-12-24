@@ -189,7 +189,6 @@ async function bench(access: 'fake' | 'static' = 'fake') {
   // These specs assert the shipped Chinese copy. There is no jsdom `window`
   // in this lane, so browser-language detection never runs and the locale
   // comes from FALLBACK_LOCALE (en): state the asserted locale explicitly.
-  locale.setLocale('zh')
   ctx.provide('locale', locale)
   return {
     ctx, slots: ctx.get('slots') as SlotRegistry, locale, create, rename, updateEnvironment, checkResources, createSession, commands, accessSource,
@@ -323,7 +322,7 @@ describe('ui-workspace apply', () => {
     // Copy rides the standard locale seat: the entry declares the namespace
     // and apply registered both dictionaries.
     expect(before.slots.entries('sidebar.workspaces')[0]!.locale).toBe('workspace')
-    expect(before.locale.bind('workspace')('session.new')).toBe('新会话')
+    expect(before.locale.bind('workspace')('session.new')).toBe('New Session')
 
     const after = await bench()
     await after.ctx.plugin({ inject: [...inject], apply }, syncedConfig({ recentViewLimit: 10 })).await()
@@ -1065,10 +1064,10 @@ it('keeps one archive notice for queued cleanup and replaces it on failure', asy
   const archive = faceOf(entry(b.slots, ROW_ACTION, 'archive')) as ArchiveSessionInjected
   b.ctx.on('workspace/archive-notice', async (_id, next) => {
     await next()
-    return { text: '已归档，工作树将被清理', tone: 'success' }
+    return { text: 'Archived; the worktree will be cleaned up', tone: 'success' }
   })
   archive.archiveSession(sid('one'))
-  await vi.waitFor(() => { expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: '已归档，工作树将被清理', seq: 1 }) })
+  await vi.waitFor(() => { expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: 'Archived; the worktree will be cleaned up', seq: 1 }) })
   b.setWorkspaces(workspaceState([], [sid('one')]))
   b.ctx.emit('workspace/archive-followup-failed', sid('one'), '已归档，工作树清理失败')
   expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: '已归档，工作树清理失败', tone: 'warning', seq: 2 })
@@ -1086,10 +1085,10 @@ it('returns to the ordinary archive notice when a queued cleanup settles without
   const archive = faceOf(entry(b.slots, ROW_ACTION, 'archive')) as ArchiveSessionInjected
   b.ctx.on('workspace/archive-notice', async (_id, next) => {
     await next()
-    return { text: '已归档，工作树将被清理', tone: 'success' }
+    return { text: 'Archived; the worktree will be cleaned up', tone: 'success' }
   })
   archive.archiveSession(sid('one'))
-  await vi.waitFor(() => { expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: '已归档，工作树将被清理', seq: 1 }) })
+  await vi.waitFor(() => { expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: 'Archived; the worktree will be cleaned up', seq: 1 }) })
   b.setWorkspaces(workspaceState([], [sid('one')]))
   b.ctx.emit('workspace/archive-followup-settled', sid('one'))
   const settled = toast.hooks.toast.getSnapshot()
@@ -1129,7 +1128,7 @@ it('captures Workspace menu requests, rechecks mutable access, and withdraws reg
   await menu.ready
   expect(menu.source.getSnapshot().map(item => item.id))
     .toEqual(['workspace.edit/edit', 'workspace.archiveAllSessions/archiveAllSessions', 'workspace.delete/delete'])
-  expect(menu.source.getSnapshot()[0]).toMatchObject({ label: '编辑工作区…', icon: { key: 'workspace.rename' } })
+  expect(menu.source.getSnapshot()[0]).toMatchObject({ label: 'Edit workspace…', icon: { key: 'workspace.rename' } })
   // Edit workspace asks the plugin's dialog entry; the browser's own request stays for deletion.
   menu.select('workspace.edit/edit')
   expect(dialog.hooks.editProjectRequest.getSnapshot()).toBe('alpha')
@@ -1184,7 +1183,7 @@ it('archives a Workspace\'s Sessions from its menu and reports the outcome', asy
   }
 
   // A Workspace whose members are all archived offers the action disabled.
-  expect((await itemOf('beta')).item).toMatchObject({ label: '归档所有会话', disabled: true })
+  expect((await itemOf('beta')).item).toMatchObject({ label: 'Archive all sessions', disabled: true })
   const alpha = await itemOf('alpha')
   expect(alpha.item).toMatchObject({ disabled: false })
   const announced = vi.fn()

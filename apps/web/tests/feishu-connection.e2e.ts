@@ -8,7 +8,7 @@ import type { Browser, BrowserContext, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
+import { saveFailureShot } from './support.ts'
 
 const FEISHU_DIR = fileURLToPath(new URL('../../../packages/connector/feishu', import.meta.url))
 const SETUP_URL = 'https://open.feishu.cn/page/cli?e2e=1'
@@ -84,7 +84,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Feishu plugin connection
       profile: { packages: [{ dir: FEISHU_DIR, enabled: true }] },
     })
     browser = await chromium.launch()
-    context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+    context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: 'en-US' })
     for (const [url, marker] of [[SETUP_URL, 'setup-visited'], [SETUP_RETRY_URL, 'setup-visited'], [SIGN_IN_URL, 'sign-in-visited']] as const) {
       await context.route(url, async (route) => {
         await writeFile(join(binDir, marker), '')
@@ -105,40 +105,40 @@ describe.skipIf(process.platform === 'win32')('web e2e: Feishu plugin connection
 
   it('reports failed local setup, then links an existing app, signs in, and signs out', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-feishu-connection'))
-    await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
     const panel = page.locator('[data-plugin-panel]')
-    await panel.getByRole('button', { name: '飞书', exact: true }).click({ timeout: 20_000 })
+    await panel.getByRole('button', { name: 'Feishu', exact: true }).click({ timeout: 20_000 })
     const section = panel.locator('[data-connector-account-key="@deepseek-ai/dsh-feishu"]')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
-    expect(await panel.locator('[data-plugin-detail]').getByText('未连接', { exact: true }).count()).toBe(2)
+    expect(await panel.locator('[data-plugin-detail]').getByText('Not connected', { exact: true }).count()).toBe(2)
 
     const opened: Page[] = []
     context.on('page', (popup) => { opened.push(popup) })
     await writeFile(join(binDir, 'setup-fails'), '')
-    await section.getByRole('button', { name: '关联飞书应用', exact: true }).click()
+    await section.getByRole('button', { name: 'Link Feishu app', exact: true }).click()
     await section.getByRole('alert').waitFor({ timeout: 20_000 })
     expect(await section.getAttribute('data-connector-account')).toBe('disconnected')
     expect(await section.getByRole('alert').innerText()).toContain('config-init · exit 5')
-    expect(await section.getByRole('alert').innerText()).toContain('已有应用')
+    expect(await section.getByRole('alert').innerText()).toContain('choose the existing app')
     expect(await section.innerText()).not.toContain('fixture-secret')
     expect(await section.innerText()).not.toContain('fixture-code')
     expect(await section.innerText()).not.toContain('/private/user')
     await expect(readFile(join(binDir, 'state.json'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' })
     await rm(join(binDir, 'setup-fails'))
     await rm(join(binDir, 'setup-visited'))
-    await section.getByRole('button', { name: '关联飞书应用', exact: true }).click()
-    await page.getByText('飞书应用已关联，下一步登录飞书账号', { exact: true }).waitFor({ timeout: 20_000 })
+    await section.getByRole('button', { name: 'Link Feishu app', exact: true }).click()
+    await page.getByText('Feishu app linked. Next, sign in to Feishu.', { exact: true }).waitFor({ timeout: 20_000 })
     expect(opened.map(popup => popup.url())).toEqual([SETUP_URL, SETUP_RETRY_URL])
-    await section.getByRole('button', { name: '登录飞书账号', exact: true }).click()
+    await section.getByRole('button', { name: 'Sign in to Feishu', exact: true }).click()
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connected')
     expect(opened.map(popup => popup.url())).toEqual([SETUP_URL, SETUP_RETRY_URL, SIGN_IN_URL])
-    await section.getByText('已登录为 测试用户。可以在对话中直接请 Agent 使用飞书。', { exact: true }).waitFor({ timeout: 10_000 })
-    await page.getByText('飞书已连接', { exact: true }).waitFor({ timeout: 10_000 })
+    await section.getByText('Signed in as 测试用户. Ask the agent to use Feishu directly in a conversation.', { exact: true }).waitFor({ timeout: 10_000 })
+    await page.getByText('Feishu connected', { exact: true }).waitFor({ timeout: 10_000 })
 
-    await section.getByRole('button', { name: '退出登录', exact: true }).click()
-    await page.getByRole('dialog', { name: '退出飞书登录？' }).getByRole('button', { name: '退出登录', exact: true }).click()
+    await section.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Sign out of Feishu?' }).getByRole('button', { name: 'Sign out', exact: true }).click()
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
-    await page.getByText('已退出飞书登录', { exact: true }).waitFor({ timeout: 10_000 })
+    await page.getByText('Signed out of Feishu', { exact: true }).waitFor({ timeout: 10_000 })
     expect(tripwire.pageErrors).toEqual([])
   })
 })

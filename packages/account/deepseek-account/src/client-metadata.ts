@@ -2,8 +2,6 @@
 import { clientIdentityHeaders } from './client-identity.ts'
 import type { AccountClientMetadata } from './types.ts'
 
-export { desktopClientHeaders } from './client-identity.ts'
-
 /** Merge Cookie header pairs by case-sensitive name, retaining unrelated cookies.
  * @param base - existing request cookies.
  * @param override - deployment cookies whose values take precedence.
@@ -23,14 +21,13 @@ export function mergePlatformCookies(base: string, override: string): string {
 
 /**
  * Build the Platform client identity headers for one call.
- * @param platform - Operating system supplied by the desktop composition; null identifies the client as web.
  * @param client - identity of the requesting UI for this call.
  * @returns the five client headers; the bundle ID is intentionally empty.
  */
-export function platformClientHeaders(platform: 'darwin' | 'win32' | 'linux' | null, client: AccountClientMetadata): Record<string, string> {
+export function platformClientHeaders(client: AccountClientMetadata): Record<string, string> {
   return {
     'x-client-bundle-id': '',
-    ...clientIdentityHeaders(platform, client.version),
+    ...clientIdentityHeaders(client.version),
     'x-client-locale': platformWireLocale(client.locale),
     'x-client-timezone-offset': String(client.timezoneOffsetSeconds),
   }
@@ -39,7 +36,7 @@ export function platformClientHeaders(platform: 'darwin' | 'win32' | 'linux' | n
 /**
  * Reduce a caller's UI language to the region-tagged Platform locale.
  * Shares one normalization with the header and with request body locale fields.
- * @param locale - active UI language such as `zh-CN`, `zh_TW`, or `en-US`.
+ * @param locale - active UI language: the shipped `en`, or a language-pack tag such as `zh-CN` or `zh_TW`.
  * @returns the region-tagged Platform locale for that language, `zh_CN` or `en_US`.
  */
 export function platformWireLocale(locale: string): 'zh_CN' | 'en_US' {

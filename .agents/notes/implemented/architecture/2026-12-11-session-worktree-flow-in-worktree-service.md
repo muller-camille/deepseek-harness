@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-11-session-worktree-flow-in-worktree-service.zh.md)
-
 ## Problem
 
 The [forge panel](../../../../packages/experimental/client-ui-forge/README.md) package held two features that share only a Plugins entry: the change request panel, and the worktree a new Session starts in. The worktree feature lived in the panel's Host Remote and Client: the request record and its projection, the hold that makes the first message wait, creation at the first step, restoration of a removed worktree, the New Session option, and the creation card. Three costs followed.

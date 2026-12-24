@@ -104,7 +104,7 @@
      while the transcript grows only when position-area places it; anchor()
      insets, with or without fallbacks, leave it behind. */
   position-area: top span-left;
-  margin: max(12px, var(--dsh-frame-overlay-top, 12px)) 0 8px 12px;
+  margin: 12px 0 8px 12px;
   align-self: safe end;
   justify-self: safe end;
   position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --dsh-model-tall, --dsh-model-viewport;
@@ -148,17 +148,17 @@
    earlier choice, so the list holds five. */
 @position-try --dsh-model-tall {
   position-area: span-all span-left;
-  margin: max(12px, var(--dsh-frame-overlay-top, 12px)) 0 12px 12px;
+  margin: 12px 0 12px 12px;
   align-self: safe start;
-  max-height: min(360px, calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px))));
+  max-height: min(360px, calc(100dvh - 12px - 12px));
 }
 
 @position-try --dsh-model-viewport {
   position-area: span-all;
-  margin: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  margin: 12px 12px 12px;
   align-self: safe start;
   justify-self: safe start;
-  max-height: min(360px, calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px))));
+  max-height: min(360px, calc(100dvh - 12px - 12px));
 }
 
 .status,

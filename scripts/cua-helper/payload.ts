@@ -1,4 +1,4 @@
-/** Integrity and source binding for notarized Computer Use applications in Desktop and npm packages. */
+/** Integrity and source binding for notarized Computer Use applications in npm packages. */
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,20 +11,10 @@ export const CUA_APPLICATION = 'DSH Computer Use.app'
 /** Completion record written after the selected applications pass distribution checks. */
 export const CUA_MANIFEST = 'cua-helper.json'
 const Architecture = z.enum(CUA_ARCHITECTURES)
-type Architectures = typeof CUA_ARCHITECTURES | readonly [z.infer<typeof Architecture>]
 interface ExpectedPayload {
   sourceDigest: string
   buildKey?: string
-  architectures: Architectures
-}
-
-/**
- * @param desktopArch - Installer CPU from CUA_DESKTOP_ARCH, absent for npm publication.
- * @returns The single Desktop target or both npm targets, independent of the build host.
- */
-export function cuaHelperArchitectures(desktopArch: string | undefined): Architectures {
-  if (desktopArch === undefined) return CUA_ARCHITECTURES
-  return [Architecture.parse(desktopArch)]
+  architectures: typeof CUA_ARCHITECTURES
 }
 
 const Digest = z.string().regex(/^[a-f0-9]{64}$/u)
@@ -78,10 +68,8 @@ export function readCuaApplication(directory: string): { application: string; bu
   for (const path of ['Contents/Info.plist', 'Contents/Resources/DSHComputerUse.icns', 'Contents/_CodeSignature/CodeResources']) {
     if (!lstatSync(join(application, path)).isFile()) throw new Error(`CUA application omits ${path}`)
   }
-  for (const path of ['Contents/MacOS/dsh-cua-native', 'Contents/Helpers/dsh-app-cast-helper']) {
-    const stat = lstatSync(join(application, path))
-    if (!stat.isFile() || (stat.mode & 0o111) === 0) throw new Error(`CUA application requires executable ${path}`)
-  }
+  const executable = lstatSync(join(application, 'Contents/MacOS/dsh-cua-native'))
+  if (!executable.isFile() || (executable.mode & 0o111) === 0) throw new Error('CUA application requires executable Contents/MacOS/dsh-cua-native')
   if (cuaApplicationDigest(application) !== bundle) throw new Error('CUA application digest does not match current.json')
   if (readdirSync(directory).sort().join(',') !== [bundle, 'current.json'].sort().join(',')) throw new Error('CUA release contains unselected application generations')
   return { application, bundle }

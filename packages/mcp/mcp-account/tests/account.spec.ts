@@ -30,11 +30,11 @@ it('shows checking until the manager lists the server, then each status with its
   expect(shown(server({ state: 'connecting', attempt: 0 }))).toMatchObject({ phase: 'connecting', detail: 'Connecting to Acme.', buttons: [] })
   expect(shown(server({ state: 'reconnecting', attempt: 1, maxAttempts: 3, nextRetryAtMs: 0, lastError: 'x' }))).toMatchObject({ phase: 'connecting' })
   const connected = shown(server({ state: 'connected', toolCount: 1, connectedAt: 0 }))
-  expect(connected).toMatchObject({ phase: 'connected', badge: { zh: '已连接' }, detail: 'Ask the agent to use Acme.' })
+  expect(connected).toMatchObject({ phase: 'connected', badge: { en: 'Connected' }, detail: 'Ask the agent to use Acme.' })
   expect(connected.buttons).toEqual([
-    { label: text({ en: 'Authorize again', zh: '重新授权' }), command: { kind: 'start', operation: 'connect' } },
+    { label: text({ en: 'Authorize again' }), command: { kind: 'start', operation: 'connect' } },
     {
-      label: text({ en: 'Sign out', zh: '退出登录' }), command: { kind: 'start', operation: 'sign-out' },
+      label: text({ en: 'Sign out' }), command: { kind: 'start', operation: 'sign-out' },
       confirm: { title: 'Sign out of Acme?', body: 'The saved grant is removed.', label: text({ en: 'Sign out' }) },
     },
   ])
@@ -47,27 +47,27 @@ it('offers Connect while no grant exists and shows a grant that needs reconnecti
   })
   const reconnect = (reason: 'expired' | 'binding' | 'rejected' | 'scope') =>
     shown(server({ state: 'waiting-authorization', reason, lastError: 'x' }))
-  expect(reconnect('rejected')).toMatchObject({ phase: 'disconnected', status: { zh: '需要重新连接' }, detail: 'Acme rejected the grant.' })
+  expect(reconnect('rejected')).toMatchObject({ phase: 'disconnected', status: { en: 'Reconnection needed' }, detail: 'Acme rejected the grant.' })
   expect(reconnect('scope').detail).toBe('Acme needs a permission.')
-  expect(reconnect('expired').detail).toMatchObject({ zh: '授权已过期，请重新连接。' })
+  expect(reconnect('expired').detail).toMatchObject({ en: 'The authorization has expired. Connect again.' })
   expect(reconnect('binding').detail).toMatchObject({ en: 'The authorization no longer matches the current settings. Connect again.' })
   expect(reconnect('expired')).toMatchObject({ connect: { kind: 'start', operation: 'connect' }, buttons: [{ label: { en: 'Connect again' } }] })
 })
 
 it('follows a running authorization with its page and Cancel, and reports a failed one under the section', () => {
   const waiting = shown(server(missing, { id: ATTEMPT, phase: 'waiting-browser', authorizationUrl: 'https://acme.example/authorize' }))
-  expect(waiting).toMatchObject({ phase: 'connecting', status: { zh: '等待你在浏览器中确认' }, detail: 'Confirm in the Acme page.' })
+  expect(waiting).toMatchObject({ phase: 'connecting', status: { en: 'Waiting for you to confirm in the browser' }, detail: 'Confirm in the Acme page.' })
   expect(waiting.buttons.map(button => button.command)).toEqual([{ kind: 'open' }, { kind: 'cancel' }])
   for (const phase of ['starting', 'exchanging', 'committing'] as const) {
     expect(shown(server(missing, { id: ATTEMPT, phase }))).toMatchObject({ phase: 'connecting', detail: 'Saving the Acme grant.', buttons: [{ command: { kind: 'cancel' } }] })
   }
-  expect(shown(server(missing, { id: ATTEMPT, phase: 'failed' })).failure).toMatchObject({ text: { zh: '授权未完成，请重试' } })
+  expect(shown(server(missing, { id: ATTEMPT, phase: 'failed' })).failure).toMatchObject({ text: { en: 'Authorization was not completed. Try again.' } })
   expect(shown(server(missing, { id: ATTEMPT, phase: 'cancelled' })).failure).toBeUndefined()
 })
 
 it('offers Retry only where restarting the server recovers it', () => {
   const retry = [{ label: text({ en: 'Retry' }), command: { kind: 'start', operation: 'retry' } }]
-  expect(shown(server({ state: 'closed', result: { closeConfirmed: true } }))).toMatchObject({ phase: 'unavailable', detail: { zh: '已保留现有授权，可以稍后重试。' } })
+  expect(shown(server({ state: 'closed', result: { closeConfirmed: true } }))).toMatchObject({ phase: 'unavailable', detail: { en: 'The existing authorization is kept. Try again later.' } })
   expect(shown(server({ state: 'closed', result: { closeConfirmed: true } })).buttons).toEqual(retry)
   expect(shown(server({ state: 'failed', reason: 'gave-up' })).buttons).toEqual(retry)
   expect(shown(server({ state: 'failed', reason: 'load', lastError: 'x' })).buttons).toEqual(retry)
@@ -83,10 +83,10 @@ it('offers Retry only where restarting the server recovers it', () => {
 
 it('fills the section copy with the connector text and the shared line on where authorization completes', () => {
   expect(sectionCopy(COPY)).toEqual({
-    title: 'Acme account', hint: text({ zh: '授权需要在运行 DSH 的这台电脑上的浏览器中完成。' }),
+    title: 'Acme account', hint: text({ en: 'Authorization must be completed in a browser on the computer running DSH.' }),
     activation: { title: 'Connect Acme?', body: 'The connector is on.', connect: 'Connect Acme' },
   })
-  expect(Object.keys(sectionCopy(COPY).hint)).toEqual(['en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt'])
+  expect(Object.keys(sectionCopy(COPY).hint)).toEqual(['en'])
 })
 
 it('publishes a running authorization as the operation and a finished one as the result', () => {

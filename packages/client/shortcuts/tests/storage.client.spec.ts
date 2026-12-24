@@ -17,7 +17,6 @@ it('syncs same-origin updates, rejects stale drafts, and releases the storage li
   const adapter = webShortcutStorage(window, 'macos', publish)
   try {
     const initial = await adapter.get(definitions)
-    adapter.subscribe(publish)(); await adapter.recording(true)
     publish.mockClear()
     window.dispatchEvent(new StorageEvent('storage', { key: 'unrelated' }))
     await Promise.resolve()

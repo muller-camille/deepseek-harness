@@ -24,7 +24,7 @@ function mount() {
   const input = document.createElement('input')
   document.body.append(input)
   input.focus()
-  dispose = installKeyboard(window, { dispatch, runtime: 'web', platform: 'windows' }, fixed)
+  dispose = installKeyboard(window, { dispatch, platform: 'windows' }, fixed)
   return { input, dispatch, fixed }
 }
 
@@ -96,7 +96,7 @@ it('releases listeners, modal observation, and pending local-input resets on dis
 })
 
 it('publishes fixed reservations and removes them with their owning registration', () => {
-  const registry = new ShortcutRegistry('web', 'windows')
+  const registry = new ShortcutRegistry('windows')
   let label = 'Stop reply'
   const command: ShortcutFixedCommand = { id: 'response.stop' as ShortcutCommandId, label: () => label, keys: ['Esc', 'Esc'], bindings: [{ code: 'Escape', modifiers: [] }], group: 'application' }
   const off = registry.registerFixed(command)

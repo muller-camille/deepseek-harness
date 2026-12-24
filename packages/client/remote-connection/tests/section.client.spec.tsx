@@ -10,7 +10,7 @@ import { RemoteConnectionSection, type RemoteConnectionSectionProps } from '../s
 import type { RemoteConnectionState } from '../src/client/remote-connection-controller.ts'
 import type { LoginLinkState } from '../src/client/login-link-controller.ts'
 import type { RemoteLoginId } from '../src/types.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type {} from '../src/client/index.ts'
 import { PairingApproval } from '../src/client/pairing-approval.ts'
 
@@ -23,14 +23,24 @@ const ready: RemoteConnectionState = {
 }
 const ticket = { id: 'code-a' as RemoteLoginId, url: 'https://host.example/app/?login=qr#token=private', lifetimeMs: 120_000 }
 
-function panel(overrides: Partial<RemoteConnectionState> = {}, language: 'en' | 'zh' = 'en', linkOverrides: Partial<LoginLinkState> = {}, pairingAvailable = false) {
+/** Test-only second language: English is the only shipped dictionary, and its notices are single lines. */
+const ITALIAN = { id: 'it', label: 'Italiano', fallback: 'en' } as const
+const ITALIAN_UNREACHABLE = [
+  'Questo indirizzo non consente l’accesso da un altro dispositivo.',
+  'Sulla stessa rete locale, usa l’indirizzo IP della LAN.',
+  'Tramite VPN o rete pubblica, usa un indirizzo già configurato.',
+]
+
+function panel(overrides: Partial<RemoteConnectionState> = {}, language: 'en' | 'it' = 'en', linkOverrides: Partial<LoginLinkState> = {}, pairingAvailable = false) {
   const state = createSnapshotStore({ ...ready, ...overrides })
   const linkState = createSnapshotStore<LoginLinkState>({ pageOrigin, url: 'https://host.example/app/?token=private-login-token', phase: 'ready', copied: false, notice: null, sequence: 0, ...linkOverrides })
   const actions = { create: vi.fn(), cancel: vi.fn(), reload: vi.fn(), copyLink: vi.fn(), reloadLink: vi.fn(), dismissCopyNotice: vi.fn() }
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   const locale = new LocaleRuntime(ctx)
-  locale.register('remoteConnection', { en, zh })
+  locale.register('remoteConnection', { en  })
+  locale.addLanguage(ITALIAN)
+  locale.register('remoteConnection', ITALIAN.id, { 'unreachable-host': ITALIAN_UNREACHABLE.join('\n') })
   locale.setLocale(language)
   const t = locale.bind('remoteConnection')
   const approval = new PairingApproval({ decidePairing: vi.fn() }, async () => {})
@@ -59,8 +69,8 @@ describe('Remote connection section', () => {
     expect(useResource).toHaveBeenCalledExactlyOnceWith('dsh-resource://device-pairing/requests?retry=0')
   })
 
-  it.each(['en', 'zh'] as const)('introduces the access address before QR login and pairing approvals in %s', (language) => {
-    const copy = language === 'en' ? en : zh
+  it.each(['en'] as const)('introduces the access address before QR login and pairing approvals in %s', (language) => {
+    const copy = en
     panel({}, language, {}, true)
     const section = screen.getByRole('region', { name: copy.title })
     expect(within(section).getAllByRole('heading', { level: 3 }).map(heading => heading.textContent))
@@ -111,9 +121,8 @@ describe('Remote connection section', () => {
 
   it.each([
     ['en', 'unreachable-host'], ['en', 'untrusted-host'],
-    ['zh', 'unreachable-host'], ['zh', 'untrusted-host'],
   ] as const)('shows %s guidance for %s before the address and keeps pairing available', (language, availability) => {
-    const copy = language === 'en' ? en : zh
+    const copy = en
     const url = availability === 'unreachable-host' ? 'http://127.0.0.1:5432/' : 'https://untrusted.example/app/'
     const deployment = { ...ready.deployment!, url, availability, loginUrlAllowed: false }
     const { copyLink } = panel({ deployment }, language, { copied: true }, true)
@@ -140,8 +149,18 @@ describe('Remote connection section', () => {
     expect(document.body.textContent).not.toContain('private-login-token')
   })
 
-  it.each(['en', 'zh'] as const)('allows HTTP code creation with a plaintext reminder in %s', (language) => {
-    const copy = language === 'en' ? en : zh
+  it('shows the later lines of a multi-line availability notice as numbered steps', () => {
+    const deployment = { ...ready.deployment!, url: 'http://127.0.0.1:5432/', availability: 'unreachable-host' as const, loginUrlAllowed: false }
+    panel({ deployment }, ITALIAN.id)
+    const notice = screen.getByRole('status')
+    const [message, ...steps] = ITALIAN_UNREACHABLE
+    expect(within(notice).getByText(message!).tagName).toBe('P')
+    expect(within(notice).getAllByRole('listitem').map(item => item.textContent)).toEqual(steps)
+    expect(within(notice).getByRole('list').tagName).toBe('OL')
+  })
+
+  it.each(['en'] as const)('allows HTTP code creation with a plaintext reminder in %s', (language) => {
+    const copy = en
     const { create } = panel({ deployment: { ...ready.deployment!, url: 'http://host.example/app/' } }, language)
     expect(screen.queryByText(copy.httpWarning)).toBeNull()
     expect(screen.queryByText(copy.warning)).toBeNull()
@@ -221,8 +240,8 @@ describe('Remote connection section', () => {
     expect(screen.getByRole('button', { name: en.regenerate })).toBeTruthy()
   })
 
-  it.each(['en', 'zh'] as const)('offers QR generation after cancellation without a success message in %s', (language) => {
-    const copy = language === 'en' ? en : zh
+  it.each(['en'] as const)('offers QR generation after cancellation without a success message in %s', (language) => {
+    const copy = en
     const { create } = panel({ phase: 'cancelled' }, language)
     const qr = screen.getByRole('region', { name: copy.qrTitle })
     expect(within(qr).queryByRole('img')).toBeNull()
@@ -248,10 +267,10 @@ describe('Remote connection section', () => {
   })
 
   it.each([
-    { language: 'en', cached: false }, { language: 'zh', cached: false },
-    { language: 'en', cached: true }, { language: 'zh', cached: true },
+    { language: 'en', cached: false },
+    { language: 'en', cached: true },
   ] as const)('keeps a failed address read recoverable in $language (cached address: $cached)', ({ language, cached }) => {
-    const copy = language === 'en' ? en : zh
+    const copy = en
     const deployment = cached ? { ...ready.deployment!, availability: 'untrusted-host' as const, loginUrlAllowed: false } : null
     const { reload } = panel({ phase: 'error', deployment, error: 'loadFailed' }, language)
     const address = screen.getByRole('region', { name: copy.addressTitle })
@@ -269,9 +288,8 @@ describe('Remote connection section', () => {
 
   it.each([
     ['en', 'Expires in 0s', 'Scan to sign in directly.'],
-    ['zh', '0 秒后过期', '扫码后直接登录'],
   ] as const)('shows the localized countdown without a separate scan instruction in %s', (language, countdown, scanInstruction) => {
-    const copy = language === 'en' ? en : zh
+    const copy = en
     panel({ phase: 'pending', ticket, remainingSeconds: 0 }, language)
     expect(screen.getByRole('region', { name: copy.title })).toBeTruthy()
     expect(screen.getByRole('img', { name: copy.qr })).toBeTruthy()
@@ -280,8 +298,8 @@ describe('Remote connection section', () => {
     expect(screen.queryByText(scanInstruction)).toBeNull()
   })
 
-  it.each(['en', 'zh'] as const)('keeps the copy label while showing credential warnings only after success in %s', (language) => {
-    const copy = language === 'en' ? en : zh
+  it.each(['en'] as const)('keeps the copy label while showing credential warnings only after success in %s', (language) => {
+    const copy = en
     const { linkState } = panel({}, language)
     const button = within(screen.getByRole('region', { name: copy.addressTitle })).getByRole('button', { name: copy.copyLink })
     expect(screen.queryByText(copy.linkWarning)).toBeNull()
@@ -297,8 +315,8 @@ describe('Remote connection section', () => {
     expect(screen.getByText('https://host.example/app/?token=private-login-token')).toBeTruthy()
   })
 
-  it.each(['en', 'zh'] as const)('shows only the current origin until access is confirmed in %s', (language) => {
-    const copy = language === 'en' ? en : zh
+  it.each(['en'] as const)('shows only the current origin until access is confirmed in %s', (language) => {
+    const copy = en
     const { copyLink, linkState } = panel({}, language, { phase: 'unverified', url: null })
     const address = within(screen.getByRole('region', { name: copy.addressTitle }))
     const action = address.getByRole('button', { name: copy.copyLink })

@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseDshArgs } from '../src/args.ts'
 
-const parse = (argv: string[], manageDesktopProfile = false) => parseDshArgs(argv, '1.2.3', manageDesktopProfile)
+const parse = (argv: string[]) => parseDshArgs(argv, '1.2.3')
 
 /** Return the requested exit code while muting Commander's output and rejecting `process.exit`. */
-function exitCode(argv: string[], manageDesktopProfile = false): number {
+function exitCode(argv: string[]): number {
   const exit = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('unexpected process.exit') })
   vi.spyOn(process.stdout, 'write').mockReturnValue(true)
   vi.spyOn(process.stderr, 'write').mockReturnValue(true)
   try {
-    const invocation = parse(argv, manageDesktopProfile)
+    const invocation = parse(argv)
     expect(exit).not.toHaveBeenCalled()
     if (invocation.mode !== 'exit') {
       throw new Error(`expected ${JSON.stringify(argv)} to return mode "exit", got ${JSON.stringify(invocation)}`)
@@ -82,7 +82,7 @@ describe('parseDshArgs', () => {
   })
 
   it.each([
-    [''], ['desktop'], ['Desktop'], ['DESKTOP'],
+    [''],
     ['custom', '--patch='], ['custom', '--from-default-profile='],
     ['custom', '--dump-config', '--dump-default-config'],
     ['custom', '--dump-default-config', '--patch', 'a.yml'],
@@ -150,20 +150,6 @@ describe('parseDshArgs', () => {
     expect(stdout.mock.calls.map(([chunk]) => String(chunk)).join('')).toContain('Usage: dsh plugin [options] [args...]')
   })
 
-  it.each(['desktop', 'Desktop', 'DESKTOP'])('permits installed Desktop plugin commands for %s', (profile) => {
-    expect(parse(['plugin', '--profile', profile, 'add', 'example-plugin'], true))
-      .toEqual({ mode: 'plugin', profile: 'desktop', args: ['add', 'example-plugin'] })
-    expect(exitCode(['plugin', '--profile', profile, 'add', 'example-plugin'])).toBe(1)
-  })
-
-  it.each([
-    ['desktop'], ['--profile', 'Desktop'],
-    ['desktop', '--dump-config'], ['DESKTOP', '--dump-default-config'],
-    ['desktop', '--dump-config-schema'],
-  ])('keeps Desktop boot and inspection reserved in its installed CLI: %j', (...argv: string[]) => {
-    expect(exitCode(argv, true)).toBe(1)
-  })
-
   it('routes profile and web config dumps', () => {
     expect(parse(['--profile', 'web', '--dump-config']))
       .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: false, patches: [] })
@@ -211,8 +197,6 @@ describe('parseDshArgs', () => {
 
   it.each([
     ['--dump-config-schema'],
-    ['desktop', '--dump-config-schema'],
-    ['--profile', 'Desktop', '--dump-config-schema'],
     ['web', '--dump-config-schema', 'task'],
     ['web', '--dump-config-schema', '--port', '8080'],
     ['web', '--dump-config-schema', '--help'],
@@ -247,12 +231,6 @@ describe('parseDshArgs', () => {
     expect(exitCode(['plugin', 'add', 'x'])).toBe(1) // --profile required
     expect(exitCode(['plugin', '--profile', 'tui'])).toBe(1) // nothing to forward
     expect(exitCode(['plugin', '--profile', ''])).toBe(1)
-    expect(exitCode(['--profile', 'desktop'])).toBe(1)
-    expect(exitCode(['--profile', 'Desktop'])).toBe(1)
-    expect(exitCode(['--profile', 'DESKTOP'])).toBe(1)
-    expect(exitCode(['--profile', 'desktop', '--dump-config'])).toBe(1)
-    expect(exitCode(['plugin', '--profile', 'desktop', 'add', 'x'])).toBe(1)
-    expect(exitCode(['plugin', '--profile', 'Desktop', 'add', 'x'])).toBe(1)
     expect(exitCode(['--from-default-profile', 'web', 'plugin', '--profile', 'x', 'add', 'y'])).toBe(1)
   })
 

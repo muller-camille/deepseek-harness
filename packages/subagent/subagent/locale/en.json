@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "subagent"
+    "title": "subagent",
+    "description": "Manage subagent backends and provide one interface for delegating tasks."
   }
 }

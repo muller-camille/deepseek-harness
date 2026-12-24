@@ -394,7 +394,7 @@ describe('im tool registration', () => {
     expect(text).not.toContain('Publishing chats:')
     expect(text).toContain('Only im_send, im_reply and im_send_file reach the chat')
     expect(text).not.toContain('Answer in your own reply text')
-    expect(text).toContain('[图片 #12.1]')
+    expect(text).toContain('[Image #12.1]')
 
     const threadRef = createThreadChat(chatOf(CHAT).ref, 'm1')
     const threadChat: ImChat = {
@@ -480,7 +480,7 @@ describe('im_read and im_history', () => {
       text: 'look',
     }))
     const read = value(await mounted.call('im_read', { message: '4' }))
-    expect(read.message).toMatchObject({ quote: 'fake:bot|m1', media: ['[图片 #4.1 猫]'] })
+    expect(read.message).toMatchObject({ quote: 'fake:bot|m1', media: ['[Image #4.1 猫]'] })
     expect('thread' in (read.message as Record<string, unknown>)).toBe(false)
   })
 
@@ -671,7 +671,7 @@ describe('im_send, im_reply and im_send_file', () => {
     expect(call?.options.session).toBe(SessionId('im-session'))
     expect(call?.text).toBe('**hi**')
     expect(value(result)).toEqual({
-      status: 'confirmed', message: 'fake:bot|m7', seq: 7, report: report.summary(),
+      status: 'confirmed', message: 'fake:bot|m7', seq: 7, report: report.summary('en'),
     })
   })
 
@@ -1148,15 +1148,15 @@ describe('thread chat root access, resolve-chat routing, subagent idempotency, a
       messages: Array<{ key: string; media: string[] }>
     }
     expect(hist.messages.map(m => m.key)).toEqual(['fake:bot|m-t1'])
-    expect(hist.messages[0]?.media).toEqual(['[图片 #1.1 线内]'])
+    expect(hist.messages[0]?.media).toEqual(['[Image #1.1 线内]'])
     expect(mounted.im.resolveCalls[0]?.trigger).toBe(mThread)
 
     // `im_read` and `im_reply` allow the thread chat's parent rootMessage (`m1`, by key or bare id), qualifying
     // media labels with the full `bot|id` message key so they never collide with the thread chat's own `#seq.n` numbers.
     const rootByBare = value(await mounted.call('im_read', { message: 'm1' }, { agent: fakeAgent(worker.sessionId) }))
-    expect(rootByBare.message).toMatchObject({ key: 'fake:bot|m1', text: 'hello 1', media: ['[图片 #fake:bot|m1.1 根图]'] })
+    expect(rootByBare.message).toMatchObject({ key: 'fake:bot|m1', text: 'hello 1', media: ['[Image #fake:bot|m1.1 根图]'] })
     const rootByKey = value(await mounted.call('im_read', { message: 'fake:bot|m1' }, { agent: fakeAgent(worker.sessionId) }))
-    expect(rootByKey.message).toMatchObject({ key: 'fake:bot|m1', media: ['[图片 #fake:bot|m1.1 根图]'] })
+    expect(rootByKey.message).toMatchObject({ key: 'fake:bot|m1', media: ['[Image #fake:bot|m1.1 根图]'] })
     const replyRoot = await mounted.call('im_reply', { message: 'm1', text: 'ack root' }, { agent: fakeAgent(worker.sessionId) })
     expect(replyRoot.isError).toBe(false)
     expect(mounted.im.markdownSends.at(-1)).toMatchObject({
@@ -1196,7 +1196,7 @@ describe('thread chat root access, resolve-chat routing, subagent idempotency, a
       key: 'fake:bot|om_topic_post',
       chat: topicThreadChat.key,
       text: 'topic main post',
-      media: ['[图片 #1.1 主题图]'],
+      media: ['[Image #1.1 主题图]'],
     })
     const topicByKey = value(await mounted.call('im_read', { message: 'fake:bot|om_topic_post' }, { agent: fakeAgent(topicWorker.sessionId) }))
     expect(topicByKey.message).toMatchObject({ key: 'fake:bot|om_topic_post', chat: topicThreadChat.key })

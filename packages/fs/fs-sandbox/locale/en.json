@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "fs-sandbox"
+    "title": "fs-sandbox",
+    "description": "Limit where files can be written and edited according to the current permission mode."
   }
 }

@@ -5,8 +5,6 @@ description: "PTC display-output overflow truncates output while execution conti
 
 # PTC output truncation
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The Node PTC runtime discards subsequent display output after `maxOutputBytes` is exhausted and continues execution under the original timeout and cancellation rules. Truncation alone no longer terminates the process or clears retained variables. This also applies to environment initialization.

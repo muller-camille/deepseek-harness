@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-text-to-speech
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `ctx.textToSpeech` is the experimental registry of speech synthesis providers. A provider registers under an id with its audio format, its text limit, and its availability. A consumer resolves a text against the configured provider and pulls 16-bit PCM from it. The service synthesizes nothing itself and sends text to no provider other than the configured one.

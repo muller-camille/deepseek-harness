@@ -180,13 +180,13 @@ describe('SidebarRightTabRegistry — claiming', () => {
     })
   })
 
-  it('reads the title fresh, so a language change needs no re-registration', () => {
+  it('reads the title fresh, so a copy change needs no re-registration', () => {
     const registry = new SidebarRightTabRegistry(new Context())
-    let language = 'zh'
-    registry.register({ id: 'shipped/guide', kind: 'guide', title: () => language === 'zh' ? '开始' : 'Start' })
-    expect(registry.get('guide')?.title('sidebar://guide')).toBe('开始')
-    language = 'en'
+    let title = 'Start'
+    registry.register({ id: 'shipped/guide', kind: 'guide', title: () => title })
     expect(registry.get('guide')?.title('sidebar://guide')).toBe('Start')
+    title = 'Guide'
+    expect(registry.get('guide')?.title('sidebar://guide')).toBe('Guide')
   })
 })
 

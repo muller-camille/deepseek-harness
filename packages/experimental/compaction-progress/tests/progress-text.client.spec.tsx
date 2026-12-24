@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { describeReading, describeTimeLeft, ProgressText, type ProgressTextProps } from '../src/client/ProgressText.tsx'
-import { en, zh } from '../src/client/locales.ts'
-import type { CompactionProgress, ServerReading } from '../src/types.ts'
+import { en } from '../src/client/locales.ts'
+import type { CompactionProgress } from '../src/types.ts'
 
 afterEach(() => { cleanup() })
 
@@ -20,6 +20,7 @@ describe('describeReading', () => {
     [{ state: 'reading', doneTokens: 0, totalTokens: 0, tokensPerSecond: null, etaMs: null }, 'reading the conversation'],
     [{ state: 'reading', doneTokens: 61_000, totalTokens: 118_000, tokensPerSecond: 390, etaMs: null }, 'reading 61,000 / 118,000 tokens'],
     [{ state: 'reading', doneTokens: 61_000, totalTokens: 118_000, tokensPerSecond: 390, etaMs: 146_000 }, 'reading 61,000 / 118,000 tokens, ~2m left'],
+    [{ state: 'reading', doneTokens: 61_000, totalTokens: 118_000, tokensPerSecond: null, etaMs: 30_000 }, 'reading 61,000 / 118,000 tokens, ~30s left'],
     [{ state: 'writing', tokens: 1_200, tokensPerSecond: 6 }, 'writing 1,200 tokens'],
     [{ state: 'loading' }, 'the model server is loading the model'],
     [{ state: 'unavailable', failure: { reason: 'http', status: 401 } }, 'progress unavailable: HTTP 401'],
@@ -29,12 +30,6 @@ describe('describeReading', () => {
     [{ state: 'unavailable', failure: { reason: 'credential' } }, 'progress unavailable: API key not set'],
   ] as const)('describes %j', (reading, text) => {
     expect(describeReading(reading, grouped, t)).toBe(text)
-  })
-
-  it('uses the active language copy', () => {
-    const translate = makeTranslate(zh) as ProgressTextProps['t']
-    const reading: ServerReading = { state: 'reading', doneTokens: 61_000, totalTokens: 118_000, tokensPerSecond: null, etaMs: 30_000 }
-    expect(describeReading(reading, grouped, translate)).toBe('已读取 61,000 / 118,000 个 token，约剩 30 秒')
   })
 })
 

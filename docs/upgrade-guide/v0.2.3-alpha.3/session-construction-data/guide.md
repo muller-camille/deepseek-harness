@@ -5,8 +5,6 @@ description: "Session construction consumes writable Session data; the legacy st
 
 # Construct Sessions from Session data
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `Session.create`, `Session.fromRestore`, `SessionStore.create(id, options)`, `SessionStore.prepare(id, options)`, and `SessionStore.fork` are gone, along with their implicit `session-<n>` ids. `CreateSessionOptions`, `PrepareSessionOptions`, `RestoredSessionOptions`, and `SessionForkSource` are removed. Callers must first obtain writable Session data from `ctx.sessionData`.

@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "directory-picker-browse"
+    "title": "directory-picker-browse",
+    "description": "List and create local directories for choosing a directory inside the application."
   }
 }

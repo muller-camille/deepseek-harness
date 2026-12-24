@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ptc-runtime-node"
+    "title": "ptc-runtime-node",
+    "description": "Run code that calls tools in a sandboxed Node process."
   }
 }

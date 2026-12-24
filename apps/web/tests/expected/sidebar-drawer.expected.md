@@ -5,7 +5,7 @@ retained: sidebar DOM and opener focus
 768px: 56px rail; main width 712px; drawer focus transfers to the rail toggle
 breakpoint motion: collapsed rail hides immediately and returns compact without crossfades; expanded sidebar and explicit toggles retain their slides
 767px: hidden drawer; main width 767px; no page overflow
-global panels: browser top inset 48px; macOS keeps its existing clearance
+global panels: top inset 48px
 tooltips: sidebar and workspace controls escape the drawer and fit the viewport
 search input: 16px on touch; 13px with a fine pointer
 simulated keyboard: homepage and drawer retain 844px layout height without following the 360px visual viewport; Settings stays within the viewport
@@ -17,7 +17,7 @@ fold transitions: sidebar controls follow the divider in both directions; reduce
 drawer mask: opacity transitions from 0 to 1 on open and 1 to 0 on close
 reduced motion: drawer and mask settle without transitions
 Web header: only the sidebar opener remains, with 48px leading clearance
-below 768px: plugin and automation pages use 20px insets; Web view tabs align at 20px, while Desktop and wider Web tabs retain 28px
+below 768px: plugin and automation pages use 20px insets; Web view tabs align at 20px, while wider Web view tabs retain 28px
 touch selected Session: More remains visible; update time is hidden; pinned rows offer Unpin before More with Workspace action spacing
 touch Workspace: actions appear only while expanded, including after folding the focused row
 fine pointer: folded Workspace actions remain available on hover

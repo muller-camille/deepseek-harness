@@ -15,7 +15,7 @@ import {
   CatalogTree, deriveCatalogs, levelPreparer, subagentActivities,
 } from '../src/client/SubagentCatalog.tsx'
 import { SubagentReadOnlyComposer } from '../src/client/SubagentReadOnlyComposer.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 /** The renderer's portal into this test document, as a mounted Slot receives it. */
 const Portal = createDocumentPortal(document)
@@ -31,7 +31,7 @@ afterEach(() => {
 const PARENT = 'parent' as SessionId
 const CHILD = 'child' as SessionId
 const GRANDCHILD = 'grandchild' as SessionId
-const t: SubagentHeaderLineageProps['t'] = makeTranslate(zh)
+const t: SubagentHeaderLineageProps['t'] = makeTranslate(en)
 
 type HeaderCatalogProps = SubagentHeaderLineageProps & { dismissOverlay?: () => void }
 
@@ -269,7 +269,7 @@ describe('SubagentHeaderLineage', () => {
     enableTooltips()
     const input = props(catalog(), {}, { [CHILD]: { ...summary(CHILD, 1), parentId: PARENT, origin: 'subagent' } })
     render(<HeaderCatalog {...input} sessionId={CHILD} lineageSessionId={CHILD} />)
-    const trigger = screen.getByRole('button', { name: '切换子智能体：worker' })
+    const trigger = screen.getByRole('button', { name: 'Switch subagent: worker' })
     expect(trigger.querySelector('[data-subagent-count]')).toBeNull()
     expect(trigger.querySelector('svg')).toBeTruthy()
     fireEvent.keyDown(document.body, { key: 'Tab' })
@@ -298,14 +298,14 @@ describe('SubagentHeaderLineage', () => {
     vi.useFakeTimers()
 
     expect(screen.getByRole('treeitem', { name: /worker/ }).children).toHaveLength(2)
-    expect(screen.getByRole('button', { name: /展开 reviewer/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Expand reviewer/ })).toBeTruthy()
   })
 
   it('keeps unknown catalog children clickable by their durable parent address', () => {
     const input = props(catalog({ entries: [{ id: CHILD, mode: 'unknown', activity: 'inactive' }] }))
     render(<HeaderCatalog {...input} />)
     const row = screen.getByRole('treeitem', { name: new RegExp(CHILD) })
-    expect(row.getAttribute('aria-label')).toContain('模式未知')
+    expect(row.getAttribute('aria-label')).toContain('unknown mode')
     fireEvent.keyDown(row, { key: 'Enter' })
     expect(input.openChild).toHaveBeenCalledWith({ parentSessionId: PARENT, childSessionId: CHILD, mode: 'unknown' })
   })
@@ -334,15 +334,15 @@ describe('SubagentHeaderLineage', () => {
     render(<HeaderCatalog {...input} />)
     vi.useFakeTimers()
     const beforeExpand = vi.getTimerCount()
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
-    expect(screen.getByRole('treeitem', { name: /indexer.*5秒/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
+    expect(screen.getByRole('treeitem', { name: /indexer.*5s/ })).toBeTruthy()
     await act(async () => { await vi.advanceTimersByTimeAsync(1_000) })
-    expect(screen.getByRole('treeitem', { name: /indexer.*6秒/ })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '收起 worker 的下级子智能体' }))
+    expect(screen.getByRole('treeitem', { name: /indexer.*6s/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse worker descendants' }))
     expect(vi.getTimerCount()).toBe(beforeExpand)
     await act(async () => { await vi.advanceTimersByTimeAsync(1_000) })
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
-    expect(screen.getByRole('treeitem', { name: /indexer.*7秒/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
+    expect(screen.getByRole('treeitem', { name: /indexer.*7s/ })).toBeTruthy()
   })
 
   it('lazily expands and collapses descendant catalogs with direct-parent navigation', () => {
@@ -362,7 +362,7 @@ describe('SubagentHeaderLineage', () => {
     render(<HeaderCatalog {...input} />)
     vi.useFakeTimers()
 
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
     expect(input.prepareCatalog).toHaveBeenLastCalledWith(CHILD)
     expect(input.refreshProjection).not.toHaveBeenCalled()
     const nested = screen.getByRole('treeitem', { name: /indexer/ })
@@ -393,14 +393,14 @@ describe('SubagentHeaderLineage', () => {
     const current = { ...deferred, useSessions: <T,>(select: (snapshot: SessionListState) => T): T => select(state) }
     const view = render(<HeaderCatalog {...current} />)
     vi.useFakeTimers()
-    expect(screen.queryByRole('button', { name: '展开 worker 的下级子智能体' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Expand worker descendants' })).toBeNull()
 
     expect(deferred.refreshProjection).not.toHaveBeenCalled()
     expect(screen.getByRole('treeitem', { name: /worker/ }).getAttribute('aria-busy')).toBeNull()
-    expect(screen.queryByText('正在加载子智能体…')).toBeNull()
-    expect(screen.queryByRole('treeitem', { name: '正在加载子智能体' })).toBeNull()
+    expect(screen.queryByText('Loading subagents…')).toBeNull()
+    expect(screen.queryByRole('treeitem', { name: 'Loading subagents' })).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
-    expect(screen.queryByText(/模式未知/)).toBeNull()
+    expect(screen.queryByText(/unknown mode/)).toBeNull()
 
     state = {
       ...state,
@@ -410,9 +410,9 @@ describe('SubagentHeaderLineage', () => {
       },
     }
     view.rerender(<HeaderCatalog {...current} />)
-    expect(screen.queryByText('正在加载子智能体…')).toBeNull()
+    expect(screen.queryByText('Loading subagents…')).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
-    expect(screen.queryByText(/模式未知/)).toBeNull()
+    expect(screen.queryByText(/unknown mode/)).toBeNull()
 
     const ready = props(catalog(), {
       [CHILD]: catalog({
@@ -430,12 +430,12 @@ describe('SubagentHeaderLineage', () => {
     }, summaries)
     state = { ...state, projectionsBySession: ready.useSessions(value => value.projectionsBySession) }
     view.rerender(<HeaderCatalog {...current} />)
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
     expect(screen.getByRole('group').getAttribute('aria-busy')).toBeNull()
     expect(screen.getByRole('treeitem', { name: /indexer/ }).querySelector('[data-state="idle"]')).not.toBeNull()
     expect(screen.getByRole('treeitem', { name: /critic/ }).querySelector('[data-state="ongoing"]')).not.toBeNull()
-    expect(screen.queryByText('正在加载子智能体…')).toBeNull()
-    expect(screen.queryByText(/模式未知/)).toBeNull()
+    expect(screen.queryByText('Loading subagents…')).toBeNull()
+    expect(screen.queryByText(/unknown mode/)).toBeNull()
     expect(deferred.refreshProjection).not.toHaveBeenCalled()
     expect(deferred.openChild).not.toHaveBeenCalled()
   })
@@ -449,7 +449,7 @@ describe('SubagentHeaderLineage', () => {
     render(<HeaderCatalog {...input} useSessions={select => select({ ...initial, ids: [CHILD, GRANDCHILD] })} />)
     vi.useFakeTimers()
 
-    expect(screen.queryByRole('button', { name: '展开 worker 的下级子智能体' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Expand worker descendants' })).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
   })
 
@@ -461,17 +461,17 @@ describe('SubagentHeaderLineage', () => {
     let state = input.useSessions(value => value)
     const current = { ...input, useSessions: <T,>(select: (value: SessionListState) => T): T => select(state) }
     const view = render(<HeaderCatalog {...current} />)
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
-    fireEvent.click(screen.getByRole('button', { name: '展开 indexer 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand indexer descendants' }))
     const { [GRANDCHILD]: _projection, ...projectionsBySession } = state.projectionsBySession
     const { [GRANDCHILD]: _summary, ...byId } = state.byId
     state = { ...state, projectionsBySession, byId }
     view.rerender(<HeaderCatalog {...current} />)
-    fireEvent.click(screen.getByRole('button', { name: '收起 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse worker descendants' }))
     expect(screen.queryByRole('treeitem', { name: /indexer/ })).toBeNull()
     state = input.useSessions(value => value)
     view.rerender(<HeaderCatalog {...current} />)
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
     expect(screen.getByRole('treeitem', { name: /indexer/ }).getAttribute('aria-expanded')).toBe('false')
   })
 
@@ -486,10 +486,10 @@ describe('SubagentHeaderLineage', () => {
     })
     render(<HeaderCatalog {...input} />)
     vi.useFakeTimers()
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
-    expect(screen.queryByRole('button', { name: '展开 indexer 的下级子智能体' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
+    expect(screen.queryByRole('button', { name: 'Expand indexer descendants' })).toBeNull()
     expect(screen.getByRole('treeitem', { name: /indexer/ }).getAttribute('aria-busy')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '收起 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse worker descendants' }))
 
     expect(screen.queryByRole('treeitem', { name: /indexer/ })).toBeNull()
   })
@@ -512,7 +512,7 @@ describe('SubagentHeaderLineage', () => {
     render(<HeaderCatalog {...failed} />)
     vi.useFakeTimers()
     expect(screen.getByText('index down')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /重试/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Retry/ }))
     expect(failed.prepareCatalog).toHaveBeenCalledExactlyOnceWith(PARENT)
     expect(failed.refreshProjection).not.toHaveBeenCalled()
   })
@@ -548,7 +548,7 @@ describe('SubagentHeaderLineage', () => {
     })
     const view = render(<HeaderCatalog {...populated} />)
     vi.useFakeTimers()
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
 
     const empty = props(catalog({ entries: [] }))
     view.rerender(<HeaderCatalog {...empty} />)
@@ -573,7 +573,7 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
     expect(switcher.className).toContain('switcherTrigger')
     expect(within(switcher).getByText('worker')).toBeTruthy()
     expect(switcher.querySelector('svg')).not.toBeNull()
@@ -587,13 +587,13 @@ describe('SubagentHeaderLineage', () => {
     const current = screen.getByRole('treeitem', { name: /^worker child / })
     expect(current.getAttribute('aria-current')).toBe('true')
     expect(within(current).getByText('worker').className).toContain('currentLabel')
-    expect(within(current).queryByRole('button', { name: '在侧边栏打开 worker' })).toBeNull()
+    expect(within(current).queryByRole('button', { name: 'Open worker in sidebar' })).toBeNull()
     const selectedMark = current.querySelector('[data-subagent-current]')
     expect(selectedMark?.getAttribute('aria-hidden')).toBe('true')
     expect(selectedMark?.querySelector('[data-icon="dsw-icon-check-outline-regular"]')).toBeTruthy()
     const other = screen.getByRole('treeitem', { name: /reviewer/ })
     expect(other.querySelector('[data-subagent-current]')).toBeNull()
-    expect(within(other).getByRole('button', { name: '在侧边栏打开 reviewer' })).toBeTruthy()
+    expect(within(other).getByRole('button', { name: 'Open reviewer in sidebar' })).toBeTruthy()
     fireEvent.click(other)
     expect(input.openChild).toHaveBeenCalledWith({
       parentSessionId: PARENT,
@@ -613,11 +613,11 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
     hoverCatalog(switcher)
     expect(input.prepareCatalog).not.toHaveBeenCalled()
-    expect(screen.getByText('尚未加载子智能体')).toBeTruthy()
-    expect(screen.queryByText('正在加载子智能体…')).toBeNull()
+    expect(screen.getByText('Subagents not loaded')).toBeTruthy()
+    expect(screen.queryByText('Loading subagents…')).toBeNull()
     expect(screen.queryAllByRole('treeitem')).toEqual([])
     expect(input.refreshProjection).not.toHaveBeenCalled()
   })
@@ -627,7 +627,7 @@ describe('SubagentHeaderLineage', () => {
       entries: [{ id: CHILD, mode: 'one-shot', activity: 'inactive', ...label === undefined ? {} : { label } }],
     }), {}, { [CHILD]: { ...summary(CHILD, 1), parentId: PARENT, origin: 'subagent' } })
     render(<HeaderCatalog {...input} sessionId={CHILD} lineageSessionId={CHILD} />)
-    const switcher = screen.getByRole('button', { name: `切换子智能体：${CHILD}` })
+    const switcher = screen.getByRole('button', { name: `Switch subagent: ${CHILD}` })
     fireEvent.click(switcher)
     expect(screen.getByRole('treeitem', { name: new RegExp(CHILD) })).toBeTruthy()
     expect(screen.queryByRole('heading')).toBeNull()
@@ -649,7 +649,7 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    expect(screen.getByRole('button', { name: `切换子智能体：${CHILD}` })).toBeTruthy()
+    expect(screen.getByRole('button', { name: `Switch subagent: ${CHILD}` })).toBeTruthy()
   })
 
   it('names the breadcrumb by the agent name when the selected row has an empty description', () => {
@@ -662,7 +662,7 @@ describe('SubagentHeaderLineage', () => {
       displayTitle: 'summary title',
     }
     render(<HeaderCatalog {...input} />)
-    expect(screen.getByRole('button', { name: '切换子智能体：reviewer' }).textContent).toBe('reviewer')
+    expect(screen.getByRole('button', { name: 'Switch subagent: reviewer' }).textContent).toBe('reviewer')
   })
 
   it.each([
@@ -677,12 +677,12 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    const switcher = screen.getByRole('button', { name: '切换子智能体：正在扫描项目文件' })
+    const switcher = screen.getByRole('button', { name: 'Switch subagent: 正在扫描项目文件' })
     expect(input.refreshProjection).not.toHaveBeenCalled()
     hoverCatalog(switcher)
     expect(input.prepareCatalog).not.toHaveBeenCalled()
-    expect(screen.getByText('尚未加载子智能体')).toBeTruthy()
-    expect(screen.queryByText('正在加载子智能体…')).toBeNull()
+    expect(screen.getByText('Subagents not loaded')).toBeTruthy()
+    expect(screen.queryByText('Loading subagents…')).toBeNull()
     expect(screen.queryAllByRole('treeitem')).toEqual([])
     expect(input.refreshProjection).not.toHaveBeenCalled()
   })
@@ -698,9 +698,9 @@ describe('SubagentHeaderLineage', () => {
       ...initial,
       projectionsBySession: { [PARENT]: { state, error: null, values: {} } },
     })} />)
-    hoverCatalog(screen.getByRole('button', { name: '切换子智能体：worker' }))
-    expect(screen.getByText(state === 'idle' ? zh['load.idle'] : zh['loading.label'])).toBeTruthy()
-    expect(screen.queryByText(state === 'idle' ? zh['loading.label'] : zh['load.idle'])).toBeNull()
+    hoverCatalog(screen.getByRole('button', { name: 'Switch subagent: worker' }))
+    expect(screen.getByText(state === 'idle' ? en['load.idle'] : en['loading.label'])).toBeTruthy()
+    expect(screen.queryByText(state === 'idle' ? en['loading.label'] : en['load.idle'])).toBeNull()
     expect(input.prepareCatalog).not.toHaveBeenCalled()
   })
 
@@ -725,7 +725,7 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    hoverCatalog(screen.getByRole('button', { name: '切换子智能体：indexer' }))
+    hoverCatalog(screen.getByRole('button', { name: 'Switch subagent: indexer' }))
 
     expect(input.refreshProjection).not.toHaveBeenCalled()
     const current = screen.getByRole('treeitem', { name: /indexer/ })
@@ -752,7 +752,7 @@ describe('CatalogTree', () => {
     expect(primary.tagName).toBe('SPAN')
     expect(primary.getAttribute('aria-expanded')).toBeNull()
     expect(primary.querySelector('svg')).toBeNull()
-    expect(within(row).queryByRole('button', { name: /描述/ })).toBeNull()
+    expect(within(row).queryByRole('button', { name: /Description/ })).toBeNull()
     fireEvent.click(primary)
     expect(input.openChild).toHaveBeenCalledExactlyOnceWith({ parentSessionId: PARENT, childSessionId: CHILD, mode: 'continuable' })
     // Opening a subagent closes the panel overlay; the section keeps its tree.
@@ -771,7 +771,7 @@ describe('CatalogTree', () => {
       useSessions={select => select({ ...initial, ids: [] })}
       useSessionStatus={select => select(statuses)}
     />)
-    expect(screen.getByRole('treeitem', { name: /worker.*正在运行/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /worker.*running/ })).toBeTruthy()
   })
 
 
@@ -805,12 +805,12 @@ describe('CatalogTree', () => {
     expect(screen.getAllByRole('treeitem')).toHaveLength(2)
     expect(screen.getByText('worker')).toBeTruthy()
     expect(screen.queryByText('正在扫描项目文件')).toBeNull()
-    expect(screen.getByRole('treeitem', { name: /reviewer child-2 · 一次性 · 当前未运行/ })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: '展开 worker 的下级子智能体' })).toBeNull()
-    expect(screen.queryByRole('button', { name: '展开 reviewer 的下级子智能体' })).toBeNull()
+    expect(screen.getByRole('treeitem', { name: /reviewer child-2 · one-shot · not running/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Expand worker descendants' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Expand reviewer descendants' })).toBeNull()
 
     const sidebarButton = within(screen.getByRole('treeitem', { name: /worker/ }))
-      .getByRole('button', { name: '在侧边栏打开 worker' })
+      .getByRole('button', { name: 'Open worker in sidebar' })
     fireEvent.keyDown(sidebarButton, { key: 'Enter' })
     fireEvent.click(sidebarButton)
     expect(input.openChildAside).toHaveBeenCalledWith({
@@ -928,29 +928,29 @@ describe('CatalogTree', () => {
     const input = props(catalog({ entries }), {}, summaries)
     render(<HeaderCatalog {...input} />)
 
-    const runningRow = screen.getByRole('treeitem', { name: /running.*4\.6K tok · 1分10秒/ })
+    const runningRow = screen.getByRole('treeitem', { name: /running.*4\.6K tok · 1m 10s/ })
     expect(within(runningRow).getByText('4.6K tok')).toBeTruthy()
-    expect(within(runningRow).getByText('1分10秒')).toBeTruthy()
-    const finishedRow = screen.getByRole('treeitem', { name: /finished.*已完成.*123 tok · 1小时02分03秒/ })
+    expect(within(runningRow).getByText('1m 10s')).toBeTruthy()
+    const finishedRow = screen.getByRole('treeitem', { name: /finished.*completed.*123 tok · 1h 02m 03s/ })
     expect(finishedRow.querySelector('[data-state="done"]')).not.toBeNull()
-    const interruptedRow = screen.getByRole('treeitem', { name: /interrupted.*当前未运行.*123M tok · 6秒/ })
+    const interruptedRow = screen.getByRole('treeitem', { name: /interrupted.*not running.*123M tok · 6s/ })
     expect(interruptedRow.querySelector('[data-state="idle"]')).not.toBeNull()
     for (const row of [runningRow, finishedRow, interruptedRow]) {
       expect(row.querySelector('[data-state]')?.parentElement?.className).toContain('rowActivitySlot')
     }
-    expect(screen.getByRole('treeitem', { name: /days.*12天05小时06分07秒/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /days.*12d 05h 06m 07s/ })).toBeTruthy()
     // The exact duration reaches the row's accessible name; the compact cell carries no native title.
-    expect(screen.getByText('12天5小时').hasAttribute('title')).toBe(false)
-    expect(screen.getByText('1天')).toBeTruthy()
-    expect(screen.getByText('约6个月12天')).toBeTruthy()
-    expect(screen.getByText('约1个月')).toBeTruthy()
-    expect(screen.getByText('约2年3个月')).toBeTruthy()
-    expect(screen.getByText('约1年')).toBeTruthy()
+    expect(screen.getByText('12d 5h').hasAttribute('title')).toBe(false)
+    expect(screen.getByText('1d')).toBeTruthy()
+    expect(screen.getByText('~6mo 12d')).toBeTruthy()
+    expect(screen.getByText('~1mo')).toBeTruthy()
+    expect(screen.getByText('~2y 3mo')).toBeTruthy()
+    expect(screen.getByText('~1y')).toBeTruthy()
 
     await act(async () => { await vi.advanceTimersByTimeAsync(1_000) })
-    expect(screen.getByRole('treeitem', { name: /running.*4\.6K tok · 1分11秒/ })).toBeTruthy()
-    expect(screen.getByRole('treeitem', { name: /finished.*已完成.*123 tok · 1小时02分03秒/ })).toBeTruthy()
-    expect(screen.getByRole('treeitem', { name: /interrupted.*当前未运行.*123M tok · 6秒/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /running.*4\.6K tok · 1m 11s/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /finished.*completed.*123 tok · 1h 02m 03s/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /interrupted.*not running.*123M tok · 6s/ })).toBeTruthy()
   })
 
 
@@ -965,9 +965,9 @@ describe('CatalogTree', () => {
     const view = render(<HeaderCatalog {...current} />)
 
     const child = screen.getByRole('treeitem', { name: /worker/ })
-    expect(within(child).queryByText(/需要迁移/)).toBeNull()
-    expect(child.getAttribute('aria-label')).not.toContain('需要迁移')
-    expect(within(child).queryByRole('button', { name: /下级子智能体/ })).toBeNull()
+    expect(within(child).queryByText(/Migration required/)).toBeNull()
+    expect(child.getAttribute('aria-label')).not.toContain('Migration required')
+    expect(within(child).queryByRole('button', { name: /descendants/ })).toBeNull()
     fireEvent.keyDown(child, { key: 'ArrowRight' })
     expect(input.refreshProjection).not.toHaveBeenCalled()
     fireEvent.click(child)
@@ -977,12 +977,12 @@ describe('CatalogTree', () => {
 
     state = { ...state, byId: { ...state.byId, [CHILD]: { ...state.byId[CHILD]!, formatStatus: 'current' } } }
     view.rerender(<HeaderCatalog {...current} />)
-    expect(screen.queryByText(/需要迁移/)).toBeNull()
+    expect(screen.queryByText(/Migration required/)).toBeNull()
     if (cached) {
-      fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
       expect(input.prepareCatalog).toHaveBeenLastCalledWith(CHILD)
     } else {
-      expect(screen.queryByRole('button', { name: '展开 worker 的下级子智能体' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Expand worker descendants' })).toBeNull()
     }
     expect(input.refreshProjection).not.toHaveBeenCalled()
   })
@@ -1007,7 +1007,7 @@ describe('CatalogTree', () => {
     }
     const current = { ...input, useSessions: <T,>(select: (snapshot: SessionListState) => T): T => select(state) }
     const view = render(<HeaderCatalog {...current} />)
-    expect(screen.queryByRole('button', { name: '展开 worker 的下级子智能体' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Expand worker descendants' })).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
 
     state = {
@@ -1022,13 +1022,13 @@ describe('CatalogTree', () => {
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /ordinary-fork/ })).toBeNull()
     const child = screen.getByRole('treeitem', { name: /worker/ })
-    expect(within(child).queryByText(/需要迁移/)).toBeNull()
-    expect(child.getAttribute('aria-label')).not.toContain('需要迁移')
-    expect(within(child).queryByText(/模式未知/)).toBeNull()
+    expect(within(child).queryByText(/Migration required/)).toBeNull()
+    expect(child.getAttribute('aria-label')).not.toContain('Migration required')
+    expect(within(child).queryByText(/unknown mode/)).toBeNull()
     expect(child.hasAttribute('aria-expanded')).toBe(false)
-    expect(within(child).queryByRole('button', { name: /下级子智能体/ })).toBeNull()
+    expect(within(child).queryByRole('button', { name: /descendants/ })).toBeNull()
     expect(screen.queryByRole('group')).toBeNull()
-    expect(screen.queryByText('正在加载子智能体…')).toBeNull()
+    expect(screen.queryByText('Loading subagents…')).toBeNull()
     fireEvent.keyDown(child, { key: 'ArrowRight' })
     expect(input.refreshProjection).not.toHaveBeenCalled()
     expect(input.openChild).not.toHaveBeenCalled()
@@ -1046,9 +1046,9 @@ describe('CatalogTree', () => {
     }, summaries)
     state = { ...state, projectionsBySession: projected.useSessions(value => value.projectionsBySession) }
     view.rerender(<HeaderCatalog {...current} />)
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
-    expect(screen.queryByText(/需要迁移/)).toBeNull()
-    expect(screen.queryByText(/模式未知/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
+    expect(screen.queryByText(/Migration required/)).toBeNull()
+    expect(screen.queryByText(/unknown mode/)).toBeNull()
     expect(screen.getByRole('treeitem', { name: /indexer grandchild/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('treeitem', { name: /indexer/ }))
     expect(input.openChild).toHaveBeenLastCalledWith({
@@ -1080,13 +1080,13 @@ describe('CatalogTree', () => {
     fireEvent.keyDown(child, { key: 'ArrowRight' })
     fireEvent.keyDown(child, { key: 'ArrowRight' })
     expect(input.refreshProjection).not.toHaveBeenCalled()
-    expect(within(child).queryByText(/需要迁移/)).toBeNull()
-    expect(child.getAttribute('aria-label')).not.toContain('需要迁移')
-    expect(within(child).queryByText(/模式未知/)).toBeNull()
+    expect(within(child).queryByText(/Migration required/)).toBeNull()
+    expect(child.getAttribute('aria-label')).not.toContain('Migration required')
+    expect(within(child).queryByText(/unknown mode/)).toBeNull()
     expect(child.hasAttribute('aria-expanded')).toBe(false)
-    expect(within(child).queryByRole('button', { name: /下级子智能体/ })).toBeNull()
+    expect(within(child).queryByRole('button', { name: /descendants/ })).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
-    expect(screen.queryByText('正在加载子智能体…')).toBeNull()
+    expect(screen.queryByText('Loading subagents…')).toBeNull()
     expect(screen.queryByRole('group')).toBeNull()
     expect(input.openChild).not.toHaveBeenCalled()
     fireEvent.keyDown(child, { key: 'Enter' })
@@ -1096,7 +1096,7 @@ describe('CatalogTree', () => {
     expect(input.openChildAside).not.toHaveBeenCalled()
 
     const aside = within(screen.getByRole('treeitem', { name: /worker/ }))
-      .getByRole('button', { name: '在侧边栏打开 worker' })
+      .getByRole('button', { name: 'Open worker in sidebar' })
     fireEvent.keyDown(aside, { key: 'Enter' })
     fireEvent.click(aside)
     expect(input.openChildAside).toHaveBeenCalledExactlyOnceWith({
@@ -1136,11 +1136,11 @@ describe('CatalogTree', () => {
 
     const failed = props(catalog({ entries: [], state: 'error', error: null }))
     render(<HeaderCatalog {...failed} />)
-    expect(screen.getByText('无法加载子智能体')).toBeTruthy()
+    expect(screen.getByText('Unable to load subagents')).toBeTruthy()
     await Promise.resolve()
     expect(screen.getByRole('tree')).toBeTruthy()
     fireEvent.keyDown(screen.getByRole('tree'), { key: 'ArrowUp' })
-    fireEvent.click(screen.getByRole('button', { name: /重试/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Retry/ }))
     expect(failed.prepareCatalog).toHaveBeenCalledWith(PARENT)
     expect(failed.refreshProjection).not.toHaveBeenCalled()
   })
@@ -1163,9 +1163,9 @@ describe('CatalogTree', () => {
     expect(screen.getByRole('treeitem', { name: /critic/ })).toBeTruthy()
     expect(input.prepareCatalog).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
     expect(input.prepareCatalog.mock.calls).toEqual([[CHILD]])
-    fireEvent.click(screen.getByRole('button', { name: '收起 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse worker descendants' }))
     expect(input.prepareCatalog).toHaveBeenCalledOnce()
     expect(input.refreshProjection).not.toHaveBeenCalled()
   })
@@ -1193,10 +1193,10 @@ describe('CatalogTree', () => {
     view.rerender(<HeaderCatalog {...current} />)
     expect(screen.getByRole('treeitem', { name: /worker/ })).toBe(row)
     expect(row.querySelector(`[data-state="${dot}"]`)).toBe(marker)
-    expect(screen.queryByText('正在加载子智能体…')).toBeNull()
+    expect(screen.queryByText('Loading subagents…')).toBeNull()
     expect(row.hasAttribute('aria-busy')).toBe(false)
     expect(row.hasAttribute('aria-expanded')).toBe(false)
-    expect(within(row).getByRole('button', { name: '在侧边栏打开 worker' }).hasAttribute('disabled')).toBe(false)
+    expect(within(row).getByRole('button', { name: 'Open worker in sidebar' }).hasAttribute('disabled')).toBe(false)
     expect(input.refreshProjection).not.toHaveBeenCalled()
   })
 
@@ -1205,16 +1205,16 @@ describe('CatalogTree', () => {
     let state = input.useSessions(value => value)
     const current = { ...input, useSessions: <T,>(select: (value: SessionListState) => T): T => select(state) }
     const view = render(<HeaderCatalog {...current} />)
-    expect(screen.queryByRole('button', { name: '展开 worker 的下级子智能体' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Expand worker descendants' })).toBeNull()
 
     state = { ...state, projectionsBySession: {
       ...state.projectionsBySession,
       [CHILD]: { state: 'error', values: {}, error: new RemoteError('gateway/internal', 'private diagnostic', {}) },
     } }
     view.rerender(<HeaderCatalog {...current} />)
-    expect(screen.getByRole('alert').textContent).toContain('无法加载子智能体')
+    expect(screen.getByRole('alert').textContent).toContain('Unable to load subagents')
     expect(screen.queryByText('private diagnostic')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '重试' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(input.prepareCatalog.mock.calls.at(-1)).toEqual([CHILD])
     expect(input.refreshProjection).not.toHaveBeenCalled()
     expect(input.openChild).not.toHaveBeenCalled()
@@ -1224,7 +1224,7 @@ describe('CatalogTree', () => {
     } }
     view.rerender(<HeaderCatalog {...current} />)
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.queryByRole('button', { name: '展开 worker 的下级子智能体' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Expand worker descendants' })).toBeNull()
   })
 
   it('updates disclosure when a visible leaf gains children', () => {
@@ -1242,7 +1242,7 @@ describe('CatalogTree', () => {
     view.rerender(<HeaderCatalog {...current} />)
     expect(screen.getByRole('treeitem', { name: /worker/ })).toBe(worker)
     expect(worker.getAttribute('aria-expanded')).toBe('false')
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
     expect(screen.getByRole('treeitem', { name: /indexer/ })).toBeTruthy()
     expect(input.refreshProjection).not.toHaveBeenCalled()
   })
@@ -1255,7 +1255,7 @@ describe('CatalogTree', () => {
       displayTitle: 'worker',
     }
     render(<HeaderCatalog {...input} />)
-    const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
     hoverCatalog(switcher)
     expect(input.prepareCatalog).not.toHaveBeenCalled()
     fireEvent.click(switcher)
@@ -1274,7 +1274,7 @@ describe('CatalogTree', () => {
     const report = vi.spyOn(console, 'error').mockImplementation(() => {})
     try {
       render(<HeaderCatalog {...input} />)
-      fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
       await vi.waitFor(() => { expect(report).toHaveBeenCalledWith('[ui-subagent] catalog discovery failed:', failure) })
     } finally {
       report.mockRestore()
@@ -1308,10 +1308,10 @@ describe('CatalogTree', () => {
       { id: CHILD, mode: 'external', label: 'External review', activity: 'inactive' },
     ] }))
     render(<HeaderCatalog {...input} />)
-    const row = screen.getByRole('treeitem', { name: /External review.*外部任务/ })
+    const row = screen.getByRole('treeitem', { name: /External review.*External task/ })
     expect(row.getAttribute('aria-disabled')).toBe('true')
     expect(row.hasAttribute('aria-expanded')).toBe(false)
-    expect(row.getAttribute('aria-label')).not.toMatch(/已完成|未运行|结果待定/)
+    expect(row.getAttribute('aria-label')).not.toMatch(/completed|not running|result pending/)
     fireEvent.click(row)
     expect(input.openChild).not.toHaveBeenCalled()
     expect(input.openChildAside).not.toHaveBeenCalled()
@@ -1324,12 +1324,12 @@ describe('CatalogTree', () => {
       [GRANDCHILD]: catalog({ entries: [{ id: 'great' as SessionId, mode: 'continuable', label: 'great', activity: 'inactive' }] }),
     })
     render(<HeaderCatalog {...input} />)
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
-    fireEvent.click(screen.getByRole('button', { name: '展开 indexer 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand indexer descendants' }))
     expect(screen.getByRole('treeitem', { name: /great/ })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '收起 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse worker descendants' }))
     expect(screen.queryByRole('treeitem', { name: /indexer/ })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '展开 worker 的下级子智能体' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
     expect(screen.queryByRole('treeitem', { name: /great/ })).toBeNull()
   })
 
@@ -1509,7 +1509,7 @@ describe('breadcrumb switcher', () => {
 
   it('opens on hover, survives the crossing into the menu, and closes after leaving both', () => {
     render(<HeaderCatalog {...childInput()} />)
-    const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
     fireEvent.pointerEnter(switcher, { pointerType: 'touch' })
     vi.useFakeTimers()
     fireEvent.pointerEnter(switcher, { pointerType: 'mouse' })
@@ -1528,7 +1528,7 @@ describe('breadcrumb switcher', () => {
 
   it('pins on click until an outside press, and keeps the menu through presses inside it', async () => {
     render(<HeaderCatalog {...childInput()} />)
-    const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
     fireEvent.click(switcher)
     await act(async () => { await Promise.resolve() })
     const menu = screen.getByRole('dialog')
@@ -1544,7 +1544,7 @@ describe('breadcrumb switcher', () => {
 
   it('opens with ArrowDown on the first row and returns focus on Escape from inside', async () => {
     render(<HeaderCatalog {...childInput()} />)
-    const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
     fireEvent.keyDown(switcher, { key: 'Enter' })
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.keyDown(switcher, { key: 'ArrowDown' })
@@ -1575,16 +1575,16 @@ describe('breadcrumb switcher', () => {
       } },
     })
     render(<HeaderCatalog {...input} sessionId={CHILD} lineageSessionId={CHILD} />)
-    fireEvent.click(screen.getByRole('button', { name: /^切换子智能体：/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Switch subagent: / }))
     await act(async () => { await Promise.resolve() })
     const menu = within(screen.getByRole('dialog'))
     const worker = menu.getByRole('treeitem', { name: /^worker/ })
     expect(within(worker).getByText('worker-agent')).toBeTruthy()
-    expect(within(worker).queryByText(/tok|秒/)).toBeNull()
+    expect(within(worker).queryByText(/tok|\d+s\b/)).toBeNull()
     const tokens = menu.getByRole('treeitem', { name: /^tokens/ })
     expect([within(tokens).getByText('1.2K tok').nextElementSibling]).toEqual([null])
     const duration = menu.getByRole('treeitem', { name: /^duration/ })
-    expect(within(duration).getByText('3秒').previousElementSibling).toBeNull()
+    expect(within(duration).getByText('3s').previousElementSibling).toBeNull()
   })
 
   it('moves focus into an open menu with ArrowDown once its rows have loaded', () => {
@@ -1593,7 +1593,7 @@ describe('breadcrumb switcher', () => {
     }), sessionId: CHILD, lineageSessionId: CHILD }
     const view = render(<HeaderCatalog {...loading} />)
     // Until the catalog loads, the switcher names the Session by its own title.
-    const switcher = screen.getByRole('button', { name: /^切换子智能体：/ })
+    const switcher = screen.getByRole('button', { name: /^Switch subagent: / })
     switcher.focus()
     fireEvent.keyDown(switcher, { key: 'ArrowDown' })
     const menu = screen.getByRole('dialog')
@@ -1610,7 +1610,7 @@ describe('breadcrumb switcher', () => {
 
   it('moves focus from a pinned menu into the tree with the arrow, Home, and End keys', async () => {
     render(<HeaderCatalog {...childInput()} />)
-    fireEvent.click(screen.getByRole('button', { name: '切换子智能体：worker' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Switch subagent: worker' }))
     await act(async () => { await Promise.resolve() })
     const menu = screen.getByRole('dialog')
     const rows = within(menu).getAllByRole('treeitem')
@@ -1630,7 +1630,7 @@ describe('breadcrumb switcher', () => {
   it('closes on Escape from the page without moving focus, and after a row opens a Session', () => {
     const input = childInput()
     render(<HeaderCatalog {...input} />)
-    const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
     fireEvent.click(switcher)
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -1643,7 +1643,7 @@ describe('breadcrumb switcher', () => {
   it('navigates to the ancestor when the title is clickable', () => {
     const openTitle = vi.fn()
     render(<HeaderCatalog {...childInput(openTitle)} />)
-    const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
     expect(switcher.className).toContain('ancestorSwitcherTrigger')
     fireEvent.click(switcher)
     expect(openTitle).toHaveBeenCalledOnce()
@@ -1654,11 +1654,11 @@ describe('breadcrumb switcher', () => {
 describe('SubagentReadOnlyComposer', () => {
   it('keeps an unknown child read-only until its descriptor is available', () => {
     render(<SubagentReadOnlyComposer matched={{ reason: 'unknown' }} t={t} />)
-    expect(screen.getByRole('status').textContent).toContain('读取子会话后才能确定是否可继续')
+    expect(screen.getByRole('status').textContent).toContain('Read the child session to determine whether it can be continued')
   })
 
   it('explains that one-shot histories never accept follow-ups', () => {
     render(<SubagentReadOnlyComposer matched={{ reason: 'one-shot' }} t={t} />)
-    expect(screen.getByRole('status').textContent).toContain('一次性任务不支持后续消息')
+    expect(screen.getByRole('status').textContent).toContain('One-shot tasks do not accept follow-ups')
   })
 })

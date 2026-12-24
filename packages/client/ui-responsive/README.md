@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-responsive
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Let any Web Client Slot component switch structure or behavior on a CSS media query, or on whether the page runs on a phone or tablet, without reading `window` itself. `useMediaQuery(query)` answers whether a query matches the page window now and rerenders the component when the answer changes. `useMobile()` answers once per page for automatic focus and soft-keyboard decisions. Style-only differences stay in CSS `@media` rules.

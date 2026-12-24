@@ -24,13 +24,11 @@ function fixture(...behavior: Parameters<typeof processes>) {
   return { p, animator, report }
 }
 
-test('the executable is named for the platform and architecture, and a packaged Desktop runs the unpacked copy', () => {
+test('the executable is named for the platform and architecture', () => {
   expect(animatorExecutable(join('root', 'package'), 'win32', 'x64'))
     .toBe(join(process.cwd(), 'root', 'package', 'native', 'bin', 'win32-x64', 'dsh-cua-animator.exe'))
   expect(animatorExecutable(join('root', 'package'), 'darwin', 'arm64'))
     .toBe(join(process.cwd(), 'root', 'package', 'native', 'bin', 'darwin-arm64', 'dsh-cua-animator'))
-  expect(animatorExecutable(join('Resources', 'app.asar', 'node_modules', 'package'), 'darwin', 'arm64'))
-    .toBe(join(process.cwd(), 'Resources', 'app.asar.unpacked', 'node_modules', 'package', 'native', 'bin', 'darwin-arm64', 'dsh-cua-animator'))
 })
 
 test('instructions sent together start one animator, and each settles with its own answer', async () => {

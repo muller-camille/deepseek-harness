@@ -5,10 +5,9 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { Menu, MenuItemButton } from '../src/client/Menu.tsx'
 import { ReferenceChip } from '../src/client/user-text.tsx'
 
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); cleanup(); document.documentElement.style.removeProperty('--dsh-frame-top-clearance') })
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); cleanup() })
 
-it('places pointer menus at the cursor above the frame inset and focuses after portal placement', async () => {
-  document.documentElement.style.setProperty('--dsh-frame-top-clearance', '96px')
+it('places pointer menus at the cursor and focuses after portal placement', async () => {
   const close = vi.fn()
   const view = render(<Menu open portal autoFocus contextual anchor={null} onClose={close}
     anchorPoint={{ x: 200, y: 20 }} items={[{ id: 'copy', label: 'Copy' }]} />)

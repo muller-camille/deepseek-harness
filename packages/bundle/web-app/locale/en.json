@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "web-app"
+    "title": "web-app",
+    "description": "Serve the frontend page assets and connect the running configuration that the Web app needs."
   }
 }

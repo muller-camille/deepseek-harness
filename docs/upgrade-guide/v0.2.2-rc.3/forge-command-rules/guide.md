@@ -5,8 +5,6 @@ description: "forge-session no longer recognizes gh commands by itself; forge pr
 
 # Forge providers register the commands that bind change requests
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-experimental-forge-session` used to recognize `gh pr create`, `gh pr view`, `gh pr edit`, and `gh pr checkout` by itself. It now recognizes only the commands that forge providers register through `ctx.forgeSession.registerCommands(rule)`: `@deepseek-ai/dsh-experimental-forge-github` registers `gh`, and `@deepseek-ai/dsh-forge-gitlab` registers `glab`. A composition that loads forge-session without forge-github no longer binds pull requests from `gh` commands; `git push` discovery, `track`, and recorded bindings are unchanged. Once a rule registers, each Session's earlier commands bind as well.

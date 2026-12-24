@@ -1,4 +1,4 @@
-/** Physical socket selection for browser, desktop, and authenticated Node connections. */
+/** Physical socket selection for browser and authenticated Node connections. */
 
 /** Socket events consumed by the Gateway on browser and Node carriers. */
 export interface ConnectionWebSocketEventMap {

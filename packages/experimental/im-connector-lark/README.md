@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-im-connector-lark
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Run Feishu and Lark bots through [`@deepseek-ai/dsh-im-connector`](../im-connector/README.md). The plugin registers the `lark` platform: each bot runs one [`@deepseek-ai/cordis-plugin-im-adapter-lark`](../../../vendor/im/adapter-lark/README.md) instance with the bot's own application. A human creates the application by scanning a QR code with the Feishu or Lark app, and a readiness check reports what the application still lacks before its bot can receive messages.

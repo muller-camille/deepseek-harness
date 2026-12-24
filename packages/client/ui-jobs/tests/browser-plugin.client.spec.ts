@@ -19,7 +19,7 @@ import { apply, inject } from '../src/client/index.ts'
 import type { JobHoverCommandInjected, JobOutputPanelInjected } from '../src/client/JobActivityViews.tsx'
 import type { SessionPanelActivities } from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import { apply as applyNode } from '../src/index.ts'
-import { en, NS, zh } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 
 /** Observation requests handed to the stubbed jobs service. */
 const observed: [string | undefined, string][] = []
@@ -74,7 +74,6 @@ async function bench(options: { withAccess?: boolean; provideSession?: boolean }
   ctx.provide('remote', { $on: () => () => {} } as never)
   ctx.provide('configForms', { developerTools: { enabled: createSnapshotStore(true) }, get: () => stubConfigForm().scope } as never)
   await ctx.plugin({ inject: localeInject, apply: applyLocale }).await()
-  ctx.locale.setLocale('zh')
   const fiber = ctx.plugin({ inject: [...inject], apply })
   await fiber.await()
   return {
@@ -141,7 +140,7 @@ describe('ui-jobs browser half', () => {
     const activity = register.mock.calls[0]![0]
     expect(activity.id).toBe('background-jobs')
     expect(activity.order).toBe(300)
-    expect(activity.title()).toBe(zh['list.aria'])
+    expect(activity.title()).toBe(en['list.aria'])
     const iconEntry = ctx.slots.entries('conversation.session.panel.activity.icon').find(entry => entry.options.key === 'background-jobs')
     const renderIcon = iconEntry?.component as (() => object) | undefined
     expect(renderIcon?.()).toMatchObject({ type: IconTerminalOutlineRegular, props: { size: 16 } })
@@ -208,15 +207,11 @@ describe('ui-jobs browser half', () => {
   it('registers both dictionaries under its own namespace and releases them with the fiber', async () => {
     const { ctx, fiber } = await bench()
     const translate = ctx.locale.bind(NS)
-    expect(translate('list.aria')).toBe(zh['list.aria'])
+    expect(translate('list.aria')).toBe(en['list.aria'])
     ctx.locale.setLocale('en')
     expect(translate('list.aria')).toBe(en['list.aria'])
     await fiber.dispose()
     expect(translate('list.aria')).not.toBe(en['list.aria'])
-  })
-
-  it('keeps the English dictionary key-identical to the Chinese source of truth', () => {
-    expect(Object.keys(en).sort()).toEqual(Object.keys(zh).sort())
   })
 })
 

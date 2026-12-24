@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-experimental-worktree
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Create an isolated checkout from a local commit and continue the same Session in it. Each operation creates a new named branch and leaves the source checkout intact. The existing sandbox governs all writes except archive cleanup. Leaving the checkout retains its files and branch. The service also keeps the worktree a new Session asks to start in: the request, its creation before the first turn, and the restoration of a removed worktree.

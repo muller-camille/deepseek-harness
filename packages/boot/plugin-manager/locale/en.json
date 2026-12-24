@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "plugin-manager"
+    "title": "plugin-manager",
+    "description": "Manage the plugins and plugin bundles of the running configuration: install, remove, start, and stop them."
   }
 }

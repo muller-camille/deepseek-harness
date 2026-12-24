@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-approval"
+    "title": "ui-approval",
+    "description": "Show operations awaiting approval and return the user's choice to the running task."
   }
 }

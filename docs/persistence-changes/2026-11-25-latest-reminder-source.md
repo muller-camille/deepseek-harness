@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-11-25-latest-reminder-source
 
-English | [中文](2026-11-25-latest-reminder-source.zh.md)
-
 ## Summary
 
 Records the date, weekday, platform, and language line that the chat preset appends behind user input.

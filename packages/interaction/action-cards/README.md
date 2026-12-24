@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-action-cards
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 A feature can offer one optional action below an answer, such as creating a page, without adding a tool. The model loads the feature's skill and ends its answer with an `action-card` block that names the action; the [browser half](../../client/ui-action-cards/README.md) hides the block, the card appears after the turn ends, and nothing runs until the user acts on it. Each choice is recorded and reported to the model on its next request.
@@ -25,7 +23,7 @@ A feature can offer one optional action below an answer, such as creating a page
 <a id="use-this-package"></a>
 ## Use this package
 
-The Web composition ([`dsh-web-app`](../../bundle/web-app/README.md)) mounts this service and its [browser half](../../client/ui-action-cards/README.md) in every Web and Desktop profile, with the [Personalized pages](../../extensions/creation-recommendations/README.md) and [Plugin recommendations](../../extensions/plugin-recommendations/README.md) kinds. The service has one configuration field:
+The Web composition ([`dsh-web-app`](../../bundle/web-app/README.md)) mounts this service and its [browser half](../../client/ui-action-cards/README.md) in every Web profile, with the [Personalized pages](../../extensions/creation-recommendations/README.md) and [Plugin recommendations](../../extensions/plugin-recommendations/README.md) kinds. The service has one configuration field:
 
 | Field | Default | Meaning |
 |---|---|---|

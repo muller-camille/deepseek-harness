@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "sandbox-local"
+    "title": "sandbox-local",
+    "description": "Isolate processes for each operating system to limit what commands can access."
   }
 }

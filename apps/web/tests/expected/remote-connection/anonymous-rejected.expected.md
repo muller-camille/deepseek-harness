@@ -1,16 +1,16 @@
 - main:
-  - region "连接到此 Host":
-    - heading "连接到此 Host" [level=1]
-    - paragraph: 请用以下任意方式验证登录
-    - form "输入登录令牌或链接":
-      - heading "输入登录令牌或链接" [level=2]
-      - paragraph: 在已登录设备的「设置 → 远程连接」中复制链接，粘贴到此处
-      - textbox "输入登录令牌或链接" [invalid]:
+  - region "Connect to this Host":
+    - heading "Connect to this Host" [level=1]
+    - paragraph: Use one of the methods below to sign in.
+    - form "Enter a login token or link":
+      - heading "Enter a login token or link" [level=2]
+      - paragraph: On a signed-in device, copy the link from Settings → Remote connection and paste it here.
+      - textbox "Enter a login token or link" [invalid]:
         - /placeholder: {{application-url}}?token=xxx
         - text: {{invalid-token}}
-      - alert: 此登录令牌无效或已过期，请粘贴新的令牌后重试
-      - button "继续"
-    - region "配对此设备":
-      - heading "配对此设备" [level=2]
-      - paragraph: 申请后，在另一台已登录设备的“设置 → 远程连接”核对配对码并批准，此设备将自动登录。
-      - button "申请配对"
+      - alert: This login token is invalid or expired. Paste a current token and try again.
+      - button "Continue"
+    - region "Pair this device":
+      - heading "Pair this device" [level=2]
+      - paragraph: After requesting, open Settings → Remote connection on another signed-in device. Match the pairing code and approve to sign in here automatically.
+      - button "Request to pair"

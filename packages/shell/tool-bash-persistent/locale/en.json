@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-bash-persistent"
+    "title": "tool-bash-persistent",
+    "description": "Let the AI run commands one after another in a Bash session that keeps its state."
   }
 }

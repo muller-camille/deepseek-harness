@@ -10,7 +10,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { ReadAloudAction, type ReadAloudActionProps } from '../src/client/ReadAloudAction.tsx'
 import { ReadAloudNotice, type ReadAloudNoticeProps } from '../src/client/ReadAloudNotice.tsx'
 import { ReadAloudSettings, type ReadAloudSettingsProps } from '../src/client/ReadAloudSettings.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { ReaderState } from '../src/client/reader.ts'
 
 afterEach(() => { cleanup(); vi.useRealTimers() })
@@ -25,7 +25,7 @@ function action(access = true) {
   const status = createSnapshotStore<ReadAloudStatus>({ state: 'ready', synthesis: SYNTHESIS }, { flush: 'sync' })
   const toggle = vi.fn()
   const props = {
-    sessionId, messageId, toggle, t: makeTranslate(zh), useAccess: () => access,
+    sessionId, messageId, toggle, t: makeTranslate(en), useAccess: () => access,
     useReader: bindSnapshotSelector(reader), useReadAloudStatus: bindSnapshotSelector(status),
   } as Partial<ReadAloudActionProps> as ReadAloudActionProps
   const view = render(<ReadAloudAction {...props} />)
@@ -38,7 +38,7 @@ function action(access = true) {
 
 it('offers a speaker while idle and hands the message to the reader on click', () => {
   const b = action()
-  const button = screen.getByRole('button', { name: '朗读' })
+  const button = screen.getByRole('button', { name: 'Read aloud' })
   expect(button.dataset['readAloud']).toBe('idle')
   expect(button.hasAttribute('data-action-ongoing')).toBe(false)
   expect(button.querySelector('svg')).not.toBeNull()
@@ -49,16 +49,16 @@ it('offers a speaker while idle and hands the message to the reader on click', (
 it('shows four bars while loading and a five-bar waveform while playing, both marked as an action in progress', () => {
   const b = action()
   b.read({ ...IDLE, reading: { ...mine, phase: 'loading' } })
-  const button = screen.getByRole('button', { name: '停止朗读' })
+  const button = screen.getByRole('button', { name: 'Stop reading' })
   expect([button.dataset['readAloud'], button.getAttribute('data-action-ongoing'), button.querySelectorAll('i').length])
     .toEqual(['loading', '', 4])
   expect(button.querySelector('svg')).toBeNull()
   b.read({ ...IDLE, reading: { ...mine, phase: 'playing' } })
   expect([button.dataset['readAloud'], button.querySelectorAll('i').length]).toEqual(['playing', 5])
   b.read({ ...IDLE, reading: { sessionId, messageId: 'm2' as MessageId, phase: 'playing' } })
-  expect(screen.getByRole('button', { name: '朗读' }).dataset['readAloud']).toBe('idle')
+  expect(screen.getByRole('button', { name: 'Read aloud' }).dataset['readAloud']).toBe('idle')
   b.read({ ...IDLE, reading: { sessionId: 's2' as SessionId, messageId, phase: 'playing' } })
-  expect(screen.getByRole('button', { name: '朗读' }).dataset['readAloud']).toBe('idle')
+  expect(screen.getByRole('button', { name: 'Read aloud' }).dataset['readAloud']).toBe('idle')
 })
 
 it('hides while a reading cannot start, yet stays while this message is being read', () => {
@@ -68,7 +68,7 @@ it('hides while a reading cannot start, yet stays while this message is being re
   b.report('unavailable')
   expect(screen.queryByRole('button')).toBeNull()
   b.read({ ...IDLE, reading: { ...mine, phase: 'playing' } })
-  expect(screen.getByRole('button', { name: '停止朗读' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Stop reading' })).toBeTruthy()
   cleanup()
   action(false)
   expect(screen.queryByRole('button')).toBeNull()
@@ -78,7 +78,7 @@ function notice(initial: ReaderState = IDLE) {
   const reader = createSnapshotStore<ReaderState>(initial, { flush: 'sync' })
   const leave = vi.fn(), dismissNotice = vi.fn()
   const useReader = bindSnapshotSelector(reader)
-  const partial: Partial<ReadAloudNoticeProps> = { sessionId, leave, dismissNotice, t: makeTranslate(zh), useReader }
+  const partial: Partial<ReadAloudNoticeProps> = { sessionId, leave, dismissNotice, t: makeTranslate(en), useReader }
   const props = partial as ReadAloudNoticeProps
   const view = render(<div data-composer-card=""><ReadAloudNotice {...props} /></div>)
   return { leave, dismissNotice, view, publish: (state: ReaderState) => { act(() => { reader.set(state) }) } }
@@ -91,7 +91,7 @@ it('shows the notice of its own Session as a toast and retires it after it faded
   b.publish({ ...IDLE, notice: { sessionId: 's2' as SessionId, messageId, seq: 1, kind: 'failed' } })
   expect(screen.queryByRole('alert')).toBeNull()
   b.publish({ ...IDLE, notice: { ...mine, seq: 2, kind: 'no-text' } })
-  expect(screen.getByRole('alert').textContent).toBe('这条回复没有可朗读的文字')
+  expect(screen.getByRole('alert').textContent).toBe('This reply has no text to read aloud')
   act(() => { vi.advanceTimersByTime(6999) })
   expect(b.dismissNotice).not.toHaveBeenCalled()
   act(() => { vi.advanceTimersByTime(1) })
@@ -104,7 +104,7 @@ it('has a sentence for every notice kind and ends the Session reading when it le
     'quota-exceeded', 'text-rejected'] as const
   for (const [index, kind] of kinds.entries()) {
     b.publish({ ...IDLE, notice: { ...mine, seq: index + 1, kind } })
-    expect(screen.getByRole('alert').textContent).toBe(zh[`notice.${kind}`])
+    expect(screen.getByRole('alert').textContent).toBe(en[`notice.${kind}`])
   }
   expect(b.leave).not.toHaveBeenCalled()
   b.view.unmount()
@@ -118,7 +118,7 @@ function settings(initial: ReadAloudStatus, account = true) {
   let settle = Promise.withResolvers<undefined>()
   const configure = vi.fn(() => { settle = Promise.withResolvers<undefined>(); return settle.promise.then(() => {}) })
   const props: ReadAloudSettingsProps = {
-    signIn, configure, toggleSample, stopSample, dismissSampleNotice, t: makeTranslate(zh),
+    signIn, configure, toggleSample, stopSample, dismissSampleNotice, t: makeTranslate(en),
     useReadAloudStatus: bindSnapshotSelector(status), useReader: bindSnapshotSelector(reader),
     useAccountSignIn: bindSnapshotSelector(createSnapshotStore(account, { flush: 'sync' })),
   }
@@ -134,37 +134,37 @@ function settings(initial: ReadAloudStatus, account = true) {
 
 it('states the billing and the supported languages and links the speech synthesis guide when reading is available', () => {
   settings({ state: 'ready', synthesis: SYNTHESIS })
-  expect(screen.getByText(zh['settings.billing'])).toBeTruthy()
-  expect(screen.getByText(zh['settings.languages'])).toBeTruthy()
-  const link = screen.getByRole('link', { name: '语音合成指南' })
+  expect(screen.getByText(en['settings.billing'])).toBeTruthy()
+  expect(screen.getByText(en['settings.languages'])).toBeTruthy()
+  const link = screen.getByRole('link', { name: 'Speech synthesis guide' })
   expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')])
-    .toEqual(['https://api-docs.deepseek.com/zh-cn/guides/tts', '_blank', 'noopener noreferrer'])
+    .toEqual(['https://api-docs.deepseek.com/guides/tts', '_blank', 'noopener noreferrer'])
   expect(screen.queryByRole('status')).toBeNull()
 })
 
 it('explains a hidden control and offers sign-in only while the account entry exists', () => {
   const signedOut = settings({ state: 'sign-in-required', synthesis: SYNTHESIS })
-  expect(screen.getByRole('status').textContent).toContain(zh['settings.signInRequired'])
-  fireEvent.click(screen.getByRole('button', { name: '登录 DeepSeek' }))
+  expect(screen.getByRole('status').textContent).toContain(en['settings.signInRequired'])
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in to DeepSeek' }))
   expect(signedOut.signIn).toHaveBeenCalledOnce()
   // The voice can be chosen before a credential exists; hearing it cannot.
-  expect(screen.getByRole<HTMLSelectElement>('combobox', { name: '音色' }).disabled).toBe(false)
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: '试听' }).disabled).toBe(true)
+  expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Voice' }).disabled).toBe(false)
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Listen' }).disabled).toBe(true)
   cleanup()
   settings({ state: 'sign-in-required', synthesis: SYNTHESIS }, false)
-  expect(screen.queryByRole('button', { name: '登录 DeepSeek' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Sign in to DeepSeek' })).toBeNull()
   cleanup()
   settings({ state: 'unavailable' })
-  expect(screen.getByRole('status').textContent).toBe(zh['settings.unavailable'])
+  expect(screen.getByRole('status').textContent).toBe(en['settings.unavailable'])
   expect(screen.queryByRole('button')).toBeNull()
   expect(screen.queryByRole('combobox')).toBeNull()
 })
 
 it('lists the voices by name, saves a choice, and says when a choice was not saved', async () => {
   const b = settings({ state: 'ready', synthesis: { ...SYNTHESIS, voices: ['stella', 'tide', 'nova'] } })
-  const select = screen.getByRole<HTMLSelectElement>('combobox', { name: '音色' })
+  const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Voice' })
   expect([...select.options].map(option => [option.value, option.textContent])).toEqual([
-    ['stella', '海星（女声）'], ['tide', '暗潮（男声）'], ['nova', 'nova'],
+    ['stella', 'Stella (female)'], ['tide', 'Tide (male)'], ['nova', 'nova'],
   ])
   expect(select.value).toBe('stella')
   fireEvent.change(select, { target: { value: 'tide' } })
@@ -178,7 +178,7 @@ it('lists the voices by name, saves a choice, and says when a choice was not sav
   expect(select.value).toBe('tide')
   fireEvent.change(select, { target: { value: 'stella' } })
   await b.refused()
-  expect(screen.getByRole('alert').textContent).toBe('音色没有保存，请稍后再试')
+  expect(screen.getByRole('alert').textContent).toBe('The voice was not saved. Try again in a moment')
   expect([select.disabled, select.value]).toEqual([false, 'tide'])
   fireEvent.change(select, { target: { value: 'stella' } })
   expect(screen.queryByRole('alert')).toBeNull()
@@ -187,12 +187,12 @@ it('lists the voices by name, saves a choice, and says when a choice was not sav
 
 it('auditions the saved voice with the three states of the control and stops when the details leave the screen', () => {
   const b = settings({ state: 'ready', synthesis: SYNTHESIS })
-  const button = screen.getByRole('button', { name: '试听' })
+  const button = screen.getByRole('button', { name: 'Listen' })
   expect(button.dataset['readAloud']).toBe('idle')
   fireEvent.click(button)
-  expect(b.toggleSample).toHaveBeenCalledExactlyOnceWith({ voice: 'stella', language: 'zh', sampleRate: 24_000 })
+  expect(b.toggleSample).toHaveBeenCalledExactlyOnceWith({ voice: 'stella', language: 'en', sampleRate: 24_000 })
   b.read({ ...IDLE, sample: { voice: 'stella', phase: 'loading' } })
-  expect([button.getAttribute('aria-label'), button.dataset['readAloud'], button.querySelectorAll('i').length]).toEqual(['停止试听', 'loading', 4])
+  expect([button.getAttribute('aria-label'), button.dataset['readAloud'], button.querySelectorAll('i').length]).toEqual(['Stop', 'loading', 4])
   b.read({ ...IDLE, sample: { voice: 'stella', phase: 'playing' } })
   expect([button.dataset['readAloud'], button.querySelectorAll('i').length]).toEqual(['playing', 5])
   expect(b.stopSample).not.toHaveBeenCalled()
@@ -206,11 +206,11 @@ it('reports an audition failure as a toast that names what to check and retires 
   expect(screen.queryByRole('alert')).toBeNull()
   for (const [index, kind] of (['sign-in-required', 'api-key-invalid', 'quota-exceeded'] as const).entries()) {
     b.read({ ...IDLE, sampleNotice: { seq: index + 1, kind } })
-    expect(screen.getByRole('alert').textContent).toBe(zh['sample.credential'])
+    expect(screen.getByRole('alert').textContent).toBe(en['sample.credential'])
   }
   for (const [index, kind] of (['failed', 'rate-limited', 'service-unavailable', 'timeout', 'service-error', 'text-rejected'] as const).entries()) {
     b.read({ ...IDLE, sampleNotice: { seq: index + 4, kind } })
-    expect(screen.getByRole('alert').textContent).toBe(zh['sample.unavailable'])
+    expect(screen.getByRole('alert').textContent).toBe(en['sample.unavailable'])
   }
   act(() => { vi.advanceTimersByTime(6999) })
   expect(b.dismissSampleNotice).not.toHaveBeenCalled()

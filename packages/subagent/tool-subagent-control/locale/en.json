@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "tool-subagent-control"
+    "title": "tool-subagent-control",
+    "description": "Let the AI send messages to a subagent or interrupt it."
   }
 }

@@ -4,8 +4,6 @@ description: "Review a DSH page or modal as a whole, explain findings through de
 
 # Cookbook: review a UI design
 
-English | [中文](reviewing-ui-design.zh.md)
-
 ## Summary
 
 Use this cookbook for explicitly requested comprehensive reviews and for evidence steps justified by a change's impact or regression risk. Ordinary development follows the lightweight path in the [UI change workflow](../../.agents/skills/dsh-client-ui-ux/SKILL.md#required-review-loop); it does not execute every section below. The [principles and case reference](../ui-design-review-cases.md) supplies judgment criteria, not a mandatory checklist. Existing tests, GUI PR GIFs and designer/product approval remain governed by their original owners.
@@ -77,7 +75,7 @@ Identify the relevant groups and alignment references. Draw axes or annotate a f
 | Spacing | Which gaps are internal, repeated, and between groups | Heading is closer to its cards than to the preceding section |
 | Peer geometry | Comparable roles and visible size, radius, and color relationships | Equal circular bases; one search-prompt foreground role |
 | States | Simultaneous and neighboring combinations | Selected conversation beside another hovered conversation |
-| Evidence scope | What is visible and what remains uninspected | Full Desktop sidebar versus an isolated conversation row |
+| Evidence scope | What is visible and what remains uninspected | Full Web sidebar versus an isolated conversation row |
 
 Walk the region in three passes: whole composition, relationships between groups, and details within groups. Use source and computed geometry to explain the visible result afterward. For alignment, compare rendered text starts and slot centers; for spacing, compare visible boundaries as well as CSS boxes. Record CSS pixels separately from screenshot pixels and preserve the zoom/device scale. Do not infer a new design constant from a scaled image.
 

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-message-feedback
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This service records positive or negative ratings, an optional category from the fixed feedback taxonomy, and optional verbatim notes for finalized assistant messages. The canonical Session log owns every creation, edit, and deletion. All three operations resolve the wire `sessionId` to a live Session first: an attached Session answers directly, so a running subagent child is ratable, and an ordinary stored Session is resumed. Feedback is log-only and does not enter model history.

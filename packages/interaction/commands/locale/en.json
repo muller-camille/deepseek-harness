@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "commands"
+    "title": "commands",
+    "description": "Register and manage the user commands that plugins provide."
   }
 }

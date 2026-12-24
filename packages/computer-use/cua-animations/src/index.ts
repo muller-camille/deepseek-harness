@@ -12,11 +12,10 @@ import Schema from '@deepseek-ai/schemastery'
 import type { AgentPauseId } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-cua'
 import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-settings'
 import type {} from '@deepseek-ai/dsh-subprocess'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { Animator, animatorExecutable, type AnimatorMessage } from './animator.ts'
-import { DEFAULT_HINT_LOCALE, HINT_COPY, resolveHintLocale, type HintLocale } from './locales.ts'
+import { HINT_COPY } from './locales.ts'
 
 /** Loader identity of the animation plugin. */
 export const name = 'dsh-cua-animations'
@@ -50,51 +49,22 @@ export function apply(ctx: Context, config: Config): void {
   if (!existsSync(executable)) return
   const failed = (error: unknown): void => { ctx.logger.warn(error) }
   const animator = new Animator(ctx.subprocess, executable, config.timeoutMs, failed)
-  ctx.inject(['appCastOverlays'], (scope) => {
-    scope.effect(() => scope.appCastOverlays.register({ key: 'cua-pointer', watch: animator.watch.bind(animator) }))
-  })
   let reducedMotion = false
-  let locale: HintLocale = DEFAULT_HINT_LOCALE
   const pauses = new Map<SessionId, Set<AgentPauseId>>()
   // Owners whose last pause ended due to cancellation keep their paused look until `clear` or a new operation.
   const pendingUnpause = new Set<SessionId>()
   const configureMessage = (): AnimatorMessage => ({
     method: 'configure',
     reducedMotion,
-    defaultHint: HINT_COPY[locale].automating,
-    defaultShortHint: HINT_COPY[locale].automatingShort,
+    defaultHint: HINT_COPY.automating,
+    defaultShortHint: HINT_COPY.automatingShort,
   })
   const pausedHintMessage = (owner: SessionId): AnimatorMessage => ({
     method: 'hint',
     owner,
-    text: HINT_COPY[locale].paused,
-    shortText: HINT_COPY[locale].pausedShort,
+    text: HINT_COPY.paused,
+    shortText: HINT_COPY.pausedShort,
     paused: true,
-  })
-  const applyLocale = (tag: string | undefined): void => {
-    const next = resolveHintLocale(tag)
-    if (next === locale) return
-    locale = next
-    if (!animator.running) return
-    animator.request(configureMessage()).catch(failed)
-    for (const owner of pauses.keys()) {
-      animator.request(pausedHintMessage(owner)).catch(failed)
-    }
-  }
-  ctx.inject(['settings'], (scope) => {
-    const readLocale = (): void => {
-      const entry = scope.settings.describe({ redactSecrets: true }).find(item => item.ns === 'locale')
-      const value = entry?.value
-      const preference = typeof value === 'object' && value !== null && 'preference' in value
-        ? value.preference
-        : undefined
-      const tag = typeof preference === 'string' ? preference : Intl.DateTimeFormat().resolvedOptions().locale
-      applyLocale(tag)
-    }
-    scope.on('settings/document-updated', (ns) => {
-      if (ns === 'locale') readLocale()
-    })
-    readLocale()
   })
   ctx.inject(['cuaAnimationPreference'], (scope) => {
     const preference = scope.cuaAnimationPreference

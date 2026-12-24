@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "llm-deepseek-api-key"
+    "title": "llm-deepseek-api-key",
+    "description": "Connect to the DeepSeek model service with an API key."
   }
 }

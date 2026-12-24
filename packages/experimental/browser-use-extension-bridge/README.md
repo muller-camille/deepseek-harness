@@ -1,15 +1,13 @@
 ---
-description: "Operate pages in the user's own Chrome, with its signed-in sessions, through the DeepSeek Harness browser extension and the Web UI connection."
+description: "Operate pages in the user's own Chrome, with its signed-in sessions, through the Harness browser extension and the Web UI connection."
 kind: "package-bundle"
 ---
 
 # @deepseek-ai/dsh-browser-use-extension-bridge
 
-English | [中文](README.zh.md)
-
 ## Summary
 
-Let the agent open, read, click, and type in the user's own Chrome. Pages load with the user's signed-in sessions and run their JavaScript, while the agent runs on the DeepSeek Harness server. The bundled Chrome extension connects from the Web UI tab to this plugin over the Web UI's own address and sign-in, so the user's computer opens no port and needs no SSH tunnel. The extension acts only on sites the user allows. This published experimental package activates only when explicitly mounted.
+Let the agent open, read, click, and type in the user's own Chrome. Pages load with the user's signed-in sessions and run their JavaScript, while the agent runs on the Harness server. The bundled Chrome extension connects from the Web UI tab to this plugin over the Web UI's own address and sign-in, so the user's computer opens no port and needs no SSH tunnel. The extension acts only on sites the user allows. This published experimental package activates only when explicitly mounted.
 
 ## Table of Contents
 
@@ -28,7 +26,7 @@ Let the agent open, read, click, and type in the user's own Chrome. Pages load w
 The `dsh` installation ships this package as an optional bundle that shipped profiles leave off. Switch on **Browser use (your Chrome)** on the Web UI's Plugins page; its [`cordis.patch.yml`](cordis.patch.yml) inserts the browser-use service and this provider. Then set up Chrome on the computer that opens the Web UI:
 
 1. Open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked**, and choose this package's `extension` directory.
-2. Open the extension's options, add the Web UI address under **DeepSeek Harness server**, and accept Chrome's access prompt.
+2. Open the extension's options, add the Web UI address under **Harness server**, and accept Chrome's access prompt.
 3. Under **Allowed sites**, add each site the agent may use, such as `intranet.example.com` or `*.example.com`.
 4. Open the Web UI in that Chrome. The options page reports **Connected** while a Web UI tab is open.
 

@@ -8,7 +8,7 @@ import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/cl
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import { PdfPageNoticeAction, type PdfPageNoticeActionProps } from '../src/client/pdf/PageNotice.tsx'
 import { createPdfStore, type PdfState } from '../src/client/pdf/store.ts'
-import { en as pdfEn, zh as pdfZh } from '../src/client/pdf/locales.ts'
+import { en as pdfEn } from '../src/client/pdf/locales.ts'
 import { OfficeFontAction, type OfficeFontActionProps } from '../src/client/office/OfficeFontAction.tsx'
 import { createOfficeStore, type OfficeState } from '../src/client/office/store.ts'
 import { en as officeEn } from '../src/client/office/locales.ts'
@@ -72,16 +72,16 @@ it('supports empty failed-page arrays and localized Chinese copy', () => {
     content: { kind: 'bytes', data: new Uint8Array() },
     useTabInfo: () => ({ tab: { id: TAB_ID, signal: new AbortController().signal } }),
     useStore: <T,>(selector: (state: PdfState) => T): T => selector({ byTab: { [TAB_ID]: { position: { page: 1 }, failedPages: [] } } }),
-    useDocumentPortal: () => Portal, t: makeTranslate(pdfZh),
+    useDocumentPortal: () => Portal, t: makeTranslate(pdfEn),
   } as PdfPageNoticeActionProps
   const emptyView = render(<PdfPageNoticeAction {...emptyProps} />)
   expect(emptyView.container.childElementCount).toBe(0)
   emptyView.unmount()
 
-  renderNotice([2], makeTranslate(pdfZh))
-  fireEvent.click(screen.getByRole('button', { name: makeTranslate(pdfZh)('viewFailedPages', { count: 1 }) }))
-  const dialog = screen.getByRole('dialog', { name: pdfZh.failedPagesTitle })
-  expect(dialog.textContent).toContain('PDF 第 2 页')
+  renderNotice([2], makeTranslate(pdfEn))
+  fireEvent.click(screen.getByRole('button', { name: makeTranslate(pdfEn)('viewFailedPages', { count: 1 }) }))
+  const dialog = screen.getByRole('dialog', { name: pdfEn.failedPagesTitle })
+  expect(dialog.textContent).toContain('PDF page 2')
 })
 
 it('forwards PDF page warnings through OfficeFontAction alongside missing-font notices', () => {

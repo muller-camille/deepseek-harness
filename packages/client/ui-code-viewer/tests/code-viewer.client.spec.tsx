@@ -10,7 +10,7 @@ import { SearchQuery, getSearchQuery, replaceNext, setSearchQuery } from '@codem
 import { tags } from '@lezer/highlight'
 import { CodeViewer } from '../src/client/CodeViewer.tsx'
 import type { CodeViewerProps } from '../src/client/CodeViewer.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { installCodeMirrorGeometry } from './codemirror-geometry.ts'
 
 let restoreGeometry: () => void
@@ -25,6 +25,9 @@ afterEach(() => { cleanup(); restoreGeometry(); vi.restoreAllMocks(); vi.unstubA
 function translate(dictionary: typeof en): CodeViewerProps['t'] {
   return (key, params) => dictionary[key as keyof typeof en].replace(/\{(\w+)\}/g, (_match, name: string) => String(params?.[name]))
 }
+
+/** Test-only second language: English is the only shipped dictionary, so a locale switch needs other copy. */
+const ITALIAN: typeof en = { ...en, find: 'Trova', next: 'Successivo', regexp: 'Espressione regolare', matchCount: '{current} di {total}' }
 
 const withoutKeyboard: Pick<CodeViewerProps, 'registerEditor' | 'useFindShortcut' | 'useColorScheme'> = {
   registerEditor: () => () => {},
@@ -167,18 +170,17 @@ describe('CodeViewer', () => {
     document.body.append(externalTrigger)
     externalTrigger.focus()
     expect(document.activeElement).toBe(externalTrigger)
-    view.rerender(<CodeViewer {...initial} t={translate(zh)} />)
+    view.rerender(<CodeViewer {...initial} t={translate(ITALIAN)} />)
     expect(document.activeElement).toBe(externalTrigger)
-    expect(view.getByRole('textbox', { name: '查找' }).getAttribute('placeholder')).toBe('查找')
-    expect(view.getByRole('button', { name: '下一处' })).toBeTruthy()
-    const zhRegex = view.getByRole('button', { name: '正则表达式', pressed: true })
-    expect(zhRegex).toBeTruthy()
-    expect(view.getByText('第 1 项，共 1 项')).toBeTruthy()
+    expect(view.getByRole('textbox', { name: 'Trova' }).getAttribute('placeholder')).toBe('Trova')
+    expect(view.getByRole('button', { name: 'Successivo' })).toBeTruthy()
+    const italianRegex = view.getByRole('button', { name: 'Espressione regolare', pressed: true })
+    expect(view.getByText('1 di 1')).toBeTruthy()
     expect(getSearchQuery(editor(view.container).state).search).toBe('alpha|beta')
 
     // Focus inside a find-panel control is restored to its localized counterpart across a locale switch.
-    zhRegex.focus()
-    expect(document.activeElement).toBe(zhRegex)
+    italianRegex.focus()
+    expect(document.activeElement).toBe(italianRegex)
     view.rerender(<CodeViewer {...initial} t={translate(en)} />)
     expect(document.activeElement).toBe(view.getByRole('button', { name: 'Regular expression', pressed: true }))
 

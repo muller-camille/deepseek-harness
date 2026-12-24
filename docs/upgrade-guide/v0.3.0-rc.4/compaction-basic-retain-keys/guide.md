@@ -5,8 +5,6 @@ description: "@deepseek-ai/dsh-compaction-basic rejects compactionRetries, and b
 
 # `@deepseek-ai/dsh-compaction-basic` quotes recent dialogue in the checkpoint and drops `compactionRetries`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-compaction-basic` kept the newest messages after the checkpoint as original messages. `retainRatio`, a fraction of the context window minus reserved output, or `retainTokens` sized that tail; setting both, or a tail at or above the pressure threshold, was an error. While pressure stayed above the threshold, compaction ran again up to `compactionRetries` more times.

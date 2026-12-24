@@ -18,7 +18,7 @@ import type { ILayout, MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/cli
 import { LayoutController } from '@deepseek-ai/dsh-client-ui-layout/src/client/service.ts'
 import { createLayoutStore } from '@deepseek-ai/dsh-client-ui-layout/src/client/stores.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { Shortcuts, ShortcutCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type { Shortcuts } from '@deepseek-ai/dsh-client-shortcuts/client'
 import { TabMenuContent } from '../src/client/shell/TabMenuContent.tsx'
 import { apply, inject } from '../src/client/index.ts'
 import type { GuideInjected, SidebarRightInjected } from '../src/client/index.ts'
@@ -33,7 +33,7 @@ import { ExpandButton } from '../src/client/shell/ExpandButton.tsx'
 import { GuideBody } from '../src/client/tabs/guide/GuideBody.tsx'
 import { GuideTitle } from '../src/client/tabs/guide/GuideTitle.tsx'
 import { GUIDE_ID } from '../src/client/tabs/guide/definition.ts'
-import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 const SHORTCUT_CATALOG: readonly never[] = []
 
@@ -83,7 +83,7 @@ async function boot(shortcuts: Partial<Shortcuts> = {}, frame?: ILayout) {
   ctx.provide('contextMenus', { register: menus.register.bind(menus), open: vi.fn() } as never)
   ctx.provide('slots', slots as never)
   ctx.provide('locale', locale as never)
-  ctx.provide('shortcuts', { runtime: 'web', register: () => () => {},
+  ctx.provide('shortcuts', { register: () => () => {},
     catalog: { getSnapshot: () => SHORTCUT_CATALOG, subscribe: () => () => {} }, ...shortcuts } as never)
   ctx.provide('layout', (frame ?? layout) as never)
   ctx.provide('resources', resources as never)
@@ -109,33 +109,12 @@ describe('ui-sidebar-right apply', () => {
     expect(hostApply).not.toThrow()
   })
 
-  it('routes native close through the shortcut service and contains bridge rejections', async () => {
-    onTestFinished(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
-    const closeWindow = vi.fn<() => Promise<void>>().mockResolvedValue()
-    const commands = new Map<string, ShortcutCommand>()
-    const h = await boot({ runtime: 'desktop',
-      closeWindow,
-      register: (command) => { commands.set(command.id, command); return () => { commands.delete(command.id) } },
-    })
-    onTestFinished(async () => { await h.ctx.fiber.dispose() })
-    const close = commands.get('page.close')!.resolve({ region: 'page', modal: null, target: null })
-    expect(close.status).toBe('handled')
-    if (close.status !== 'handled') throw new Error('Expected native close')
-    close.run()
-    expect(closeWindow).toHaveBeenCalledExactlyOnceWith()
-    const failure = new Error('Window unavailable')
-    closeWindow.mockRejectedValueOnce(failure)
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    close.run()
-    await vi.waitFor(() => { expect(error).toHaveBeenCalledExactlyOnceWith('Window close failed', failure) })
-  })
-
   it('provides both faces, and registers the guide through the same two-stage path as any other type', async () => {
     const { ctx, registered, dictionaries, seat } = await boot()
     expect(ctx.sidebarRightTabs).toBeInstanceOf(SidebarRightTabRegistry)
     expect(ctx.sidebarRight).toBeInstanceOf(SidebarRightController)
     expect('adopt' in ctx.sidebarRight).toBe(false)
-    expect(dictionaries.get('sidebarRight')).toEqual({ zh, en, ja, es, fr, de, ru, pt })
+    expect(dictionaries.get('sidebarRight')).toEqual({ en })
     const guide = ctx.sidebarRightTabs.get('guide')
     expect(guide?.id).toBe(GUIDE_ID)
     expect(guide?.priority).toBe('builtin')

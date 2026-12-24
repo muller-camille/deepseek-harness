@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "session-title"
+    "title": "session-title",
+    "description": "Save and read Session titles and manage how titles are generated."
   }
 }

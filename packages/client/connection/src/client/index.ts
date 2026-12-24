@@ -117,7 +117,7 @@ export interface ClientTransportHooks {
   ownsHost?: boolean
   /** Authenticated WebSocket factory; omission uses the browser API and its cookie jar. */
   createWebSocket?: ConnectionWebSocketFactory
-  /** Host base URL for desktop or Node sockets; omission uses the document base. */
+  /** Host base URL for non-page or Node sockets; omission uses the document base. */
   streamBaseUrl?: string
 }
 

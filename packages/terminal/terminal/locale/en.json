@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "terminal"
+    "title": "terminal",
+    "description": "Manage interactive terminal sessions with their input, output, and cleanup."
   }
 }

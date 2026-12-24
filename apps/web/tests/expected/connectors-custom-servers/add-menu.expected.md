@@ -1,3 +1,3 @@
 - menu:
-  - menuitem "添加 MCP 服务器"
-  - menuitem "导入 MCP 服务器"
+  - menuitem "Add MCP server"
+  - menuitem "Import MCP servers"

@@ -5,8 +5,6 @@ description: "The `newFilePreview` field of `ui-sidebar-documentpreview` no long
 
 # `newFilePreview` no longer selects the code preview
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In the previous release, the `newFilePreview` field of the `ui-sidebar-documentpreview` entry chose the body of the right sidebar's Code preview. `false`, the default, kept the code block view; `true` showed a read-only CodeMirror editor with Find in file. The **Enable new file preview** switch under **Settings → General → Chat experience** wrote the field.

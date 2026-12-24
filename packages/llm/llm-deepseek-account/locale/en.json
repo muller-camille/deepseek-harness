@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "llm-deepseek-account"
+    "title": "llm-deepseek-account",
+    "description": "Connect to the model service with the signed-in DeepSeek account."
   }
 }

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '../src/client/index.ts'
 import { LiveshareShareDialog, type LiveshareShareDialogProps } from '../src/client/ShareDialog.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import css from '../src/client/ShareDialog.module.css'
 import type {
   CreatedShare, OwnerIdentityStatus, OwnerRelayState, RelayConnectivityView, RelayPublishView, SharePermissions,
@@ -160,7 +160,7 @@ describe('Liveshare dialog product acceptance', () => {
   async function showLoginDialog(
     initialIdentity: OwnerIdentityStatus = { state: 'unverified', relay: RELAY },
     options: {
-      /** Leave the page without a window, as the Desktop shell does. */
+      /** Leave the page without a window, as a blocking browser does. */
       readonly noWindow?: boolean
       /** Deadline the host names for the transaction. */
       readonly expiresAt?: string
@@ -252,7 +252,7 @@ describe('Liveshare dialog product acceptance', () => {
   it('opens the address directly for a page that got no window, and offers it to copy', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    // The Desktop shell denies this page a window and opens the address in the system browser instead.
+    // The browser denies this page a window, so the page opens the address once it is known.
     const { open } = await showLoginDialog(undefined, { noWindow: true })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     const field = await screen.findByRole('textbox', { name: 'Sign-in link' })
@@ -340,32 +340,6 @@ describe('Liveshare dialog product acceptance', () => {
     await tick()
     expect(await screen.findByText(en['dialog.identity.loginExpired'])).toBeDefined()
   })
-
-  it('[P1] both locales define the same copy and the Chinese flow renders it', async () => {
-    expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort())
-    const zhTranslate: LiveshareShareDialogProps['t'] = (key, params) => {
-      let result: string = (zh as Readonly<Record<string, string>>)[key] ?? key
-      for (const [name, value] of Object.entries(params ?? {})) result = result.replace(`{${name}}`, String(value))
-      return result
-    }
-    const host = ownerSharesDouble()
-    await act(async () => {
-      render(<LiveshareShareDialog
-        sessionId={'session' as SessionId}
-        sessionTitle="验收会话"
-        defaultRelay={RELAY}
-        shares={host.shares}
-        onClose={() => {}}
-        t={zhTranslate}
-      />)
-    })
-    expect(screen.getByText('分享会话')).toBeDefined()
-    // The dialog states the tier it will grant, not a fixed description of what a share shows.
-    expect(screen.getByText(/^仅可查看：/u)).toBeDefined()
-    expect(document.body.textContent).not.toContain('历史消息、工具输出、文件路径与附件')
-    expect(screen.getByRole('button', { name: '创建分享' })).toBeDefined()
-  })
-
   it('[P1] opens global share management as a separate owner flow', async () => {
     const onManage = vi.fn()
     await showDialog(200, false, () => {}, existing, onManage)
@@ -405,6 +379,13 @@ describe('Liveshare dialog product acceptance', () => {
     })
     expect(await screen.findByText('许翰翔')).toBeDefined()
     expect(document.querySelector('img')).toBeNull()
+  })
+
+  it('[P1] shows no name for a verified owner the host reported without a name or subject', async () => {
+    await showDialog(200, false, () => {}, existing, undefined, { state: 'verified', relay: RELAY })
+    const reverify = await screen.findByRole('button', { name: 'Sign in again' })
+    expect(reverify.parentElement?.querySelector(`.${css.identityName}`)?.textContent).toBe('')
+    expect(screen.getByRole('button', { name: 'Create share' })).toHaveProperty('disabled', false)
   })
 
   it('[P1] states the verified owner identity and its expiry before creating', async () => {

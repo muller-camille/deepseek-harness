@@ -1,4 +1,4 @@
-/** The Web composition mounts LDAP sign-in switched off beside the token link, and leaves it out of Desktop. */
+/** The Web composition mounts LDAP sign-in switched off beside the token link. */
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -15,7 +15,7 @@ import { expect, it, onTestFinished } from 'vitest'
 
 const SIGN_IN_ROWS: Readonly<Record<string, string>> = { 'authentication-token': 'cordis:token', 'authentication-ldap': 'cordis:ldap' }
 
-it.each(['web', 'desktop'])('mounts LDAP sign-in switched off in Web profiles and not in Desktop: %s', async (profile) => {
+it('mounts LDAP sign-in switched off in Web profiles', async () => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-web-ldap-'))
   const ctx = new Context()
   onTestFinished(async () => {
@@ -23,7 +23,7 @@ it.each(['web', 'desktop'])('mounts LDAP sign-in switched off in Web profiles an
     await rm(root, { recursive: true, force: true })
   })
   ctx.provide('profileContext', {
-    name: profile, dir: root, patchPath: join(root, 'cordis.patch.yml'), installAnchor: join(root, 'package.json'),
+    name: 'web', dir: root, patchPath: join(root, 'cordis.patch.yml'), installAnchor: join(root, 'package.json'),
     cwd: root, home: root, startedBundles: [], overlayPaths: [], telemetryDisabledEnv: undefined,
   })
   ctx.baseUrl = 'file:///'
@@ -43,7 +43,7 @@ it.each(['web', 'desktop'])('mounts LDAP sign-in switched off in Web profiles an
   await ctx.loader.await()
 
   const ldap = ctx.loader.resolve('authentication-ldap')
-  expect(ldap.disabled).toBe(profile === 'desktop')
+  expect(ldap.disabled).toBe(false)
   const origin = ctx.webServer.getOrigin()
   const entries: WebEntryUrl[] = []
   ctx.emit(ctx.webServer, 'webserver/entry-url', `${origin}/`, entries)
@@ -59,10 +59,6 @@ it.each(['web', 'desktop'])('mounts LDAP sign-in switched off in Web profiles an
   expect((await fetch(`${origin}/`, { redirect: 'manual' })).headers.get('location')).toBeNull()
 
   const login = await fetch(`${origin}/login`, { redirect: 'manual' })
-  if (profile === 'desktop') {
-    expect(login.status).toBe(404)
-    return
-  }
   expect(ldap.fiber?.runtime?.Config).toBe(Ldap.Config)
   expect(login.status).toBe(303)
   expect(login.headers.get('location')).toBe('./')

@@ -5,8 +5,8 @@ import type { GeneratedEntry } from './generate.ts'
 
 /** Declarations for the standardized metric definitions. */
 export const METRIC_DECLARATIONS = {
-  github_stars: { title: { en: 'GitHub stars', zh: 'GitHub 星标数' }, order: 'desc' },
-  npm_weekly_downloads: { title: { en: 'npm weekly downloads', zh: 'npm 周下载量' }, order: 'desc' },
+  github_stars: { title: { en: 'GitHub stars' }, order: 'desc' },
+  npm_weekly_downloads: { title: { en: 'npm weekly downloads' }, order: 'desc' },
 } satisfies Record<string, MarketSortKeyDeclaration>
 
 /**

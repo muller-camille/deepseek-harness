@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-terminal-panel
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Show an Agent's persistent terminals in the Web sidebar. The package registers a `ctx.terminals` backend whose sessions are sidebar terminals from the [terminal controller](../../api/terminal-controller/README.md), so the six [`terminal_*` tools](../tool-terminal/README.md) keep their names, parameters and results while each `terminal_open` becomes a tab the person can watch and type into. The person's first keystroke takes the terminal over; the Agent can then only read it until the person hands it back. Two read-only tools list and read the terminals the person opened. The [experimental terminal bundle](../terminal-bundle/README.md) mounts it.
@@ -25,7 +23,7 @@ Show an Agent's persistent terminals in the Web sidebar. The package registers a
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount the plugin in a group that isolates `terminals`, beside the registry and the tools, in a composition that already mounts the terminal controller, as the Web and Desktop compositions do:
+Mount the plugin in a group that isolates `terminals`, beside the registry and the tools, in a composition that already mounts the terminal controller, as the Web compositions do:
 
 ```yaml
 - name: cordis:group

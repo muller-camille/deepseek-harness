@@ -4,8 +4,6 @@ description: "The `create_worktree` model tool is removed; `enter_worktree` crea
 ---
 # `enter_worktree` replaces `create_worktree`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The experimental package `@deepseek-ai/dsh-experimental-tool-worktree` no longer registers the model tool `create_worktree`. Its replacement `enter_worktree({ name?, from? })` moves the Session into a worktree in the pool of the checkout it is in, `.agents/worktrees/` by default:

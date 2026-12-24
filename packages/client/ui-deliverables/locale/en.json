@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "ui-deliverables"
+    "title": "ui-deliverables",
+    "description": "Show changed files, content comparisons, and the deliverable files entry."
   }
 }

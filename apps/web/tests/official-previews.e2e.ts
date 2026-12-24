@@ -19,22 +19,18 @@ const packages = previewPaths.map((path) => {
 const visiblePackages = packages.filter(pkg => !HIDDEN_BUNDLES.has(pkg.name))
 const excludedPackages = packages.filter(pkg => HIDDEN_BUNDLES.has(pkg.name))
 const expectedPath = fileURLToPath(new URL('./expected/official-previews/inventory.expected.md', import.meta.url))
-const labels = {
-  en: { plugins: 'Plugins', settings: 'Settings', general: 'General', light: 'Light', dark: 'Dark' },
-  zh: { plugins: '插件', settings: '设置', general: '通用设置', light: '浅色', dark: '深色' },
-} as const
+const labels = { plugins: 'Plugins', settings: 'Settings', general: 'General', light: 'Light', dark: 'Dark' } as const
 
 /** Select the product theme through Settings rather than mutating CSS or settings storage. */
-async function selectTheme(page: Page, locale: 'en' | 'zh', theme: 'light' | 'dark'): Promise<void> {
-  const copy = labels[locale]
-  await openSettings(page, locale)
-  const settings = page.getByRole('dialog', { name: copy.settings, exact: true })
-  await settings.getByRole('button', { name: copy.general, exact: true }).click()
-  await settings.getByRole('button', { name: copy[theme], exact: true }).click()
+async function selectTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
+  await openSettings(page)
+  const settings = page.getByRole('dialog', { name: labels.settings, exact: true })
+  await settings.getByRole('button', { name: labels.general, exact: true }).click()
+  await settings.getByRole('button', { name: labels[theme], exact: true }).click()
   await page.keyboard.press('Escape')
   await settings.waitFor({ state: 'hidden' })
   await expect.poll(() => page.locator('html').getAttribute('data-ds-theme-source')).toBe(theme)
-  await page.getByRole('button', { name: copy.plugins, exact: true }).click()
+  await page.getByRole('button', { name: labels.plugins, exact: true }).click()
   await page.locator('[data-plugin-panel]').waitFor()
 }
 
@@ -88,7 +84,7 @@ async function previewFacts(page: Page, name: string) {
 }
 
 describe('web e2e: official feature previews', () => {
-  it('checks every bilingual asset and explicitly separates bundles with no Plugin Manager page', async () => {
+  it('checks every preview asset and explicitly separates bundles with no Plugin Manager page', async () => {
     expect(packages.length).toBeGreaterThan(0)
     expect(new Set(packages.map(pkg => pkg.name)).size).toBe(packages.length)
     expect(excludedPackages.map(pkg => pkg.name)).toEqual(['@deepseek-ai/dsh-experimental-tool-worktree'])
@@ -96,18 +92,16 @@ describe('web e2e: official feature previews', () => {
     try {
       const parser = new xml.window.DOMParser()
       for (const pkg of packages) {
-        for (const suffix of ['', '.zh']) {
-          const path = `${pkg.path.slice(0, -4)}${suffix}.svg`
-          const document = parser.parseFromString(readFileSync(join(REPO_ROOT, path), 'utf8'), 'image/svg+xml')
-          expect(document.querySelector('parsererror'), path).toBeNull()
-          const root = document.documentElement
-          expect([root.getAttribute('width'), root.getAttribute('height'), root.getAttribute('viewBox')], path)
-            .toEqual(['640', '360', '0 0 640 360'])
-          const background = root.querySelector('rect[width="640"][height="360"][fill]')
-          if (background === null) throw new Error(`${path}: no full-canvas background rectangle`)
-          expect([background.getAttribute('x') ?? '0', background.getAttribute('y') ?? '0'], path).toEqual(['0', '0'])
-          expect(background.getAttribute('fill'), path).toMatch(/^#[\da-f]{6}$/iu)
-        }
+        const path = pkg.path
+        const document = parser.parseFromString(readFileSync(join(REPO_ROOT, path), 'utf8'), 'image/svg+xml')
+        expect(document.querySelector('parsererror'), path).toBeNull()
+        const root = document.documentElement
+        expect([root.getAttribute('width'), root.getAttribute('height'), root.getAttribute('viewBox')], path)
+          .toEqual(['640', '360', '0 0 640 360'])
+        const background = root.querySelector('rect[width="640"][height="360"][fill]')
+        if (background === null) throw new Error(`${path}: no full-canvas background rectangle`)
+        expect([background.getAttribute('x') ?? '0', background.getAttribute('y') ?? '0'], path).toEqual(['0', '0'])
+        expect(background.getAttribute('fill'), path).toMatch(/^#[\da-f]{6}$/iu)
       }
     } finally {
       xml.window.close()
@@ -115,10 +109,10 @@ describe('web e2e: official feature previews', () => {
     await compareOrRefreshGolden(expectedPath, [
       '# Official feature preview coverage',
       '',
-      'UI: English and Chinese; light and dark; 1280px and 390px. All 22 visible packages, including the 7 separately installed connectors, decode previews at 640×360 inside a 16:9 hero frame with only border-derived contain gaps, opaque top/bottom canvas samples, and no horizontal overflow. Bundles remain disabled; connectors retain their Host classification.',
+      'UI: English; light and dark; 1280px and 390px. All 22 visible packages, including the 7 separately installed connectors, decode previews at 640×360 inside a 16:9 hero frame with only border-derived contain gaps, opaque top/bottom canvas samples, and no horizontal overflow. Bundles remain disabled; connectors retain their Host classification.',
       '',
       ...visiblePackages.map(pkg => `- Hero frame: ${pkg.name} (${pkg.path})`),
-      ...excludedPackages.map(pkg => `- Static asset only: ${pkg.name} (${pkg.path}); HIDDEN_BUNDLES has no Plugin Manager page. Both language assets are checked; page rendering is outside this scope.`),
+      ...excludedPackages.map(pkg => `- Static asset only: ${pkg.name} (${pkg.path}); HIDDEN_BUNDLES has no Plugin Manager page. The asset is checked; page rendering is outside this scope.`),
     ].join('\n'), webSnapshotMode())
   })
 
@@ -201,79 +195,76 @@ describe('web e2e: official feature previews', () => {
     } finally { await scaffold.close() }
   })
 
-  for (const locale of ['en', 'zh'] as const) {
-    it(`loads all visible official previews in ${locale}, both themes and narrow viewports, before activation`, async () => {
-      // Each locale owns a fresh home: theme settings are persisted by the Host, while language starts from the browser locale.
-      const scaffold = await launchWebScaffold({
-        extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
-        profile: { packages: packages.map(pkg => ({ dir: join(REPO_ROOT, pkg.dir), enabled: false })) },
-      })
+  it('loads all visible official previews in both themes and narrow viewports before activation', async () => {
+    const scaffold = await launchWebScaffold({
+      extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
+      profile: { packages: packages.map(pkg => ({ dir: join(REPO_ROOT, pkg.dir), enabled: false })) },
+    })
+    try {
+      const inventory = await scaffold.ctx.pluginManager.listBundles()
+      for (const pkg of visiblePackages) {
+        expect(inventory.find(bundle => bundle.name === pkg.name), pkg.name)
+          .toMatchObject({ official: !CONNECTOR_BUNDLES.some(bundle => bundle === pkg.name), enabled: false, installed: true })
+      }
+      const browser = await chromium.launch()
       try {
-        const inventory = await scaffold.ctx.pluginManager.listBundles()
-        for (const pkg of visiblePackages) {
-          expect(inventory.find(bundle => bundle.name === pkg.name), pkg.name)
-            .toMatchObject({ official: !CONNECTOR_BUNDLES.some(bundle => bundle === pkg.name), enabled: false, installed: true })
-        }
-        const browser = await chromium.launch()
+        const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' })
         try {
-          const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: locale === 'en' ? 'en-US' : 'zh-CN' })
-          try {
-            const page = await context.newPage()
-            const consoleWatch = watchConsole(page)
-            await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-            await page.getByRole('button', { name: labels[locale].plugins, exact: true }).click()
-            const panel = page.locator('[data-plugin-panel]')
-            await panel.waitFor()
-            await expect.poll(async () => (await page.locator('html').getAttribute('lang'))?.split('-')[0]).toBe(locale)
-            for (const theme of ['light', 'dark'] as const) {
+          const page = await context.newPage()
+          const consoleWatch = watchConsole(page)
+          await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
+          await page.getByRole('button', { name: labels.plugins, exact: true }).click()
+          const panel = page.locator('[data-plugin-panel]')
+          await panel.waitFor()
+          await expect.poll(async () => (await page.locator('html').getAttribute('lang'))?.split('-')[0]).toBe('en')
+          for (const theme of ['light', 'dark'] as const) {
+            await page.setViewportSize({ width: 1280, height: 900 })
+            await selectTheme(page, theme)
+            for (const pkg of visiblePackages) {
               await page.setViewportSize({ width: 1280, height: 900 })
-              await selectTheme(page, locale, theme)
-              for (const pkg of visiblePackages) {
-                await page.setViewportSize({ width: 1280, height: 900 })
-                await panel.getByRole('searchbox').fill(pkg.name)
-                const row = panel.locator(`[data-plugin-package="${pkg.name}"]`)
-                await row.getByRole('button').first().click()
-                const detail = panel.locator(`[data-plugin-detail="${pkg.name}"]`)
-                await detail.waitFor()
-                for (const width of [1280, 390]) {
-                  await page.setViewportSize({ width, height: 900 })
-                  const facts = await previewFacts(page, pkg.name)
-                  const scope = `${pkg.name} ${locale} ${theme} ${width}px`
-                  expect(facts.natural, scope).toEqual([640, 360])
-                  expect(facts.sourceFile, scope).toBe(locale === 'zh' ? 'preview.zh.svg' : 'preview.svg')
-                  expect(facts.objectFit, scope).toBe('contain')
-                  expect(facts.aspectRatio, scope).toBe('16 / 9')
-                  expect(facts.frameRatio, scope).toBeCloseTo(16 / 9, 2)
-                  expect(facts.widthGap, scope).toBeLessThanOrEqual(1)
-                  expect(facts.heightGap, scope).toBeLessThanOrEqual(1)
-                  expect(facts.containWidthGap, scope).toBeLessThanOrEqual(facts.containWidthBudget)
-                  expect(facts.containHeightGap, scope).toBeLessThanOrEqual(facts.containHeightBudget)
-                  expect(facts.alpha, scope).toEqual([255, 255])
-                  expect(facts.contained, scope).toBe(true)
-                  expect(facts.documentOverflow, scope).toBe(false)
-                  expect(facts.panelOverflow, scope).toBe(false)
-                }
+              await panel.getByRole('searchbox').fill(pkg.name)
+              const row = panel.locator(`[data-plugin-package="${pkg.name}"]`)
+              await row.getByRole('button').first().click()
+              const detail = panel.locator(`[data-plugin-detail="${pkg.name}"]`)
+              await detail.waitFor()
+              for (const width of [1280, 390]) {
+                await page.setViewportSize({ width, height: 900 })
+                const facts = await previewFacts(page, pkg.name)
+                const scope = `${pkg.name} ${theme} ${width}px`
+                expect(facts.natural, scope).toEqual([640, 360])
+                expect(facts.sourceFile, scope).toBe('preview.svg')
+                expect(facts.objectFit, scope).toBe('contain')
+                expect(facts.aspectRatio, scope).toBe('16 / 9')
+                expect(facts.frameRatio, scope).toBeCloseTo(16 / 9, 2)
+                expect(facts.widthGap, scope).toBeLessThanOrEqual(1)
+                expect(facts.heightGap, scope).toBeLessThanOrEqual(1)
+                expect(facts.containWidthGap, scope).toBeLessThanOrEqual(facts.containWidthBudget)
+                expect(facts.containHeightGap, scope).toBeLessThanOrEqual(facts.containHeightBudget)
+                expect(facts.alpha, scope).toEqual([255, 255])
+                expect(facts.contained, scope).toBe(true)
+                expect(facts.documentOverflow, scope).toBe(false)
+                expect(facts.panelOverflow, scope).toBe(false)
               }
             }
-            await page.setViewportSize({ width: 1280, height: 900 })
-            for (const pkg of excludedPackages) {
-              await panel.getByRole('searchbox').fill(pkg.name)
-              expect(await panel.locator(`[data-plugin-package="${pkg.name}"]`).count(), pkg.name).toBe(0)
-            }
-            expect(consoleWatch.warnings).toEqual([])
-            expect(consoleWatch.pageErrors).toEqual([])
-            const manifest = readProfileManifest('dsh', join(scaffold.harnessHome, 'profiles', 'scaffold'))
-            expect(manifest.dsh?.profile?.bundles).toEqual(expect.any(Array))
-            for (const pkg of packages) expect(manifest.dsh?.profile?.bundles, pkg.name).not.toContain(pkg.name)
-          } finally {
-            await context.close()
           }
+          await page.setViewportSize({ width: 1280, height: 900 })
+          for (const pkg of excludedPackages) {
+            await panel.getByRole('searchbox').fill(pkg.name)
+            expect(await panel.locator(`[data-plugin-package="${pkg.name}"]`).count(), pkg.name).toBe(0)
+          }
+          expect(consoleWatch.warnings).toEqual([])
+          expect(consoleWatch.pageErrors).toEqual([])
+          const manifest = readProfileManifest('dsh', join(scaffold.harnessHome, 'profiles', 'scaffold'))
+          expect(manifest.dsh?.profile?.bundles).toEqual(expect.any(Array))
+          for (const pkg of packages) expect(manifest.dsh?.profile?.bundles, pkg.name).not.toContain(pkg.name)
         } finally {
-          await browser.close()
+          await context.close()
         }
       } finally {
-        await scaffold.close()
+        await browser.close()
       }
-    })
-  }
+    } finally {
+      await scaffold.close()
+    }
+  })
 })

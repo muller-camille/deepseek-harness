@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "shell-env"
+    "title": "shell-env",
+    "description": "Provide the DSH environment variables to command tools."
   }
 }

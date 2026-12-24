@@ -31,7 +31,7 @@ const ENTRY_BIN = 'runtime-bootstrap.mjs'
 const OUTPUT_BASENAME = 'deepseek-harness-sdk-runtime'
 /** Node major accepted in `--targets`; SEA mode requires at least Node 22. */
 const NODE_RANGE = 'node24'
-/** Exact Node release embedded in every executable, shared with the desktop primary runtime. */
+/** Exact Node release embedded in every executable, shared with the primary runtime. */
 const NODE_VERSION = primaryLock.nodeVersion
 const OUT_DIR = 'dist-exe'
 /** Python package destination; created when absent. */
@@ -39,7 +39,7 @@ const PYTHON_RUNTIME_DIR = 'python/sdk-runtime/src/deepseek_harness_runtime/runt
 /** The deployed closure doubles as the node-mode carrier. */
 const PYTHON_NODE_SUBDIR = 'node'
 /** Documentation excluded from the generated runtime directory. */
-const DEPLOY_ONLY_DOCS = ['README.md', 'README.zh.md', 'README.i18n.yaml']
+const DEPLOY_ONLY_DOCS = ['README.md']
 
 /**
  * Whole-tree assets cover Cordis's runtime bare-package imports, which pkg's
@@ -353,7 +353,7 @@ class SingleExeBuild {
       DEPLOY_ROOT_PACKAGE,
       'deploy',
       '--prod',
-      // Production deployment omits workspace tooling such as Electron's patched signer.
+      // Production deployment omits workspace tooling whose patches it does not install.
       '--config.allow-unused-patches=true',
       '--config.node-linker=hoisted',
       `--config.pnpmfile=${join(root, 'scripts/python-runtime-deploy.pnpmfile.mjs')}`,

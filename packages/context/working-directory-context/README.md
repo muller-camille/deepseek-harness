@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-working-directory-context
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-working-directory-context` tells the model which directory it works in. By default, the directory remains visible even when an Agent suppresses optional runtime context. A preset can omit the line while the Host continues to validate the directory. Before each request the plugin validates the Session's directory through [`dsh-working-directory`](../../session/working-directory/README.md), so a directory that disappeared is replaced by the original project first. The `dsh-base` and `dsh-sdk-minimal` bundles mount it beside the directory service.

@@ -34,7 +34,7 @@ interface Pending {
 /** Extra wait after the extension's own budget so its structured timeout arrives first. */
 const REPLY_GRACE_MS = 2_000
 
-const NOT_CONNECTED = 'No Chrome with the DeepSeek Harness extension is connected to this server. Ask the user to open the Web UI in Chrome with the extension enabled for this server, then retry.'
+const NOT_CONNECTED = 'No Chrome with the Harness extension is connected to this server. Ask the user to open the Web UI in Chrome with the extension enabled for this server, then retry.'
 
 /** Owns relay sockets, the command queue, and in-flight requests. */
 export class ExtensionBridge {
