@@ -5,8 +5,6 @@ description: "The `tool-exec-host` package and plugin id are renamed to `exec-ho
 
 # `tool-exec-host` is renamed to `exec-host-policy`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The experimental package that decides which machines a Session's tool calls use is renamed:

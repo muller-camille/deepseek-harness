@@ -4,8 +4,6 @@ kind: "package-reference"
 ---
 # Session Controller
 
-English | [中文](README.zh.md)
-
 Desktop and Web interactions follow the [product analytics policy](../../client/product-analytics/README.md).
 
 ## Summary

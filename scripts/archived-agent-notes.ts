@@ -15,7 +15,7 @@ function archiveContentHash(content: Buffer): string {
   return `sha256:${createHash('sha256').update(content).digest('hex')}`
 }
 
-/** Compute the SHA-1 Git blob id used by bilingual consistency sidecars. */
+/** Compute the SHA-1 Git blob id used by the consistency sidecars of frozen bilingual triplets. */
 export function gitBlobHash(content: Buffer): string {
   const hash = createHash('sha1')
   hash.update(`blob ${content.byteLength}\0`)
@@ -148,7 +148,11 @@ function validateMetadata(path: string, content: Buffer, sourceBase: string): { 
   return { errors, date: archived }
 }
 
-/** Validate the closed kind tree, implemented/archive metadata, and complete bilingual triplets. */
+/**
+ * Validate the closed kind tree and implemented/archive metadata. A note archives as its English
+ * `.md` alone; a frozen note that also carries a Chinese counterpart or consistency record must
+ * keep the complete bilingual triplet.
+ */
 export function validateArchiveArtifacts(artifacts: ReadonlyMap<string, Buffer>): string[] {
   const errors: string[] = []
   const triplets = new Map<string, Triplet>()
@@ -175,6 +179,10 @@ export function validateArchiveArtifacts(artifacts: ReadonlyMap<string, Buffer>)
     const zhPath = `${key}.zh.md`
     const metaPath = `${key}.i18n.yaml`
     const { source, zh, meta } = triplet
+    if (source !== undefined && zh === undefined && meta === undefined) {
+      errors.push(...validateMetadata(sourcePath, source, basename(key)).errors)
+      continue
+    }
     const missing = [
       source === undefined ? sourcePath : undefined,
       zh === undefined ? zhPath : undefined,

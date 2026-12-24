@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-07-27-session-projection-and-command-log.zh.md)
-
 ## Problem
 
 A todo list, a goal and a pending plan selection must survive a reload and agree across tabs. Independent replay logic in every Client would need to reproduce the Host's decisions even when the Client has loaded only part of the conversation. A command response alone leaves other tabs and resumed Sessions without its outcome.

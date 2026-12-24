@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-mediawiki
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Let the agent search and read articles on one or more MediaWiki sites the user runs, such as a Wikipedia mirror on an intranet. `wiki_search` lists matching articles on the wiki a call names, and `wiki_read` returns an article or one of its sections as Markdown with its URL and section list. The plugin calls each wiki's `api.php` without signing in, so every wiki must allow anonymous reading. The wikis and limits are edited on the plugin's settings page and apply without a restart. Shipped profiles leave this experimental bundle off.

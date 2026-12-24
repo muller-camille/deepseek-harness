@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-19-agent-request-finish-event.zh.md)
-
 ## Problem
 
 The agent loop offered a finished model-request attempt to plugins only when it failed: `agent/request-error` ran for the `error` and `aborted` finish reasons. An attempt with any other finish reason was appended as `assistant/message` before a plugin could act, and an appended message cannot be taken back from the surface.

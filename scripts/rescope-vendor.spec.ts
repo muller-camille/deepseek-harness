@@ -38,9 +38,8 @@ it('lists the complete eligible corpus when tracked paths exceed one MiB', () =>
 })
 
 describe('rescope file selection', () => {
-  it('excludes generated lockfiles and pairing records', () => {
+  it('excludes generated lockfiles', () => {
     expect(isRescopeExcluded('pnpm-lock.yaml')).toBe(true)
-    expect(isRescopeExcluded('docs/architecture.i18n.yaml')).toBe(true)
   })
 
   it.each([
@@ -90,21 +89,13 @@ describe('product identifiers', () => {
     'apps/web/tests/creator-persona.e2e.ts',
     'apps/web/tests/developer-tools-settings.e2e.ts',
     'docs/subsystems/extensions.md',
-    'docs/subsystems/extensions.zh.md',
     'docs/tool-catalog.md',
-    'docs/tool-catalog.zh.md',
     'docs/upgrade-guide/v0.2.0-rc.2/schedule-bundle-retired/guide.md',
-    'docs/upgrade-guide/v0.2.0-rc.2/schedule-bundle-retired/guide.zh.md',
     'docs/upgrade-guide/v0.2.1-alpha.1/subagent-preset-composition/guide.md',
-    'docs/upgrade-guide/v0.2.1-alpha.1/subagent-preset-composition/guide.zh.md',
     'docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.md',
-    'docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.zh.md',
     'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.md',
-    'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.zh.md',
     'docs/upgrade-guide/v0.2.3-alpha.2/apply-patch-default-on/guide.md',
-    'docs/upgrade-guide/v0.2.3-alpha.2/apply-patch-default-on/guide.zh.md',
     'docs/user/guide/schedule.md',
-    'docs/user/guide/schedule.zh.md',
     'packages/bundle/web-app/cordis.patch.yml',
     'packages/client/ui-agent-preset/src/client/CreatePluginMenuItem.tsx',
     'packages/client/ui-agent-preset/src/client/analytics.ts',
@@ -141,7 +132,6 @@ describe('product identifiers', () => {
     'apps/web/tests/creation-recommendations.snapshot.ts',
     'apps/web/tests/creator-persona.e2e.ts',
     'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.md',
-    'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.zh.md',
   ])('still rewrites package imports in %s', (file) => {
     const source = "const preset = 'cordis'\nimport { Context } from 'cordis'\n"
     const text = file.endsWith('.md') ? `The \`cordis\` preset.\n\`\`\`ts\n${source}\`\`\`\n` : source

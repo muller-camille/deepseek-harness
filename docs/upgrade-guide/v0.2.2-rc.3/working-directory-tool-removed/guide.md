@@ -4,8 +4,6 @@ description: "The `working_directory` model tool, its package, and the `cwd` par
 ---
 # The `working_directory` tool and the subagent `cwd` parameter are removed
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The model tool `working_directory` and its package `@deepseek-ai/dsh-tool-working-directory` no longer exist; the `dsh-base` and `dsh-sdk-minimal` bundles no longer mount the `tool-working-directory` entry. The delegation tools registered by `@deepseek-ai/dsh-tool-subagent`, and `subagent_oar`, no longer accept `cwd`: a child starts in the caller's workspace directory.

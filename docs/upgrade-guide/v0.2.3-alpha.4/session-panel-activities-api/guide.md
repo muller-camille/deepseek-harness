@@ -5,8 +5,6 @@ description: "The `sessionActivities` service is renamed to `sessionPanelActivit
 
 # Update Session panel activity registrations and client type imports
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-client-ui-session-panel/client` now drives live Session panel sections from `ctx.sessionPanelActivities`:

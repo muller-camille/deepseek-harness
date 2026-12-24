@@ -5,8 +5,6 @@ description: "ChangeRequestSummary loses closingIssues and closingIssuesTruncate
 
 # Forge viewer list rows no longer carry closing issues
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `ChangeRequestSummary`, the row a `ForgeProvider` returns from `listForViewer`, loses `closingIssues` and `closingIssuesTruncated`. The Code review page no longer names the issues a listed change request closes; the change request's own overview still lists them from `ChangeRequestSnapshot.closingIssues`, which is unchanged. The GitHub provider's list search no longer reads closing issues.

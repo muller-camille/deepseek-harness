@@ -5,8 +5,6 @@ description: "The experimental `@deepseek-ai/dsh-client-ui-rewind` bundle, its `
 
 # `@deepseek-ai/dsh-client-ui-rewind` removed
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.3.0-alpha.1, `@deepseek-ai/dsh-client-ui-rewind` shipped as an opt-in experimental bundle installed with `dsh plugin --profile <name> add @deepseek-ai/dsh-client-ui-rewind`. Its `cordis.patch.yml` inserted `{id: rewind, name: '@deepseek-ai/dsh-client-ui-rewind'}`, providing `ctx.rewind` and the `rewind.rewind` Remote on the Host and adding **Retract and redo from here** under sent messages in Web.

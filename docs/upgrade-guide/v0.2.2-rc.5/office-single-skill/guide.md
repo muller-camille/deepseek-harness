@@ -5,8 +5,6 @@ description: "The bundled office-docx, office-pptx, and office-xlsx skills are r
 
 # One bundled `office` skill replaces the Office format skills
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 [`@deepseek-ai/dsh-skill-office`](../../../../packages/skill/skill-office/README.md) registered four skills: `office`, `office-docx`, `office-pptx`, and `office-xlsx`. It now registers only `office`. Concise Word, PowerPoint, and Excel pitfall and tool-activation guidance lives inline in `office/SKILL.md`, with no separate format files. The Python environment section is appended to `office`.

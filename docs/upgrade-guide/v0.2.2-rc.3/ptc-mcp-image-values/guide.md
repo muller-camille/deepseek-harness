@@ -5,8 +5,6 @@ description: "Admitted MCP image blocks carry an attachment reference and reach 
 
 # Admitted MCP image blocks become PTC `Image` values
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 An MCP tool result keeps its canonical `{ content, structuredContent? }` value. Each image block admitted to durable model context now also carries an `attachment` reference beside its original `type`, `mimeType`, and `data` fields. Refused images keep their original fields only.

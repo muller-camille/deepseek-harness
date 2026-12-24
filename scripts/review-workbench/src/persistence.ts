@@ -299,11 +299,7 @@ export function analyzePersistence(report: Report, pair: SourcePair) {
     )
       return
     dest.artifacts.push(file)
-    if (
-      !decision.test(f.path) ||
-      f.path.endsWith('.zh.md')
-    )
-      return
+    if (!decision.test(f.path)) return
     const doc = pair.head.get(f.path)
     if (!doc) return
     for (const m of doc.matchAll(/^\x60{3}yaml persistence-change\s*\n([\s\S]*?)^\x60{3}/gm)) {

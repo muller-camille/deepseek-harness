@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-brand-official
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This package gives an `official` client build the Harness identity: the plain name "Harness" in the expanded sidebar and an H monogram in the collapsed rail. In every build profile it leaves the blank home's headline without a mark. The shipped Web and Desktop compositions load it by default. It adds no model requests.

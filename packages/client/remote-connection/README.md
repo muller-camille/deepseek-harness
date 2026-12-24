@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-remote-connection
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Settings shows shared sign-in guidance, then access-address and QR login cards. A signed-in owner can generate a one-use QR code or copy a tokenized URL to sign another browser into the same Host. QR redemption issues a Remote browser cookie; credential links use independent Token login. Without a credential link, copying uses the clean address. Credential warnings follow QR generation or successful copying of credentials. The login link displays its token and fades at the right edge. Clipboard outcomes use a shell toast that survives closing settings.

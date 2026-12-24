@@ -5,8 +5,6 @@ description: "A Web Client hoc layer's forwarded children now sit inside a DOM e
 
 # DOM selectors for hoc slot children
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, the renderer inserted no DOM element where a `hoc` layer rendered `children`. After upgrading, it inserts one `[data-slot-children="key"]` element there, around the inner content. The value names the slot that supplied those `children` to the layer, even when another slot renders them. The element uses `display: contents`: it has no layout box but still participates in DOM queries and CSS selectors. The outer `[data-slot="key"]` stays in place. With no applicable layer, it still renders the owner's content without a children outlet. See [hoc layers](../../../subsystems/slots.md#hoc-layers).

@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-12-10-environment-change-event
 
-English | [中文](2026-12-10-environment-change-event.zh.md)
-
 ## Summary
 
 Adds the `environment/change` event, which names by id the saved environment a Session follows.

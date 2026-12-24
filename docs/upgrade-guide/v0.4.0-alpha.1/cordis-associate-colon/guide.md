@@ -5,8 +5,6 @@ description: "Cordis associated service keys now use `:` instead of `.` (`remote
 
 # Cordis associated service keys use `:` instead of `.`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Cordis now resolves associated child services with `:` instead of `.`, matching [cordiverse/cordis#383](https://github.com/cordiverse/cordis/pull/383) (without the `std` namespace). Built-in associated service keys change across three groups, while JavaScript property access on `ctx` keeps `.`:

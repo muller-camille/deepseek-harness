@@ -5,8 +5,6 @@ description: "ctx.sessionQuery.inspectSession is removed, so a plugin that reads
 
 # `ctx.sessionQuery.inspectSession` is removed
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `SessionQueryEngine.inspectSession(sessionId, read, signal?)` from `@deepseek-ai/dsh-session-query` is removed. It prepared an unpublished `Session` for a cold Session and passed it to a synchronous getter, so projection handles and owner services could read it. That object was not in the Session store, had no Agent, and could not be appended to. The only in-repository caller, worktree archive cleanup, now reads projection wire values through `observeSession`.

@@ -4,8 +4,6 @@ description: "The workspace-write boundary follows the Session's working directo
 ---
 # The `workspace-write` boundary follows the Session's working directory
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `ctx.sandboxPolicy.resolve({ session })` returns the Session's working directory as `workspaceRoot`: the checkout the Session works in. Before, it returned the original project recorded in the Session header for the whole Session. A Session that enters a worktree through `enter_worktree` or the forge New worktree option can now write only inside that worktree; the original project is no longer writable. The boundary moves with every Host move of the Session's directory, including SDK `setWorkingDirectory` (`set_working_directory` in Python) and a child started through `ctx.subagents.start({ cwd })`; a `working-directory/change` recorded before this release does not move it.

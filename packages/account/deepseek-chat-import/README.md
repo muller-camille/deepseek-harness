@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-deepseek-chat-import
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Bring the chats exported from the DeepSeek website (chat.deepseek.com) into DSH and continue them. The Data management group of Settings → General has an "Import DeepSeek chats" row whose dialog takes the chats from the signed-in DeepSeek account or from an uploaded `deepseek_data-*.zip` file; the Host stores the most recent conversations as Sessions in the Workspace you choose. Imported Sessions keep their original titles and times and show the original questions with their attached files, reasoning, web search cards, read links, and answers.

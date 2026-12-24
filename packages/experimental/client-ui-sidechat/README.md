@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-client-ui-sidechat
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Add the **/side** command, a **Side conversation** card on the right-Sidebar Start page, a **Side conversation** action on the floating text-selection pill, and the `sidechat.new` shortcut (`⌥ ⌘ S` on macOS, `Ctrl + Alt + S` on Windows). Each forks the conversation at its latest event through `sidechat.fork` and opens the child as a right-Sidebar tab beside the active conversation, with the Chat view, composer and message actions. The child records `origin: 'side'` and its source Session, so the left sidebar omits it and the source's Session panel lists it. Default profiles do not install this plugin.

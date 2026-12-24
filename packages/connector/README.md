@@ -5,8 +5,6 @@ kind: "package-group"
 
 # connector/ — application plugins
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Each application plugin in this group is installed into a profile to use one third-party service in conversations. A plugin composes existing capabilities, such as skills, MCP servers registered with the shared manager, runtime context, and subprocesses, and keeps application-specific configuration and model guidance in its own package. Plugins whose vendor CLI keeps the user's account register that CLI and account with the CLI account Service, which runs their commands and account operations, and plugins whose upstream skills exist only in the vendor's GitHub repository register their entry skill with the upstream skills Service, which downloads them.

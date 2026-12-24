@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-browser-use-extension-bridge
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Let the agent open, read, click, and type in the user's own Chrome. Pages load with the user's signed-in sessions and run their JavaScript, while the agent runs on the DeepSeek Harness server. The bundled Chrome extension connects from the Web UI tab to this plugin over the Web UI's own address and sign-in, so the user's computer opens no port and needs no SSH tunnel. The extension acts only on sites the user allows. This published experimental package activates only when explicitly mounted.

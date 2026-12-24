@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-session-environment
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Record and apply the saved environment a Session follows. A Session's log names the environment in `environment/change`, the Session event this package declares, and the workspace registry stores the environment's directories. When a turn starts, this plugin records the environment of a Session whose log names none and lists the environment's directories; it lets `workspace-write` modify files under the ones that can be used, and lists the same directories in the model context. The `dsh-base` bundle mounts it.

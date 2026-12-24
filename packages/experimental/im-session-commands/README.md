@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-im-session-commands
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Execute slash commands in IM chats without sending the command text to the model. `/stop` cancels running turns for the current chat and its source dispatcher, `/clear` and `/new` reset `resettable` sessions targeting the chat, `/status` reports session identity, model, state, queue, and activity age, `/help` lists commands, and passthrough commands such as `/compact` run via `ctx.commands`. Because threads are child chats, commands naturally scope to the current chat or thread. The plugin prepends to `im/message`, replies directly, and restricts privileged commands to configured admins.

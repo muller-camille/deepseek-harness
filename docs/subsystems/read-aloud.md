@@ -1,7 +1,5 @@
 # Read-aloud
 
-English | [中文](read-aloud.zh.md)
-
 Experimental read-aloud speaks a finalized assistant reply. It has three roles: the [Service Definition](../../packages/experimental/text-to-speech/README.md) routes text to a named synthesis provider, the [DeepSeek provider](../../packages/experimental/text-to-speech-deepseek/README.md) calls the cloud API, and the [Remote consumer](../../packages/experimental/read-aloud/README.md) plans and synthesizes replies for the browser. The [optional bundle](../../packages/experimental/read-aloud-bundle/README.md) composes them with the [message control](../../packages/experimental/client-ui-read-aloud/README.md).
 
 ## Synthesis providers

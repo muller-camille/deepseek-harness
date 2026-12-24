@@ -5,8 +5,6 @@ description: "ForgeViewerQuery requires state, order, and author, and ChangeRequ
 
 # Forge viewer lists are read for one state, order, and author
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In `@deepseek-ai/dsh-experimental-forge`, `ForgeViewerQuery` gains three required fields: `state` (`'open'`, `'merged'`, or `'closed'`, where `closed` leaves out the merged change requests), `order` (the new `ForgeViewerOrder`: `'updated'`, `'newest'`, or `'oldest'`), and `author` (one login, or `null` for every author). A list was always the open change requests, most recently updated first, of every author. `ChangeRequestSummary` gains the required `state`, the state the list was read for, and `createdAt`, the ISO 8601 creation time. `ForgeProvider.listForViewer` and the registry's `listForViewer` take the wider query; `countForViewer` still counts the open change requests.

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-worktree
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This optional package lets a new Session start in its own Git worktree. The Client adds the New worktree option to the New Session row, a card above the composer that follows the creation of the worktree and the restoration of a removed one, the worktree settings on the Plugins page, the archive notices of a worktree cleanup, and the worktree lines of a Session row's hover card. The Host `worktreeUi` Remote streams each followed Session's worktree state from the [worktree service](../worktree/README.md), which owns the request, the creation, and the restoration, and forwards the user's choices to that service.

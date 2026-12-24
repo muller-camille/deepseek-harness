@@ -5,8 +5,6 @@ kind: "package-group"
 
 # packages/todo
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 The todo group gives agents a session-level task list to plan with: add tasks, mark them in progress, and check them off, with the same writer-authored list recoverable across turns and reopened sessions. It is one product package (`tool-todo`) that provides the `todo_write` whole-list operation, its durable event, and opt-in stale-list update reminders; the list belongs to the agent session that created it. Interactive hosts show the current-turn standing plan, while the group itself ships no UI.

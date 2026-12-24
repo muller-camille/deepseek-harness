@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-16-ptc-escalation-inheritance.zh.md)
-
 ## Problem
 
 In the [initial PTC decision](2026-06-15-ptc.md), `run_code` escalations applied only to the outer Node program while nested tool dispatches kept independent registry policy and per-call approval. Under a confined runtime (`runtime.sandboxMode !== undefined`), emitting `sandbox_permissions` and `justification` on every inner SDK tool bloated the `tools:sdk` schema and caused models to request duplicate per-call approvals inside an already-escalated program.

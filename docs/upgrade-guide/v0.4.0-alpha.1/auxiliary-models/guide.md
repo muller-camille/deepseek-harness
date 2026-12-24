@@ -5,8 +5,6 @@ description: "Auxiliary model settings replace title and Timeline overrides and 
 
 # Move auxiliary requests to `auxiliary-model`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Session titles, Timeline reports and model translation now prefer DeepSeek Flash through the signed-in account, then the API key, then the primary model. This can change which provider receives conversation content and bills the request. Auto review keeps using the primary model by default. Both title strategies share one setting.

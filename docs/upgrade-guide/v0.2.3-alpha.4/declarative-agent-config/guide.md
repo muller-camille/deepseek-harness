@@ -5,8 +5,6 @@ description: "`@deepseek-ai/dsh-agent-loop` no longer accepts `config.agents` or
 
 # Declarative agent config is removed from `dsh-agent-loop`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-agent-loop` no longer accepts the `agents` config array (`agents[].id`, `provider`, `model`, `reasoningEffort`, `maxTokens`, `cwd`, `sessionId`, or `resumeSessionId`) and no longer creates or resumes Agents when the plugin loads. A profile or overlay that still declares `agents:` (including an empty `agents: []`) fails config validation when `agent-loop` loads. The loop also no longer emits `agent-loop/config-start-failed`; remove listeners for that event. `maxParallelToolCalls` remains the only config field. Affected: profiles and overlays that declare Agents, and plugins or tests that wait for config-created Agents or listen for the removed event.

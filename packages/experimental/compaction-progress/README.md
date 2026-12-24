@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-compaction-progress
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 While a conversation is compacted on your own model server, the running compaction row shows where the summary request is on that server, for example `Compacting context for 4m10s… · reading 61,000 / 118,000 tokens, ~2m left`, then `writing 1,200 tokens`. The plugin reads the server's `GET /progress`, which the DeepSeek-V4.1 CPU server answers, and contacts no other host. Shipped profiles leave this experimental bundle off.

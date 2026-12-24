@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-im-connector-qq
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Run QQ official bots through [`@deepseek-ai/dsh-im-connector`](../im-connector/README.md). The plugin registers the `qq` platform: each bot runs one [`@deepseek-ai/cordis-plugin-im-adapter-qq`](../../../vendor/im/adapter-qq/src/index.ts) instance with the bot's own application. A human binds a bot by scanning a QR code with mobile QQ, and a readiness check reports whether the platform accepts the bot's credentials.

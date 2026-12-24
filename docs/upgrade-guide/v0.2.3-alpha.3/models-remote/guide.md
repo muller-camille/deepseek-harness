@@ -5,8 +5,6 @@ description: Clients and access policies must use the models Remote namespace fo
 
 # Update model catalog and default-model calls
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The settings controller publishes the deployment model catalog and default-model initialization under the `models` Remote namespace. This affects custom clients, Host profiles, and access rules that name these operations.

@@ -5,8 +5,6 @@ description: "Custom presets and profiles must replace @deepseek-ai/dsh-agent-to
 
 # Mount the tool registry directly
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 DSH no longer ships `@deepseek-ai/dsh-agent-tool-presentation`. Custom profiles, presets and plugins that use the selector must name the registry directly. With the selector, a PTC preset could use inherited native tools while the runtime was missing. The direct PTC row keeps the preset unavailable until the runtime arrives.

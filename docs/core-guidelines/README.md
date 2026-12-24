@@ -1,7 +1,5 @@
 # DSH Core Guidelines
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Rules for writing DeepSeek Harness code, in the style of the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines). Each rule has a stable ID and the parts that [G.1](general.md#g1) defines.

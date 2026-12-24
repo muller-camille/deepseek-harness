@@ -1,7 +1,5 @@
 # Product telemetry
 
-English | [中文](product-telemetry.zh.md)
-
 The [product telemetry plugin](../../packages/host/product-telemetry-otel/README.md) sends explicitly selected analytics events through OTLP/HTTP. Its `productTelemetry` service owns submission only; product consumers own when an event occurs and which fields are approved. The exporter collects no Session data or identifiers automatically. The [product analytics consumer](../../packages/client/product-analytics/README.md) reports interactions and live Session compaction with the Host environment and available login identity on Desktop and Web. Desktop also generates native interactions.
 
 `ProductTelemetryRecord` requires an event name, string body, and Unix-millisecond timestamp. Attributes accept scalar strings, numbers, booleans, and one-level objects of those values (`ProductTelemetryScalar`). Optional severity uses OTel severity numbers and defaults to INFO. Observation time is assigned when the record is enqueued.

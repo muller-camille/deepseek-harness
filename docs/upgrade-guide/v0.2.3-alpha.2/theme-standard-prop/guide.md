@@ -5,8 +5,6 @@ description: "Every Slot component now receives a required useTheme standard pro
 
 # `useTheme` standard prop
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, a Slot component could read the theme only through a source its own plugin injected, such as `hooks: { theme: { getSnapshot: () => ctx.theme.getTheme(), subscribe: … } }`. After upgrading, [ui-theme](../../../../packages/client/ui-theme/README.md#use-this-package) publishes `useTheme(selector, isEqual?)` to every Slot scope as a member of `GlobalStandardProps`, before it provides the `theme` service. The [Framework-provided hooks](../../../subsystems/slots.md#framework-provided-hooks) table lists it.

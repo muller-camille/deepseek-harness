@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-11-exec-host-connection-progress.zh.md)
-
 ## Problem
 
 Opening an execution host can take a long time: a transport may install Node, install the daemon and ripgrep, and authenticate a fresh daemon. The directory browser showed only a loading label, and a failure collapsed to one localized sentence while the underlying bootstrap error stayed on the Remote failure. The wait had no stage feedback, no diagnostics and no way to stop the attempt. The environment architecture did not expose connection lifetime to clients beyond the final Remote answer.

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-speech-to-text-deepseek
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This provider registers `deepseek-asr` with `speech-to-text` and sends each complete recording to the DeepSeek speech recognition API, `/v1/tools/asr`. [`ctx.deepseekAuth`](../../account/deepseek-auth/README.md) authenticates each request with the DeepSeek account sign-in or, without one, the DeepSeek API key, so recordings are accepted while either is configured. Activation contacts no service.

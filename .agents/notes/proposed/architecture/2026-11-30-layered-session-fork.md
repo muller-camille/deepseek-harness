@@ -2,8 +2,6 @@
 
 Status: proposed
 
-English | [中文](2026-11-30-layered-session-fork.zh.md)
-
 ## Problem
 
 A fork creates a new Session, the child, whose event log starts with a stored prefix of another Session, the source. Two conversation features fork a Session by `SessionId`: branching a conversation (`session.fork` in [`packages/api/session-controller`](../../../../packages/api/session-controller/src/commands.ts)) and opening a side conversation (`sidechat.fork` in [`packages/experimental/client-ui-sidechat`](../../../../packages/experimental/client-ui-sidechat/src/fork.ts)).

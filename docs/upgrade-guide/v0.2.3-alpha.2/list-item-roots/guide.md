@@ -5,8 +5,6 @@ description: "List slot output now sits inside item roots, changing direct-child
 
 # DOM selectors for list slot items
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, a Web Client `list` slot placed each winning component's output directly inside its `[data-slot]` outlet. After upgrading, each winner has one `[data-slot-item]` root, including when `only` selects one `id`. The outlet itself, other slot kinds, and registration APIs are unchanged. Plugins that style or inspect the list DOM need to account for the new parent. See [list item roots](../../../subsystems/slots.md#list-item-roots) for the element tags, fallback, and error cases.

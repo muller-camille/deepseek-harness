@@ -1,7 +1,5 @@
 # Right Sidebar drag browser benchmark
 
-English | [中文](README.zh.md)
-
 The required Chromium case in [rightbar-drag.bench.ts](rightbar-drag.bench.ts) drags the right Sidebar's resize handle beside a synthetic 120-turn Session whose older pages are all loaded, and counts restyled elements and layouts during the drag. The shipped Web scaffold owns the isolated home, persistence, and loopback listener; Chromium loads the built Web artifacts.
 
 ## Run

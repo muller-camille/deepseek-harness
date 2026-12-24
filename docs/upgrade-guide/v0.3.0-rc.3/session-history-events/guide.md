@@ -5,8 +5,6 @@ description: "Session history clients and access policies must use session/event
 
 # Read Session history through `session/events`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The Host removes the deprecated `session/page` Remote method. `session/events` reads the same chronological history page at the requested cursor for ordinary and subagent Sessions.

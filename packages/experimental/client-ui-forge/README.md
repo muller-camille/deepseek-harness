@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-experimental-client-ui-forge
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This optional package shows a Session's created or pushed change requests and their changes. The Host `forgePanel` Remote inspects the checkout using the Session's permissions, checks code host sign-in, streams [bound change requests](../forge-session/README.md) with their polled status for one Session or for the Session list, and reads diffs. The Client adds entries to the [Session panel](../../client/ui-session-panel/README.md), a changes view, Session list icons, and toasts. The New Session worktree option and its creation card belong to the [worktree surfaces](../client-ui-worktree/README.md).

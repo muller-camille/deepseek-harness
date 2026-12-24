@@ -1,7 +1,5 @@
 # Run the portable Linux release
 
-English | [中文](portable-linux.zh.md)
-
 The portable Linux release runs DeepSeek Harness on x86_64 Linux hosts with glibc 2.28 or newer, including Red Hat Enterprise Linux 8.10, without installing Node.js or any system package. One archive carries the `dsh` command, the Web UI, the search and command-sandbox helpers, and this guide.
 
 ## 1. Download and extract

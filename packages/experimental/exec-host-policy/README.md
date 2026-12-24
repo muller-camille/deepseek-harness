@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-exec-host-policy
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Run tools that support execution hosts, such as `read` and `edit`, on another machine registered in the [execution-host registry](../exec-host/README.md). A Host plugin records the machines a Session may use and the one its calls run on through `ctx.execHostPolicy`; a call that targets a machine runs on no other. In the default `switch` style, a model whose Session may use several machines calls `change_host`. The `parameter` style adds an optional host argument to these tools; the `prefix` style adds per-host copies, such as `build_read`. Other tools fail there, except tools that touch no machine. This experimental package requires explicit composition.

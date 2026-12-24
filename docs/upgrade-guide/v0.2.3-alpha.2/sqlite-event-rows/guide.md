@@ -5,8 +5,6 @@ description: "The opt-in SQLite Session store now holds one row per event: the f
 
 # SQLite Session store with one row per event
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-session-persistence-sqlite` previously stored events as compressed frames of up to `frameEvents` events. It now stores one row per event, with the event's sequence, type and time as columns, and keeps derived tables for model calls, tool calls and compactions. The `frameEvents` setting no longer exists.

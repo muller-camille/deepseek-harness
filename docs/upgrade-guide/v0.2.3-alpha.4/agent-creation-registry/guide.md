@@ -5,8 +5,6 @@ description: "`@deepseek-ai/dsh-agent-loop` no longer exposes factory creation m
 
 # Agent creation and launcher identities move to `ctx.agents`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `AgentLoop.createAgent()`, `AgentLoop.resume()`, and `AgentLoop.createFromData()` are now private. The loop still registers its factory, so `ctx.agents.create()`, `ctx.agents.resume()`, and `ctx.agents.createFromData()` provide the same `AgentHandle` behavior with ownership bound to the caller's context. `ctx.agentLoop.create(id, options?, meta?)` remains and returns the `Agent` from `ctx.agents.create()`. Code that called these methods on `ctx.agentLoop` must call the registry instead.

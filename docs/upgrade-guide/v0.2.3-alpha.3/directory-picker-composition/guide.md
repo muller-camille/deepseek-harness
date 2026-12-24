@@ -5,8 +5,6 @@ description: "The adaptive directory picker mounts only a Host backend; both bro
 
 # Directory-picker surfaces are always-registered Factories
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Before, the `directory-picker` row (`@deepseek-ai/dsh-host-directory-picker-auto`) resolved an interaction at boot and mounted its Host backend and browser surface as Loader entries. Fixing an interaction meant replacing that row with a concrete backend row plus a `ui-directory-picker-*` client row.

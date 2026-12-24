@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-config
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 The types a browser plugin uses to read its live Host configuration. A plugin declares its Config once, with a Host schema; its Client face receives the top-level volatile fields as a `SyncedConfig` through `apply` and reads other packages' synced Config through `ctx.config`. This package holds types only; [Client Modules](../modules/README.md#synced-plugin-configuration) projects, delivers, and updates the values.

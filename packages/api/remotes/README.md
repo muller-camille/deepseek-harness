@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-api-remotes
 
-English | [中文](README.zh.md)
-
 Desktop and Web interactions follow the [product analytics policy](../../client/product-analytics/README.md).
 
 ## Summary

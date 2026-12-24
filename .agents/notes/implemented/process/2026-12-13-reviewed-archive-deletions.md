@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-13-reviewed-archive-deletions.zh.md)
-
 ## Problem
 
 The [archive policy](2026-07-26-frozen-agent-note-archive.md) required permanent retention. An accidental archive could therefore exempt a small UI adjustment or a purely mechanical change from the deletion rule.

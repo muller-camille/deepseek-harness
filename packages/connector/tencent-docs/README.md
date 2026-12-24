@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-tencent-docs
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 The Tencent Docs plugin registers Tencent Docs' hosted MCP server, `https://docs.qq.com/openapi/mcp`, with the Host's shared [MCP manager](../../mcp/mcp-manager/README.md) while the plugin is loaded. The user connects a Tencent Docs account from the plugin's page on the Web sidebar's **Plugins** page; afterwards every conversation on that Host can use the server's tools, and the model is told to call it the Tencent Docs plugin. The manager owns the connection, OAuth authorization, saved grant, and sign-out, which the shared [MCP account service](../../mcp/mcp-account/README.md) shows on the Plugins page. It runs in the Web and Desktop compositions.

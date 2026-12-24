@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-remote-config
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Keep the latest validated remote settings available across requests and restarts. Failed requests retain the last usable settings; a first launch without a cache uses conservative defaults. Retrieval runs in the background and never changes the selected update channel or enables plugins itself.

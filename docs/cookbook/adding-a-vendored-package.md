@@ -1,7 +1,5 @@
 # Cookbook: adding a vendored package
 
-English | [中文](adding-a-vendored-package.zh.md)
-
 When the harness needs another Cordis dependency (e.g. `@deepseek-ai/cordis-plugin-http`), it is **vendored** as pinned source under `vendor/`, not added as an npm dependency. [vendor/README.md](../../vendor/README.md) states why and covers *updating* an already-vendored package; this guide is the file-by-file checklist for adding a **new** one. (Verified against the existing vendored set; if it drifts, fix it here.)
 
 ## 1. Copy the source in
@@ -40,7 +38,7 @@ Local relative imports/exports in vendored TypeScript source use explicit `.ts` 
 | `tsconfig.base.json` | add `"<npm-name>": ["./vendor/<dir>/src"]` to `paths` |
 | `tsconfig.host.json` | add `{ "path": "./vendor/<dir>" }` to `references` (before the `packages/*` entries; vendored code enters the graph through the host aggregate only) |
 | `vendor/README.md` | add a manifest table row (dir, npm name, version, upstream repo, commit SHA) and log any local modifications under Build, Upstream or Patches; an IM package goes under `vendor/im/` and into `vendor/im/README.md` instead |
-| `scripts/rescope-vendor.ts` | add the upstream/scoped mapping and update `docs/rescope.md` and its Chinese counterpart |
+| `scripts/rescope-vendor.ts` | add the upstream/scoped mapping and update `docs/rescope.md` |
 | `scripts/check-workspace-constraints.ts` | add the package to the source-publication exemption set |
 
 Covered automatically by globs — no edits needed: root `package.json` workspaces (`vendor/*`), `tsdown.config.ts`, `.oxlintrc.json`. The default Vitest includes do not discover `vendor/` tests; put retained regressions in `scripts/` or register an explicit test target. A per-package `vendor/<dir>/tsdown.config.ts` is needed ONLY if the build configuration differs from the root default (dual ESM/CJS or multiple entries — see `vendor/schemastery` and `vendor/logger-console`); its entry should read the JS emitted under `lib/types`.

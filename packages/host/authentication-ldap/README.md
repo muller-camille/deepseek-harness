@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-host-authentication-ldap
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Let people sign in to the `dsh web` UI with their directory account instead of the token link. Every Web profile includes LDAP sign-in switched off; while it is off, Web access works exactly as without it. Switch it on in Settings → LDAP sign-in after entering the directory settings: a browser without a session is then sent to a sign-in page, and a listed user's password is checked by searching with a service account and binding as the found entry. Settings changes apply without a restart.

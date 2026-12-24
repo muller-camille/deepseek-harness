@@ -5,8 +5,6 @@ description: Read a compaction summary from its Session event.
 
 # Compaction summary previews
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Chat compaction markers retain counts and the summary event sequence. Their view data no longer includes the Markdown `summary` field.

@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-18-linked-worktree-git-directory-grant.zh.md)
-
 ## Problem
 
 The `workspace-write` boundary of a Session is the directory it works in, and the sandbox policy [reads no Git layout](../../../../docs/subsystems/working-directory.md). A linked worktree stores its index, its `HEAD`, and the repository's objects and refs in the repository's Git directory, outside the worktree. A Session that enters a worktree therefore cannot run `git add` or `git commit` under `workspace-write`, the default mode of the shipped compositions, without an escalation for each command.

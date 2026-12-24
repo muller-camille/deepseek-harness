@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-07-session-state-ownership.zh.md)
-
 ## Problem
 
 After the [session data service](2026-12-01-session-data-service.md) landed, a Session's data was a service (`ctx.sessionData`) plus a data object (`ReadonlySessionData` / `SessionData`), but state derived from the log was computed and held in three places that knew nothing of each other:

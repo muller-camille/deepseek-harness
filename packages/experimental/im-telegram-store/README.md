@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-im-telegram-store
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Provide the `telegram-store` service that the Telegram IM adapter (`@deepseek-ai/cordis-plugin-im-adapter-telegram`) requires, over dsh's own durable storage. An account's authorization keys are a secret whose loss means logging in again, so they live in the credential store as one grant record per account. Its update cursors, peer cache and long-callback table are rebuilt by Telegram when lost, so they live in the `im_telegram` storage domain under `$DSH_HOME/storages`. A restart therefore reuses the session instead of logging in again, which Telegram answers with a flood wait when it happens often.

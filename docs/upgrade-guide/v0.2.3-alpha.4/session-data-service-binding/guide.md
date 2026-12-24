@@ -5,8 +5,6 @@ description: "`ArraySessionData` and `ReadonlyArraySessionData` take the `sessio
 
 # Array Session data is constructed with the `sessionData` service it binds
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In `@deepseek-ai/dsh-session-data`, `new ArraySessionData(log)` and `new ReadonlyArraySessionData(log)` become `new ArraySessionData(log, service)` and `new ReadonlyArraySessionData(log, service)`. The data binds that `sessionData` service, the instance that creates it, for its whole lifetime and reaches it through the protected `service` getter; a service mounted later never adopts the data. The constructor itself cannot fail.

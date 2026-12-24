@@ -5,8 +5,6 @@ description: "The DeepSeek chat import optional bundle is removed; the Web compo
 
 # DeepSeek chat import bundle removed
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.4, switching on DeepSeek chat import in the Plugins page appended `@deepseek-ai/dsh-deepseek-chat-import` to `dsh.profile.bundles` in `$DSH_HOME/profiles/<name>/package.json`. That bundle inserted the `deepseek-chat-import` row, which added an upload button beside New session; profiles without it offered no import.

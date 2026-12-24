@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-14-app-cast-post-effects.zh.md)
-
 ## Problem
 
 Application previews capture window contents. The virtual pointer is drawn in a separate native window. Capturing that window adds work even for a stationary pointer when its glow animates. A preview also needs to follow a transient that moves independently of its document.

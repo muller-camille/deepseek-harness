@@ -5,8 +5,6 @@ description: "The tool execution environment packages, Cordis services, persiste
 
 # Tool execution environment renamed to execution host
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The tool execution environment packages and configuration rows are renamed to `exec-host`:

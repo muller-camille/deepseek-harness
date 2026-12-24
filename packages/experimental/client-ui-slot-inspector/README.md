@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-slot-inspector
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Contributes a **Slots** tab to the NodeJS inspector's Developer tools bottom panel with an Elements-style workflow for the Slot and Factory declaration topology from `ctx.slots.snapshot()`: tree hover and selection are linked to rendered DOM anchors, a page picker selects declarations, a Properties pane explains the selected declaration, its occupancy, and per-occurrence React-derived identity and props, and the bounds overlay maps every rendered declaration. It does not use the Chrome inspector frontend.

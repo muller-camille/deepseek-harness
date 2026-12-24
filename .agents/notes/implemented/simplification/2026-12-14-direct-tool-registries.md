@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-14-direct-tool-registries.zh.md)
-
 ## Problem
 
 The deprecated `@deepseek-ai/dsh-agent-tool-presentation` plugin translated a preset’s `mode` into a child registry. The preset loader checked the selector’s only dependency, `tools`. It could admit a preset while the PTC child waited for `ptcRuntime`, leaving inherited native tools available to an agent configured for PTC.

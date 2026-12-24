@@ -5,8 +5,6 @@ description: "A scheduled task and a webhook Session request name their workspac
 
 # Schedules and webhook rules name a workspace by id
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Several workspaces may start in one directory and may hold one title, so only `workspaceId` identifies a workspace.

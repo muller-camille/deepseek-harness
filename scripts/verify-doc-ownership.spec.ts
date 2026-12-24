@@ -61,22 +61,18 @@ function makeValidRepo(): string {
     'docs/subsystems/README.md': [
       '# Subsystems',
       '',
-      'English | [中文](README.zh.md)',
-      '',
       '- [core.md](core.md)',
       '- [session.md](./session.md#events)',
       '',
     ].join('\n'),
     'docs/subsystems/core.md': '# Core\n',
-    'docs/subsystems/core.zh.md': '# 核心\n',
     'docs/subsystems/session.md': '# Session\n',
-    'docs/subsystems/session.zh.md': '# 会话\n',
   })
   return dir
 }
 
 describe('verify-doc-ownership helpers', () => {
-  it('extracts direct child README links including reference-style links while ignoring code blocks, unreferenced definitions, parent links, and Chinese counterparts', () => {
+  it('extracts direct child README links including reference-style links while ignoring code blocks, unreferenced definitions, and parent links', () => {
     const md = [
       '```md',
       '[fake](ignored/README.md)',
@@ -86,7 +82,6 @@ describe('verify-doc-ownership helpers', () => {
       '[beta](./beta/README.md#section)',
       '[delta][delta-doc]',
       '[cross](../other/gamma/README.md)',
-      '[zh](alpha/README.zh.md)',
       '[deep](alpha/nested/README.md)',
       '',
       '[delta-doc]: delta/README.md#summary',
@@ -95,14 +90,12 @@ describe('verify-doc-ownership helpers', () => {
     expect(extractDirectReadmeLinks(md)).toEqual(['alpha', 'beta', 'delta'])
   })
 
-  it('extracts direct English subsystem links including reference-style links while ignoring README, Chinese counterparts, unreferenced definitions, and external paths', () => {
+  it('extracts direct subsystem links including reference-style links while ignoring README, unreferenced definitions, and external paths', () => {
     const md = [
-      'English | [中文](README.zh.md)',
       '[Core](core.md)',
       '[Tools](./tools.md#pipeline)',
       '[Sandbox][sandbox-doc]',
       '[Self](README.md)',
-      '[Core ZH](core.zh.md)',
       '[Arch](../architecture.md)',
       '',
       '[sandbox-doc]: ./sandbox.md',

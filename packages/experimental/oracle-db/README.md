@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-oracle-db
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Let the agent browse the schemas of one or more Oracle databases and run SELECT queries against them. Each query names its database, must be a single SELECT or WITH statement, and runs in a read-only transaction that is rolled back afterwards. node-oracledb runs in its pure-JavaScript Thin mode, so the host needs no Oracle client libraries. Passwords never appear in configuration; they come from the credential store or the launch environment. The databases and limits are edited on the plugin's settings page and apply without a restart. This published experimental package activates only when explicitly mounted.

@@ -5,8 +5,6 @@ description: "SDK prompts without a time zone now report the runtime process zon
 
 # SDK prompts report the process time zone by default
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In earlier releases, every SDK prompt reached the model with `Browser time zone for this request: unavailable.`, so the model asked the user to clarify unqualified dates and times. Now each ordinary prompt reports a zone, as Web prompts do: the `timeZone` passed with the prompt, or else the runtime process zone sampled for that prompt. The model then interprets unqualified dates and times in that zone, for example `Browser time zone for this request: UTC. Interpret otherwise-unqualified dates and times in this zone.`

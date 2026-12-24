@@ -5,8 +5,6 @@ description: "A Session without a recorded agent preset now records one when it 
 
 # Sessions without a recorded preset record one on their first Web turn
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.4, a Session whose log recorded no agent preset stayed unrecorded when it continued in a Web or Desktop profile. Such Sessions come from SDK, ACP, and headless profiles and from importers. The Agent ran under the new-task default of the moment it was resumed, a later resume could run it under another preset, and `dsh --profile headless --session-id <id>` kept adopting the Session.

@@ -5,8 +5,6 @@ description: "The New Session worktree option, its `forgePanel` Remote methods, 
 
 # Worktree option moves out of the forge panel
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The forge panel no longer owns the worktree a new Session starts in. [`@deepseek-ai/dsh-experimental-worktree`](../../../../packages/experimental/worktree/README.md) keeps the request, creation, and restoration, and the new [`@deepseek-ai/dsh-client-ui-worktree`](../../../../packages/experimental/client-ui-worktree/README.md) provides the New Session option, the creation card, and the worktree settings. The [forge bundle](../../../../packages/experimental/forge-bundle/README.md) mounts it as its `worktree-ui` row, so a profile that enables the bundle needs no change.

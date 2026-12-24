@@ -4,8 +4,6 @@ description: "Request-image byte limits are enforced after encoding, and DeepSee
 ---
 # Request-image byte limits
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Model-request images distinguish `maxImageBytes`, a hard encoded-byte limit, from `imageTargetBytes`, a preferred target. The encoder keeps the 85/75/60 quality ladder and reduces dimensions further only when its smallest output exceeds the hard limit. Each reduction starts from the saved source. A limit that cannot fit even a 1×1 image fails with `IMAGE_REQUEST_TOO_LARGE`; oversized bytes are never returned. Stored attachments are unchanged, and request caches regenerate under a new transform version.

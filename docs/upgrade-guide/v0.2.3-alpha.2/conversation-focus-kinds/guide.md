@@ -5,8 +5,6 @@ description: "Conversation View focus is now a value tagged by kind, and View De
 
 # Conversation View focus values
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, `ConversationViewRequest.focus` was a string that each View Definition produced through `toolCallFocus(callId)`. After upgrading, `focus` is a `ConversationFocus` value tagged by `kind`, such as `{ kind: 'tool-call', callId }` or `{ kind: 'request', turn, step }`. A View Definition lists the kinds it handles in `accepts`, and `openView(view, focus)` takes the same value. A pending request saved by an earlier build is discarded when the Session is restored. See [View selection](../../../subsystems/conversation.md) for the shell rules.

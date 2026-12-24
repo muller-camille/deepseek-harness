@@ -5,8 +5,6 @@ description: "The `mediawiki` row takes a `wikis` list instead of a top-level `a
 
 # MediaWiki sites move into a `wikis` list
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.3, the `mediawiki` row of the **Local wiki (MediaWiki)** bundle read one wiki whose `api.php` the top-level `apiUrl` named. The row failed to load until `apiUrl` was set, and a changed `timeoutMs`, `maxContentChars`, or `searchLimit` reloaded the plugin.

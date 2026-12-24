@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-persona
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-persona` supplies a persona prefix and suffix through ordinary system sections. Mount it in a preset to customize that preset’s sessions, or globally to override deployment defaults. It can also make the prefix the complete system prompt, suppressing every other section, and turn off optional runtime context for its scope.

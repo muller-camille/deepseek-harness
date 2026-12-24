@@ -5,8 +5,6 @@ description: "Node PTC defaults to persistent-in-memory execution with the scope
 
 # Node PTC runs the scoped REPL by default
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-ptc-runtime-node` previously defaulted `executionMode` to `per-call`: each `run_code` program was an async function body in a fresh Node process, with top-level `return` and no state between calls. The default is now `persistent-in-memory`, which with the default `replScoped` runs the scoped REPL and reports program format `scoped-repl`. Each live Agent keeps one Node process whose top-level bindings carry into later calls; top-level `return` is rejected, and the last top-level expression statement is the completion value. The model guidance describes the new syntax.

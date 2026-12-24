@@ -5,8 +5,6 @@ description: "ui-slots, ui-primitives, and ui-dockkit become dynamic plugin pack
 
 # Three Client packages become `immediately` dynamic plugin packages
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, the Web shell linked `@deepseek-ai/dsh-client-ui-slots`, `@deepseek-ai/dsh-client-ui-primitives`, and `@deepseek-ai/dsh-client-ui-dockkit` statically: the package root was browser ESM with a `__$dsh_client_module_manifest` export. After upgrading, each is a dynamic plugin package with `immediately: true`, like `ui-renderer`. Its row loads before other plugins, and its `./client` export, `lib/client.js`, registers the package's module with the module loader, so other bundles can require its exports. These `/client` value exports remain for now and will be reduced over time. `@deepseek-ai/dsh-client-store` is unchanged and stays statically linked.

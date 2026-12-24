@@ -5,8 +5,6 @@ description: "Third-party replacements of built-in General Settings rows must ta
 
 # Built-in General Settings rows use group item slots
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 When upgrading from v0.2.3-alpha.2, several built-in rows move from `settings.general.item` into group-owned item slots. A third-party registration that used the old slot and the built-in row’s ID to replace its presentation no longer shadows that row; it contributes a separate row to the default Preferences group instead.

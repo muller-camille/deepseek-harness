@@ -5,8 +5,6 @@ description: "Execution-host SSH connections now time out after 10 seconds unles
 
 # SSH execution hosts time out connections after 10 seconds
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `exec-host-ssh` now passes `ConnectTimeout` to every SSH connection it starts. Its `connectTimeoutMs` setting defaults to 10000, so a destination whose SSH connection takes longer than 10 seconds to establish fails before the registry's 60-second open deadline. Such a destination connected previously, for example over a slow network or through a server that delays the initial SSH handshake. The provider's value takes precedence over a `ConnectTimeout` in the SSH configuration file. The registry's `connectTimeoutMs` still bounds the whole open, including Node and daemon setup.

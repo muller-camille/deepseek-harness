@@ -5,8 +5,6 @@ description: "Agent factories implement start. Pass imported and forked Session 
 
 # Starting an Agent with a single factory method
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The published `@deepseek-ai/dsh-agent` package replaces the factory methods `createAgent`, `createFromData` and `resume` with `AgentFactory.start(ownerCtx, request)`. The registry still exposes three methods returning caller-owned `AgentHandle` objects. `ctx.agents.create()` accepts an omitted ID and starts an empty Session. `ctx.agents.createFromData(data)` accepts writable data for a new, imported or forked Session and announces `startup`. Only `ctx.agents.resume({ resumeSessionId })` reopens a persisted Session and announces `resume`.

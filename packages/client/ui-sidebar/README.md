@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-sidebar
 
-English | [中文](README.zh.md)
-
 Desktop and Web interactions follow the [product analytics policy](../product-analytics/README.md).
 
 ## Summary

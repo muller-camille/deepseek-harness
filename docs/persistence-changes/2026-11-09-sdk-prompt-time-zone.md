@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-11-09-sdk-prompt-time-zone
 
-English | [中文](2026-11-09-sdk-prompt-time-zone.zh.md)
-
 ## Summary
 
 Adds the sdk-user message source: SDK prompts record an optional canonical clientTimeZone on a user source without rpcId.

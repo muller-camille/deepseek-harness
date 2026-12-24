@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-locale
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use `dsh-client-locale` to give web GUI copy a typed English dictionary and translate it through the public locale API. The web GUI ships in English only. A client plugin can add a language pack; its language becomes active when the browser requests it or when `locale.preference` in `$DSH_HOME/cordis.patch.yml` names it, and slot-rendered copy updates without a reload.

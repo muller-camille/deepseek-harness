@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-auxiliary-model
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Choose the shared default model and reasoning effort under **Settings → Models**. Set task overrides on the corresponding page in **Plugins**. Titles, translation and Timeline reports default to the shared auxiliary model. Auto review defaults to the primary model. Tasks cannot reference one another.

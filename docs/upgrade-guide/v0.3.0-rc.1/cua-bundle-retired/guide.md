@@ -5,8 +5,6 @@ description: "Computer use moves from an optional bundle to a built-in profile s
 
 # Computer use is a built-in plugin setting
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Web and Desktop provide Computer use under **Plugins → Built-in plugin settings** on macOS and Windows. The profile switch is `ui-cua.enabled` and defaults to false. Disabling it unloads the native provider and window previews and keeps application grants. The package `@deepseek-ai/dsh-cua-bundle` and its exported patch are retired. The independent `cua-mcp` profile continues to select its own native provider.

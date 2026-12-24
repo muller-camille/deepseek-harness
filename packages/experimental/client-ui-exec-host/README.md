@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-client-ui-exec-host
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Enable **Host** to add a folder on a registered execution host as a workspace. The sidebar header gains **Add a folder on another machine** beside **Add workspace**, which is unchanged. A connection that takes more than a moment shows its stage, a progress bar and a diagnostic log before the folders. Every Session of such a workspace runs its tool calls in that folder on that host, which a new Session's workspace control names. It registers each concrete `Host` alias of the SSH configuration. The file tree, terminals, and diffs show an empty local folder. Shipped profiles leave it disabled.

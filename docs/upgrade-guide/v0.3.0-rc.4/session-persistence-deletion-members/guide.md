@@ -5,8 +5,6 @@ description: "SessionPersistence gains two abstract members, so a third-party pe
 
 # Persistence backends implement the session deletion members
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The abstract `SessionPersistence` class in `@deepseek-ai/dsh-session-persistence` now declares two more abstract members that every backend implements:

@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-02-pr-ci-job-concurrency.zh.md)
-
 ## Problem
 
 Pull-request checks queued independent jobs behind serialization introduced for resource planning rather than for data dependencies. The `node-compat` matrix allowed one leg at a time and waited for `publisher-isolated`; both publisher smokes were serialized by `max-parallel: 1`; and `windows-build` waited for `windows-publisher`. None of those edges carries an artifact or result into the dependent job. The Windows coverage split added a second shard lane under that layout, raising the planned peak to seventeen and increasing the queue delay. [ci-workflow.spec.ts](../../../../scripts/ci-workflow.spec.ts) owns the planned worker-job peak, but that guard is not a GitHub Actions scheduler; GitHub and Blacksmith runner availability remains outside repository control.

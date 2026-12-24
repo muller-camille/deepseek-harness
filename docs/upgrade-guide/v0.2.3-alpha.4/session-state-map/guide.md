@@ -5,8 +5,6 @@ description: "Registered Session state moves from the projection registry into `
 
 # Session state is registered and read through `ctx.sessionData`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `ctx.sessionData` now holds the State Map beside the Event Log. `register({ key, init, apply, stateVersion?, stateSchema? })` returns the registration's effect disposer, also awaitable to a `SessionStateHandle` (`stateOf`, `readerFor`, `dispose`). The service advances every registered state on each committed event and warns once per failed key with `state "<key>" stopped at seq <n>` (was `projection "<key>"`). `data.getState(key)` returns `{ value, meta, error? } | undefined` and `getStates(keys?)` returns `{ asOfSeq, states, meta, error? }`; `meta` carries `seq`, `stateVersion`, `registered`, and `error`. A released key stays readable at its frozen `seq` with `registered: false` until re-registered; `evaluateState` is removed.

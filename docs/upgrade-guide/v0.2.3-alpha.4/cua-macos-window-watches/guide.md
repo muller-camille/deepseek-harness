@@ -5,8 +5,6 @@ description: "macOS Computer Use applies recentActivityWindowMs to one-shot wind
 
 # macOS Computer Use window watches
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `recentActivityWindowMs` sets the lifetime of a watch after a Session uses a window. Its default changes from a 60000 ms lookback to a 30000 ms watch. The first subsequent interaction by another input source consumes the watch and queues a notice. The Host collects pending notices before the next model request.

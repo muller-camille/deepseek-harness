@@ -5,8 +5,6 @@ description: "Windows getState returns a marked partial accessibility tree when 
 
 # Windows accessibility reads can return partial trees
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In v0.2.3-alpha.2, Windows `getState` failed with `STALE_SNAPSHOT` if a descendant disappeared during the read. It now returns the rows it could read. If the window’s accessibility root disappears before the helper can read it, the call fails with `STALE_SNAPSHOT`.

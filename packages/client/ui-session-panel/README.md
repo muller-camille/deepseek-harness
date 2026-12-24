@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @deepseek-ai/dsh-client-ui-session-panel
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `dsh-client-ui-session-panel` adds a Session header toggle that shows or hides a floating panel of facts about the current Session. The panel lives in the Chat View: it docks beside the transcript, in the Chat View's end gutter or in the room the transcript leaves by moving into its start gutter, and where neither holds it opens over the transcript on request. The reader can drag its sections into another order. It draws section titles, leaves section content to the plugins that register sections, ships the Environment section, and provides the `sessionPanelActivities` service, whose ongoing work the toggle shows.

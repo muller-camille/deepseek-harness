@@ -5,8 +5,6 @@ description: "Computer use now allows requests for system mouse and keyboard inp
 
 # System input requests are on by default
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 On macOS and Windows, profiles that omit `blockSystemInput` previously blocked system input requests. They now expose `useSystemInput` to the model. Explicit settings still apply. By default, the first request in a session requires approval. A native provider configured with `requireSystemInputApproval: false` skips that prompt.

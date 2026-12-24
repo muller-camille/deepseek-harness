@@ -5,8 +5,6 @@ description: "Agent factory callers create forks by naming the shared parent pre
 
 # Fork creation takes a parent source
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 A fork passes `CreateAgentOptions.parentSource: { sessionId, endSeq }` beside its `seed`: the parent and the exclusive length of the parent prefix the child shares. The first `endSeq` seed events must be the parent's stored events as a persistence read or observation returned them. The factory forwards the constructed log with that parent as `SessionPersistenceCreateOptions.parentSource`, and the backend stores it before `create()` resolves: SQLite drains a live parent writer, references the persisted prefix, and writes only the events after `endSeq`; JSONL copies the log. A parent whose stored history is shorter than `endSeq` rejects creation on SQLite with `SESSION_FORK_PREFIX_NOT_PERSISTED`.

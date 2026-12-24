@@ -5,8 +5,6 @@ description: "Computer Use replaces the relative option with normalized for wind
 
 # Rename the CUA coordinate option to `normalized`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The `mouseMove`, `click`, `drag` and `scroll` methods and their raw `cua` requests reject `relative: true` and suggest `normalized`. The old `relative: false` still behaves like an omitted option. `normalized: true` accepts integers from 0 to 999 in thousandths of the window width and height. Omit the option for screenshot pixels.

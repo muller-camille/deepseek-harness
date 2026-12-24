@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @deepseek-ai/dsh-im-bundle
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Add experimental IM automation to an existing profile such as `web`. The installation does not ship this bundle, and the plugin manager does not list it until it is installed by its package name. It inserts Host rows for the Satori IM core, the IM host (`@deepseek-ai/dsh-im`), slash commands, the [IM connector](../im-connector/README.md) and its Feishu/Lark and QQ platforms. Bots are created at run time, any number per platform, each with its own credentials, admission rule and agent session; the bundle itself reads no credentials or environment variables.

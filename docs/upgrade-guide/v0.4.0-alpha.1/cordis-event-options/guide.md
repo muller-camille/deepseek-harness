@@ -5,8 +5,6 @@ description: "`ctx.on()` and `ctx.once()` no longer accept a boolean shorthand f
 
 # Cordis listener options take an `EventOptions` object
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Vendored `@deepseek-ai/cordis` now matches [cordiverse/cordis#460](https://github.com/cordiverse/cordis/pull/460): the third argument of `ctx.on()` and `ctx.once()` is an `EventOptions` object, and a boolean is no longer shorthand for `prepend`. The runtime no longer converts a boolean to `{ prepend: options }`, so such a listener registers in ordinary order; TypeScript reports the boolean because the parameter type is `EventOptions`.

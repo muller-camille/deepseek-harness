@@ -5,8 +5,6 @@ description: "Hand-built Web Client Slot props must supply the responsive and do
 
 # Responsive and document standard props
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 In 0.2.3-alpha.2, Web Client components that branched on a media query or on the device class called `window.matchMedia` or `isMobileDevice()` themselves. After upgrading, `GlobalStandardProps` requires `useMediaQuery(query)` and `useMobile()`, which the `uiResponsive` service of the new `@deepseek-ai/dsh-client-ui-responsive` Client plugin publishes to every Slot scope; see [Framework-provided hooks](../../../subsystems/slots.md#framework-provided-hooks). The composer, the right Sidebar expand button, the agent-preset chip, the desktop onboarding flow, the model selector, and the Session panel read them, as do the experimental Session Inspector and Forge; their plugins inject `uiResponsive`. Profiles that run the shipped Web bundles need no configuration change.

@@ -5,8 +5,6 @@ description: "pi-ai 1.8.0 changes the default system role, the empty tool list, 
 
 # pi-ai 1.8.0 request default changes
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The pi-ai upgrade from 1.3.0 to 1.8.0 changes these defaults. Explicit profile overrides still win.

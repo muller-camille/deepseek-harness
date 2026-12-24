@@ -5,8 +5,6 @@ description: "Computer use loads by default on macOS and Windows, so a profile t
 
 # Computer use is on by default
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 The built-in `ui-cua` entry now defaults `enabled` to `true`; the plugin loads on macOS and Windows. A profile whose patch file omits `ui-cua.enabled` starts the native provider, window previews, and the `cua` or `cua_run_code` tools, where the previous default left them off. Explicit `ui-cua.enabled` values still apply, and application grants and system-input limits are unchanged.

@@ -1,7 +1,5 @@
 # B: Backend
 
-English | [中文](backend.zh.md)
-
 Rules for Host-side packages: agent runtime, services, tools, and process management.
 
 <a id="b1"></a>

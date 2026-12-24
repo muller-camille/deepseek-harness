@@ -67,7 +67,7 @@ Applies to text that tells a reader what the product does, guarantees, supports,
 - A name asserts too. Name a setting, flag, environment variable, or event for its effect: `allowCustomEndpoint` states what a flag permits; `debugOverride` does not.
 - State what the tracked code does. A statement about future behavior, a release, or a date needs a published source.
 - A performance or quality figure states what was measured, on which version and hardware, and where the measurement is recorded.
-- When behavior changes, the same change updates every statement of the old behavior: READMEs, documentation in both languages, settings copy in every locale, config JSDoc, and the recorded snapshots that show the text.
+- When behavior changes, the same change updates every statement of the old behavior: READMEs, documentation, settings copy in every locale, config JSDoc, and the recorded snapshots that show the text.
 
 ### 4. Third parties
 

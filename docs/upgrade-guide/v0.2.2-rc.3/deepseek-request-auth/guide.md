@@ -5,8 +5,6 @@ description: "DeepSeek model routes and web providers require the new dsh-deepse
 
 # DeepSeek consumers authenticate through ctx.deepseekAuth
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-deepseek-auth` provides `ctx.deepseekAuth`, which releases the API key or the account sign-in for one DeepSeek request. `@deepseek-ai/dsh-llm-deepseek-api-key`, `@deepseek-ai/dsh-llm-deepseek-account`, `@deepseek-ai/dsh-web-deepseek-api`, and `@deepseek-ai/dsh-web-search-deepseek` declare it as a peer dependency and start only in a composition that mounts it. The `base` and `sdk-minimal` bundles mount it.

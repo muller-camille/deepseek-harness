@@ -5,8 +5,6 @@ description: "The SSH execution host's top-level ripgrep download settings move 
 
 # SSH ripgrep download settings move under `bootstrap`
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 `@deepseek-ai/dsh-exec-host-ssh` read the ripgrep download settings from top-level fields. It now reads them only from the `bootstrap` object, which also holds the managed Node settings, and rejects the old fields at load:

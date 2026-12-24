@@ -4,8 +4,6 @@ description: "Review one PR or move through a stack using a self-contained HTML 
 
 # Review workbench
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Open one PR at a time, filter its patches by file group or interface, and jump from a declaration to its source. The viewer uses a high-contrast light theme. The report uses Git objects and syntax analysis and sends no code to a model.

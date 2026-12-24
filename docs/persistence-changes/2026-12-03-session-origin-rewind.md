@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-12-03-session-origin-rewind
 
-English | [中文](2026-12-03-session-origin-rewind.zh.md)
-
 ## Summary
 
 Adds the `rewind` Session origin: a child that takes its source's place after a retracted message.
