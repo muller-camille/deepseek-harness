@@ -13,7 +13,7 @@ The planned peak in [ci-workflow.spec.ts](../../../../scripts/ci-workflow.spec.t
 Concurrency-only serialization is removed from [ci.yml](../../../../.github/workflows/ci.yml) and `ci-windows.yml` (upstream, not in this fork):
 
 - `publisher-isolated` sets `max-parallel: 2`, so its Linux and macOS smokes start together.
-- `node-compat` sets `max-parallel: 2` and no longer needs `publisher-isolated`, so both supported Node versions start with the other lanes.
+- `node-compat` sets `max-parallel: 2` and no longer needs `publisher-isolated`, so both supported Node versions start with the other lanes (upstream; this fork's CI tests only the Node 24 release that its portable archive ships).
 - `windows-build` no longer needs `windows-publisher`; the required `windows checks passed` verdict still needs both.
 
 Keep dependencies that transfer artifacts or determine the verdict. Linux consumers need the [build output](../../../../docs/development.md#typescript-project-layout), Python builds need the plan and SDK wheel, and coverage reports need their shards. The Windows verdict waits for the publisher, build, coverage shards, coverage report and native tests. The [compiler decision](2026-11-28-typescript-7-native-compiler.md) describes the cost of the second type check. [Benchmark requirements](../../../../benchmarks/AGENTS.md) apply independently of the worker ceiling.

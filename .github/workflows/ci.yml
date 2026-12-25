@@ -1,12 +1,16 @@
 name: CI
 
-# Linux pull-request checks for this fork. Every job runs on a standard
-# GitHub-hosted ubuntu-24.04 runner (4 vCPU); the release target is the
-# portable Linux archive that portable-linux-release.yml builds and
-# smoke-tests on RHEL 8.10. "all checks passed" is the single verdict to
-# require in branch protection.
+# Linux checks for this fork. Every job runs on a standard GitHub-hosted
+# ubuntu-24.04 runner (4 vCPU) with the Node 24 release that the portable
+# Linux archive ships; portable-linux-release.yml builds that archive and
+# smoke-tests it on RHEL 8.10. A pull request runs every check except the
+# benchmarks, and "all checks passed" is the single verdict to require in
+# branch protection. A push to master runs only the build and the
+# report-only benchmarks.
 on:
   pull_request:
+  push:
+    branches: [master]
 permissions:
   contents: read
 
@@ -23,6 +27,7 @@ concurrency:
 
 jobs:
   node-24:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     name: node 24 / static
     env:
@@ -69,6 +74,7 @@ jobs:
   # and owns the 100% per-file thresholds. The first shard also runs the
   # uninstrumented heavy suites.
   node-24-coverage:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -197,6 +203,7 @@ jobs:
 
   # oxlint's type-aware rules read the compiled package declarations.
   node-24-lint:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     name: node 24 / lint
     # Type-aware Oxlint over the whole workspace runs a 16 GB standard runner out of memory with two threads.
@@ -309,6 +316,7 @@ jobs:
   # state of the build output.
   node-24-typecheck-cross-check:
     needs: node-24-build
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     name: node 24 / typecheck (other TypeScript major)
     timeout-minutes: 60
@@ -343,6 +351,7 @@ jobs:
 
   node-24-consumers:
     needs: node-24-build
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     name: node 24 / snapshots and artifacts
     env:
@@ -415,6 +424,7 @@ jobs:
 
   node-24-web-snapshot:
     needs: node-24-build
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -500,11 +510,14 @@ jobs:
       - name: Run web browser snapshot shard
         run: pnpm run check:ci:web-snapshot-prebuilt
 
+  # Runs after a merge to master, not on pull requests: the budgets only
+  # report, and the runner CPU varies between runs.
   # Phase `first` holds the corpus cases that tolerate a sibling and phase
   # `last` the browser, animation-frame, and fresh-child cases that need an
   # idle runner (SERIAL_BENCH_FILES in scripts/run-bench-suite.ts).
   node-24-bench:
     needs: node-24-build
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -585,7 +598,7 @@ jobs:
   # misses are warnings on node-24-bench, so this job stays out of the verdict.
   node-24-bench-report:
     needs: node-24-bench
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event_name == 'push' }}
     runs-on: ubuntu-24.04
     name: node 24 / benchmark report
     steps:
@@ -624,76 +637,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-  node-compat:
-    runs-on: ubuntu-24.04
-    name: ${{ matrix.name }}
-    env:
-      DSH_GATE_CONCURRENCY: '1'
-      DSH_NODE_COMPAT_SKIP_TYPECHECK: '1'
-      DSH_NODE_COMPAT_BUILD: ${{ matrix.build }}
-      DSH_GATE_FAIL_FAST: '1'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # The supported floor owns the build-backed gates; primary jobs
-          # track the latest 24 release.
-          - node: '24.22.3'
-            name: node 24.22.3
-            build: '1'
-          - node: 26
-            name: node 26
-            build: ''
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@v5.0.0
-        with:
-          dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - uses: actions/setup-node@v7.0.0
-        with:
-          node-version: ${{ matrix.node }}
-          cache: pnpm
-
-      - name: Install (immutable)
-        run: pnpm install --frozen-lockfile
-
-      - name: Restore verified bubblewrap archive
-        id: bubblewrap-cache
-        uses: actions/cache/restore@v6.1.0
-        with:
-          path: ~/.cache/dsh-ci/bubblewrap
-          key: bubblewrap-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/prepare-ci-bubblewrap.sh') }}
-
-      - name: Prepare bubblewrap (unrestrict userns)
-        run: bash scripts/prepare-ci-bubblewrap.sh
-
-      - name: Save verified bubblewrap archive
-        if: steps.bubblewrap-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6.1.0
-        with:
-          path: ~/.cache/dsh-ci/bubblewrap
-          key: bubblewrap-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/prepare-ci-bubblewrap.sh') }}
-
-      - name: Run compatibility smokes
-        env:
-          DSH_BUILD_CLIENT_PROFILE: official
-        run: pnpm run check:node-compat
-
-      - name: Check Loader internal shape detection
-        run: pnpm exec vitest run packages/boot/app-boot/tests/loader-shape.compat.spec.ts
-
   # The single required check. Every blocking job in this workflow is listed
   # in `needs` or needed by a listed job; a failed coverage shard skips the
   # coverage report, and a skipped need fails this verdict.
   all-checks-passed:
     name: all checks passed
     runs-on: ubuntu-24.04
-    needs: [node-24, node-24-coverage-report, node-24-lint, node-24-bench, node-24-build, node-24-typecheck-cross-check, node-24-consumers, node-24-web-snapshot, node-compat]
-    if: ${{ !cancelled() }}
+    needs: [node-24, node-24-coverage-report, node-24-lint, node-24-build, node-24-typecheck-cross-check, node-24-consumers, node-24-web-snapshot]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     steps:
       - name: Fail if any needed job did not succeed
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')

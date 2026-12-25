@@ -4,8 +4,25 @@ name: CI Python
 # their own workflow so they can be re-run without waiting for CI. Agent-loop
 # and Session event changes update the Python SDK expected outputs, which the
 # runtime job compares. "python checks passed" is the verdict to require.
+# A pull request runs it only when it changes the Python SDK, the SDK protocol,
+# the agent loop and Session packages, the CLI the runtime bundles, or the
+# runtime build; every push to master runs it.
 on:
   pull_request:
+    paths:
+      - '.github/workflows/ci-python.yml'
+      - 'python/**'
+      - 'packages/sdk/**'
+      - 'packages/core/**'
+      - 'apps/cli/**'
+      - 'native/**'
+      - 'scripts/build-exe-for-python-sdk.ts'
+      - 'scripts/smoke-python-runtime.py'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+  push:
+    branches: [master]
 permissions:
   contents: read
 
