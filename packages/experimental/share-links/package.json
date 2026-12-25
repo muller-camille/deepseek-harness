@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-share-links",
   "description": "Experimental read-only share links that serve a live conversation, file, or folder from the Web server",
-  "version": "0.5.0-alpha.2",
+  "version": "0.5.0-alpha.3",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"
