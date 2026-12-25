@@ -442,6 +442,7 @@
     { "path": "./packages/host/frontend-static" },
     { "path": "./packages/host/authentication-token" },
     { "path": "./packages/host/authentication-ldap/tsconfig.host.json" },
+    { "path": "./packages/host/email-notifications/tsconfig.host.json" },
     { "path": "./packages/host/open-in-app" },
     { "path": "./packages/host/plugin-inventory" },
     { "path": "./packages/boot/plugin-manager" },

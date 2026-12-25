@@ -31,6 +31,7 @@
     // Client packages outside packages/client with a local CSS module face.
     "packages/extensions/ui-cordis/src/css-modules.d.ts",
     "packages/host/authentication-ldap/src/css-modules.d.ts",
+    "packages/host/email-notifications/src/css-modules.d.ts",
     "packages/client/tsdown.client.ts",
     "scripts/client-build-environment.ts",
     "scripts/shipped-locales.ts",
@@ -59,6 +60,7 @@
     { "path": "./packages/experimental/mediawiki/tsconfig.client.json" },
     { "path": "./packages/experimental/oracle-db/tsconfig.client.json" },
     { "path": "./packages/host/authentication-ldap/tsconfig.client.json" },
+    { "path": "./packages/host/email-notifications/tsconfig.client.json" },
     { "path": "./packages/experimental/client-ui-exec-host/tsconfig.client.json" },
     { "path": "./packages/client/ui-plugin-recommendations" },
     { "path": "./packages/client/ui-file-drag" },

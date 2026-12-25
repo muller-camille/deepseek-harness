@@ -153,6 +153,7 @@ External packages installed for runtime use or embedded in distributed Host or b
 | [`negotiator`](https://github.com/jshttp/negotiator) | MIT |
 | [`node-addon-require-builtin`](https://www.npmjs.com/package/node-addon-require-builtin) | MIT |
 | [`node-pty`](https://github.com/microsoft/node-pty) | MIT |
+| [`nodemailer`](https://github.com/nodemailer/nodemailer) | MIT-0 |
 | [`open`](https://github.com/sindresorhus/open) | MIT |
 | [`oracledb`](https://github.com/oracle/node-oracledb) | (Apache-2.0 OR UPL-1.0) |
 | [`p-limit`](https://github.com/sindresorhus/p-limit) | MIT |
@@ -309,6 +310,7 @@ External packages **directly declared** for development, tests, types, or toolin
 | [`prettier`](https://github.com/prettier/prettier) | MIT |
 | [`publint`](https://github.com/publint/publint) | MIT |
 | [`selfsigned`](https://github.com/jfromaniello/selfsigned) | MIT |
+| [`smtp-server`](https://github.com/nodemailer/smtp-server) | MIT-0 |
 | [`spdx-expression-parse`](https://github.com/jslicense/spdx-expression-parse.js) | MIT |
 | [`tsdown`](https://github.com/rolldown/tsdown) | MIT |
 | [`tsrs`](https://github.com/oxc-project/tsrs) | Apache-2.0 |

@@ -2571,6 +2571,50 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-host-directory-picker-browse -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-host-email-notifications -->
+<a id="deepseek-aidsh-host-email-notifications"></a>
+
+## `@deepseek-ai/dsh-host-email-notifications`
+
+- `inject`: `connection` · `credentials` · `storageDomain`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/host/email-notifications/src/config.ts`](../packages/host/email-notifications/src/config.ts)
+
+```ts config-catalog
+/** Result-email policy; the volatile fields can be edited in Settings and apply without a restart. */
+export interface Config {
+  /** Whether conversations switched on email their turn results; while false nothing is sent. @default false */
+  readonly enabled: Volatile<boolean>
+  /** SMTP server host name or IP address; required while enabled. */
+  readonly host: Volatile<string | undefined>
+  /** SMTP server port. @default 587 */
+  readonly port: Volatile<number>
+  /**
+   * `starttls` upgrades the connection before anything is sent and fails when the server cannot; `tls` connects with
+   * TLS from the start; `none` never encrypts, for a relay on the same computer or a trusted network. @default 'starttls'
+   */
+  readonly security: Volatile<SmtpSecurity>
+  /** Account to sign in to the server with; no sign-in when absent. */
+  readonly username: Volatile<string | undefined>
+  /** Credential reference holding the account's password, read only when `username` is set. @default 'SMTP_PASSWORD' */
+  readonly passwordEnv: Volatile<string>
+  /** Sender address; required while enabled. */
+  readonly from: Volatile<string | undefined>
+  /** Recipient addresses; at least one is required while enabled. */
+  readonly to: Volatile<string[]>
+  /** The address users open Harness at; emails link to it when set. */
+  readonly linkBaseUrl: Volatile<string | undefined>
+  /** Budget for connecting to the server and for each SMTP exchange, in milliseconds. @default 30000 */
+  readonly timeoutMs: number
+  /** Most characters of answer or error text one email carries; longer text is cut and marked. @default 20000 */
+  readonly maxAnswerChars: number
+}
+
+/** How the connection to the SMTP server is protected. */
+export type SmtpSecurity = 'starttls' | 'tls' | 'none'
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-host-email-notifications -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-host-frontend-static -->
 <a id="deepseek-aidsh-host-frontend-static"></a>
 
