@@ -97,9 +97,23 @@ async function expectHeadlessStream(normalized: string, expectedPath: string): P
   expect(parseJsonl(normalized)).toEqual(parseJsonl(expected))
 }
 
+/**
+ * Keep-alive comments that outlast the DeepSeek fixture's 1000 ms stream idle timeout: the response arrives only because
+ * the comments kept its stream alive, and each 60 ms gap leaves a busy runner 940 ms before the client times the stream
+ * out and retries.
+ */
+const IDLE_OUTLASTING_KEEP_ALIVES = 20
+/** Milliseconds between two keep-alive comments. */
+const KEEP_ALIVE_INTERVAL_MS = 60
+
 /** Serve one deterministic DeepSeek-compatible response while retaining its request body. */
 async function deepseekDefaultsServer(
-  options: { waitForTitleRequest?: boolean; piAiCompatibility?: true } = {},
+  options: {
+    waitForTitleRequest?: boolean
+    piAiCompatibility?: true
+    /** Keep-alive comments before each response; pi-ai's idle watchdog sees parsed events only, so its runs stay short. */
+    keepAlives?: number
+  } = {},
 ): Promise<DeepSeekDefaultsServer> {
   const requests: JsonObject[] = []
   const paths: string[] = []
@@ -111,13 +125,13 @@ async function deepseekDefaultsServer(
       requests.push(JSON.parse(body) as JsonObject)
       paths.push(request.url ?? '')
       response.writeHead(200, { 'content-type': 'text/event-stream' })
-      let keepAlives = 3
+      let keepAlives = options.keepAlives ?? 3
       const write = (): void => {
         // One-shot teardown may cancel background title work after the main response.
         if (keepAlives-- > 0
           || (options.waitForTitleRequest === true && !requests.some(isTitleRequest))) {
           response.write(': keep-alive\n\n')
-          timer = setTimeout(write, 60)
+          timer = setTimeout(write, KEEP_ALIVE_INTERVAL_MS)
           return
         }
         if (options.piAiCompatibility !== true) {
@@ -138,7 +152,7 @@ async function deepseekDefaultsServer(
           '',
         ].join('\n\n'))
       }
-      let timer = setTimeout(write, 60)
+      let timer = setTimeout(write, KEEP_ALIVE_INTERVAL_MS)
       response.once('close', () => { clearTimeout(timer) })
     })
   })
@@ -840,7 +854,7 @@ describe('headless stream-json snapshots', () => {
   }, LOADER_SMOKE_TEST_TIMEOUT_MS)
 
   it('keeps provider comments alive and sends DeepSeek defaults through the one-shot app', async () => {
-    const server = await deepseekDefaultsServer()
+    const server = await deepseekDefaultsServer({ keepAlives: IDLE_OUTLASTING_KEEP_ALIVES })
     try {
       const result = await runLoaderSmoke({
         label: 'DeepSeek adapter defaults headless stream-json snapshot',
