@@ -221,6 +221,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
       'client-ui-workspace Icon',
       'share-links IconShareOutlineRegular',
       'host-email-notifications IconMailUnreadOutlineRegular',
+      'host-email-notifications IconDisableOutlineRegular',
       'session-log-export Icon',
     ],
     replaceRisk: 'shadows-shipped-ui',
