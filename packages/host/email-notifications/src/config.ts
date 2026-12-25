@@ -27,7 +27,10 @@ export interface Config {
   readonly passwordEnv: Volatile<string>
   /** Sender address; required while enabled. */
   readonly from: Volatile<string | undefined>
-  /** Recipient addresses; at least one is required while enabled. */
+  /**
+   * Default recipient addresses: the list a conversation's recipients dialog starts with, the recipients of a
+   * conversation switched on without its own list, and the recipients of the test email. @default []
+   */
   readonly to: Volatile<string[]>
   /** The address users open Harness at; emails link to it when set. */
   readonly linkBaseUrl: Volatile<string | undefined>
@@ -35,15 +38,20 @@ export interface Config {
   readonly timeoutMs: number
   /** Most characters of answer or error text one email carries; longer text is cut and marked. @default 20000 */
   readonly maxAnswerChars: number
+  /**
+   * Most bytes of delivered files one email attaches, before the encoding that grows them by a third; a file that does
+   * not fit in what is left is listed instead. 0 attaches no file. @default 7340032
+   */
+  readonly maxAttachmentBytes: number
 }
 
 /** The SMTP fields that `enabled: true` requires. */
-export const REQUIRED_WHEN_ENABLED = ['host', 'from', 'to'] as const
+export const REQUIRED_WHEN_ENABLED = ['host', 'from'] as const
 
 /** One field that `enabled: true` requires. */
 export type RequiredField = typeof REQUIRED_WHEN_ENABLED[number]
 
-/** The server, account, and addresses one delivery uses, read at the call. */
+/** The server, account, and addresses one delivery uses, read at the call; `to` holds the default recipients. */
 export interface SmtpSettings {
   readonly host: string
   readonly port: number
@@ -63,22 +71,22 @@ export interface SmtpSettings {
  */
 export function missingFields(config: Config): RequiredField[] {
   if (!config.enabled.get()) return []
-  return REQUIRED_WHEN_ENABLED.filter(field => field === 'to' ? config.to.get().length === 0 : config[field].get() === undefined)
+  return REQUIRED_WHEN_ENABLED.filter(field => config[field].get() === undefined)
 }
 
 /**
- * The SMTP settings of a policy that names a server, a sender, and a recipient, whether or not emails are on.
+ * The SMTP settings of a policy that names a server and a sender, whether or not emails are on.
  * @param config - resolved policy.
- * @returns the settings read now, or undefined while any of the three is missing.
+ * @returns the settings read now, with the default recipients, possibly none; undefined while the server or the
+ * sender is missing.
  */
 export function smtpSettings(config: Config): SmtpSettings | undefined {
   const host = config.host.get()
   const from = config.from.get()
-  const to = config.to.get()
-  if (host === undefined || from === undefined || to.length === 0) return undefined
+  if (host === undefined || from === undefined) return undefined
   return {
     host, port: config.port.get(), security: config.security.get(), username: config.username.get(),
-    passwordEnv: config.passwordEnv.get(), from, to: [...to], timeoutMs: config.timeoutMs,
+    passwordEnv: config.passwordEnv.get(), from, to: [...config.to.get()], timeoutMs: config.timeoutMs,
   }
 }
 
@@ -103,6 +111,7 @@ const fields = Schema.object({
   linkBaseUrl: Schema.string().pattern(LINK_BASE_URL_PATTERN).volatile(),
   timeoutMs: Schema.natural().min(1000).max(600_000).default(30_000),
   maxAnswerChars: Schema.natural().min(1).max(1_000_000).default(20_000),
+  maxAttachmentBytes: Schema.natural().max(64 * 1024 * 1024).default(7 * 1024 * 1024),
 })
 
 // Schemastery has no cross-field rule, so the requirement wraps the Standard Schema validation that Cordis runs for
@@ -126,7 +135,6 @@ Object.defineProperty(fields, '~standard', {
 
 /**
  * Validate result-email policy. Validation through the Standard Schema interface, which Cordis uses, also refuses
- * `enabled: true` while `host`, `from`, or every recipient is absent; calling the schema directly checks the fields
- * alone.
+ * `enabled: true` while `host` or `from` is absent; calling the schema directly checks the fields alone.
  */
 export const Config = fields

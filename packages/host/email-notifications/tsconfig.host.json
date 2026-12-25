@@ -6,6 +6,7 @@
     "tsBuildInfoFile": "lib/tsconfig.host.tsbuildinfo"
   },
   "files": [
+    "src/attachments.ts",
     "src/config.ts",
     "src/index.ts",
     "src/mailer.ts",
@@ -20,9 +21,11 @@
   "references": [
     { "path": "../../../vendor/cordis" },
     { "path": "../../../vendor/schemastery" },
+    { "path": "../../api/workspace-files/tsconfig.host.json" },
     { "path": "../../client/connection/tsconfig.host.json" },
     { "path": "../../core/session" },
     { "path": "../../credentials/credentials" },
+    { "path": "../../deliverables/tool-present" },
     { "path": "../../session/session-title" },
     { "path": "../../storage/storage-domain" },
     { "path": "../../util/brand" }

@@ -19,6 +19,7 @@ export interface ReceivedMail {
   readonly subject: string
   readonly headers: Readonly<Record<string, string>>
   readonly text: string
+  readonly attachments: readonly ReceivedAttachment[]
 }
 
 /** What the fixture server does. */
@@ -99,20 +100,57 @@ function decodeWords(value: string): string {
       : decodeQuotedPrintable(data.replace(/_/gu, ' ')))
 }
 
-/**
- * Decode one single-part text message as nodemailer writes it.
- * @param raw - the message as the server received it.
- * @returns its headers, decoded subject, and decoded text.
- */
-export function decodeMessage(raw: string): { readonly headers: Record<string, string>; readonly subject: string; readonly text: string } {
-  const split = raw.indexOf('\r\n\r\n')
-  const headers = unfold(raw.slice(0, split))
-  const body = raw.slice(split + 4)
+/** One attachment of a received message. */
+export interface ReceivedAttachment {
+  readonly filename: string
+  readonly content: Buffer
+}
+
+/** A decoded message: its top-level headers, subject, text part, and attachments. */
+export interface DecodedMessage {
+  readonly headers: Record<string, string>
+  readonly subject: string
+  readonly text: string
+  readonly attachments: readonly ReceivedAttachment[]
+}
+
+function decodePart(head: string, body: string): { readonly headers: Record<string, string>; readonly bytes: Buffer } {
+  const headers = unfold(head)
   const encoding = headers['content-transfer-encoding']?.toLowerCase()
-  let text = body
-  if (encoding === 'quoted-printable') text = decodeQuotedPrintable(body)
-  if (encoding === 'base64') text = Buffer.from(body, 'base64').toString('utf8')
-  return { headers, subject: decodeWords(headers.subject ?? ''), text: text.replace(/\r\n/gu, '\n') }
+  if (encoding === 'quoted-printable') return { headers, bytes: Buffer.from(decodeQuotedPrintable(body), 'utf8') }
+  if (encoding === 'base64') return { headers, bytes: Buffer.from(body.replace(/\s+/gu, ''), 'base64') }
+  return { headers, bytes: Buffer.from(body, 'utf8') }
+}
+
+function filenameOf(headers: Record<string, string>): string | undefined {
+  const match = /filename\*?=(?:"([^"]*)"|([^;\s]+))/u.exec(headers['content-disposition'] ?? '')
+  return match === null ? undefined : decodeWords(match[1] ?? match[2] ?? '')
+}
+
+/**
+ * Decode a message as nodemailer writes it: one text part, or a multipart/mixed message with a text part and
+ * attachments.
+ * @param raw - the message as the server received it.
+ * @returns its headers, decoded subject, decoded text, and attachments.
+ */
+export function decodeMessage(raw: string): DecodedMessage {
+  const split = raw.indexOf('\r\n\r\n')
+  const top = decodePart(raw.slice(0, split), raw.slice(split + 4))
+  const subject = decodeWords(top.headers.subject ?? '')
+  const boundary = /boundary="?([^";]+)"?/u.exec(top.headers['content-type'] ?? '')?.[1]
+  if (boundary === undefined) return { headers: top.headers, subject, text: top.bytes.toString('utf8').replace(/\r\n/gu, '\n'), attachments: [] }
+  let text = ''
+  const attachments: ReceivedAttachment[] = []
+  for (const chunk of raw.slice(split + 4).split(`--${boundary}`).slice(1)) {
+    if (chunk.startsWith('--')) break
+    const part = chunk.replace(/^\r\n/u, '').replace(/\r\n$/u, '')
+    const at = part.indexOf('\r\n\r\n')
+    const decoded = decodePart(part.slice(0, at), part.slice(at + 4))
+    const filename = filenameOf(decoded.headers)
+    if (filename === undefined) text = decoded.bytes.toString('utf8').replace(/\r\n/gu, '\n')
+    else attachments.push({ filename, content: decoded.bytes })
+  }
+  return { headers: top.headers, subject, text, attachments }
 }
 
 /**

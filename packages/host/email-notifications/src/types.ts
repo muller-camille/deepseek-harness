@@ -2,25 +2,32 @@
 
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 
-/** Whether result emails are on, and whether one conversation sends them. */
+/** Whether result emails are on, whether one conversation sends them, and to whom. */
 export interface EmailSubscriptionState {
-  /** Whether Settings has result emails switched on with a server, a sender, and a recipient. */
+  /** Whether Settings has result emails switched on with a server and a sender. */
   readonly enabled: boolean
   /** Whether the conversation emails the result of each later turn. */
   readonly subscribed: boolean
-}
-
-/** Request switching result emails on or off for one conversation. */
-export interface EmailSubscribeRequest {
-  readonly sessionId: SessionId
-  readonly subscribed: boolean
+  /**
+   * The addresses the conversation's emails go to: its own recipients, else the default recipients from Settings,
+   * which may be none.
+   */
+  readonly recipients: readonly string[]
 }
 
 /**
- * Why an email was not delivered: the saved settings name no server, sender, or recipient; the password could not be
- * read from the credential store; or the SMTP exchange failed or the server refused a recipient.
+ * Request switching result emails on for one conversation, or replacing its recipients while it is on, or switching
+ * them off. A switch-on without `recipients` uses the default recipients from Settings at each delivery.
  */
-export type EmailFailureCode = 'EMAIL_SETTINGS_INCOMPLETE' | 'EMAIL_PASSWORD_UNAVAILABLE' | 'EMAIL_SMTP_FAILED'
+export type EmailSubscribeRequest =
+  | { readonly sessionId: SessionId; readonly subscribed: true; readonly recipients?: readonly string[] }
+  | { readonly sessionId: SessionId; readonly subscribed: false }
+
+/**
+ * Why an email was not delivered: the saved settings name no server or sender; the email had no recipient; the
+ * password could not be read from the credential store; or the SMTP exchange failed or the server refused a recipient.
+ */
+export type EmailFailureCode = 'EMAIL_SETTINGS_INCOMPLETE' | 'EMAIL_NO_RECIPIENTS' | 'EMAIL_PASSWORD_UNAVAILABLE' | 'EMAIL_SMTP_FAILED'
 
 /** What an email reported: the end of a turn, or the test sent from Settings. */
 export type EmailKind = 'turn' | 'test'

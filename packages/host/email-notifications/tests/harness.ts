@@ -5,7 +5,11 @@ import { join } from 'node:path'
 import { Context, type Volatile } from '@deepseek-ai/cordis'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { AssistantMessage, Session } from '@deepseek-ai/dsh-session'
+import WorkspaceFiles from '@deepseek-ai/dsh-api-workspace-files'
+import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
+import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import type { AssistantMessage, Session, SessionEventMap } from '@deepseek-ai/dsh-session'
+import type {} from '@deepseek-ai/dsh-tool-present/types'
 import Projections from '@deepseek-ai/dsh-session-projection'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import Storage from '@deepseek-ai/dsh-storage'
@@ -68,6 +72,39 @@ export async function mountSessions(ctx: Context): Promise<void> {
   await ctx.plugin(Projections)
 }
 
+/** Counter that makes message and call ids unique within a test file. */
+let messages = 0
+
+/**
+ * Mount the workspace file service over the local filesystem, with every Session's workspace at `workspace`; mount
+ * the Session store first.
+ * @param ctx - the context.
+ * @param workspace - the workspace directory.
+ * @param maxFileBytes - the service's own whole-file read cap.
+ */
+export async function mountWorkspaceFiles(ctx: Context, workspace: string, maxFileBytes = 1024 * 1024): Promise<void> {
+  await ctx.plugin(LocalFileSystem, { cwd: workspace })
+  ctx.provide('sandboxPolicy', { workspaceRoot: workspace, resolve: () => ({ mode: 'workspace-write', workspaceRoot: workspace }) } as never)
+  await ctx.plugin(TypertRegistry)
+  await ctx.plugin(WorkspaceFiles, {
+    maxBytes: 64 * 1024, maxFileBytes, maxLines: 100, maxEntries: 100,
+    search: { maxResults: 100, maxEntries: 1000, graceMs: 3000, timeoutMs: 30000, stderrMaxBytes: 65536 },
+  })
+}
+
+/**
+ * Append a `deliverables/presented` event, as the `present` tool records delivered files.
+ * @param session - the Session.
+ * @param turn - the turn that delivered the files.
+ * @param paths - the delivered paths.
+ */
+export function appendPresented(session: Session, turn: number, paths: readonly string[]): void {
+  messages += 1
+  session.append('deliverables/presented', {
+    turn, callId: brandString<SessionEventMap['deliverables/presented']['callId']>(`call-${String(messages)}`), files: paths.map(path => ({ path })),
+  })
+}
+
 /**
  * A root Context disposed when the test finishes.
  * @returns the Context.
@@ -78,7 +115,6 @@ export function rootContext(): Context {
   return ctx
 }
 
-let messages = 0
 
 /** One block of an assistant message. */
 type AssistantBlock = AssistantMessage['content'][number]

@@ -7,7 +7,7 @@ import { Outbox } from '../src/outbox.ts'
 import { credentialDocument, rootContext, temporaryDirectory } from './harness.ts'
 import { startSmtpServer } from './smtp.ts'
 
-const EMAIL = { subject: 'Harness: test email', text: 'Hello.\n' }
+const EMAIL = { subject: 'Harness: test email', text: 'Hello.\n', attachments: [] }
 const AT = new Date(Date.UTC(2026, 11, 24, 9))
 
 function settings(port: number, change: Partial<SmtpSettings> = {}): SmtpSettings {
@@ -68,6 +68,35 @@ describe('outbox', () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining('could not prepare'), 'the result', expect.any(Error))
     expect(outbox.latest()).toBeNull()
     expect(server.connections()).toBe(0)
+  })
+
+  it('refuses an email without recipients before composing it', async () => {
+    const server = await startSmtpServer()
+    const { ctx, outbox } = await bench()
+    const warn = vi.spyOn(ctx.logger, 'warn')
+    const compose = vi.fn((): Promise<typeof EMAIL> => Promise.resolve(EMAIL))
+    expect(await outbox.deliver({ kind: 'turn', label: 'the result', settings: settings(server.port, { to: [] }), compose })).toEqual({
+      outcome: 'failed', kind: 'turn', at: AT.toISOString(), code: 'EMAIL_NO_RECIPIENTS', reason: 'there is no recipient to send it to',
+    })
+    expect(compose).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('could not email'), 'the result', 'there is no recipient to send it to')
+    expect(server.connections()).toBe(0)
+  })
+
+  it('hands compose the signal that closing aborts', async () => {
+    const { outbox } = await bench()
+    const signals: AbortSignal[] = []
+    const composing = Promise.withResolvers<undefined>()
+    const pending = outbox.deliver({
+      kind: 'turn', label: 'the result', settings: settings(1),
+      compose: (signal) => { signals.push(signal); return composing.promise },
+    })
+    expect(signals[0]?.aborted).toBe(false)
+    const closing = outbox.close()
+    expect(signals[0]?.aborted).toBe(true)
+    composing.resolve(undefined)
+    await closing
+    expect(await pending).toBeUndefined()
   })
 
   it('aborts the exchanges in flight on close, waits for them, and sends nothing afterwards', async () => {

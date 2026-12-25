@@ -6540,6 +6540,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
       'experimental-inspector InspectorLauncher',
       'session-auto-resume RecoveryCard id \'session-auto-resume.card\'',
       'share-links ShareDialog id \'share-links.dialog\'',
+      'host-email-notifications RecipientsDialogView id \'email-notifications.recipients\'',
       'session-log-export SessionMarkdownCopyToast id \'session-log-download.copy-toast\'',
       'session-log-export SessionLogDownloadDialog id \'session-log-download\'',
     ],
