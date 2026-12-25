@@ -1,18 +1,18 @@
 # Run the portable Linux release
 
-The portable Linux release runs DeepSeek Harness on x86_64 Linux hosts with glibc 2.28 or newer, including Red Hat Enterprise Linux 8.10, without installing Node.js or any system package. One archive carries the `dsh` command, the Web UI, the search and command-sandbox helpers, and this guide.
+The portable Linux release runs DeepSeek Harness on x86_64 Linux hosts with glibc 2.28 or newer, including Red Hat Enterprise Linux 8.10, without installing Node.js or any system package. One archive carries the `dsh` command, the Web UI, the search and command-sandbox helpers, and this guide. It never contacts DeepSeek-operated services: models come only from model servers you add.
 
 ## 1. Download and extract
 
-Download `dsh-<version>-linux-x64.tar.gz` and `dsh-<version>-linux-x64.tar.gz.sha256` from the release page, then verify and extract the archive in a directory you own. No root access is required. Each change merged into `master` publishes a pre-release tagged `portable-linux-v<version>-<commit>`; the newest one carries the latest changes.
+Download `dsh-<version>-linux-x64-local.tar.gz` and `dsh-<version>-linux-x64-local.tar.gz.sha256` from the release page, then verify and extract the archive in a directory you own. No root access is required. Each change merged into `master` publishes a pre-release tagged `portable-linux-v<version>-<commit>`; the newest one carries the latest changes.
 
 ```sh
-sha256sum -c dsh-<version>-linux-x64.tar.gz.sha256
-tar -xzf dsh-<version>-linux-x64.tar.gz
-dsh-<version>-linux-x64/dsh --version
+sha256sum -c dsh-<version>-linux-x64-local.tar.gz.sha256
+tar -xzf dsh-<version>-linux-x64-local.tar.gz
+dsh-<version>-linux-x64-local/dsh --version
 ```
 
-Start every command through the `dsh` launcher at the top of the extracted directory. To run it by name, link it into a directory on your `PATH`, for example `ln -s "$PWD/dsh-<version>-linux-x64/dsh" ~/.local/bin/dsh`.
+Start every command through the `dsh` launcher at the top of the extracted directory. To run it by name, link it into a directory on your `PATH`, for example `ln -s "$PWD/dsh-<version>-linux-x64-local/dsh" ~/.local/bin/dsh`.
 
 ## 2. Start the Web UI
 
@@ -35,7 +35,7 @@ ssh -L 3080:127.0.0.1:3080 user@rhel-host
 
 ## 3. Configure a model and a workspace
 
-Open **Settings → Models** and enter a DeepSeek API key, or set `DEEPSEEK_API_KEY` before starting `dsh`. Then select **Choose workspace** and add your project directory. On hosts without the desktop `xdg-user-dir` tool, the Web UI reports that it cannot create a default workspace; choosing a workspace resolves it. The [Web UI guide](./index.md) continues from here.
+Open **Settings → Models**, select **Add model provider → Custom model API**, and add your model server, as [Use only your own model server](#use-only-your-own-model-server) shows. Then select **Choose workspace** and add your project directory. On hosts without the desktop `xdg-user-dir` tool, the Web UI reports that it cannot create a default workspace; choosing a workspace resolves it. The [Web UI guide](./index.md) continues from here.
 
 ## Other modes
 
@@ -49,7 +49,7 @@ The [CLI reference](../../../apps/cli/README.md) lists the modes.
 
 ## Use only your own model server
 
-The release also offers `dsh-<version>-linux-x64-local.tar.gz`, which never contacts DeepSeek-operated services; use it in place of the standard archive in the steps above. Its launcher adds the overlay in `libexec/local-only/` for the profile it starts, which disables the DeepSeek model routes and their model listing, DeepSeek account sign-in, DeepSeek web search and fetch, the request extensions that only official DeepSeek requests carry, and the feedback upload to DeepSeek's OpenTelemetry collector. Models then come only from providers you add, and `web_search` reports that no search provider is available.
+The launcher adds the overlay in `libexec/local-only/` for the profile it starts, which disables the DeepSeek model routes and their model listing, DeepSeek account sign-in, DeepSeek web search and fetch, the request extensions that only official DeepSeek requests carry, and the feedback upload to DeepSeek's OpenTelemetry collector. Models then come only from providers you add, and `web_search` reports that no search provider is available.
 
 Optional plugins whose purpose is an outside service stay listed in **Plugins** and are off by default; keep them off on a host that must not reach the outside: **Read aloud** and **Voice input** (DeepSeek speech APIs), **Machine translation of reasoning** (Bing or Google), **LiveShare Session Sharing**, **Custom plugin indexes**, **Change requests & worktrees** (GitHub or GitLab), the **Claude Code** and **Codex** subagents, **Connectors**, and the Feishu, WeCom, DingTalk, Tencent Meeting, Tencent Docs, Notion, and Linear plugins.
 
