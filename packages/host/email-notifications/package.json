@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-host-email-notifications",
   "description": "Result emails for the Web UI, off until enabled in Settings: each conversation switched on emails its answer or error, with the files the turn delivered, to its own recipients when a turn ends, through the configured SMTP server only",
-  "version": "0.5.0-alpha.1",
+  "version": "0.5.0-alpha.2",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"
