@@ -10,7 +10,7 @@
  * (`msg_elements[].message_type = 102`) becomes
  * `<forward id>`, and a reply (`message_scene.ext.ref_msg_idx` plus the `message_type = 103` element) becomes
  * `InboundMessage.quote`. Content is never empty: an event the vocabulary cannot express is kept as
- * `<raw platform="qq" type="empty">[空消息]</raw>`.
+ * `<raw platform="qq" type="empty">[Empty message]</raw>`.
  * - `GROUP_MESSAGE_CREATE` — every group message once 接收所有消息 is switched on — decodes identically, except that
  * the body keeps the `<@…>` mention and only a body that mentions the bot is `mentions.self`.
  * - `INTERACTION_CREATE` type `11` → one `interaction/button` session, acknowledged before it is published (the QQ
@@ -316,14 +316,14 @@ function decodeContent(
  // A structured card is a platform-only kind; keep the payload and, when the platform did not already flatten
  // it into `content`, its prompt as the readable text.
     const raw = h('raw', { platform: 'qq', type: 'ark', data: ark })
-    if (!decoded.text && !split) raw.children.push(h.text(nonEmpty(ark.prompt) ?? nonEmpty(ark.ark_name) ?? '[卡片消息]'))
+    if (!decoded.text && !split) raw.children.push(h.text(nonEmpty(ark.prompt) ?? nonEmpty(ark.ark_name) ?? '[Card message]'))
     nodes.push(raw)
   }
   let content = normalize(nodes)
   if (!content.children.length) {
  // Never empty : keep the body so nothing is lost and say so in the fallback text.
     const type = numberOr(payload.message_type)
-    content = normalize(h('raw', { platform: 'qq', type: type === undefined ? 'empty' : `message_type:${type}`, data: payload }, '[空消息]'))
+    content = normalize(h('raw', { platform: 'qq', type: type === undefined ? 'empty' : `message_type:${type}`, data: payload }, '[Empty message]'))
   }
   return { content, all: decoded.all, self: decoded.self }
 }

@@ -71,7 +71,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "@在线成员 standup in five minutes"
+          "content": "@here standup in five minutes"
         }
       }
     ]
@@ -358,7 +358,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "\\[Title\\]\n\n☑ I agree\n\n\\[Size: Small / Large\\]\n\n\\[选择: Alpha / Beta\\]\n\n\\[Send\\]"
+          "content": "\\[Title\\]\n\n☑ I agree\n\n\\[Size: Small / Large\\]\n\n\\[Select: Alpha / Beta\\]\n\n\\[Send\\]"
         }
       }
     ]
@@ -424,7 +424,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "\\[合并转发\\]\n\nmessage after the forward"
+          "content": "\\[Forwarded messages\\]\n\nmessage after the forward"
         }
       }
     ]
@@ -457,7 +457,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "**Everything at once**\n\n— subtitle text\n\nplain **bold***italic*under~~strike~~secret`inline-code`link-text<qqbot-at-user id=\"u-alice\" /><qqbot-at-everyone />@在线成员@Admins​#general:party:green-text\nafter the break![inline image #0px #0px](qqbot-media://file_info:image:https://example.com/media/inline.png)\n\n# Heading one\n\n## Heading two\n\n**Heading three**\n\n**Heading four**\n\n**Heading five**\n\n**Heading six**\n\n- first item\n- ☑ done task\n- parent item\n  - child item\n\n3. third item\n4. fourth item\n\n> quoted line\n>\n> > deeper quote\n\n```ts\nconst answer = 42\n```\n\n***\n\nName: apple\nQty: 3\nsecond paragraph\n\n**▸ More information**\n\nhidden body text\n\n— fine print note\n\n![block image #0px #0px](qqbot-media://file_info:image:https://example.com/media/block.png)"
+          "content": "**Everything at once**\n\n— subtitle text\n\nplain **bold***italic*under~~strike~~secret`inline-code`link-text<qqbot-at-user id=\"u-alice\" /><qqbot-at-everyone />@here@Admins​#general:party:green-text\nafter the break![inline image #0px #0px](qqbot-media://file_info:image:https://example.com/media/inline.png)\n\n# Heading one\n\n## Heading two\n\n**Heading three**\n\n**Heading four**\n\n**Heading five**\n\n**Heading six**\n\n- first item\n- ☑ done task\n- parent item\n  - child item\n\n3. third item\n4. fourth item\n\n> quoted line\n>\n> > deeper quote\n\n```ts\nconst answer = 42\n```\n\n***\n\nName: apple\nQty: 3\nsecond paragraph\n\n**▸ More information**\n\nhidden body text\n\n— fine print note\n\n![block image #0px #0px](qqbot-media://file_info:image:https://example.com/media/block.png)"
         }
       },
       {
@@ -481,7 +481,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "\\[Stop\\] Open Compact `/compact`\n\nrun Status `/status` to check\n\n\\[Delete everything\\]\n\n\\[Title\\]\n\n☑ I agree\n\n\\[Size: Small / Large\\]\n\n\\[选择: Alpha / Beta\\]\n\n\\[Send\\]\n\n\\[合并转发\\]\n\nraw fallback text"
+          "content": "\\[Stop\\] Open Compact `/compact`\n\nrun Status `/status` to check\n\n\\[Delete everything\\]\n\n\\[Title\\]\n\n☑ I agree\n\n\\[Size: Small / Large\\]\n\n\\[Select: Alpha / Beta\\]\n\n\\[Send\\]\n\n\\[Forwarded messages\\]\n\nraw fallback text"
         }
       }
     ]

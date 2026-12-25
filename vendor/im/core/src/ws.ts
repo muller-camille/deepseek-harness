@@ -11,10 +11,10 @@ export interface WsClientConfig {
 }
 
 export const WsClientConfig: z<WsClientConfig> = z.object({
-  retryTimes: z.natural().description('初次连接时的最大重试次数。').default(6),
-  retryInterval: z.natural().role('ms').description('初次连接时的重试时间间隔。').default(5 * Time.second),
-  retryLazy: z.natural().role('ms').description('连接关闭后的重试时间间隔。').default(Time.minute),
-}).description('连接设置')
+  retryTimes: z.natural().description('Maximum retries of the initial connection.').default(6),
+  retryInterval: z.natural().role('ms').description('Interval between retries of the initial connection.').default(5 * Time.second),
+  retryLazy: z.natural().role('ms').description('Interval before reconnecting after the connection closes.').default(Time.minute),
+}).description('Connection settings')
 
 export abstract class WsClientBase<B extends Bot = Bot> {
   protected socket?: WebSocket

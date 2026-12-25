@@ -296,7 +296,7 @@ describe('QQ inbound messages', () => {
     expect(message.quote!.id).toBe('TMP_bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')
     expect(toText(message.quote!.content!)).toContain('今天的学习计划已完成')
     // The message body itself held only whitespace, so the tree says so instead of coming back empty.
-    expect(toText(message.content)).toContain('[空消息]')
+    expect(toText(message.content)).toContain('[Empty message]')
     expect(attrs(collection(message.content, 'raw')[0]).type).toBe('message_type:103')
   })
 
@@ -370,7 +370,7 @@ describe('QQ inbound messages', () => {
     const { bot } = await mount()
     const message = messageOf(await bot.decodeDispatch(load('empty-message')))
 
-    expect(toText(message.content).trim()).toBe('[空消息]')
+    expect(toText(message.content).trim()).toBe('[Empty message]')
     expect(attrs(collection(message.content, 'raw')[0]).type).toBe('message_type:0')
     expect(message.sender.role).toBe('admin')
   })

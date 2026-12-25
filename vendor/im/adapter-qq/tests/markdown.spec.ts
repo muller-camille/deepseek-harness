@@ -64,7 +64,7 @@ describe('QQ markdown mode', () => {
     expect(payloads).toEqual([markdown([
       '<qqbot-at-user id="u-alice" /> please take a look',
       '<qqbot-at-everyone /> build is green again',
-      '@在线成员',
+      '@here',
     ].join('\n\n'))])
   })
 

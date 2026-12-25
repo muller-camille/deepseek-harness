@@ -231,7 +231,7 @@ export function parseForwardDump(text: string, options: ParseForwardOptions = {}
     if (cardMatch) {
       seenMarker = true
       if (current.text.length === 0 && cardMatch[1]!.trim()) {
-        current.text.push(`[卡片消息] ${cardMatch[1]!.trim()}`)
+        current.text.push(`[Card message] ${cardMatch[1]!.trim()}`)
       }
       continue
     }
@@ -322,10 +322,7 @@ export function buildForwardChildren(
   }
 
   const appendQuote = (quote: ForwardEntry, depth: number) => {
-    children.push(h.text('[回复'))
-    if (quote.sender) {
-      children.push(h.text(` ${quote.sender}:`))
-    }
+    children.push(h.text(quote.sender ? `[Reply to ${quote.sender}:` : '[Reply:'))
     if (depth < FORWARD_INDENT_LIMIT) {
       for (const inner of quote.quotes) {
         children.push(h.text(' '))
@@ -340,7 +337,7 @@ export function buildForwardChildren(
       })
     }
     if (quote.nested) {
-      const label = quote.nested.title ? `[合并转发: ${quote.nested.title}]` : '[合并转发]'
+      const label = quote.nested.title ? `[Forwarded messages: ${quote.nested.title}]` : '[Forwarded messages]'
       children.push(h.text(` ${label}`))
     }
     children.push(h.text(']'))
@@ -385,7 +382,7 @@ export function buildForwardChildren(
 
       if (entry.nested) {
         if (wrote) children.push(h.text(' '))
-        const label = entry.nested.title ? `[合并转发: ${entry.nested.title}]` : '[合并转发]'
+        const label = entry.nested.title ? `[Forwarded messages: ${entry.nested.title}]` : '[Forwarded messages]'
         children.push(h.text(label))
         appendEntries(entry.nested.entries, depth + 1)
       }

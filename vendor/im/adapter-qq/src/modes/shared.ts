@@ -28,7 +28,7 @@ export interface MediaNode {
   kind: 'media'
   tag: 'img' | 'audio' | 'video' | 'file'
   ref: ResourceRef
-  /** Text used when the passive budget forces the media into the text message (`[图片: alt]`). */
+  /** Text used when the passive budget forces the media into the text message (`[Image: alt]`). */
   label: string
   path: string
 }
@@ -258,7 +258,7 @@ export const trimNewlines = (text: string) => text.replace(/^\n+|\n+$/g, '')
 const collapse = (text: string) => text.replace(/\n{3,}/g, '\n\n')
 
 const MEDIA_KIND: Record<MediaNode['tag'], ResourceKind> = { img: 'image', audio: 'audio', video: 'video', file: 'file' }
-const MEDIA_LABEL: Record<MediaNode['tag'], string> = { img: '图片', audio: '语音', video: '视频', file: '文件' }
+const MEDIA_LABEL: Record<MediaNode['tag'], string> = { img: 'Image', audio: 'Audio', video: 'Video', file: 'File' }
 
 /** The media node of one `img audio video file` element, with no report of its own. */
 function mediaOf(el: Element<'img' | 'audio' | 'video' | 'file'>, ctx: RenderContext<QqTypes>): MediaNode {
@@ -407,7 +407,7 @@ export function assemble(nodes: QqNode[], ctx: RenderContext<QqTypes>, settings:
       if (settings.markdown) text.push(imageToken(images.push(node) - 1))
       else {
         flush()
-        items.push({ media: { kind: 'media', tag: 'img', ref: node.ref, label: `[图片${node.alt ? `: ${node.alt}` : ''}]`, path: node.alt } })
+        items.push({ media: { kind: 'media', tag: 'img', ref: node.ref, label: `[Image${node.alt ? `: ${node.alt}` : ''}]`, path: node.alt } })
       }
     } else if (node.kind === 'media') {
       flush()

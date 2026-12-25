@@ -50,7 +50,7 @@ describe('QQ text mode', () => {
       h('img', { src: 'https://example.com/2.png' }),
     ])
     expect(payloads).toEqual([
-      { msg_type: 0, content: 'one\ntwo\n[图片]' },
+      { msg_type: 0, content: 'one\ntwo\n[Image]' },
       { msg_type: 7, media: { file_info: expect.any(String) } },
     ])
     expect(report.degraded).toContainEqual(expect.objectContaining({ tag: 'img', via: 'qq-parts-limit' }))

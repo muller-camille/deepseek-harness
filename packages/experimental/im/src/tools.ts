@@ -490,7 +490,7 @@ function sendValue(result: ImSendResult): SendView {
   return {
     status: result.status,
     ...message === undefined ? {} : { message: message.key, seq: message.seq },
-    ...result.report === undefined ? {} : { report: result.report.summary('en') },
+    ...result.report === undefined ? {} : { report: result.report.summary() },
     ...result.error === undefined ? {} : { error: result.error },
   }
 }

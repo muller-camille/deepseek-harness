@@ -45,12 +45,12 @@ export interface PassiveConfig {
 }
 
 export const PassiveConfig: z<PassiveConfig> = z.object({
-  groupWindowMs: z.natural().role('ms').default(5 * 60 * 1000).description('群聊被动回复的有效期。'),
-  c2cWindowMs: z.natural().role('ms').default(60 * 60 * 1000).description('单聊被动回复的有效期。'),
-  groupReplies: z.natural().default(5).description('同一条群聊消息最多被动回复的次数。'),
-  c2cReplies: z.natural().default(4).description('同一条单聊消息最多被动回复的次数。'),
-  seqBase: z.natural().default(2).description('被动回复 msg_seq 的起始值。'),
-}).description('被动回复设置')
+  groupWindowMs: z.natural().role('ms').default(5 * 60 * 1000).description('How long a group message accepts passive replies.'),
+  c2cWindowMs: z.natural().role('ms').default(60 * 60 * 1000).description('How long a C2C message accepts passive replies.'),
+  groupReplies: z.natural().default(5).description('Largest number of passive replies to one group message.'),
+  c2cReplies: z.natural().default(4).description('Largest number of passive replies to one C2C message.'),
+  seqBase: z.natural().default(2).description('First msg_seq of a passive reply.'),
+}).description('Passive reply settings')
 
 /** Adapter configuration. */
 export interface QQConfig {
@@ -92,20 +92,20 @@ export interface QQConfig {
 }
 
 export const Config: z<QQConfig> = z.object({
-  appId: z.string().required().description('机器人 AppID。'),
-  secret: z.string().role('secret').required().description('机器人 AppSecret。'),
-  sandbox: z.boolean().default(false).description('是否使用沙箱环境。'),
-  baseUrl: z.string().role('url').default(DEFAULT_BASE_URL).description('REST 服务器地址。'),
-  tokenUrl: z.string().role('url').default(DEFAULT_TOKEN_URL).description('获取 access_token 的地址。'),
-  intents: z.bitset(Intents).default(DEFAULT_INTENTS).description('需要订阅的网关事件。'),
-  markdown: z.boolean().default(false).description('使用 markdown 消息（msg_type 2）。'),
-  keyboard: z.boolean().default(false).description('在 markdown 消息中携带自定义键盘（需要平台权限）。'),
-  stream: z.boolean().default(false).description('为单聊启用 stream_messages 流式消息（桌面 QQNT 无法显示流式消息，默认关闭）。'),
-  linkPolicy: z.union(['text', 'keep'] as const).default('text').description('链接元素的渲染方式。'),
+  appId: z.string().required().description('Bot AppID.'),
+  secret: z.string().role('secret').required().description('Bot AppSecret.'),
+  sandbox: z.boolean().default(false).description('Use the sandbox environment.'),
+  baseUrl: z.string().role('url').default(DEFAULT_BASE_URL).description('REST server URL.'),
+  tokenUrl: z.string().role('url').default(DEFAULT_TOKEN_URL).description('URL that issues the access_token.'),
+  intents: z.bitset(Intents).default(DEFAULT_INTENTS).description('Gateway events to subscribe to.'),
+  markdown: z.boolean().default(false).description('Send markdown messages (msg_type 2).'),
+  keyboard: z.boolean().default(false).description('Attach a custom keyboard to markdown messages (requires the platform permission).'),
+  stream: z.boolean().default(false).description('Stream C2C replies with stream_messages (off by default, because desktop QQNT cannot show streamed messages).'),
+  linkPolicy: z.union(['text', 'keep'] as const).default('text').description('How link elements are rendered.'),
   passive: PassiveConfig,
-  transport: z.union(['ws', 'none'] as const).default('ws').description('入站传输方式。'),
+  transport: z.union(['ws', 'none'] as const).default('ws').description('Inbound transport.'),
   ws: WsClientConfig,
-}).description('QQ 机器人适配器设置')
+}).description('QQ bot adapter settings')
 
 /**
  * REST host actually used, with the trailing slash `serialize`/`resolveBaseUrl` rely on and the sandbox prefix applied.
