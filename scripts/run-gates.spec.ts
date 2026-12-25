@@ -260,9 +260,6 @@ describe('gate graph validation', () => {
     'ci-build',
     'ci-consumers-prebuilt',
     'ci-web-snapshot-prebuilt',
-    'ci-windows-blocking',
-    'ci-windows-complete',
-    'ci-windows-observational-ready',
     'node-compat',
     'check-all',
     'hygiene',
@@ -338,7 +335,7 @@ describe('gate graph validation', () => {
 
   it.each([undefined, ''])('allocates one CLI help child inside each aggregate when its allowance is %j', (raw) => {
     vi.stubEnv('DSH_CLI_HELP_CONCURRENCY', raw)
-    for (const mode of ['doc-sync', 'ci-static', 'ci-windows-observational-ready'] as const) {
+    for (const mode of ['doc-sync', 'ci-static'] as const) {
       const gates = withPnpmEntrypoint(() => gatesForMode(mode))
       expect(gates.find(gate => gate.id === 'cli-help')).toMatchObject({ env: { DSH_CLI_HELP_CONCURRENCY: '1' } })
       expect(gates.filter(gate => gate.id !== 'cli-help').every(gate => gate.env?.DSH_CLI_HELP_CONCURRENCY === undefined)).toBe(true)
@@ -347,7 +344,7 @@ describe('gate graph validation', () => {
 
   it.each(['3', 'invalid'])('passes an explicit CLI help allowance %j to its owner', (raw) => {
     vi.stubEnv('DSH_CLI_HELP_CONCURRENCY', raw)
-    const gates = withPnpmEntrypoint(() => gatesForMode('ci-windows-observational-ready'))
+    const gates = withPnpmEntrypoint(() => gatesForMode('ci-static'))
     expect(gates.find(gate => gate.id === 'cli-help')).toMatchObject({ env: { DSH_CLI_HELP_CONCURRENCY: raw } })
   })
 
@@ -456,7 +453,7 @@ describe('gate graph validation', () => {
 
   it('launches a native pnpm entrypoint directly', () => {
     const entrypoint = String.raw`C:\Program Files\pnpm\pnpm.exe`
-    const subject = withPnpmEntrypoint(() => gatesForMode('ci-windows-blocking')[0], entrypoint)
+    const subject = withPnpmEntrypoint(() => gatesForMode('ci-snapshot')[0], entrypoint)
 
     expect(subject).toMatchObject({
       command: entrypoint,
@@ -609,88 +606,6 @@ describe('gate graph validation', () => {
     },
   )
 
-  it('keeps native Windows coverage blocking and behind the complete build', () => {
-    const complete = withPnpmEntrypoint(() => gatesForMode('ci-windows-complete'))
-    const observational = withPnpmEntrypoint(() => gatesForMode('ci-windows-observational-ready'))
-      .filter(gate => gate.id !== 'docs-site-build')
-    const byId = new Map(complete.map(subject => [subject.id, subject]))
-
-    expect(byId.get('coverage')?.allowFailure).not.toBe(true)
-    expect(byId.get('coverage')?.needs).toContain('build')
-    expect(byId.get('coverage-exempt-heavy')?.allowFailure).not.toBe(true)
-    expect(byId.get('coverage')?.needs).toContain('build')
-    expect(byId.get('coverage-exempt-heavy')?.needs).toContain('build')
-    expect(byId.get('coverage-exempt-heavy')?.args).toContain(
-      'packages/experimental/webworker-packer/tests/image-loadable.spec.ts',
-    )
-    expect(observational).not.toHaveLength(0)
-    for (const gate of observational) {
-      const completeGate = byId.get(gate.id)
-      expect(completeGate?.allowFailure).toBe(true)
-      expect(completeGate?.after).toEqual(expect.arrayContaining([
-        'coverage',
-        'coverage-exempt-heavy',
-      ]))
-      expect((completeGate?.needs ?? []).filter(id => id !== 'build')).toEqual(gate.needs ?? [])
-    }
-  })
-
-  it('runs the Windows built-bin smoke after other observational gates settle', () => {
-    const observational = withPnpmEntrypoint(() => gatesForMode('ci-windows-observational-ready'))
-    const builtBin = observational.find(gate => gate.id === 'built-bin-smoke')
-
-    expect(builtBin?.after).toEqual(
-      observational.filter(gate => gate.id !== 'built-bin-smoke').map(gate => gate.id),
-    )
-
-    const completeBuiltBin = withPnpmEntrypoint(() => gatesForMode('ci-windows-complete'))
-      .find(gate => gate.id === 'built-bin-smoke')
-    expect(completeBuiltBin?.after).toContain('windows-site')
-    expect(completeBuiltBin?.after).not.toContain('docs-site-build')
-  })
-
-  it('reuses the Windows build without dropping diagnostics or rebuilding the workspace', () => {
-    const ready = withPnpmEntrypoint(() => gatesForMode('ci-windows-observational-ready'))
-    const complete = withPnpmEntrypoint(() => gatesForMode('ci-windows-complete'))
-    const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
-      scripts: Record<string, string>
-    }
-
-    expect(scripts['check:ci:windows-observational-ready']).toBe('tsx scripts/run-gates.ts ci-windows-observational-ready')
-    expect(scripts).not.toHaveProperty('check:ci:windows-observational')
-    const completeOnly = new Set(['build', 'windows-site', 'native-system', 'coverage', 'coverage-exempt-heavy'])
-    const shared = complete.filter(gate => !completeOnly.has(gate.id))
-    expect(ready.map(gate => gate.id).sort()).toEqual([...shared.map(gate => gate.id), 'docs-site-build'].sort())
-    expect(ready.some(gate => gate.id === 'build')).toBe(false)
-    expect(ready.find(gate => gate.id === 'docs-site-build')?.displayCommand).toBe('pnpm run docs:build:mpa')
-    for (const diagnostic of shared) {
-      expect(ready.find(gate => gate.id === diagnostic.id)).toMatchObject({
-        command: diagnostic.command,
-        args: diagnostic.args,
-      })
-      expect(ready.find(gate => gate.id === diagnostic.id)?.env).toEqual(diagnostic.env)
-    }
-    expect(complete.find(gate => gate.id === 'build')).toBeDefined()
-    expect(complete.find(gate => gate.id === 'coverage')).toBeDefined()
-  })
-
-  it('runs built Windows smoke after failed diagnostics settle on an existing build', async () => {
-    const ready = withPnpmEntrypoint(() => gatesForMode('ci-windows-observational-ready'))
-    const settled = new Set<string>()
-    const results = await runGates(ready, 8, async (subject) => {
-      if (subject.id === 'built-bin-smoke') {
-        expect(settled.size).toBe(ready.length - 1)
-        expect(settled.has('doc-graphs')).toBe(true)
-      }
-      settled.add(subject.id)
-      return resultFor(subject, subject.id === 'doc-graphs' ? 'failed' : 'passed')
-    })
-
-    expect(results.filter(result => result.status === 'failed').map(result => result.gate.id)).toEqual(['doc-graphs'])
-    expect(results.find(result => result.gate.id === 'built-bin-smoke')?.status).toBe('passed')
-    expect(results.some(result => result.status === 'skipped')).toBe(false)
-  })
-
   it('restores the platform descriptor when coverage configuration is rejected', () => {
     const original = Object.getOwnPropertyDescriptor(process, 'platform')
     expect(() => withEnv('DSH_COVERAGE_PARTITIONS', '1', () =>
@@ -704,10 +619,10 @@ describe('gate graph validation', () => {
     // (coverageTestTimeoutOptions); a gate argument would add a second owner.
     for (const budget of ['15000', undefined]) {
       const gates = withEnv('DSH_COVERAGE_TEST_TIMEOUT_MS', budget, () =>
-        withPnpmEntrypoint(() => gatesForMode('ci-windows-complete')))
+        withPnpmEntrypoint(() => gatesForMode('ci-coverage')))
       for (const id of ['coverage', 'coverage-exempt-heavy']) {
         const gate = gates.find(subject => subject.id === id)
-        if (gate === undefined) throw new Error(`ci-windows-complete must define the ${id} gate`)
+        if (gate === undefined) throw new Error(`ci-coverage must define the ${id} gate`)
         expect(gate.args).not.toEqual(expect.arrayContaining([
           expect.stringMatching(/^--(?:testTimeout|expect\.poll\.timeout|hookTimeout)=/),
         ]))
@@ -746,7 +661,7 @@ describe('gate graph validation', () => {
 
   it('selects partitioned coverage only when explicitly configured', () => {
     const coverage = withEnv('DSH_COVERAGE_PARTITIONS', '3', () =>
-      withPnpmEntrypoint(() => gatesForMode('ci-windows-complete').find(subject => subject.id === 'coverage')))
+      withPnpmEntrypoint(() => gatesForMode('ci-coverage').find(subject => subject.id === 'coverage')))
 
     expect(coverage).toMatchObject({
       displayCommand: 'DSH_COVERAGE_PARTITIONS=3 pnpm run test:coverage:partitioned',
@@ -789,7 +704,7 @@ describe('gate graph validation', () => {
 
   it('rejects an invalid coverage partition count before starting a gate', () => {
     expect(() => withEnv('DSH_COVERAGE_PARTITIONS', '1', () =>
-      withPnpmEntrypoint(() => gatesForMode('ci-windows-complete'))))
+      withPnpmEntrypoint(() => gatesForMode('ci-coverage'))))
       .toThrow('DSH_COVERAGE_PARTITIONS must be an integer greater than 1')
   })
 

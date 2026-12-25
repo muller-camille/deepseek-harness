@@ -9,7 +9,7 @@
  * any error. Command text, that is workspace package scripts, CI and hook command blocks, and shell scripts,
  * must start a compiler with the `tsc-compat` command, and JavaScript or TypeScript sources by importing
  * [typescript-compiler.ts](./typescript-compiler.ts), which is also the only file that locates a compiler
- * launcher. {@link ADMITTED_LAUNCHERS} lists the exceptions.
+ * launcher.
  *
  * Installed pair. tsrs reproduces one TypeScript release, recorded as `tsrs.typescriptVersion` in its
  * manifest; it must equal the installed official compiler, and both must be the exact versions the root
@@ -40,12 +40,12 @@
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, globSync, readFileSync } from 'node:fs'
-import { posix, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { load as loadYaml } from 'js-yaml'
 import semver from 'semver'
 import ts from 'typescript'
-import { COMPILER_SELECTOR, IMPLEMENTATIONS, compilerManifest, isCompiler } from './typescript-compiler.ts'
-import type { CompilerManifest, TypeScriptCompiler } from './typescript-compiler.ts'
+import { COMPILER_SELECTOR, compilerManifest, isCompiler } from './typescript-compiler.ts'
+import type { CompilerManifest } from './typescript-compiler.ts'
 
 const root = resolve(import.meta.dirname, '..')
 
@@ -61,23 +61,6 @@ const ENTRY_OWNED: ReadonlySet<string> = new Set([
   'scripts/typescript-compiler.spec.ts',
   'scripts/verify-typescript-compiler.spec.ts',
 ])
-
-/**
- * Shell files that locate the launcher of one implementation themselves, each with the reason it is admitted.
- * Any other compiler invocation in such a file still fails.
- */
-export const ADMITTED_LAUNCHERS: ReadonlyMap<string, { readonly compiler: TypeScriptCompiler; readonly reason: string }> = new Map([
-  ['scripts/wine-windows-gates.sh', {
-    compiler: 'typescript6',
-    reason: 'The Wine gate always compiles with TypeScript 6, whatever compiler the environment selects, and starts its launcher by path.',
-  }],
-])
-
-/** Path of an implementation's launcher in a hoisted `node_modules`, as a script at the repository root names it. */
-function hoistedLauncher(compiler: TypeScriptCompiler): string {
-  const implementation = IMPLEMENTATIONS[compiler]
-  return posix.join('node_modules', implementation.package, compilerManifest(compiler).bin?.[implementation.bin] ?? '')
-}
 
 /** First Oxlint release that replaces oxlint-tsgolint with the `tsrs-lint` command of an installed tsrs. */
 export const OXLINT_TSRS_LINT_VERSION = '1.92.0'
@@ -222,14 +205,11 @@ export function scriptViolations(file: string, scripts: Readonly<Record<string, 
  * @param file - Repository-relative path.
  * @param text - File content.
  * @returns One violation per invocation in a line that starts or locates a compiler directly or runs the entry
- *   module as a command, except the launcher that {@link ADMITTED_LAUNCHERS} admits for the file.
+ *   module as a command.
  */
 export function shellViolations(file: string, text: string): CompilerCallViolation[] {
-  const admitted = ADMITTED_LAUNCHERS.get(file)
-  const launcher = admitted === undefined ? undefined : hoistedLauncher(admitted.compiler)
   return text.split('\n').flatMap((line, index) =>
     compilerInvocations(line, true)
-      .filter(invocation => invocation !== launcher)
       .map(() => ({ file, where: String(index + 1), text: line.trim() })))
 }
 

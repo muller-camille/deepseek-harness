@@ -1,10 +1,9 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { removeFixtureSafely } from './test-fixture-cleanup.ts'
 import {
-  ADMITTED_LAUNCHERS,
   COMPILER_ENTRY,
   OXLINT_TSRS_LINT_VERSION,
   PROCESS_STARTERS,
@@ -120,7 +119,7 @@ describe('compiler invocations in command text', () => {
     'tsc exited with 2',
     'report the tsc output of each face',
     'echo "Host tsc/tsdown, Client tsc/tsdown"',
-    'wine_node "$scratch/logs/host-tsc.log" "$compiler_ts" -p tsconfig.host.json',
+    'run_node "$scratch/logs/host-tsc.log" "$compiler_ts" -p tsconfig.host.json',
     'tsdown --config-loader native',
     'pnpm exec tsx scripts/dsh-tsc.ts -b',
     '# tsc -b is not used here',
@@ -228,21 +227,6 @@ describe('call sites by file kind', () => {
       '',
     ].join('\n')
     expect(codeViolations('scripts/example.ts', source).map(violation => violation.where)).toEqual(['2'])
-  })
-
-  it('admits the TypeScript 6 launcher in the Wine gate, and nothing else there', () => {
-    const file = 'scripts/wine-windows-gates.sh'
-    expect([...ADMITTED_LAUNCHERS.keys()]).toEqual([file])
-    expect(ADMITTED_LAUNCHERS.get(file)?.compiler).toBe('typescript6')
-    expect(ADMITTED_LAUNCHERS.get(file)?.reason).toContain('TypeScript 6')
-    const located = "tsc_js='node_modules/typescript/bin/tsc'"
-    expect(shellViolations(file, `#!/usr/bin/env bash\n${located}\n`)).toEqual([])
-    // The same launcher in another file, and any other compiler in the admitted file, still fail.
-    expect(shellViolations('scripts/example.sh', `${located}\n`)).toHaveLength(1)
-    expect(shellViolations(file, `${located}\ntsc_js='node_modules/typescript7/bin/tsc'\npnpm exec tsc -b\ntsrs -b\n`).map(violation => violation.where))
-      .toEqual(['2', '3', '4'])
-    // The repository's script locates that launcher, so the exception is in use.
-    expect(readFileSync(resolve(repository, file), 'utf8').split('\n')).toContain(located)
   })
 
   it('rejects source literals that start or locate a compiler', () => {

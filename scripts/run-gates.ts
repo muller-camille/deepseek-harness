@@ -33,9 +33,6 @@ export type Mode =
   | 'ci-build'
   | 'ci-consumers-prebuilt'
   | 'ci-web-snapshot-prebuilt'
-  | 'ci-windows-blocking'
-  | 'ci-windows-complete'
-  | 'ci-windows-observational-ready'
   | 'node-compat'
   | 'check-all'
   | 'hygiene'
@@ -181,9 +178,6 @@ function parseMode(raw: string | undefined): Mode {
     case 'ci-build':
     case 'ci-consumers-prebuilt':
     case 'ci-web-snapshot-prebuilt':
-    case 'ci-windows-blocking':
-    case 'ci-windows-complete':
-    case 'ci-windows-observational-ready':
     case 'node-compat':
     case 'check-all':
     case 'hygiene':
@@ -193,7 +187,7 @@ function parseMode(raw: string | undefined): Mode {
       return raw
     default:
       throw new Error(
-        `run-gates: expected mode ci-primary | ci-linux-primary | ci-static | ci-lint-contracts-ready | ci-coverage | ci-coverage-shard | ci-unit | ci-bench | ci-bench-prebuilt | ci-snapshot | ci-artifacts | ci-consumers | ci-build | ci-consumers-prebuilt | ci-web-snapshot-prebuilt | ci-windows-blocking | ci-windows-complete | ci-windows-observational-ready | node-compat | check-all | hygiene | doc-sync | doc-quick | i18n, got ${JSON.stringify(raw)}.`,
+        `run-gates: expected mode ci-primary | ci-linux-primary | ci-static | ci-lint-contracts-ready | ci-coverage | ci-coverage-shard | ci-unit | ci-bench | ci-bench-prebuilt | ci-snapshot | ci-artifacts | ci-consumers | ci-build | ci-consumers-prebuilt | ci-web-snapshot-prebuilt | node-compat | check-all | hygiene | doc-sync | doc-quick | i18n, got ${JSON.stringify(raw)}.`,
       )
   }
 }
@@ -333,7 +327,7 @@ export function gatesForMode(selected: Mode): Gate[] {
     case 'ci-linux-primary':
       return [...ciPrimaryGates(), webSnapshotGate(['build'])]
     case 'ci-static':
-      return ciStaticGates({ ownsBuild: false })
+      return ciStaticGates()
     case 'ci-lint-contracts-ready':
       return [
         lintGate(),
@@ -361,19 +355,6 @@ export function gatesForMode(selected: Mode): Gate[] {
       return ciPrebuiltConsumerGates()
     case 'ci-web-snapshot-prebuilt':
       return ciPrebuiltWebSnapshotGates()
-    case 'ci-windows-blocking':
-      return ciWindowsBlockingGates()
-    case 'ci-windows-complete':
-      return ciWindowsCompleteGates()
-    case 'ci-windows-observational-ready':
-      // The caller owns the successful workspace build; all diagnostics remain.
-      return ciWindowsObservationalGates()
-        .filter(gate => gate.id !== 'build')
-        .map(gate => ({
-          ...gate,
-          ...gate.needs === undefined ? {} : { needs: gate.needs.filter(id => id !== 'build') },
-          ...gate.after === undefined ? {} : { after: gate.after.filter(id => id !== 'build') },
-        }))
     case 'node-compat':
       return nodeCompatGates()
     case 'check-all':
@@ -538,21 +519,10 @@ function nodeCompatSmokeGates(options: { cliSmoke?: boolean } = {}): Gate[] {
   return gates
 }
 
-function ciStaticGates(options: { ownsBuild: boolean }): Gate[] {
+function ciStaticGates(): Gate[] {
   return [
     ...ciSharedStaticGates(),
-    ...options.ownsBuild ? [ciBuildGate()] : [],
-    ...docSyncLeafGates({
-      includeDocTypecheck: options.ownsBuild,
-      ...options.ownsBuild
-        ? {
-          docTypecheckNeeds: ['build'],
-          docTypecheckEnv: { DSH_DOC_TYPECHECK_USE_BUILD_OUTPUT: '1' },
-          docTypecheckScript: 'doc-typecheck:contracts-ready',
-        }
-        : {},
-      docsBuildScript: 'docs:build:mpa',
-    }),
+    ...docSyncLeafGates({ includeDocTypecheck: false, docsBuildScript: 'docs:build:mpa' }),
   ]
 }
 
@@ -707,61 +677,6 @@ function webSnapshotGate(needs: string[], after?: string[]): Gate {
     env: { DSH_SNAPSHOT: 'replay' },
     ...order,
   })
-}
-
-function ciWindowsBlockingGates(): Gate[] {
-  return [
-    ciBuildGate('windows-build', { label: 'build' }),
-    pnpmScript('windows-site', 'docs:build', { label: 'production site' }),
-  ]
-}
-
-function ciWindowsCompleteGates(): Gate[] {
-  const coverage = coverageGates().map(gate => ({
-    ...gate,
-    needs: [...new Set(['build', ...(gate.needs ?? [])])],
-  }))
-  const coverageAfter = coverage.map(gate => gate.id)
-  const observational = ciWindowsObservationalGates()
-    // The required production site replaces the MPA build, which writes to the
-    // same output directory.
-    .filter(gate => gate.id !== 'build' && gate.id !== 'docs-site-build')
-    .map(gate => ({
-      ...gate,
-      allowFailure: true,
-      after: [...new Set([
-        ...coverageAfter,
-        ...(gate.after ?? []).map(id => id === 'docs-site-build' ? 'windows-site' : id),
-      ])],
-    }))
-  return [
-    ciBuildGate(),
-    pnpmScript('windows-site', 'docs:build', { label: 'production site' }),
-    ...coverage,
-    ...observational,
-  ]
-}
-
-function ciWindowsObservationalGates(): Gate[] {
-  const predecessors = [
-    ...ciStaticGates({ ownsBuild: true }),
-    // Linux owns required lint and snapshots; Windows omits those duplicates.
-    pnpmScript('duplication', 'duplication'),
-    pnpmScript('publint', 'publint', { needs: ['build'] }),
-    pnpmScript('node-next-types', 'verify-node-next-types', {
-      label: 'node-next types',
-      needs: ['build'],
-    }),
-  ]
-  return [
-    ...predecessors,
-    {
-      ...builtBinSmokeGate(),
-      // This smoke starts real application children with bounded startup
-      // deadlines. Let other Windows processes settle before measuring startup.
-      after: predecessors.map(gate => gate.id),
-    },
-  ]
 }
 
 // Host package compilation and the bundle-free Typert pass produce the
