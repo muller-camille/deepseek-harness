@@ -1,6 +1,7 @@
 # CI for the node-addon-system packages under native/system on linux-x64, the
 # platform the portable Linux archive ships. The job builds once and tests those
-# bytes under every supported Node release, including the musl addon on Alpine.
+# bytes under Node 24, the release the archive ships, including the musl addon
+# on Alpine.
 name: Node Addon System
 
 on:
@@ -109,43 +110,4 @@ jobs:
         run: >-
           docker run --rm -v "$PWD:$PWD" -w "$PWD"
           node:24-alpine
-          node --test ./test/flock.test.js ./test/package-matrix.test.js
-
-      - uses: actions/setup-node@v7.0.0
-        with:
-          node-version: 20
-
-      - name: Test the same binaries on Node 20
-        run: node --test ./test/flock.test.js ./test/package-matrix.test.js
-
-      - name: Test the same musl addon on Node 20 without a compiler
-        run: >-
-          docker run --rm -v "$PWD:$PWD" -w "$PWD"
-          node:20-alpine
-          node --test ./test/flock.test.js ./test/package-matrix.test.js
-
-      - uses: actions/setup-node@v7.0.0
-        with:
-          node-version: 22
-
-      - name: Test the same binaries on Node 22
-        run: node --test ./test/flock.test.js ./test/package-matrix.test.js
-
-      - name: Test the same musl addon on Node 22 without a compiler
-        run: >-
-          docker run --rm -v "$PWD:$PWD" -w "$PWD"
-          node:22-alpine
-          node --test ./test/flock.test.js ./test/package-matrix.test.js
-
-      - uses: actions/setup-node@v7.0.0
-        with:
-          node-version: 26
-
-      - name: Test the same binaries on Node 26
-        run: node --test ./test/flock.test.js ./test/package-matrix.test.js
-
-      - name: Test the same musl addon on Node 26 without a compiler
-        run: >-
-          docker run --rm -v "$PWD:$PWD" -w "$PWD"
-          node:26-alpine
           node --test ./test/flock.test.js ./test/package-matrix.test.js

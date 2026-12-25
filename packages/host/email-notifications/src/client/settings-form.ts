@@ -14,6 +14,7 @@ import {
 } from '../patterns.ts'
 import type { EmailDelivery } from '../types.ts'
 import type { EmailNotificationsApi } from './api.ts'
+import { parseRecipients } from './recipients.ts'
 
 /** The volatile fields of the plugin's Config. */
 export interface EmailSettings {
@@ -35,7 +36,7 @@ export const EMAIL_INPUT_FIELDS = ['host', 'port', 'username', 'passwordEnv', 'f
 export type EmailInputField = typeof EMAIL_INPUT_FIELDS[number]
 
 /** The fields the Host requires before result emails can be switched on. */
-export const EMAIL_REQUIRED_FIELDS = ['host', 'from', 'to'] as const
+export const EMAIL_REQUIRED_FIELDS = ['host', 'from'] as const
 
 /** One field that switching result emails on requires. */
 export type EmailRequiredField = typeof EMAIL_REQUIRED_FIELDS[number]
@@ -73,7 +74,8 @@ export interface EmailSettingsInjected extends SettingsFormActions {
 }
 
 /**
- * The recipients field: a comma- or whitespace-separated list of addresses. An empty draft clears the field.
+ * The default recipients field: a comma- or whitespace-separated list of addresses, read as the recipients dialog
+ * reads it. An empty draft clears the field.
  * @returns the field's conversion spec.
  */
 export function recipientsField(): SettingsFieldSpec {
@@ -81,9 +83,9 @@ export function recipientsField(): SettingsFieldSpec {
     field: 'to',
     format: value => Array.isArray(value) ? value.filter(item => typeof item === 'string').join(', ') : '',
     parse: (text) => {
-      const addresses = text.split(/[\s,]+/u).filter(address => address !== '')
-      if (addresses.length === 0) return { kind: 'clear' }
-      return addresses.every(address => ADDRESS_PATTERN.test(address)) ? { kind: 'set', value: addresses } : undefined
+      const { addresses, invalid } = parseRecipients(text)
+      if (invalid.length > 0) return undefined
+      return addresses.length === 0 ? { kind: 'clear' } : { kind: 'set', value: addresses }
     },
   }
 }

@@ -14,6 +14,7 @@ import { apply as settingsApply, inject as settingsInject } from '@deepseek-ai/d
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { apply, inject } from '../src/client/index.ts'
 import { EmailSettings } from '../src/client/EmailSettings.tsx'
+import { RecipientsDialogView, type RecipientsDialogInjected } from '../src/client/RecipientsDialog.tsx'
 import { en } from '../src/client/locales.ts'
 import type { EmailSettingsInjected } from '../src/client/settings-form.ts'
 import type { EmailSubscriptionState } from '../src/types.ts'
@@ -46,14 +47,13 @@ afterEach(() => {
  * @param credentials - whether the Host serves the credentials Remote.
  */
 async function bench(served: string[], credentials = true) {
-  let host: EmailSubscriptionState = { enabled: true, subscribed: false }
+  let host: EmailSubscriptionState = { enabled: true, subscribed: false, recipients: ['owner@example.test'] }
   const fetcher = vi.fn(async (input: string | URL, init?: RequestInit): Promise<Response> => {
     const url = String(input)
     if (url.startsWith('api/email-notifications.session?')) return new Response(JSON.stringify(host))
     if (url === 'api/email-notifications.subscribe') {
-      const body: unknown = JSON.parse(typeof init?.body === 'string' ? init.body : '')
-      const subscribed = typeof body === 'object' && body !== null && 'subscribed' in body && body.subscribed === true
-      host = { ...host, subscribed }
+      const body = JSON.parse(typeof init?.body === 'string' ? init.body : '') as { subscribed: boolean; recipients?: string[] }
+      host = { ...host, subscribed: body.subscribed, recipients: body.recipients ?? ['owner@example.test'] }
       return new Response(JSON.stringify(host))
     }
     if (url === 'api/email-notifications.status') return new Response(JSON.stringify({ latest: null }))
@@ -68,6 +68,7 @@ async function bench(served: string[], credentials = true) {
     name: 'root',
     children: {
       'settings.section': { kind: 'list', scope: 'root' },
+      'shell.overlay': { kind: 'list', scope: 'root' },
       'contextMenu.icon': { kind: 'keyed', scope: 'root', inline: true },
     },
   } as never, () => null)
@@ -97,7 +98,14 @@ async function bench(served: string[], credentials = true) {
   const fiber = ctx.plugin({ inject: [...inject], apply })
   await fiber.await()
   const setHost = (next: EmailSubscriptionState): void => { host = next }
-  return { ctx, slots, registry, fiber, fetcher, failed, notify, remote, describeCredentials, describeSettings, setHost }
+  const overlay = (): RecipientsDialogInjected => {
+    const entry = slots.entries('shell.overlay').find(candidate => candidate.options.id === 'email-notifications.recipients')
+    if (entry?.inject === undefined) throw new Error('the recipients dialog overlay has no injection')
+    expect(entry.component).toBe(RecipientsDialogView)
+    const face: object = entry.inject()
+    return face as RecipientsDialogInjected
+  }
+  return { ctx, slots, registry, fiber, fetcher, failed, notify, remote, describeCredentials, describeSettings, setHost, overlay }
 }
 
 const TARGETS: ContextMenuTarget[] = [
@@ -122,7 +130,7 @@ describe('email-notifications browser plugin', () => {
     expect(inject).toEqual(['slots', 'locale', 'contextMenus', 'configForms', 'remote'])
   })
 
-  it('toggles result emails from both conversation menus, and hides the action while emails are off', async () => {
+  it('opens the recipients dialog from both conversation menus, saves the list, and hides the actions while emails are off', async () => {
     const b = await bench(['email-notifications'])
     for (const target of TARGETS) {
       expect(await labels(b.registry, target)).toEqual([[en['menu.subscribe'], 'email-notifications.email']])
@@ -130,31 +138,69 @@ describe('email-notifications browser plugin', () => {
     const [url, init] = b.fetcher.mock.calls[0] ?? []
     expect(url).toBe(`api/email-notifications.session?sessionId=${SID}`)
     expect(init?.signal).toBeInstanceOf(AbortSignal)
+    const dialog = b.overlay()
+    expect(dialog.hooks.emailRecipients.getSnapshot()).toBeNull()
 
     const menu = b.registry.resolve(TARGETS[0]!)
     await menu.ready
     menu.select('email-notifications.sessionHeader/email')
-    await vi.waitFor(() => { expect(b.notify).toHaveBeenCalledWith(en['menu.subscribed'], true) })
+    // Choosing the action only opens the dialog, starting from the default recipients.
+    expect(dialog.hooks.emailRecipients.getSnapshot()).toEqual({ sessionId: SID, subscribed: false, recipients: ['owner@example.test'] })
+    expect(b.fetcher).not.toHaveBeenCalledWith('api/email-notifications.subscribe', expect.anything())
+    dialog.close()
+    expect(dialog.hooks.emailRecipients.getSnapshot()).toBeNull()
+
+    const again = b.registry.resolve(TARGETS[0]!)
+    await again.ready
+    again.select('email-notifications.sessionHeader/email')
+    expect(await dialog.save(SID, ['team@example.test', 'lead@example.test'])).toBe(true)
     expect(b.fetcher).toHaveBeenCalledWith('api/email-notifications.subscribe', expect.objectContaining({
-      method: 'POST', body: JSON.stringify({ sessionId: SID, subscribed: true }),
+      method: 'POST', body: JSON.stringify({ sessionId: SID, subscribed: true, recipients: ['team@example.test', 'lead@example.test'] }),
     }))
-    expect(await labels(b.registry, TARGETS[1]!)).toEqual([[en['menu.unsubscribe'], 'email-notifications.email']])
+    expect(b.notify).toHaveBeenCalledWith(en['menu.subscribed'], true)
+    expect(dialog.hooks.emailRecipients.getSnapshot()).toBeNull()
+
+    // A conversation switched on offers to change its recipients or to stop.
+    expect(await labels(b.registry, TARGETS[1]!)).toEqual([
+      [en['menu.recipients'], 'email-notifications.email'], [en['menu.unsubscribe'], 'email-notifications.stop'],
+    ])
+    const change = b.registry.resolve(TARGETS[1]!)
+    await change.ready
+    change.select('email-notifications.session/recipients')
+    expect(dialog.hooks.emailRecipients.getSnapshot()).toEqual({ sessionId: SID, subscribed: true, recipients: ['team@example.test', 'lead@example.test'] })
+    expect(await dialog.save(SID, ['solo@example.test'])).toBe(true)
+    expect(b.notify).toHaveBeenCalledWith(en['menu.recipientsChanged'], true)
 
     const off = b.registry.resolve(TARGETS[1]!)
     await off.ready
-    off.select('email-notifications.session/email')
+    off.select('email-notifications.session/stop')
     await vi.waitFor(() => { expect(b.notify).toHaveBeenCalledWith(en['menu.unsubscribed'], true) })
+    expect(b.fetcher).toHaveBeenCalledWith('api/email-notifications.subscribe', expect.objectContaining({
+      body: JSON.stringify({ sessionId: SID, subscribed: false }),
+    }))
 
-    b.setHost({ enabled: false, subscribed: true })
+    b.setHost({ enabled: false, subscribed: true, recipients: [] })
     expect(await labels(b.registry, TARGETS[0]!)).toEqual([])
   })
 
-  it('shows the failure when the Host refuses the change, and no action when the Host does not answer', async () => {
+  it('keeps the dialog open when the Host refuses the list, shows the stop failure, and offers nothing when the Host does not answer', async () => {
     const b = await bench(['email-notifications'])
+    const dialog = b.overlay()
     const menu = b.registry.resolve(TARGETS[0]!)
     await menu.ready
-    b.fetcher.mockResolvedValueOnce(new Response('refused', { status: 500 }))
     menu.select('email-notifications.sessionHeader/email')
+    b.fetcher.mockResolvedValueOnce(new Response('refused', { status: 500 }))
+    expect(await dialog.save(SID, ['team@example.test'])).toBe(false)
+    b.fetcher.mockRejectedValueOnce(new TypeError('offline'))
+    expect(await dialog.save(SID, ['team@example.test'])).toBe(false)
+    expect(dialog.hooks.emailRecipients.getSnapshot()).not.toBeNull()
+    expect(b.notify).not.toHaveBeenCalled()
+
+    b.setHost({ enabled: true, subscribed: true, recipients: ['team@example.test'] })
+    const stop = b.registry.resolve(TARGETS[0]!)
+    await stop.ready
+    b.fetcher.mockResolvedValueOnce(new Response('refused', { status: 500 }))
+    stop.select('email-notifications.sessionHeader/stop')
     await vi.waitFor(() => { expect(b.failed).toHaveBeenCalledWith(en['menu.failed']) })
     expect(b.notify).not.toHaveBeenCalled()
 
@@ -183,10 +229,12 @@ describe('email-notifications browser plugin', () => {
     form.refreshDelivery()
     await vi.waitFor(() => { expect(form.hooks.emailDelivery.getSnapshot().view).toEqual({ status: 'ready', latest: null }) })
 
-    expect(b.slots.entries('contextMenu.icon')).toHaveLength(1)
+    expect(b.slots.entries('contextMenu.icon')).toHaveLength(2)
+    expect(b.slots.entries('shell.overlay')).toHaveLength(1)
     await b.fiber.dispose()
     expect(section(b.slots)).toBeUndefined()
     expect(b.slots.entries('contextMenu.icon')).toHaveLength(0)
+    expect(b.slots.entries('shell.overlay')).toHaveLength(0)
     expect(await labels(b.registry, TARGETS[0]!)).toEqual([])
     b.describeCredentials.mockClear()
     b.remote.emit('credentials/reference-updated', ['SMTP_PASSWORD'])

@@ -47,7 +47,7 @@ pnpm run dev:web         # build:artifacts then launch (start:web skips build; m
 pnpm dsh --profile headless "task"  # run from source (needs DEEPSEEK_API_KEY)
 ```
 
-Full script and test-tier inventories live in [`package.json`](package.json), [development.md](docs/development.md), and [testing.md](docs/testing.md). Run `pnpm run check:windows-wine` only when diagnosing a known Windows failure (needs wine; CI owns this signal).
+Full script and test-tier inventories live in [`package.json`](package.json), [development.md](docs/development.md), and [testing.md](docs/testing.md).
 
 ### Host sandbox failures
 

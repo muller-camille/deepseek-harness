@@ -2600,7 +2600,10 @@ export interface Config {
   readonly passwordEnv: Volatile<string>
   /** Sender address; required while enabled. */
   readonly from: Volatile<string | undefined>
-  /** Recipient addresses; at least one is required while enabled. */
+  /**
+   * Default recipient addresses: the list a conversation's recipients dialog starts with, the recipients of a
+   * conversation switched on without its own list, and the recipients of the test email. @default []
+   */
   readonly to: Volatile<string[]>
   /** The address users open Harness at; emails link to it when set. */
   readonly linkBaseUrl: Volatile<string | undefined>
@@ -2608,6 +2611,11 @@ export interface Config {
   readonly timeoutMs: number
   /** Most characters of answer or error text one email carries; longer text is cut and marked. @default 20000 */
   readonly maxAnswerChars: number
+  /**
+   * Most bytes of delivered files one email attaches, before the encoding that grows them by a third; a file that does
+   * not fit in what is left is listed instead. 0 attaches no file. @default 7340032
+   */
+  readonly maxAttachmentBytes: number
 }
 
 /** How the connection to the SMTP server is protected. */

@@ -54,10 +54,14 @@ describe('fork CI workflows', () => {
     }
 
     expect(verdict.name).toBe('all checks passed')
-    expect(verdict.if).toBe('${{ !cancelled() }}')
+    expect(verdict.if).toBe("${{ !cancelled() && github.event_name == 'pull_request' }}")
+    // The benchmarks run after a merge to master and only report, so they stay out of the pull-request verdict.
+    const masterOnly = ['node-24-bench', 'node-24-bench-report']
     expect([...reached].sort()).toEqual(
-      Object.keys(jobs).filter(name => name !== 'all-checks-passed' && name !== 'node-24-bench-report').sort(),
+      Object.keys(jobs).filter(name => name !== 'all-checks-passed' && !masterOnly.includes(name)).sort(),
     )
+    // A pull request runs every job the verdict reaches.
+    for (const name of reached) expect([undefined, "github.event_name == 'pull_request'"]).toContain(jobs[name]?.if)
   })
 
   it.each([
@@ -76,13 +80,35 @@ describe('fork CI workflows', () => {
     expect(job.name).toBe(`${title}${String(shards.length)}`)
   })
 
-  it('prepares confinement before Node compatibility smokes', () => {
-    const job = workflowJobs('ci.yml')['node-compat']
-    if (job === undefined || !Array.isArray(job.steps)) throw new TypeError('ci.yml must define node-compat steps')
-    const runs = job.steps.map(step => isRecord(step) && typeof step.run === 'string' ? step.run : '')
+  it('runs the benchmarks after a merge to master and every other job on pull requests', () => {
+    const triggers = loadWorkflow(resolve(workflowDirectory, 'ci.yml')).on
+    expect(triggers).toEqual({ pull_request: null, push: { branches: ['master'] } })
+    const jobs = workflowJobs('ci.yml')
+    expect(jobs['node-24-build']?.if).toBeUndefined()
+    expect(jobs['node-24-bench']?.if).toBe("github.event_name == 'push'")
+    expect(jobs['node-24-bench-report']?.if).toBe("${{ !cancelled() && github.event_name == 'push' }}")
+  })
 
-    expect(runs.indexOf('bash scripts/prepare-ci-bubblewrap.sh')).toBeGreaterThan(-1)
-    expect(runs.indexOf('bash scripts/prepare-ci-bubblewrap.sh')).toBeLessThan(runs.indexOf('pnpm run check:node-compat'))
+  it('tests only the Node 24 release that the portable archive ships', () => {
+    const versions = workflowNames.flatMap(name => Object.values(workflowJobs(name)).flatMap(job =>
+      (Array.isArray(job.steps) ? job.steps : []).flatMap((step) => {
+        const version = isRecord(step) && isRecord(step.with) ? step.with['node-version'] : undefined
+        return typeof version === 'string' || typeof version === 'number' ? [String(version)] : []
+      })))
+    expect(new Set(versions)).toEqual(new Set(['${{ env.PRIMARY_NODE_VERSION }}', '^24.22.3']))
+    expect(loadWorkflow(resolve(workflowDirectory, 'ci.yml')).env).toMatchObject({ PRIMARY_NODE_VERSION: '^24.22.3' })
+  })
+
+  it.each([
+    ['ci-python.yml', 'python/**'],
+    ['sandbox.yml', 'packages/sandbox/**'],
+    ['portable-linux-release.yml', 'scripts/portable-linux-release/**'],
+  ])('runs %s on a pull request only when it changes the files that workflow checks', (name, owned) => {
+    const triggers = loadWorkflow(resolve(workflowDirectory, name)).on
+    if (!isRecord(triggers) || !isRecord(triggers.pull_request)) throw new TypeError(`${name} must filter its pull_request trigger`)
+    const paths = triggers.pull_request.paths
+    expect(paths).toEqual(expect.arrayContaining([`.github/workflows/${name}`, owned, 'pnpm-lock.yaml']))
+    expect(triggers.push).toMatchObject({ branches: ['master'] })
   })
 
   it('reports benchmark budget misses as warnings instead of failing the phase jobs', () => {

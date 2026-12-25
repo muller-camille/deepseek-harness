@@ -9,7 +9,9 @@ import { brandNumber } from '@deepseek-ai/dsh-brand'
 import type {
   AssistantMessage, Session, SessionEvent, SessionId, SessionLogOffset, SessionSeq, TurnEndReason,
 } from '@deepseek-ai/dsh-session'
-import type { TurnAnswer, TurnOutcome } from './message.ts'
+// Type-only: the `deliverables/presented` Session event that records files a turn delivered.
+import type {} from '@deepseek-ai/dsh-tool-present/types'
+import type { TurnOutcome } from './message.ts'
 
 /** What an email reports for a turn that Harness closed after it exited mid-turn. */
 export const INTERRUPTED_MESSAGE = 'Harness exited before this turn finished.'
@@ -45,7 +47,21 @@ export function turnOutcome(reason: TurnEndReason): TurnOutcome | undefined {
   }
 }
 
-/** One finished turn of a conversation switched on, before its answer is read. */
+/** What a finished turn's events hold, as its email reports them. */
+export type TurnContent =
+  /** The turn opened before this plugin started, or its events could not be read. */
+  | { readonly kind: 'unread' }
+  | {
+    readonly kind: 'read'
+    /** Whether the turn recorded an assistant message; a turn whose input was withdrawn before any model call has none. */
+    readonly modelCalled: boolean
+    /** The last non-empty text the model wrote in the turn, or undefined when it wrote none. */
+    readonly answer: string | undefined
+    /** Paths of the files the turn delivered through `present`, in delivery order, each once, as the events record them. */
+    readonly delivered: readonly string[]
+  }
+
+/** One finished turn of a conversation switched on, before its events are read. */
 export interface FinishedTurn {
   readonly session: Session
   readonly turn: number
@@ -53,11 +69,10 @@ export interface FinishedTurn {
   /** Epoch milliseconds of the `turn/end` event. */
   readonly endedAt: number
   /**
-   * Read the turn's final answer from its events.
-   * @returns the answer, or undefined when the turn recorded no assistant message, because its input was withdrawn
-   * before any model call.
+   * Read the turn's answer and delivered files from its events.
+   * @returns what the events hold, or `unread` when they cannot be located or read.
    */
-  readonly answer: () => Promise<TurnAnswer | undefined>
+  readonly read: () => Promise<TurnContent>
 }
 
 /** What the watcher reads and reports. */
@@ -85,7 +100,8 @@ function offset(seq: SessionSeq): SessionLogOffset {
 
 /**
  * Watches the turns of every Session and reports each finished turn of a conversation switched on. It keeps only the
- * position of each open turn; the answer is read from the turn's events when its email is composed.
+ * position of each open turn; the answer and the delivered files are read from the turn's events when its email is
+ * composed.
  */
 export class TurnWatcher {
   /** The `turn/start` position of each Session's open turn. */
@@ -119,27 +135,31 @@ export class TurnWatcher {
     const from = start?.turn === turn ? start.seq : undefined
     this.deps.finished({
       session, turn, outcome, endedAt: event.time,
-      answer: () => from === undefined ? Promise.resolve({ kind: 'unread' }) : this.readAnswer(session, turn, from, event.seq),
+      read: () => from === undefined ? Promise.resolve({ kind: 'unread' }) : this.readTurn(session, turn, from, event.seq),
     })
   }
 
-  private async readAnswer(session: Session, turn: number, from: SessionSeq, to: SessionSeq): Promise<TurnAnswer | undefined> {
+  private async readTurn(session: Session, turn: number, from: SessionSeq, to: SessionSeq): Promise<TurnContent> {
     let events: readonly SessionEvent[]
     try {
       events = await session.readEvents(offset(from), offset(to))
     } catch (error: unknown) {
-      this.ctx.logger.warn('email-notifications: could not read turn %d of %s; the email omits the answer', turn, session.id, error)
+      this.ctx.logger.warn('email-notifications: could not read turn %d of %s; the email omits the answer and files', turn, session.id, error)
       return { kind: 'unread' }
     }
-    let messages = 0
+    let modelCalled = false
     let answer: string | undefined
+    const delivered = new Set<string>()
     for (const event of events) {
+      if (event.type === 'deliverables/presented' && event.data.turn === turn) {
+        for (const file of event.data.files) delivered.add(file.path)
+        continue
+      }
       if (event.type !== 'assistant/message' || event.data.turn !== turn) continue
-      messages += 1
+      modelCalled = true
       const text = textOf(event.data.message.content)
       if (text.trim() !== '') answer = text
     }
-    if (messages === 0) return undefined
-    return answer === undefined ? { kind: 'silent' } : { kind: 'text', text: answer }
+    return { kind: 'read', modelCalled, answer, delivered: [...delivered] }
   }
 }

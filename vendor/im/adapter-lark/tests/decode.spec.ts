@@ -248,7 +248,7 @@ describe('kinds without a direct element become raw or forward', () => {
     expect(message.content.children.map(child => child.type)).toEqual(['raw'])
     const raw = collection(message.content, 'raw')[0]!
     expect(attrs(raw)).toMatchObject({ platform: 'lark', type: 'sticker' })
-    expect(toText(raw)).toBe('[表情]')
+    expect(toText(raw)).toBe('[Sticker]')
   })
 
   it('decodes a merged forward as an identity reference', async () => {
@@ -272,7 +272,7 @@ describe('kinds without a direct element become raw or forward', () => {
     expect(message.content.children).not.toHaveLength(0)
     const raw = collection(message.content, 'raw')[0]!
     expect(attrs(raw)).toMatchObject({ platform: 'lark', type: 'text' })
-    expect(toText(raw)).toBe('[空消息]')
+    expect(toText(raw)).toBe('[Empty message]')
   })
 
   it('keeps a system message template', async () => {
@@ -315,12 +315,12 @@ describe('kinds without a direct element become raw or forward', () => {
     const shared = messageOf(await bot.decodeEvent(event('share_chat', '{"chat_id":"oc_shared"}', 'om_share_chat')))
     const sharedRaw = collection(shared.content, 'raw')[0]!
     expect(attrs(sharedRaw)).toMatchObject({ platform: 'lark', type: 'share_chat', data: { chat_id: 'oc_shared' } })
-    expect(toText(sharedRaw)).toBe('[群名片]')
+    expect(toText(sharedRaw)).toBe('[Group card]')
 
     const contact = messageOf(await bot.decodeEvent(event('share_user', '{"user_id":"ou_alice"}', 'om_share_user')))
     const contactRaw = collection(contact.content, 'raw')[0]!
     expect(attrs(contactRaw)).toMatchObject({ platform: 'lark', type: 'share_user' })
-    expect(toText(contactRaw)).toBe('[个人名片]')
+    expect(toText(contactRaw)).toBe('[Contact card]')
     // A direct chat is readable from the payload alone, so no chat probe is needed to decode its message.
     const direct = await bot.decodeEvent(event('text', '{"text":"hi"}', 'om_direct', 'p2p'))
     expect(direct[0]!.event.message?.chat).toEqual({ id: 'oc_chat', type: 'direct' })
@@ -474,7 +474,7 @@ describe('a message read back', () => {
     const message = await bot.decodeMessage(read({ deleted: true, body: { content: '' } }), CHAT)
     const raw = collection(message.content, 'raw')[0]!
     expect(attrs(raw)).toMatchObject({ platform: 'lark', type: 'deleted' })
-    expect(toText(raw)).toBe('[消息已撤回]')
+    expect(toText(raw)).toBe('[Recalled message]')
   })
 
   it('decodes a read thread reply into a child Thread Chat and keeps its quote', async () => {
@@ -602,7 +602,7 @@ describe('a message read back', () => {
     expect(lines[0]).toBe('ou_user: hello')
     expect(lines[1]).toContain('ou_user: ')
     // A forward nested in the answer keeps its own identity on a line of its own.
-    expect(lines[2]).toBe('[合并转发 #om_entry_3]')
+    expect(lines[2]).toBe('[Forwarded messages #om_entry_3]')
     expect(lines[3]).toBe('ou_user: http_trace_id 3a96fa')
     // The entry's picture is served by the container: the platform answers `File not in msg` for the entry's own id.
     expect(attrs(collection(forward, 'img')[0])).toMatchObject({ src: resourceUrl('om_forward', 'img_v2_1', 'image') })
@@ -629,7 +629,7 @@ describe('a message read back', () => {
     const forward = collection(message.content, 'forward')[0]!
     expect(toText(forward).split('\n')).toEqual([
       'ou_user: om_t1',
-      '[合并转发 #om_inner]',
+      '[Forwarded messages #om_inner]',
       '  ou_user: om_g1',
       'ou_user: om_t2',
     ])

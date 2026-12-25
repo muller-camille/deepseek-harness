@@ -75,8 +75,9 @@ describe('Email results settings section', () => {
       const save = getByRole('button', { name: en['settings.save'] }) as HTMLButtonElement
 
       fireEvent.click(enable)
-      expect(m.hooks.emailForm.getSnapshot().missing).toEqual(['host', 'from', 'to'])
-      expect(getAllByText(en['settings.required'])).toHaveLength(3)
+      // Default recipients are optional: each conversation names its own.
+      expect(m.hooks.emailForm.getSnapshot().missing).toEqual(['host', 'from'])
+      expect(getAllByText(en['settings.required'])).toHaveLength(2)
       expect(getByLabelText(en['settings.host']).getAttribute('aria-invalid')).toBe('true')
       expect(save.disabled).toBe(true)
       m.actions.save()
@@ -323,6 +324,7 @@ describe('delivery panel', () => {
     expect(to.parse('  ')).toEqual({ kind: 'clear' })
     expect(to.parse('a@b.test c@d.test,e@f.test')).toEqual({ kind: 'set', value: ['a@b.test', 'c@d.test', 'e@f.test'] })
     expect(to.parse('a@b.test, nobody')).toBeUndefined()
+    expect(to.parse('a@b.test\na@b.test')).toEqual({ kind: 'set', value: ['a@b.test'] })
     const security = securityField()
     expect(security.format('tls')).toBe('tls')
     expect(security.format(3)).toBe('')

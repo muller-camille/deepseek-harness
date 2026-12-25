@@ -49,7 +49,7 @@
     "payloads": [
       {
         "msg_type": 0,
-        "content": "@所有人 build is green again"
+        "content": "@all build is green again"
       }
     ]
   },
@@ -58,7 +58,7 @@
     "payloads": [
       {
         "msg_type": 0,
-        "content": "@在线成员 standup in five minutes"
+        "content": "@here standup in five minutes"
       }
     ]
   },
@@ -309,7 +309,7 @@
     "payloads": [
       {
         "msg_type": 0,
-        "content": "[Title]\n☑ I agree\n[Size: Small / Large]\n[选择: Alpha / Beta]\n[Send]"
+        "content": "[Title]\n☑ I agree\n[Size: Small / Large]\n[Select: Alpha / Beta]\n[Send]"
       }
     ]
   },
@@ -363,7 +363,7 @@
     "payloads": [
       {
         "msg_type": 0,
-        "content": "[合并转发]\nmessage after the forward"
+        "content": "[Forwarded messages]\nmessage after the forward"
       }
     ]
   },
@@ -390,7 +390,7 @@
     "payloads": [
       {
         "msg_type": 0,
-        "content": "Everything at once\n— subtitle text\nplain bolditalicunderstrikesecretinline-codelink-text@Alice@所有人@在线成员@Admins#general:party:green-text\nafter the break\nHeading one\nHeading two\nHeading three\nHeading four\nHeading five\nHeading six\n• first item\n☑ done task\n• parent item\n  ◦ child item\n3. third item\n4. fourth item\n> quoted line\n> > deeper quote\nconst answer = 42\n────────\nName: apple\nQty: 3\nsecond paragraph\n▸ More information\nhidden body text\n— fine print note\n[Stop] Open Compact /compact\nrun Status /status to check\n[Delete everything]\n[Title]\n☑ I agree\n[Size: Small / Large]\n[选择: Alpha / Beta]\n[Send]\n[合并转发]\nraw fallback text\n[文件: report.pdf]"
+        "content": "Everything at once\n— subtitle text\nplain bolditalicunderstrikesecretinline-codelink-text@Alice@all@here@Admins#general:party:green-text\nafter the break\nHeading one\nHeading two\nHeading three\nHeading four\nHeading five\nHeading six\n• first item\n☑ done task\n• parent item\n  ◦ child item\n3. third item\n4. fourth item\n> quoted line\n> > deeper quote\nconst answer = 42\n────────\nName: apple\nQty: 3\nsecond paragraph\n▸ More information\nhidden body text\n— fine print note\n[Stop] Open Compact /compact\nrun Status /status to check\n[Delete everything]\n[Title]\n☑ I agree\n[Size: Small / Large]\n[Select: Alpha / Beta]\n[Send]\n[Forwarded messages]\nraw fallback text\n[File: report.pdf]"
       },
       {
         "msg_type": 7,

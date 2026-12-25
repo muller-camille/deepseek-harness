@@ -15,7 +15,7 @@ export function linkFallback(settings: QqModeSettings) {
   const keep = settings.linkPolicy === 'keep'
   return (el: Element<'a'>): Fragment => {
     const label = toText(el.children).trim()
-    if (!label) return keep ? el.attrs.href : '[链接]'
+    if (!label) return keep ? el.attrs.href : '[Link]'
     if (!keep || label === el.attrs.href) return el.children
     return [...el.children, ` (${el.attrs.href})`]
   }

@@ -5,7 +5,7 @@ import type { SmtpSettings } from '../src/config.ts'
 import { errorReason, sendEmail } from '../src/mailer.ts'
 import { startSmtpServer } from './smtp.ts'
 
-const EMAIL = { subject: 'Harness: Release plan — answered', text: 'All set: the site builds.\n\n-- \nConversation: Release plan\n' }
+const EMAIL = { subject: 'Harness: Release plan — answered', text: 'All set: the site builds.\n\n-- \nConversation: Release plan\n', attachments: [] }
 
 function settings(port: number, change: Partial<SmtpSettings> = {}): SmtpSettings {
   return {
@@ -30,6 +30,24 @@ describe('SMTP delivery', () => {
     expect(mail?.headers.from).toBe('Harness <harness@example.test>')
     expect(mail?.headers['auto-submitted']).toBe('auto-generated')
     expect(mail?.headers['content-type']).toContain('text/plain')
+    expect(mail?.attachments).toEqual([])
+  })
+
+  it('attaches the bytes it is given, binary or text, under their file names', async () => {
+    const server = await startSmtpServer()
+    const binary = new Uint8Array(256).map((_byte, index) => index)
+    const text = new TextEncoder().encode('name,value\nα,1\n')
+    // A view into a larger buffer sends only the bytes it covers.
+    const window = new Uint8Array([9, 9, 7, 8, 9, 9]).subarray(2, 4)
+    const sent = await sendEmail(settings(server.port), undefined, {
+      ...EMAIL, attachments: [{ filename: 'bytes.bin', content: binary }, { filename: 'table.csv', content: text }, { filename: 'tail.dat', content: window }],
+    }, live())
+    expect(sent).toEqual({ kind: 'sent' })
+    const [mail] = server.messages
+    expect(mail?.text).toBe(EMAIL.text)
+    expect(mail?.attachments.map(file => [file.filename, [...file.content]])).toEqual([
+      ['bytes.bin', [...binary]], ['table.csv', [...text]], ['tail.dat', [7, 8]],
+    ])
   })
 
   it('upgrades with STARTTLS before signing in, and refuses a server that cannot upgrade', async () => {

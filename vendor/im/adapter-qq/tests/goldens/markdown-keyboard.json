@@ -71,7 +71,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "@在线成员 standup in five minutes"
+          "content": "@here standup in five minutes"
         }
       }
     ]
@@ -344,7 +344,7 @@
                         "type": 2
                       },
                       "data": "btn-stop",
-                      "unsupport_tips": "Stop（当前 QQ 版本不支持此按钮）"
+                      "unsupport_tips": "Stop (this QQ version does not support this button)"
                     },
                     "id": "btn-stop"
                   },
@@ -360,7 +360,7 @@
                         "type": 2
                       },
                       "data": "https://example.com/open",
-                      "unsupport_tips": "Open（当前 QQ 版本不支持此按钮）"
+                      "unsupport_tips": "Open (this QQ version does not support this button)"
                     }
                   },
                   {
@@ -375,7 +375,7 @@
                         "type": 2
                       },
                       "data": "/compact",
-                      "unsupport_tips": "Compact（当前 QQ 版本不支持此按钮）",
+                      "unsupport_tips": "Compact (this QQ version does not support this button)",
                       "enter": false
                     }
                   }
@@ -412,7 +412,7 @@
                         "type": 2
                       },
                       "data": "btn-danger",
-                      "unsupport_tips": "Delete everything（当前 QQ 版本不支持此按钮）"
+                      "unsupport_tips": "Delete everything (this QQ version does not support this button)"
                     },
                     "id": "btn-danger"
                   }
@@ -449,7 +449,7 @@
                         "type": 2
                       },
                       "data": "/status",
-                      "unsupport_tips": "Status（当前 QQ 版本不支持此按钮）",
+                      "unsupport_tips": "Status (this QQ version does not support this button)",
                       "enter": false
                     }
                   }
@@ -467,7 +467,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "\\[Title\\]\n\n☑ I agree\n\n\\[Size: Small / Large\\]\n\n\\[选择: Alpha / Beta\\]"
+          "content": "\\[Title\\]\n\n☑ I agree\n\n\\[Size: Small / Large\\]\n\n\\[Select: Alpha / Beta\\]"
         },
         "keyboard": {
           "content": {
@@ -486,7 +486,7 @@
                         "type": 2
                       },
                       "data": "btn-submit",
-                      "unsupport_tips": "Send（当前 QQ 版本不支持此按钮）"
+                      "unsupport_tips": "Send (this QQ version does not support this button)"
                     },
                     "id": "btn-submit"
                   }
@@ -559,7 +559,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "\\[合并转发\\]\n\nmessage after the forward"
+          "content": "\\[Forwarded messages\\]\n\nmessage after the forward"
         }
       }
     ]
@@ -592,7 +592,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "**Everything at once**\n\n— subtitle text\n\nplain **bold***italic*under~~strike~~secret`inline-code`link-text<qqbot-at-user id=\"u-alice\" /><qqbot-at-everyone />@在线成员@Admins​#general:party:green-text\nafter the break![inline image #0px #0px](qqbot-media://file_info:image:https://example.com/media/inline.png)\n\n# Heading one\n\n## Heading two\n\n**Heading three**\n\n**Heading four**\n\n**Heading five**\n\n**Heading six**\n\n- first item\n- ☑ done task\n- parent item\n  - child item\n\n3. third item\n4. fourth item\n\n> quoted line\n>\n> > deeper quote\n\n```ts\nconst answer = 42\n```\n\n***\n\nName: apple\nQty: 3\nsecond paragraph\n\n**▸ More information**\n\nhidden body text\n\n— fine print note\n\n![block image #0px #0px](qqbot-media://file_info:image:https://example.com/media/block.png)"
+          "content": "**Everything at once**\n\n— subtitle text\n\nplain **bold***italic*under~~strike~~secret`inline-code`link-text<qqbot-at-user id=\"u-alice\" /><qqbot-at-everyone />@here@Admins​#general:party:green-text\nafter the break![inline image #0px #0px](qqbot-media://file_info:image:https://example.com/media/inline.png)\n\n# Heading one\n\n## Heading two\n\n**Heading three**\n\n**Heading four**\n\n**Heading five**\n\n**Heading six**\n\n- first item\n- ☑ done task\n- parent item\n  - child item\n\n3. third item\n4. fourth item\n\n> quoted line\n>\n> > deeper quote\n\n```ts\nconst answer = 42\n```\n\n***\n\nName: apple\nQty: 3\nsecond paragraph\n\n**▸ More information**\n\nhidden body text\n\n— fine print note\n\n![block image #0px #0px](qqbot-media://file_info:image:https://example.com/media/block.png)"
         }
       },
       {
@@ -616,7 +616,7 @@
       {
         "msg_type": 2,
         "markdown": {
-          "content": "run  to check\n\n\\[Title\\]\n\n☑ I agree\n\n\\[Size: Small / Large\\]\n\n\\[选择: Alpha / Beta\\]\n\n\\[合并转发\\]\n\nraw fallback text"
+          "content": "run  to check\n\n\\[Title\\]\n\n☑ I agree\n\n\\[Size: Small / Large\\]\n\n\\[Select: Alpha / Beta\\]\n\n\\[Forwarded messages\\]\n\nraw fallback text"
         },
         "keyboard": {
           "content": {
@@ -635,7 +635,7 @@
                         "type": 2
                       },
                       "data": "btn-stop",
-                      "unsupport_tips": "Stop（当前 QQ 版本不支持此按钮）"
+                      "unsupport_tips": "Stop (this QQ version does not support this button)"
                     },
                     "id": "btn-stop"
                   },
@@ -651,7 +651,7 @@
                         "type": 2
                       },
                       "data": "https://example.com/open",
-                      "unsupport_tips": "Open（当前 QQ 版本不支持此按钮）"
+                      "unsupport_tips": "Open (this QQ version does not support this button)"
                     }
                   },
                   {
@@ -666,7 +666,7 @@
                         "type": 2
                       },
                       "data": "/compact",
-                      "unsupport_tips": "Compact（当前 QQ 版本不支持此按钮）",
+                      "unsupport_tips": "Compact (this QQ version does not support this button)",
                       "enter": false
                     }
                   }
@@ -686,7 +686,7 @@
                         "type": 2
                       },
                       "data": "/status",
-                      "unsupport_tips": "Status（当前 QQ 版本不支持此按钮）",
+                      "unsupport_tips": "Status (this QQ version does not support this button)",
                       "enter": false
                     }
                   },
@@ -702,7 +702,7 @@
                         "type": 2
                       },
                       "data": "btn-danger",
-                      "unsupport_tips": "Delete everything（当前 QQ 版本不支持此按钮）"
+                      "unsupport_tips": "Delete everything (this QQ version does not support this button)"
                     },
                     "id": "btn-danger"
                   },
@@ -718,7 +718,7 @@
                         "type": 2
                       },
                       "data": "btn-submit",
-                      "unsupport_tips": "Send（当前 QQ 版本不支持此按钮）"
+                      "unsupport_tips": "Send (this QQ version does not support this button)"
                     },
                     "id": "btn-submit"
                   }

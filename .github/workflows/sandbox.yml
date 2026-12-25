@@ -2,10 +2,22 @@
 # confinement rung (bubblewrap and Landlock). The portable Linux archive ships
 # the bubblewrap rung. The Landlock launcher is built from native/system on the
 # Landlock leg and installed from the same tarballs the release workflow packs.
+# A pull request runs it only when it changes the sandbox packages, the
+# bubblewrap shell, native/system, or the bubblewrap setup; every push to master
+# runs it.
 name: Sandbox
 
 on:
   pull_request:
+    paths:
+      - '.github/workflows/sandbox.yml'
+      - 'packages/sandbox/**'
+      - 'packages/shell/bash-sandbox/**'
+      - 'native/system/**'
+      - 'scripts/prepare-ci-bubblewrap.sh'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
   push:
     branches: [master]
 

@@ -471,12 +471,12 @@ describe('card structure', () => {
     const rendered = elements(folded.payloads[0])
     expect(rendered.every(element => element.tag === 'markdown')).toBe(true)
     expect(JSON.stringify(rendered)).toContain('[Title]')
-    expect(JSON.stringify(rendered)).toContain('选择: Alpha')
+    expect(JSON.stringify(rendered)).toContain('Select: Alpha')
   })
 
   it('allowAtAll: false renders @all as text', async () => {
     const { payloads, report } = await render(h('p', h('at', { type: 'all' }), ' hi'), { allowAtAll: false })
-    expect(elements(payloads[0])[0]!.content).toBe('@所有人 hi')
+    expect(elements(payloads[0])[0]!.content).toBe('@all hi')
     expect(report.degraded).toEqual([expect.objectContaining({ tag: 'at', variant: 'all' })])
   })
 
@@ -598,7 +598,7 @@ describe('element budget', () => {
       expect(text).toContain(`detail of step ${index}`)
     }
     expect(createCardMode().check!(drafts[0] as CardDraft)).toEqual([])
-    expect(report.summary('en')).toContain(`${report.folded} panels folded`)
+    expect(report.summary()).toContain(`${report.folded} panels folded`)
   })
 
   it('does not fold when the card fits', async () => {

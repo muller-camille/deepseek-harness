@@ -27,7 +27,7 @@ The packages play the host roles; each package README owns its contract and conf
 | [`authentication-ldap/`](authentication-ldap/README.md) | Directory-account sign-in page for the Web UI, off until switched on in Settings | registers on `ctx.connection.authentication` |
 | [`authentication-token/`](authentication-token/README.md) | Default launch-token authentication provider and authority-bound HTTP cookie exchange | registers on `ctx.connection.authentication` |
 | [`device-hub/`](device-hub/README.md) | Directory and connection status of authenticated devices | `ctx.deviceHub` |
-| [`email-notifications/`](email-notifications/README.md) | Emails the answer or error of each turn in the conversations switched on, off until switched on in Settings | listens to `session/event`; owner routes on `ctx.connection.fetch` |
+| [`email-notifications/`](email-notifications/README.md) | Emails the answer or error of each turn, with its delivered files, to each conversation's recipients, off until switched on in Settings | listens to `session/event`; owner routes on `ctx.connection.fetch` |
 | [`webserver/`](webserver/README.md) | Browser HTTP server: named routes, upgrades, index taps, and the fallback seat | `ctx.webServer` |
 | [`frontend-static/`](frontend-static/README.md) | SPA dist server on the webserver fallback seat | consumes `ctx.webServer` |
 | [`directory-picker/`](directory-picker/README.md) | Workspace-directory picking seam: capability contract and error vocabulary | `ctx.directoryPicker` |

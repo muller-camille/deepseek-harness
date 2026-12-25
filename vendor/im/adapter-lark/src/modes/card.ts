@@ -283,8 +283,8 @@ export const CARD_TABLES_PER_MARKDOWN = 4
 /** Editing one card message: 5 QPS per message, so no two edits may be closer than 200 ms. */
 export const CARD_STREAM_INTERVAL = 200
 
-const DEFAULT_PANEL_TITLE = '详情'
-const DEFAULT_IMAGE_ALT = '图片'
+const DEFAULT_PANEL_TITLE = 'Details'
+const DEFAULT_IMAGE_ALT = 'Image'
 /** A realistic image key length for size checks before upload. */
 const PLACEHOLDER_KEY = 'img_v2_00000000-0000-0000-0000-000000000000'
 
@@ -368,9 +368,9 @@ function inputText(component: CardInputComponent): string {
   return `[${escapeCardText(component.label ?? component.placeholder ?? component.name ?? 'input')}]`
 }
 
-/** Text of a select: `[选择: A / B / C]`, so a degradation still names what could have been picked. */
+/** Text of a select: `[Select: A / B / C]`, so a degradation still names what could have been picked. */
 function selectText(component: CardSelectComponent): string {
-  const head = escapeCardText(component.placeholder ?? '选择')
+  const head = escapeCardText(component.placeholder ?? 'Select')
   const labels = component.options.map(option => escapeCardText(option.text))
   return labels.length ? `[${head}: ${labels.join(' / ')}]` : `[${head}]`
 }

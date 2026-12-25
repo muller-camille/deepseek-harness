@@ -47,7 +47,7 @@ it('mounts result emails switched off in Web profiles', async () => {
   expect(email.fiber?.runtime?.Config).toBe(Email.Config)
   ctx.connection.authentication.register({ authenticate: () => ctx.connection.browserPeer })
   const api = (path: string, init?: RequestInit) => fetch(`${ctx.webServer.getOrigin()}/api/email-notifications.${path}`, init)
-  expect(await (await api('session?sessionId=any')).json()).toEqual({ enabled: false, subscribed: false })
+  expect(await (await api('session?sessionId=any')).json()).toEqual({ enabled: false, subscribed: false, recipients: [] })
   // With no server saved, a test is refused before any connection.
   expect(await (await api('test', { method: 'POST' })).json()).toMatchObject({ delivery: { outcome: 'failed', code: 'EMAIL_SETTINGS_INCOMPLETE' } })
 })

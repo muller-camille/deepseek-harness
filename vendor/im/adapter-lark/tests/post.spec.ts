@@ -309,7 +309,7 @@ describe('post inline content', () => {
     const { bot, mode } = await mount({ allowAtAll: false })
     const { payloads, report } = await bot.render(target, h('p', h('at', { type: 'all' }), ' build is green'))
     expect(mode.elements.has('element.at.all')).toBe(false)
-    expect(mdTexts(payloads[0])).toEqual(['@所有人 build is green'])
+    expect(mdTexts(payloads[0])).toEqual(['@all build is green'])
     expect(report.degraded.map(entry => `${entry.tag}.${entry.variant}`)).toEqual(['at.all'])
   })
 
@@ -524,7 +524,7 @@ describe('post render report', () => {
     const { report } = await bot.render(target, h('p', 'see ', h('spoiler', 'secret'), ' and ',
       h('button', { type: 'action', id: 'b1', onClick: () => {} }, 'Press')))
     expect(report.degraded.map(entry => entry.tag)).toEqual(['spoiler', 'button'])
-    expect(report.summary()).toBe('剧透、按钮已降级；按钮不可点击')
+    expect(report.summary()).toBe('degraded: spoiler, button; buttons are not clickable')
   })
 })
 

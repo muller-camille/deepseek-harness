@@ -1,6 +1,7 @@
 /**
- * One SMTP delivery through nodemailer over a fresh connection to the configured server. The message carries text
- * only; file and URL content is refused, so a delivery opens no connection but the one to the SMTP server. nodemailer
+ * One SMTP delivery through nodemailer over a fresh connection to the configured server. The message carries text and
+ * attachments whose bytes the caller read; file and URL content is refused, so nodemailer reads no file and opens no
+ * connection but the one to the SMTP server. nodemailer
  * loads at the first delivery, so a Host that never sends, and the WebWorker preview, which has no DNS or sendmail
  * modules, never load it.
  */
@@ -36,9 +37,9 @@ export function errorReason(error: unknown): string {
 
 /**
  * Send one email to every recipient the settings name.
- * @param settings - the server and addresses, read when the delivery started.
+ * @param settings - the server, the sender, and the recipients in `to`, read when the delivery started.
  * @param account - the account and password to sign in with, or undefined to send without signing in.
- * @param email - subject and text.
+ * @param email - subject, text, and attachments.
  * @param signal - aborts the exchange and closes the connection.
  * @returns whether the server accepted the message for every recipient.
  */
@@ -67,6 +68,10 @@ export async function sendEmail(
       to: [...settings.to],
       subject: email.subject,
       text: email.text,
+      attachments: email.attachments.map(attachment => ({
+        filename: attachment.filename,
+        content: Buffer.from(attachment.content.buffer, attachment.content.byteOffset, attachment.content.byteLength),
+      })),
       // RFC 3834: an automatic message, so out-of-office responders do not answer it.
       headers: { 'Auto-Submitted': 'auto-generated' },
       signal,

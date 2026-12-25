@@ -64,27 +64,27 @@ it('refuses to switch emails on without a server, then applies and keeps a compl
   const settings = first.ctx.get('settings')!
   const section = settings.describe().find(row => row.ns === 'email-notifications')
   expect(section?.value).toMatchObject({ enabled: false, port: 587, security: 'starttls', passwordEnv: 'SMTP_PASSWORD', to: [] })
-  expect(await first.state()).toEqual({ enabled: false, subscribed: false })
+  expect(await first.state()).toEqual({ enabled: false, subscribed: false, recipients: [] })
   const entry = first.ctx.configEditor.entries().find(row => row.options.id === 'email-notifications')!
   const fiber = entry.fiber
 
   const before = patch()
   await expect(settings.mutate('email-notifications', [{ op: 'set', path: ['enabled'], value: true }]))
-    .rejects.toThrow('result emails cannot be enabled without host, from, to')
+    .rejects.toThrow('result emails cannot be enabled without host, from')
   expect(patch()).toBe(before)
-  expect(await first.state()).toEqual({ enabled: false, subscribed: false })
+  expect(await first.state()).toEqual({ enabled: false, subscribed: false, recipients: [] })
 
+  // Default recipients are optional: each conversation can name its own.
   await settings.mutate('email-notifications', [
     { op: 'set', path: ['host'], value: '127.0.0.1' },
     { op: 'set', path: ['from'], value: 'harness@example.test' },
-    { op: 'set', path: ['to'], value: ['owner@example.test'] },
     { op: 'set', path: ['enabled'], value: true },
   ])
   expect(entry.fiber === fiber).toBe(true)
   expect(patch()).toContain('enabled: true')
-  expect(await first.state()).toEqual({ enabled: true, subscribed: false })
+  expect(await first.state()).toEqual({ enabled: true, subscribed: false, recipients: [] })
   await first.ctx.fiber.dispose()
 
   const second = await start()
-  expect(await second.state()).toEqual({ enabled: true, subscribed: false })
+  expect(await second.state()).toEqual({ enabled: true, subscribed: false, recipients: [] })
 })

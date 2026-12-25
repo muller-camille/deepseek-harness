@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { excerpt, testEmail, turnEmail, UNTITLED, type EmailFormat, type TurnReport } from '../src/message.ts'
+import { excerpt, formatBytes, testEmail, turnEmail, UNTITLED, type EmailFormat, type TurnReport } from '../src/message.ts'
 
 const ENDED = Date.UTC(2026, 11, 24, 10, 30)
-const FORMAT: EmailFormat = { linkBaseUrl: 'https://harness.example.test/', maxAnswerChars: 1000 }
+const FORMAT: EmailFormat = { linkBaseUrl: 'https://harness.example.test/', maxAnswerChars: 1000, maxAttachmentBytes: 7 * 1024 * 1024 }
 
 function report(change: Partial<TurnReport> = {}): TurnReport {
-  return { title: 'Release plan', result: { kind: 'answered', cutOff: false, answer: { kind: 'text', text: 'All set.' } }, endedAt: ENDED, ...change }
+  return {
+    title: 'Release plan', result: { kind: 'answered', cutOff: false, answer: { kind: 'text', text: 'All set.' } }, endedAt: ENDED, files: [],
+    ...change,
+  }
 }
 
 describe('result emails', () => {
@@ -58,6 +61,36 @@ describe('result emails', () => {
     expect(excerpt('😀😀😀', 2)).toEqual({ text: '😀😀', cut: true })
     expect(excerpt('a😀b', 2)).toEqual({ text: 'a😀', cut: true })
     expect(excerpt('', 1)).toEqual({ text: '', cut: false })
+  })
+
+  it('lists the delivered files after the answer or error, with their sizes and why each was not attached', () => {
+    const files: TurnReport['files'] = [
+      { kind: 'attached', name: 'report.pdf', bytes: 1536 },
+      { kind: 'too-large', name: 'data.csv', bytes: 25 * 1024 * 1024 },
+      { kind: 'too-large', name: 'grown.log', bytes: undefined },
+      { kind: 'off', name: 'a.txt' },
+      { kind: 'missing', name: 'gone.txt' },
+      { kind: 'unreadable', name: 'locked.txt', reason: 'EACCES: permission denied' },
+      { kind: 'unavailable', name: 'remote.txt' },
+    ]
+    const listing = [
+      'Delivered files:',
+      '- report.pdf (1.5 KiB), attached',
+      '- data.csv (25.0 MiB), not attached: it does not fit in the 7.0 MiB attachment limit',
+      '- grown.log, not attached: it does not fit in the 7.0 MiB attachment limit',
+      '- a.txt, not attached: attachments are switched off',
+      '- gone.txt, not attached: the file no longer exists',
+      '- locked.txt, not attached: the file could not be read (EACCES: permission denied)',
+      '- remote.txt, not attached: this Harness cannot read workspace files',
+    ].join('\n')
+    expect(turnEmail(report({ files }), FORMAT).text.startsWith(`All set.\n\n${listing}\n\n-- \n`)).toBe(true)
+    const failed = turnEmail(report({ files: files.slice(0, 1), result: { kind: 'failed', message: 'Stopped.' } }), FORMAT)
+    expect(failed.text.startsWith('The turn failed: Stopped.\n\nDelivered files:\n- report.pdf (1.5 KiB), attached\n\n-- \n')).toBe(true)
+  })
+
+  it('writes byte counts in the largest unit they reach', () => {
+    expect([0, 1023, 1024, 1024 * 1024 - 1, 1024 * 1024, 3 * 1024 ** 3].map(formatBytes))
+      .toEqual(['0 B', '1023 B', '1.0 KiB', '1024.0 KiB', '1.0 MiB', '3.0 GiB'])
   })
 
   it('composes the test email', () => {

@@ -671,7 +671,7 @@ describe('im_send, im_reply and im_send_file', () => {
     expect(call?.options.session).toBe(SessionId('im-session'))
     expect(call?.text).toBe('**hi**')
     expect(value(result)).toEqual({
-      status: 'confirmed', message: 'fake:bot|m7', seq: 7, report: report.summary('en'),
+      status: 'confirmed', message: 'fake:bot|m7', seq: 7, report: report.summary(),
     })
   })
 

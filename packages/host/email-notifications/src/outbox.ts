@@ -21,13 +21,14 @@ export interface Delivery {
   readonly kind: EmailKind
   /** What the log calls the email, such as `the result of turn 2 of <session id>`. */
   readonly label: string
-  /** The server, account, and addresses, read when the delivery was requested. */
+  /** The server, account, and sender, read when the delivery was requested, with this email's recipients in `to`. */
   readonly settings: SmtpSettings
   /**
    * Build the email.
+   * @param signal - aborted when the outbox closes.
    * @returns the email, or undefined to send nothing.
    */
-  readonly compose: () => Promise<EmailContent | undefined>
+  readonly compose: (signal: AbortSignal) => Promise<EmailContent | undefined>
 }
 
 /** Owns the deliveries in flight and the latest outcome since the plugin started. */
@@ -93,7 +94,10 @@ export class Outbox {
   }
 
   private async attempt(delivery: Delivery): Promise<EmailDelivery | undefined> {
-    const email = await delivery.compose()
+    if (delivery.settings.to.length === 0) {
+      return this.failed(delivery, 'EMAIL_NO_RECIPIENTS', 'there is no recipient to send it to')
+    }
+    const email = await delivery.compose(this.lifetime.signal)
     if (email === undefined || this.closed()) return undefined
     const access = await this.account(delivery.settings)
     if (access.kind === 'failed') return this.failed(delivery, 'EMAIL_PASSWORD_UNAVAILABLE', access.reason)
