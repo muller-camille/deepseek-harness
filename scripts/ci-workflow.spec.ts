@@ -123,7 +123,7 @@ describe('fork CI workflows', () => {
     expect(String(warning?.run)).toMatch(/^echo "::warning /u)
   })
 
-  it('builds and smoke-tests the portable Linux archives on pull requests and publishes them from master and release tags', () => {
+  it('builds, smoke-tests and publishes only the local-only portable Linux archive', () => {
     const workflow = loadWorkflow('.github/workflows/portable-linux-release.yml')
     if (!isRecord(workflow.on)) throw new TypeError('portable-linux-release.yml must define its events')
     const jobs = workflowJobs('portable-linux-release.yml')
@@ -135,6 +135,14 @@ describe('fork CI workflows', () => {
     expect(workflow.on.push).toEqual({ branches: ['master'], tags: ['portable-linux-v*'] })
     expect(runs.filter(run => run.includes('scripts/smoke-portable-linux-release.ts'))).toHaveLength(1)
     expect(runs.find(run => run.includes('scripts/smoke-portable-linux-release.ts'))).toContain('-linux-x64-local.tar.gz')
+    // This fork ships no standard archive: every package build passes --local-only, and nothing names one.
+    const builds = runs.flatMap(run => run.split('\n')).filter(line => line.includes('scripts/build-portable-linux-release.ts'))
+    expect(builds).toHaveLength(1)
+    expect(builds[0]).toContain('--local-only')
+    const publishRuns = (Array.isArray(jobs.publish?.steps) ? jobs.publish.steps : [])
+      .map(step => isRecord(step) && typeof step.run === 'string' ? step.run : '').join('\n')
+    expect(publishRuns).toContain('-linux-x64-local.tar.gz')
+    expect(`${runs.join('\n')}\n${publishRuns}`).not.toMatch(/linux-x64\.tar\.gz/u)
     expect(jobs.build?.permissions).toBeUndefined()
     expect(jobs.publish?.if).toBe("github.event_name == 'push' || inputs.publish")
     expect(jobs.publish?.permissions).toEqual({ contents: 'write' })
