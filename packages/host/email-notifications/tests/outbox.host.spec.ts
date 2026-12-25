@@ -65,7 +65,7 @@ describe('outbox', () => {
     const error = vi.spyOn(ctx.logger, 'error')
     expect(await outbox.deliver({ kind: 'turn', label: 'the result', settings: settings(server.port), compose: () => Promise.resolve(undefined) })).toBeUndefined()
     expect(await outbox.deliver({ kind: 'turn', label: 'the result', settings: settings(server.port), compose: () => Promise.reject(new Error('defect')) })).toBeUndefined()
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('could not compose'), 'the result', expect.any(Error))
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('could not prepare'), 'the result', expect.any(Error))
     expect(outbox.latest()).toBeNull()
     expect(server.connections()).toBe(0)
   })

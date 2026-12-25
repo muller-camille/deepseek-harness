@@ -73,8 +73,9 @@ export class Outbox {
   deliver(delivery: Delivery): Promise<EmailDelivery | undefined> {
     if (this.closed()) return Promise.resolve(undefined)
     const task = this.attempt(delivery).catch((error: unknown) => {
-      // Composing reads only in-process values, so a failure here is a defect: nothing was sent and nothing is recorded.
-      this.ctx.logger.error('email-notifications: could not compose %s', delivery.label, error)
+      // Composing reads in-process values and loading nodemailer reads an installed package, so a failure here is a
+      // defect: nothing was sent and nothing is recorded.
+      this.ctx.logger.error('email-notifications: could not prepare %s', delivery.label, error)
       return undefined
     })
     this.pending.add(task)

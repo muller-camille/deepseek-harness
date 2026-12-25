@@ -1,9 +1,10 @@
 /**
  * One SMTP delivery through nodemailer over a fresh connection to the configured server. The message carries text
- * only; file and URL content is refused, so a delivery opens no connection but the one to the SMTP server.
+ * only; file and URL content is refused, so a delivery opens no connection but the one to the SMTP server. nodemailer
+ * loads at the first delivery, so a Host that never sends, and the WebWorker preview, which has no DNS or sendmail
+ * modules, never load it.
  */
 
-import { createTransport } from 'nodemailer'
 import type { SmtpSettings } from './config.ts'
 import type { EmailContent } from './message.ts'
 
@@ -44,6 +45,7 @@ export function errorReason(error: unknown): string {
 export async function sendEmail(
   settings: SmtpSettings, account: SmtpAccount | undefined, email: EmailContent, signal: AbortSignal,
 ): Promise<SmtpOutcome> {
+  const { createTransport } = await import('nodemailer')
   const transport = createTransport({
     host: settings.host,
     port: settings.port,
