@@ -161,7 +161,7 @@ jobs:
             flags=(--target "$GITHUB_SHA" --title "$title")
             case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
             cat > notes.md <<EOF
-          Portable Harness $VERSION for x86_64 Linux with glibc 2.28 or newer, including Red Hat Enterprise Linux 8.10, built from commit $GITHUB_SHA. It needs no Node.js or system packages, and it never contacts DeepSeek-operated services: models come only from providers you configure, such as a self-hosted OpenAI-compatible server.
+          Portable Harness $VERSION for x86_64 Linux with glibc 2.28 or newer, including Red Hat Enterprise Linux 8.10, built from commit $GITHUB_SHA. It needs no Node.js or system packages, and it contacts no built-in cloud service: models come only from providers you configure, such as a self-hosted OpenAI-compatible server.
 
           \`\`\`sh
           sha256sum -c dsh-$VERSION-linux-x64-local.tar.gz.sha256

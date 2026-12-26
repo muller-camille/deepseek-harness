@@ -1,11 +1,11 @@
-# Local-only release overlay for the sdk-minimal profile, which mounts only these DeepSeek rows
+# Local-only release overlay for the sdk-minimal profile, which mounts only these cloud rows
 # of the ones base.overlay.yml disables.
 
-# Official API-key model route and its model listing (api.deepseek.com).
+# Official API-key model route and its model listing.
 - id: llm-deepseek
   disabled: true
 
-# Request extensions that only official DeepSeek requests carry.
+# Request extensions that only the built-in cloud requests carry.
 - id: session-log-deepseek
   disabled: true
 - id: plugin-package-inventory-deepseek
