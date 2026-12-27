@@ -1,5 +1,5 @@
 #!/bin/sh
-# Launcher for the portable DeepSeek Harness release: runs the bundled executable from libexec/.
+# Launcher for the portable Harness release: runs the bundled executable from libexec/.
 # The bundled bubblewrap directory goes last on PATH, so a bwrap already on PATH keeps precedence
 # and the command sandbox still finds a runner on hosts without one.
 here=$(dirname -- "$(readlink -f -- "$0")") || exit 1
@@ -7,8 +7,8 @@ PATH=${PATH:+$PATH:}$here/libexec/sandbox
 export PATH
 
 # The local-only release ships libexec/local-only/<profile>.yml, plus default.yml for custom
-# profiles, and adds the booted profile's overlay so no profile contacts DeepSeek-operated
-# services. Launcher options precede the app's arguments: the overlay goes after a bare profile
+# profiles, and adds the booted profile's overlay so no profile contacts a built-in cloud
+# service. Launcher options precede the app's arguments: the overlay goes after a bare profile
 # name, or before the first option otherwise.
 overlays=$here/libexec/local-only
 if [ -d "$overlays" ]; then

@@ -1,6 +1,6 @@
 # Run the portable Linux release
 
-The portable Linux release runs DeepSeek Harness on x86_64 Linux hosts with glibc 2.28 or newer, including Red Hat Enterprise Linux 8.10, without installing Node.js or any system package. One archive carries the `dsh` command, the Web UI, the search and command-sandbox helpers, and this guide. It never contacts DeepSeek-operated services: models come only from model servers you add.
+The portable Linux release runs Harness on x86_64 Linux hosts with glibc 2.28 or newer, including Red Hat Enterprise Linux 8.10, without installing Node.js or any system package. One archive carries the `dsh` command, the Web UI, the search and command-sandbox helpers, and this guide. It contacts no built-in cloud service: models come only from model servers you add.
 
 ## 1. Download and extract
 
@@ -49,9 +49,9 @@ The [CLI reference](../../../apps/cli/README.md) lists the modes.
 
 ## Use only your own model server
 
-The launcher adds the overlay in `libexec/local-only/` for the profile it starts, which disables the DeepSeek model routes and their model listing, DeepSeek account sign-in, DeepSeek web search and fetch, the request extensions that only official DeepSeek requests carry, and the feedback upload to DeepSeek's OpenTelemetry collector. Models then come only from providers you add, and `web_search` reports that no search provider is available.
+The launcher adds the overlay in `libexec/local-only/` for the profile it starts, which disables the built-in cloud model routes and their model listing, the cloud account sign-in, the built-in web search and fetch, the request extensions that only those cloud requests carry, and the feedback upload to the built-in OpenTelemetry collector. Models then come only from providers you add, and `web_search` reports that no search provider is available.
 
-Optional plugins whose purpose is an outside service stay listed in **Plugins** and are off by default; keep them off on a host that must not reach the outside: **Read aloud** and **Voice input** (DeepSeek speech APIs), **Machine translation of reasoning** (Bing or Google), **LiveShare Session Sharing**, **Custom plugin indexes**, **Change requests & worktrees** (GitHub or GitLab), the **Claude Code** and **Codex** subagents, **Connectors**, and the Feishu, WeCom, DingTalk, Tencent Meeting, Tencent Docs, Notion, and Linear plugins.
+Optional plugins whose purpose is an outside service stay listed in **Plugins** and are off by default; keep them off on a host that must not reach the outside: **Read aloud** and **Voice input** (cloud speech APIs), **Machine translation of reasoning** (Bing or Google), **LiveShare Session Sharing**, **Custom plugin indexes**, **Change requests & worktrees** (GitHub or GitLab), the **Claude Code** and **Codex** subagents, **Connectors**, and the Feishu, WeCom, DingTalk, Tencent Meeting, Tencent Docs, Notion, and Linear plugins.
 
 Add your server in **Settings → Models → Add model provider → Custom model API**, or in `~/.dsh/profiles/web/cordis.patch.yml`. `apiKeyEnv` names the environment variable that holds the key, never the key itself:
 
@@ -174,7 +174,7 @@ bubblewrap requires unprivileged user namespaces, which RHEL 8 enables by defaul
 
 Sessions, settings, and credentials live in `~/.dsh`, or in `$DSH_HOME` when it is set. The executable extracts its native modules to `~/.cache/pkg` on first use; set `PKG_NATIVE_CACHE_PATH` to another directory when the home directory is mounted `noexec`. To uninstall, delete the extracted directory, then delete `~/.dsh` and `~/.cache/pkg` if their data is no longer needed.
 
-Requests to the official DeepSeek API include the session log by default, and explicit feedback uploads the session through OpenTelemetry. The [CLI reference](../../../apps/cli/reference/README.md) describes both uploads and how to turn them off; `DSH_TELEMETRY_DISABLED=1` turns off the OpenTelemetry upload. The local-only archive performs neither upload.
+The archive performs no session upload: the built-in cloud model routes, whose requests carry the session log, and the feedback upload through OpenTelemetry are both disabled. The [CLI reference](../../../apps/cli/reference/README.md) describes both uploads.
 
 ## Limitations
 

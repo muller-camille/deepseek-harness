@@ -143,6 +143,8 @@ describe('fork CI workflows', () => {
       .map(step => isRecord(step) && typeof step.run === 'string' ? step.run : '').join('\n')
     expect(publishRuns).toContain('-linux-x64-local.tar.gz')
     expect(`${runs.join('\n')}\n${publishRuns}`).not.toMatch(/linux-x64\.tar\.gz/u)
+    // The release notes name no upstream vendor either.
+    expect(publishRuns).not.toMatch(/deepseek/iu)
     expect(jobs.build?.permissions).toBeUndefined()
     expect(jobs.publish?.if).toBe("github.event_name == 'push' || inputs.publish")
     expect(jobs.publish?.permissions).toEqual({ contents: 'write' })

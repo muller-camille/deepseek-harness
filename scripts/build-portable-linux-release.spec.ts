@@ -35,6 +35,18 @@ function launch(release: string, args: string[]): { telemetryDisabled: string; a
 }
 
 describe('portable Linux release', () => {
+  it('keeps the archive\'s readable text free of the upstream vendor name', async () => {
+    // README.md, the launcher, and the overlay comments are what a reader of the extracted archive sees; the
+    // overlays' plugin ids stay, because they name the rows to disable.
+    const guide = await readFile(resolve(import.meta.dirname, '../docs/user/guide/portable-linux.md'), 'utf8')
+    const launcherText = await readFile(launcher, 'utf8')
+    const comments = await Promise.all(['base', 'sdk-minimal', 'web'].map(async (name) => {
+      const text = await readFile(join(overlays, `${name}.overlay.yml`), 'utf8')
+      return text.split('\n').filter(line => line.trimStart().startsWith('#')).join('\n')
+    }))
+    for (const text of [guide, launcherText, ...comments]) expect(text).not.toMatch(/deepseek/iu)
+  })
+
   it('audits only the closure files that the executable embeds', () => {
     expect(embeddedClosureFiles([
       'node_modules/node-pty/build/Release/pty.node',
